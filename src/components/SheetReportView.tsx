@@ -26,7 +26,7 @@ function IssueRow({ i, sheetId, who, onJump }: { i: TaskIssue; sheetId: string; 
       case 'otwarte-zero':
         return i.detail;
       case 'do-oceny':
-        return 'Punkty jeszcze nie zatwierdzone.';
+        return 'Zadanie czeka na ocenę AI.';
     }
   })();
   return (
@@ -147,7 +147,7 @@ export function SheetReportView({
         </details>
       )}
       {pending.length > 0 && (
-        <p className="muted" style={{ fontSize: 14 }}>Czekają na zatwierdzenie punktów: zad. {pending.map((p) => p.task.number).join(', ')}. Raport uzupełni się po ocenie.</p>
+        <p className="muted" style={{ fontSize: 14 }}>Czekają na ocenę AI: zad. {pending.map((p) => p.task.number).join(', ')}. Raport uzupełni się po ocenie.</p>
       )}
     </section>
   );

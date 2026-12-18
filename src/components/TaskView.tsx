@@ -90,7 +90,6 @@ export function TaskView({
           sheetId={sheetId}
           value={(answer as OpenAnswer | undefined) ?? {}}
           onChange={onAnswer}
-          locked={reveal && (answer as OpenAnswer | undefined)?.awarded !== undefined}
           gradeMode={reveal}
         />
       )}

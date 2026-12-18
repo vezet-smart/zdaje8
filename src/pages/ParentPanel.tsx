@@ -228,7 +228,7 @@ export default function ParentPanel() {
                 <tr><th scope="row">Otwarte długie (3 pkt)</th><td>{last.perType.otwarteDlugie[0]}/{last.perType.otwarteDlugie[1]}</td></tr>
               </tbody>
             </table>
-            <p className="muted" style={{ fontSize: 14 }}>Punkty za zadania otwarte proponuje AI na podstawie kryteriów CKE. Ostateczną liczbę zatwierdza rodzic na ekranie wyniku arkusza.</p>
+            <p className="muted" style={{ fontSize: 14 }}>Punkty za zadania otwarte przyznaje AI według kryteriów CKE. To ocena orientacyjna: przy każdym zadaniu widać odczyt rozwiązania i spełnione kryteria, a jeśli się nie zgadzasz, możesz zgłosić ocenę.</p>
           </section>
         )}
 

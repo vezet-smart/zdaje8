@@ -5,7 +5,7 @@ import { PointsGrid } from '../components/PointsGrid';
 
 const FAQ: [string, string][] = [
   ['Skąd są zadania?', 'Z prawdziwych arkuszy egzaminu ósmoklasisty publikowanych przez CKE. Wyjaśnienia i wskazówki piszemy sami.'],
-  ['Jak AI ocenia zadania otwarte?', 'Według tych samych kryteriów, których używają egzaminatorzy CKE. AI pokazuje, jak odczytało rozwiązanie, i proponuje punkty. Ostateczną liczbę zatwierdza rodzic.'],
+  ['Jak AI ocenia zadania otwarte?', 'Według tych samych kryteriów, których używają egzaminatorzy CKE. AI pokazuje, jak odczytało rozwiązanie, które kryteria są spełnione i ile punktów przyznaje. To ocena orientacyjna, a jeśli się z nią nie zgadzasz, możesz ją zgłosić.'],
   ['Czy można rozwiązywać na kartce?', 'Tak. Zadania otwarte można rozwiązać na papierze, zrobić zdjęcie i dać je do oceny. Można też wpisać rozwiązanie z klawiaturą matematyczną.'],
   ['Ile to kosztuje?', 'Jedna opłata do dnia egzaminu, bez subskrypcji. Najpierw tydzień za darmo.'],
 ];
@@ -49,7 +49,7 @@ export default function Landing() {
         <ol className="steps-list">
           <li><strong>Codziennie 20 minut.</strong> 6 zadań dobranych na dziś. Dziecko nic nie wybiera, tylko klika „Zaczynam”.</li>
           <li><strong>Pełny arkusz co 2–3 tygodnie.</strong> 125 minut, prawdziwy arkusz CKE, ten sam układ punktów co na egzaminie.</li>
-          <li><strong>Ocena według CKE.</strong> Zamknięte sprawdzają się same. Otwarte ocenia AI według kryteriów egzaminatorów, a punkty zatwierdzasz Ty.</li>
+          <li><strong>Ocena według CKE.</strong> Zamknięte sprawdzają się same. Otwarte ocenia AI według kryteriów egzaminatorów i pokazuje, za co dało punkty.</li>
           <li><strong>Raport: co dalej.</strong> Ile punktów uciekło, w którym dziale i co ćwiczyć. Błędy same wracają w powtórkach.</li>
         </ol>
       </section>
@@ -86,7 +86,7 @@ export default function Landing() {
             <div className="card"><strong>Słabe działy</strong><p className="muted">Gdzie dziecko traci punkty: procenty, bryły, równania.</p></div>
             <div className="card"><strong>Regularność</strong><p className="muted">Minuty nauki w tygodniu i seria dni z rzędu.</p></div>
           </div>
-          <p style={{ marginTop: 14 }}>Punkty za zadania otwarte zatwierdzasz Ty. AI tylko proponuje i pokazuje, skąd wzięła ocenę.</p>
+          <p style={{ marginTop: 14 }}>Przy każdej ocenie AI widzisz odczyt rozwiązania i kryteria CKE, więc wiesz, skąd wzięły się punkty. Ocena jest orientacyjna, a błędną możesz zgłosić.</p>
           <div className="demo-pick">
             <strong>Zobacz przykładowy panel rodzica</strong>
             <p className="muted" style={{ margin: '4px 0 12px' }}>Dwoje uczniów po 3 arkuszach CKE. Dane przykładowe, możesz je potem usunąć jednym kliknięciem.</p>

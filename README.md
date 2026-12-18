@@ -1,13 +1,13 @@
 # zdaje8.pl
 
-Trener egzaminu ósmoklasisty z matematyki: prawdziwe arkusze CKE z zegarem, automatyczne sprawdzanie zadań zamkniętych, ocena zadań otwartych przez AI według kryteriów CKE (rodzic zatwierdza punkty) i panel rodzica z postępami.
+Trener egzaminu ósmoklasisty z matematyki: prawdziwe arkusze CKE z zegarem, automatyczne sprawdzanie zadań zamkniętych, ocena zadań otwartych przez AI według kryteriów CKE (ocena orientacyjna, bez zatwierdzania przez rodzica) i panel rodzica z postępami.
 
-## Co już działa (wersja 0.1)
+## Co już działa (wersja 0.9)
 
 - **Arkusze:** 3 pełne arkusze z 2026 roku, po 20 zadań i 30 pkt każdy: maj (termin główny), czerwiec (termin dodatkowy), styczeń (próbny). Rysunki są narysowane od nowa jako SVG, a wyjaśnienia i wskazówki napisane samodzielnie. Treści zadań i kryteria oceniania pochodzą z materiałów CKE.
 - **Tryb arkusza:** zegar 125 minut, zapis postępu co 5 s, „Zapisz i wyjdź”, automatyczne oddanie po czasie, opcja „rozwiązuję na wydrukowanym arkuszu”.
 - **Zadania zamknięte:** wybór A–D, P/F, uzupełnianie zdań (A/B + C/D). Punkt tylko za komplet, jak w CKE.
-- **Zadania otwarte:** w trakcie arkusza tylko zapis rozwiązania (klawiatura matematyczna z podglądem wzorów). Po oddaniu: zdjęcie kartki albo wpisany tekst → „Sprawdź z AI” → AI pokazuje odczyt, kryteria i propozycję punktów → rodzic zatwierdza albo zmienia.
+- **Zadania otwarte:** w trakcie arkusza tylko zapis rozwiązania (klawiatura matematyczna z podglądem wzorów). Po oddaniu: zdjęcie kartki albo wpisany tekst → „Sprawdź z AI” → AI pokazuje odczyt, kryteria i przyznaje punkty (jedna ocena na zadanie w podejściu, przycisk „Nie zgadzam się z oceną”). Ręczne punkty tylko w trybie testowym bez klucza AI.
 - **Wynik:** kratki punktów (pewne / blisko / brakuje), lista zadań czekających na ocenę.
 - **„Dzisiejsze 20 minut”:** codzienny zestaw 6 zadań (`src/lib/daily.ts`). Błędne zadania wracają po 3, 7 i 21 dniach, kolejne zadania są z różnych działów, a trudność jest dobrana tak, żeby uczeń trafiał około 80%. Podstawy: Dunlosky i in. 2013 (ćwiczenie testowe, rozłożenie w czasie), Rohrer i in. 2020 (przeplatanie, RCT w 7. klasie), Rosenshine 2012 (ok. 80% poprawnych). Ograniczenie: bank to na razie 60 zadań z 3 arkuszy, więc zestaw może pokazać zadanie z arkusza, którego uczeń jeszcze nie robił.
 - **Przykład przed powtórką:** gdy wraca zadanie z błędem, dziecko najpierw widzi podobne zadanie rozwiązane krok po kroku (Barbieri i in. 2023).
@@ -52,7 +52,7 @@ Bez klucza AI endpoint odpowiada w trybie demo: pokazuje kryteria i prosi o ręc
 
 ## Wdrożenie na Vercel
 
-1. Wgraj projekt (z ZIP-a albo z GitHuba) do nowego projektu na vercel.com. Framework: Vite (wykryje się sam z `vercel.json`).
+1. Zaimportuj repo z GitHuba do nowego projektu na vercel.com. Framework: Vite (wykryje się sam z `vercel.json`).
 2. W **Settings → Environment Variables** dodaj zmienne. **Klucze wpisujesz tylko tam, nigdy w kodzie ani w czacie.**
 
 | Zmienna | Opis |

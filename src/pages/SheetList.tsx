@@ -10,7 +10,7 @@ export default function SheetList() {
       <Topbar links={STUDENT_LINKS} />
       <main className="narrow" style={{ padding: '28px 16px 60px' }}>
         <h1 style={{ fontSize: 32 }}>Arkusze CKE</h1>
-        <p className="muted">Pełne arkusze z zegarem, jak na egzaminie. Zadania zamknięte sprawdzają się same, otwarte ocenia AI, a punkty zatwierdza rodzic.</p>
+        <p className="muted">Pełne arkusze z zegarem, jak na egzaminie. Zadania zamknięte sprawdzają się same, otwarte ocenia AI według kryteriów CKE.</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 18 }}>
           {SHEETS.map((s) => {
             const best = attempts.filter((a) => a.sheetId === s.id).sort((a, b) => b.total - a.total)[0];

@@ -74,7 +74,7 @@ export function GradeView({ result, task }: { result: GradeResult; task: OpenTas
         <strong>Nie udało się odczytać zdjęcia. Zrób zdjęcie z góry, w dobrym świetle, całej kartki.</strong>
       ) : (
         <strong>
-          Propozycja oceny: {result.points}/{task.points} pkt{result.demo ? ' (tryb testowy, bez AI)' : ''}
+          {result.demo ? 'Tryb testowy bez AI: poniżej kryteria CKE' : `Ocena AI (orientacyjna): ${result.points}/${task.points} pkt`}
         </strong>
       )}
       {result.transcription && (
@@ -100,22 +100,22 @@ export function GradeView({ result, task }: { result: GradeResult; task: OpenTas
 }
 
 /**
- * Pełny blok odpowiedzi otwartej: wpisanie albo zdjęcie, ocena AI, zatwierdzenie lub ręczna zmiana punktów.
- * `approveLabel` pozwala nazwać akcję inaczej w panelu rodzica.
+ * Pełny blok odpowiedzi otwartej: wpisanie albo zdjęcie i ocena AI.
+ * Punkty przyznaje AI według kryteriów CKE, bez zatwierdzania przez rodzica.
+ * Jedna ocena na zadanie w podejściu. Ręczne punkty tylko w trybie testowym bez klucza AI.
+ * Uwaga: dopóki postęp jest w localStorage, zasadę jednej oceny pilnuje tylko przeglądarka.
  */
 export function OpenAnswerBlock({
   task,
   sheetId,
   value,
   onChange,
-  locked,
   gradeMode,
 }: {
   task: OpenTask;
   sheetId: string;
   value: OpenAnswer;
   onChange: (v: OpenAnswer) => void;
-  locked: boolean;
   /** false w trakcie arkusza: tylko zapis rozwiązania, bez oceny (jak na egzaminie). */
   gradeMode: boolean;
 }) {
@@ -146,6 +146,7 @@ export function OpenAnswerBlock({
         image: image ?? undefined,
       });
       setResult(r);
+      if (!r.unreadable && !r.demo) onChange({ ...value, awarded: r.points, source: 'ai' });
     } catch (e) {
       setError(e instanceof GradeError ? e.message : 'Ocena nie powiodła się.');
     } finally {
@@ -154,6 +155,7 @@ export function OpenAnswerBlock({
   };
 
   const hasInput = Boolean(value.text?.trim()) || Boolean(image);
+  const graded = value.awarded !== undefined;
 
   if (!gradeMode) {
     return (
@@ -175,57 +177,68 @@ export function OpenAnswerBlock({
         <p className="muted" style={{ fontSize: 14 }}>Brak wpisanego rozwiązania. Dodaj zdjęcie kartki, jeśli zadanie było rozwiązane na papierze.</p>
       )}
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 10 }}>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          hidden
-          onChange={(e) => pickPhoto(e.target.files?.[0])}
-        />
-        <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()}>
-          {image ? 'Zmień zdjęcie kartki' : 'Zdjęcie rozwiązania z kartki'}
-        </button>
-        <button type="button" className="btn btn-primary" onClick={grade} disabled={!hasInput || busy}>
-          {busy ? 'Sprawdzam…' : 'Sprawdź z AI'}
-        </button>
-      </div>
+      {!graded && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 10 }}>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+            onChange={(e) => pickPhoto(e.target.files?.[0])}
+          />
+          <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()}>
+            {image ? 'Zmień zdjęcie kartki' : 'Zdjęcie rozwiązania z kartki'}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={grade} disabled={!hasInput || busy}>
+            {busy ? 'Sprawdzam…' : 'Sprawdź z AI'}
+          </button>
+        </div>
+      )}
+      {!graded && hasInput && !result && (
+        <p className="muted" style={{ fontSize: 13, marginTop: 6 }}>Każde zadanie AI ocenia raz w tym podejściu, więc sprawdź, czy zdjęcie jest wyraźne.</p>
+      )}
       {image && (
         <img src={image} alt="Zdjęcie rozwiązania" style={{ marginTop: 10, maxHeight: 220, borderRadius: 12, border: '1px solid var(--line)' }} />
       )}
       {error && <div className="feedback bad" role="alert">{error}</div>}
       {result && <GradeView result={result} task={task} />}
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
-        <span className="muted" style={{ fontSize: 14 }}>Punkty za zadanie:</span>
-        {Array.from({ length: task.points + 1 }, (_, p) => (
-          <button
-            key={p}
-            type="button"
-            className={value.awarded === p ? 'opt sel' : 'opt'}
-            style={{ minHeight: 40, width: 48, justifyContent: 'center', padding: 0 }}
-            onClick={() => onChange({ ...value, awarded: p, source: result && result.points === p ? 'ai' : 'rodzic' })}
-            aria-pressed={value.awarded === p}
-          >
-            {p}
-          </button>
-        ))}
-        {locked && (
+      {result?.demo && !graded && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
+          <span className="muted" style={{ fontSize: 14 }}>Tryb testowy bez AI, wpisz punkty:</span>
+          {Array.from({ length: task.points + 1 }, (_, p) => (
+            <button
+              key={p}
+              type="button"
+              className="opt"
+              style={{ minHeight: 40, width: 48, justifyContent: 'center', padding: 0 }}
+              onClick={() => onChange({ ...value, awarded: p, source: 'reczne' })}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {graded && (
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
+          <strong>
+            {value.awarded}/{task.points} pkt
+          </strong>
           <span className="muted" style={{ fontSize: 13 }}>
-            zatwierdzone ({value.source === 'ai' ? 'propozycja AI' : 'ocena rodzica'}), możesz zmienić
+            {value.source === 'ai' ? 'ocena AI, orientacyjna' : value.source === 'reczne' ? 'wpisane ręcznie (tryb testowy)' : 'ocena zapisana'}
           </span>
-        )}
-        {result && !result.unreadable && value.awarded === undefined && (
-          <button
-            type="button"
-            className="btn btn-dark"
-            onClick={() => onChange({ ...value, awarded: result.points, source: 'ai' })}
-          >
-            Zatwierdź {result.points} pkt
-          </button>
-        )}
-      </div>
+          {value.source === 'ai' &&
+            (value.disputed ? (
+              <span className="muted" style={{ fontSize: 13 }}>· zgłoszone do sprawdzenia</span>
+            ) : (
+              <button type="button" className="btn btn-ghost" onClick={() => onChange({ ...value, disputed: true })}>
+                Nie zgadzam się z oceną
+              </button>
+            ))}
+        </div>
+      )}
     </div>
   );
 }

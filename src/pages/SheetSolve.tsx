@@ -126,7 +126,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
             <ul style={{ lineHeight: 1.6, paddingLeft: 20 }}>
               <li>Zegar rusza po kliknięciu „Rozpocznij”, tyle samo czasu co na egzaminie.</li>
               <li>Zadania 1–{closed} są zamknięte i sprawdzają się same.</li>
-              <li>Zadania otwarte rozwiązujesz w polu tekstowym albo na kartce. Po oddaniu robisz zdjęcie, AI proponuje punkty, a rodzic je zatwierdza.</li>
+              <li>Zadania otwarte rozwiązujesz w polu tekstowym albo na kartce. Po oddaniu robisz zdjęcie, a AI ocenia rozwiązanie według kryteriów CKE.</li>
               <li>Możesz wracać do zadań aż do oddania arkusza. Postęp zapisuje się sam.</li>
             </ul>
             <label style={{ display: 'flex', gap: 10, alignItems: 'center', margin: '14px 0' }}>
@@ -220,7 +220,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
             </div>
             {result.pendingOpen.length > 0 && (
               <p style={{ marginTop: 14, color: 'var(--mustard)' }}>
-                Do oceny zostały zadania otwarte: {result.pendingOpen.join(', ')}. Zrób zdjęcie albo sprawdź wpisane rozwiązanie, a potem zatwierdź punkty.
+                Do oceny zostały zadania otwarte: {result.pendingOpen.join(', ')}. Zrób zdjęcie albo sprawdź wpisane rozwiązanie z AI.
               </p>
             )}
           </div>

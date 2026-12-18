@@ -96,7 +96,7 @@ export function loadDemo(kid: DemoKid = 'ola') {
       if (p.blank.includes(t.number)) continue;
       if (t.kind === 'open') {
         const pts = p.open[t.number];
-        if (pts !== undefined) answers[t.number] = { text: '(rozwiązanie na kartce)', awarded: pts, source: 'rodzic' } satisfies OpenAnswer;
+        if (pts !== undefined) answers[t.number] = { text: '(rozwiązanie na kartce)', awarded: pts, source: 'ai' } satisfies OpenAnswer;
         continue;
       }
       answers[t.number] = p.wrong.includes(t.number) ? wrongAnswer(t) : rightAnswer(t);

@@ -102,9 +102,12 @@ export interface Sheet {
 export type ClosedAnswer = string | string[] | undefined; // choice: "B"; truefalse: ["P","F"]; pair: ["B","C"]
 export interface OpenAnswer {
   text?: string;
-  /** Punkty po ocenie (AI zatwierdzone przez rodzica albo wpisane ręcznie). */
+  /** Punkty po ocenie AI (albo wpisane ręcznie w trybie testowym bez klucza AI). */
   awarded?: number;
-  source?: 'ai' | 'rodzic' | 'brak';
+  /** 'rodzic' tylko w starszych zapisach, sprzed rezygnacji z zatwierdzania przez rodzica. */
+  source?: 'ai' | 'reczne' | 'rodzic' | 'brak';
+  /** Uczeń albo rodzic zgłosił, że nie zgadza się z oceną AI. Na razie zapis lokalny, wysyłka po dodaniu kont. */
+  disputed?: boolean;
 }
 export type AnswerMap = Record<number, ClosedAnswer | OpenAnswer>;
 
