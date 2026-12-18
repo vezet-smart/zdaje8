@@ -57,45 +57,82 @@ export function anthropic(apiKey: string, model: string): Provider {
   };
 }
 
-export function openai(apiKey: string, model: string): Provider {
+/** Format „chat completions”: OpenAI i OpenRouter (ten sam kształt zapytania). */
+function chatCompletions(opts: {
+  name: string;
+  url: string;
+  headers: Record<string, string>;
+  model: string;
+  /** OpenRouter nie przy każdym modelu obsługuje response_format, więc tam go nie wysyłamy. */
+  jsonMode: boolean;
+}): Provider {
   return {
-    name: `openai:${model}`,
+    name: opts.name,
     async call({ system, user, image }) {
       const content: unknown[] = [{ type: 'text', text: user }];
       if (image) content.push({ type: 'image_url', image_url: { url: image } });
-      const json = (await post(
-        'https://api.openai.com/v1/chat/completions',
-        { authorization: `Bearer ${apiKey}` },
-        {
-          model,
-          temperature: 0,
-          response_format: { type: 'json_object' },
-          messages: [
-            { role: 'system', content: system },
-            { role: 'user', content },
-          ],
-        },
-      )) as { choices?: { message?: { content?: string } }[] };
+      const json = (await post(opts.url, opts.headers, {
+        model: opts.model,
+        temperature: 0,
+        max_tokens: 1500,
+        ...(opts.jsonMode ? { response_format: { type: 'json_object' } } : {}),
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content },
+        ],
+      })) as { choices?: { message?: { content?: string } }[] };
       return json.choices?.[0]?.message?.content ?? '';
     },
   };
 }
 
+export function openai(apiKey: string, model: string): Provider {
+  return chatCompletions({
+    name: `openai:${model}`,
+    url: 'https://api.openai.com/v1/chat/completions',
+    headers: { authorization: `Bearer ${apiKey}` },
+    model,
+    jsonMode: true,
+  });
+}
+
+/** OpenRouter: jeden klucz, wiele modeli (np. „anthropic/…”, „openai/…”, „google/…”). */
+export function openrouter(apiKey: string, model: string): Provider {
+  return chatCompletions({
+    name: `openrouter:${model}`,
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    headers: { authorization: `Bearer ${apiKey}`, 'X-Title': 'zdaje8' },
+    model,
+    jsonMode: false,
+  });
+}
+
 /**
  * Wybór dostawcy ze zmiennych środowiskowych:
- *  AI_PROVIDER=anthropic|openai (domyślnie: ten, do którego jest klucz)
+ *  AI_PROVIDER=anthropic|openai|openrouter (domyślnie: ten, do którego jest klucz)
  *  ANTHROPIC_API_KEY, ANTHROPIC_MODEL
  *  OPENAI_API_KEY, OPENAI_MODEL
+ *  OPENROUTER_API_KEY, OPENROUTER_MODEL (nazwa modelu z openrouter.ai/models)
+ * Przy AI_COMPARE=1 można podać `openrouter:<model>`, żeby porównać dowolne modele jednym kluczem.
  * Zwraca null, gdy nie ma żadnego klucza (tryb demo).
  */
 export function pickProvider(env: Record<string, string | undefined>, override?: string): Provider | null {
-  const want = (override || env.AI_PROVIDER || '').toLowerCase();
+  const raw = (override || env.AI_PROVIDER || '').trim();
+  const [wantRaw, ...rest] = raw.split(':');
+  const want = wantRaw.toLowerCase();
+  const modelOverride = rest.join(':') || undefined;
   const a = env.ANTHROPIC_API_KEY;
   const o = env.OPENAI_API_KEY;
+  const r = env.OPENROUTER_API_KEY;
   if ((want === 'anthropic' || (!want && a)) && a) return anthropic(a, env.ANTHROPIC_MODEL || 'claude-sonnet-5-5');
   if ((want === 'openai' || (!want && o)) && o) {
     if (!env.OPENAI_MODEL) throw new Error('Ustaw OPENAI_MODEL w zmiennych środowiskowych.');
     return openai(o, env.OPENAI_MODEL);
+  }
+  if ((want === 'openrouter' || (!want && r)) && r) {
+    const model = modelOverride || env.OPENROUTER_MODEL;
+    if (!model) throw new Error('Ustaw OPENROUTER_MODEL w zmiennych środowiskowych.');
+    return openrouter(r, model);
   }
   return null;
 }

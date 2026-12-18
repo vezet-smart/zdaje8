@@ -61,7 +61,9 @@ Bez klucza AI endpoint odpowiada w trybie demo: pokazuje kryteria i prosi o ręc
 | `ANTHROPIC_MODEL` | opcjonalnie, domyślnie `claude-sonnet-5-5` |
 | `OPENAI_API_KEY` | klucz OpenAI (platform.openai.com) |
 | `OPENAI_MODEL` | wymagane przy OpenAI, nazwa modelu z obsługą zdjęć |
-| `AI_PROVIDER` | `anthropic` albo `openai`; gdy puste, wybierany jest ten, do którego jest klucz |
+| `OPENROUTER_API_KEY` | klucz OpenRouter (openrouter.ai/keys): jeden klucz do wielu modeli |
+| `OPENROUTER_MODEL` | wymagane przy OpenRouter, nazwa modelu z openrouter.ai/models (z obsługą zdjęć) |
+| `AI_PROVIDER` | `anthropic`, `openai` albo `openrouter`; gdy puste, wybierany jest ten, do którego jest klucz |
 | `AI_COMPARE` | `1` tylko na wdrożeniu testowym: pozwala wybrać dostawcę parametrem `?provider=` |
 
 3. Deploy. Strona działa od razu, ocena AI po dodaniu klucza i ponownym wdrożeniu.
@@ -75,6 +77,8 @@ Bez klucza AI endpoint odpowiada w trybie demo: pokazuje kryteria i prosi o ręc
 ```bash
 node scripts/porownaj-ai.mjs ./zdjecia https://twoj-preview.vercel.app anthropic,openai
 ```
+
+Z samym kluczem OpenRouter porównujesz modele po nazwie, np. `openrouter:anthropic/<model>,openrouter:openai/<model>`.
 
 Skrypt pokaże zgodność każdego dostawcy z oceną człowieka i zapisze `porownanie-ai.csv`. Na produkcji wyłącz `AI_COMPARE`.
 

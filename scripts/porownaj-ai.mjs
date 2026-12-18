@@ -30,7 +30,7 @@ for (const f of files) {
   for (const p of providers) {
     const t0 = Date.now();
     try {
-      const res = await fetch(`${base.replace(/\/$/, '')}/api/ocena?provider=${p}`, {
+      const res = await fetch(`${base.replace(/\/$/, '')}/api/ocena?provider=${encodeURIComponent(p)}`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ sheetId, taskNumber: Number(task), image }),
       });

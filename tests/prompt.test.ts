@@ -39,4 +39,13 @@ describe('pickProvider', () => {
   it('OpenAI wymaga nazwy modelu', () => {
     expect(() => pickProvider({ OPENAI_API_KEY: 'k' })).toThrow();
   });
+  it('OpenRouter: model ze zmiennej albo z parametru porównania', () => {
+    const env = { OPENROUTER_API_KEY: 'k', OPENROUTER_MODEL: 'anthropic/x' };
+    expect(pickProvider(env)?.name).toBe('openrouter:anthropic/x');
+    expect(pickProvider(env, 'openrouter:openai/y')?.name).toBe('openrouter:openai/y');
+    expect(() => pickProvider({ OPENROUTER_API_KEY: 'k' })).toThrow();
+  });
+  it('AI_PROVIDER wybiera OpenRouter, gdy jest też klucz Anthropic', () => {
+    expect(pickProvider({ ANTHROPIC_API_KEY: 'a', OPENROUTER_API_KEY: 'k', OPENROUTER_MODEL: 'm', AI_PROVIDER: 'openrouter' })?.name).toBe('openrouter:m');
+  });
 });
