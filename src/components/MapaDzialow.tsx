@@ -1,0 +1,66 @@
+import { Link } from 'react-router-dom';
+import { DZIAL_OPIS, OBSZARY } from '../data/types';
+import { STATUS_LABEL, type DzialStan } from '../lib/mapa';
+import type { Dzial } from '../data/types';
+
+interface Props {
+  mapa: Record<Dzial, DzialStan>;
+  /** Uczeń widzi przycisk ćwiczenia, rodzic: co konkretnie nie idzie. */
+  who: 'uczen' | 'rodzic';
+  childName?: string;
+}
+
+export function MapaDzialow({ mapa, who, childName }: Props) {
+  const all = Object.values(mapa);
+  const done = all.filter((d) => d.status === 'opanowany').length;
+  const tried = all.some((d) => d.tried > 0);
+  return (
+    <section className="card mapa" aria-labelledby="mapa-h">
+      <div className="mapa-head">
+        <h2 id="mapa-h">Mapa działów</h2>
+        <span className="muted">{tried ? `Opanowane: ${done} z ${all.length}` : 'Pojawi się po pierwszych zadaniach'}</span>
+      </div>
+      {who === 'rodzic' && (
+        <p className="muted mapa-note">
+          Stan liczymy z ostatniej próby każdego zadania: z arkuszy, „Dzisiejszych 20 minut” i ćwiczeń.
+          {childName ? ` Tę samą mapę widzi ${childName}.` : ' Tę samą mapę widzi dziecko.'}
+        </p>
+      )}
+      {OBSZARY.map((o) => (
+        <div key={o.id} className="mapa-obszar">
+          <div className="label muted">{o.nazwa}</div>
+          <div className="mapa-grid">
+            {o.dzialy.map((d) => {
+              const s = mapa[d];
+              return (
+                <div key={d} className={`kafel st-${s.status}`}>
+                  <div className="kafel-top">
+                    <strong>{s.label}</strong>
+                    <span className="kafel-status">{STATUS_LABEL[s.status]}</span>
+                  </div>
+                  <div className="kafel-opis">{DZIAL_OPIS[d]}</div>
+                  {s.tried > 0 && (
+                    <>
+                      <div className="bar kafel-bar" aria-hidden="true"><span style={{ width: `${(s.ok / s.tried) * 100}%` }} /></div>
+                      <div className="kafel-liczby">{s.ok} z {s.tried} zadań dobrze</div>
+                    </>
+                  )}
+                  {who === 'rodzic' && s.weakSkills.length > 0 && (
+                    <ul className="kafel-skills">
+                      {s.weakSkills.map((k) => <li key={k}>{k}</li>)}
+                    </ul>
+                  )}
+                  {who === 'uczen' && s.next && s.status !== 'opanowany' && (
+                    <Link className="kafel-go" to={`/cwicz/${s.next.sheetId}/${s.next.number}`}>
+                      {s.status === 'do-cwiczenia' ? 'Popraw błędne zadanie →' : s.tried ? 'Kolejne zadanie →' : 'Sprawdź się →'}
+                    </Link>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}

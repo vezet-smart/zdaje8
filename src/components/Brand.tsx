@@ -1,0 +1,41 @@
+import { Link, NavLink } from 'react-router-dom';
+
+export function Mark({ size = 32 }: { size?: number }) {
+  return <img src={`${import.meta.env.BASE_URL}favicon.svg`} width={size} height={size} alt="" aria-hidden="true" />;
+}
+
+export function Brand({ withPl = true, to = '/' }: { withPl?: boolean; to?: string }) {
+  return (
+    <Link to={to} className="brand" aria-label="zdaje8.pl, strona główna">
+      <Mark />
+      <span>
+        zdaje8{withPl && <><span className="dot">.</span>pl</>}
+      </span>
+    </Link>
+  );
+}
+
+export function Topbar({ links, right }: { links: { to: string; label: string }[]; right?: React.ReactNode }) {
+  return (
+    <header className="topbar">
+      <div className="wrap">
+        <Brand withPl={false} to="/uczen" />
+        <nav className="nav" aria-label="Główne">
+          {links.map((l) => (
+            <NavLink key={l.to} to={l.to} end>
+              {l.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="spacer" />
+        {right}
+      </div>
+    </header>
+  );
+}
+
+export const STUDENT_LINKS = [
+  { to: '/uczen', label: 'Start' },
+  { to: '/arkusze', label: 'Arkusze' },
+  { to: '/rodzic', label: 'Panel rodzica' },
+];

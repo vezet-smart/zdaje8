@@ -1,0 +1,146 @@
+// Magazyn postępu. Na razie localStorage; interfejs jest gotowy na podmianę na Firebase (Firestore).
+// WAŻNE przy Firebase: wyniki liczy i zapisuje serwer, nie przeglądarka (inaczej uczeń może dopisać punkty).
+
+import type { AnswerMap } from '../data/types';
+import type { DailySet, TaskLog } from './daily';
+
+/** Data lokalna RRRR-MM-DD (nie UTC: wieczorem w Polsce UTC to już inny dzień). */
+export function dayKey(d = new Date()): string {
+  const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  return z.toISOString().slice(0, 10);
+}
+
+export interface SheetProgress {
+  sheetId: string;
+  answers: AnswerMap;
+  secondsLeft: number;
+  startedAt: string;
+  updatedAt: string;
+}
+
+export interface Attempt {
+  id: string;
+  sheetId: string;
+  sheetName: string;
+  finishedAt: string;
+  total: number;
+  max: number;
+  /** Punkty per zadanie (numer -> [zdobyte, max]). */
+  perTask: Record<number, [number, number]>;
+  /** Punkty per dział (do raportu „gdzie uciekają punkty”). */
+  perDzial: Record<string, [number, number]>;
+  /** Punkty per typ zadania: zamknięte / otwarte krótkie (≤2) / otwarte długie (3). */
+  perType: { zamkniete: [number, number]; otwarteKrotkie: [number, number]; otwarteDlugie: [number, number] };
+  timeSpentSec: number;
+  onPaper: boolean;
+  /** Odpowiedzi ucznia (do raportu błędów). Starsze podejścia mogą ich nie mieć. */
+  answers?: AnswerMap;
+}
+
+export interface Profile {
+  childName: string;
+  dailyGoalMin: number;
+  examDate: string; // ISO
+}
+
+const K = {
+  profile: 'zdaje8:profile',
+  progress: (id: string) => `zdaje8:progress:${id}`,
+  attempts: 'zdaje8:attempts',
+  activity: 'zdaje8:activity', // { "2026-12-18": minuty }
+  taskLog: 'zdaje8:tasklog',
+  daily: 'zdaje8:daily', // { "2026-12-18": DailySet }
+};
+
+function read<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function write(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* tryb prywatny albo brak miejsca: postęp zostaje tylko w pamięci */
+  }
+}
+
+export const store = {
+  getProfile(): Profile {
+    return read<Profile>(K.profile, { childName: '', dailyGoalMin: 20, examDate: '2027-05-25' });
+  },
+  setProfile(p: Profile) {
+    write(K.profile, p);
+  },
+  getProgress(sheetId: string): SheetProgress | null {
+    return read<SheetProgress | null>(K.progress(sheetId), null);
+  },
+  saveProgress(p: SheetProgress) {
+    write(K.progress(p.sheetId), { ...p, updatedAt: new Date().toISOString() });
+  },
+  clearProgress(sheetId: string) {
+    try {
+      localStorage.removeItem(K.progress(sheetId));
+    } catch {
+      /* ignoruj */
+    }
+  },
+  getAttempts(): Attempt[] {
+    return read<Attempt[]>(K.attempts, []);
+  },
+  addAttempt(a: Attempt) {
+    write(K.attempts, [a, ...this.getAttempts()].slice(0, 100));
+  },
+  updateAttempt(a: Attempt) {
+    write(
+      K.attempts,
+      this.getAttempts().map((x) => (x.id === a.id ? a : x)),
+    );
+  },
+  getActivity(): Record<string, number> {
+    return read<Record<string, number>>(K.activity, {});
+  },
+  addMinutes(minutes: number, day = new Date()) {
+    const key = dayKey(day);
+    const act = this.getActivity();
+    act[key] = Math.round(((act[key] ?? 0) + minutes) * 10) / 10;
+    write(K.activity, act);
+  },
+  getTaskLog(): TaskLog {
+    return read<TaskLog>(K.taskLog, {});
+  },
+  setTaskLog(l: TaskLog) {
+    write(K.taskLog, l);
+  },
+  getDailyAll(): Record<string, DailySet> {
+    return read<Record<string, DailySet>>(K.daily, {});
+  },
+  saveDaily(d: DailySet) {
+    const all = this.getDailyAll();
+    all[d.date] = d;
+    // Trzymamy 60 ostatnich dni
+    const keep = Object.keys(all).sort().slice(-60);
+    write(K.daily, Object.fromEntries(keep.map((k) => [k, all[k]])));
+  },
+};
+
+/** Seria dni z rzędu z nauką (dziś albo wczoraj musi być aktywny). */
+export function streak(activity: Record<string, number>, today = new Date()): number {
+  let n = 0;
+  const d = new Date(today);
+  if (!activity[dayKey(d)]) d.setDate(d.getDate() - 1);
+  while (activity[dayKey(d)]) {
+    n++;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+
+export function daysUntil(iso: string, today = new Date()): number {
+  const t = new Date(iso + 'T09:00:00');
+  return Math.max(0, Math.ceil((t.getTime() - today.getTime()) / 86400000));
+}

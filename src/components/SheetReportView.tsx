@@ -1,0 +1,154 @@
+import { Link } from 'react-router-dom';
+import { KIND_LABEL, type SheetReport, type TaskIssue } from '../lib/report';
+import { Tex } from './Tex';
+
+type Audience = 'uczen' | 'rodzic';
+
+const KIND_CLASS: Record<TaskIssue['kind'], string> = {
+  brak: 'badge-bad',
+  pulapka: 'badge-mid',
+  'zly-wybor': 'badge-bad',
+  'otwarte-czesc': 'badge-mid',
+  'otwarte-zero': 'badge-bad',
+  'do-oceny': '',
+};
+
+function IssueRow({ i, sheetId, who, onJump }: { i: TaskIssue; sheetId: string; who: Audience; onJump?: (n: number) => void }) {
+  const what = (() => {
+    switch (i.kind) {
+      case 'brak':
+        return who === 'uczen' ? 'Zadanie zostało bez odpowiedzi.' : 'Brak odpowiedzi.';
+      case 'pulapka':
+        return i.detail;
+      case 'zly-wybor':
+        return `Zaznaczone: ${i.chosen}, poprawnie: ${i.correct}.`;
+      case 'otwarte-czesc':
+      case 'otwarte-zero':
+        return i.detail;
+      case 'do-oceny':
+        return 'Punkty jeszcze nie zatwierdzone.';
+    }
+  })();
+  return (
+    <li className="issue">
+      <div className="issue-head">
+        {onJump ? (
+          <button className="link-btn" onClick={() => onJump(i.task.number)}>Zadanie {i.task.number}</button>
+        ) : (
+          <strong>Zadanie {i.task.number}</strong>
+        )}
+        <span className={`pill ${KIND_CLASS[i.kind]}`}>{KIND_LABEL[i.kind]} · {i.got}/{i.max}</span>
+      </div>
+      {i.task.skill && <div className="muted issue-skill">{i.task.skill}</div>}
+      {what && <Tex as="p">{what}</Tex>}
+      {i.kind === 'pulapka' && <p className="muted" style={{ fontSize: 14 }}>Zaznaczone: {i.chosen}, poprawnie: {i.correct}.</p>}
+      {i.kind !== 'do-oceny' && (
+        <Link className="issue-link" to={`/cwicz/${sheetId}/${i.task.number}`}>Rozwiąż jeszcze raz →</Link>
+      )}
+    </li>
+  );
+}
+
+export function SheetReportView({
+  report,
+  sheetId,
+  who,
+  childName,
+  extraTips = [],
+  onJump,
+}: {
+  report: SheetReport;
+  sheetId: string;
+  who: Audience;
+  childName?: string;
+  /** Dodatkowe wskazówki dla rodzica (np. o regularności nauki). */
+  extraTips?: string[];
+  onJump?: (n: number) => void;
+}) {
+  const name = childName || 'dziecko';
+  const issues = report.issues.filter((i) => i.kind !== 'do-oceny' && i.kind !== 'brak');
+  const blank = report.issues.filter((i) => i.kind === 'brak');
+  const pending = report.issues.filter((i) => i.kind === 'do-oceny');
+  return (
+    <section className="card report" aria-labelledby="report-h">
+      <h2 id="report-h" style={{ fontSize: 22, margin: 0 }}>{who === 'uczen' ? 'Co poprawić' : 'Co poszło źle i jak pomóc'}</h2>
+      <p style={{ fontSize: 17, lineHeight: 1.5 }}>{report.summary}</p>
+
+      {who === 'rodzic' && issues.length + blank.length > 0 && (
+        <div className="parent-tips">
+          <h3 className="report-h3">Jak pomóc bez tłumaczenia matematyki</h3>
+          <ul>
+            <li>Poproś o wytłumaczenie Ci na głos zadania {(issues[0] ?? blank[0]).task.number}. Tłumaczenie komuś pokazuje, gdzie jest luka.</li>
+            {extraTips.map((t) => <li key={t}>{t}</li>)}
+            {report.lostOnTraps > 0 && <li>{report.lostOnTraps} pkt poszło na typowe błędy w zadaniach zamkniętych. Nawyk: przed zaznaczeniem odpowiedzi przeczytać polecenie jeszcze raz i sprawdzić wynik.</li>}
+            {report.unansweredTail && <li>Ostatnie zadania zostały puste. Na następnym arkuszu: zamknięte zadania maks. 45 minut, potem otwarte.</li>}
+            <li>Następny krok: codziennie „Dzisiejsze 20 minut”. Błędy z tego arkusza same wrócą w powtórkach. Kolejny pełny arkusz za 2–3 tygodnie.</li>
+          </ul>
+        </div>
+      )}
+
+      {report.focus.length > 0 && (
+        <>
+          <h3 className="report-h3">{who === 'uczen' ? 'Co ćwiczyć w tym tygodniu' : `Na czym ${name} traci najwięcej punktów`}</h3>
+          <ol className="focus">
+            {report.focus.map((f) => (
+              <li key={f.dzial}>
+                <div className="focus-head">
+                  <strong>{f.label}</strong>
+                  <span className="pill badge-bad">−{f.lost} pkt · zad. {f.tasks.join(', ')}</span>
+                </div>
+                {who === 'uczen' && f.skills.length > 0 && <p className="muted" style={{ margin: '4px 0' }}>{f.skills.join(' · ')}</p>}
+                <p style={{ margin: '6px 0' }}>{f.tip}</p>
+                {who === 'uczen' && f.practice.length > 0 && (
+                  <p style={{ margin: '6px 0', fontSize: 15 }}>
+                    Podobne zadania: 
+                    {f.practice.map((p, k) => (
+                      <span key={`${p.sheetId}-${p.number}`}>
+                        {k > 0 && ', '}
+                        <Link to={`/cwicz/${p.sheetId}/${p.number}`} title={p.skill}>{p.sheetName} zad. {p.number}</Link>
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+
+      {/* Zasada: najpierw tylko to, co trzeba zrobić. Szczegóły zadań na żądanie. */}
+      {(issues.length > 0 || blank.length > 0) && (
+        <details className="details-more">
+          <summary>Szczegóły zadań ↓ ({issues.length + blank.length})</summary>
+          {issues.length > 0 && (
+            <ul className="issues">
+              {issues.map((i) => <IssueRow key={i.task.number} i={i} sheetId={sheetId} who={who} onJump={onJump} />)}
+            </ul>
+          )}
+      {blank.length > 0 && (
+        <p style={{ fontSize: 15 }}>
+          <strong>Bez odpowiedzi ({blank.reduce((s, i) => s + i.max, 0)} pkt): </strong>
+          {blank.map((i, k) => (
+            <span key={i.task.number}>
+              {k > 0 && ', '}
+              {onJump ? (
+                <button className="link-btn" style={{ fontWeight: 600 }} onClick={() => onJump(i.task.number)}>zad. {i.task.number}</button>
+              ) : (
+                <Link to={`/cwicz/${sheetId}/${i.task.number}`}>zad. {i.task.number}</Link>
+              )}
+            </span>
+          ))}
+          {report.unansweredTail && <span className="muted"> · {who === 'uczen' ? 'zostaw na zamknięte zadania najwyżej 45 minut' : 'prawdopodobnie zabrakło czasu'}</span>}
+        </p>
+      )}
+          {report.perfect.length > 0 && (
+            <p className="muted" style={{ fontSize: 14 }}>Bez błędów: zad. {report.perfect.map((t) => t.number).join(', ')}.</p>
+          )}
+        </details>
+      )}
+      {pending.length > 0 && (
+        <p className="muted" style={{ fontSize: 14 }}>Czekają na zatwierdzenie punktów: zad. {pending.map((p) => p.task.number).join(', ')}. Raport uzupełni się po ocenie.</p>
+      )}
+    </section>
+  );
+}
