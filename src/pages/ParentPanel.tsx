@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { kontekstAktywny } from '../lib/sync';
 import { Link } from 'react-router-dom';
 import { Topbar } from '../components/Brand';
 import { MapaDzialow } from '../components/MapaDzialow';
@@ -27,6 +28,8 @@ const nameOf = (id: string, fallback: string) => {
 
 function Settings({ profile, onSave }: { profile: Profile; onSave: (p: Profile) => void }) {
   const [p, setP] = useState(profile);
+  // Przy koncie dziecka imię pochodzi z konta (jedno źródło na wszystkich urządzeniach).
+  const zKonta = kontekstAktywny() !== null;
   return (
     <form
       className="card"
@@ -35,7 +38,14 @@ function Settings({ profile, onSave }: { profile: Profile; onSave: (p: Profile) 
     >
       <h2 style={{ fontSize: 20, margin: 0 }}>Ustawienia</h2>
       <label className="field">Imię dziecka
-        <input value={p.childName} onChange={(e) => setP({ ...p, childName: e.target.value })} maxLength={30} />
+        <input
+          value={p.childName}
+          onChange={(e) => setP({ ...p, childName: e.target.value })}
+          maxLength={30}
+          readOnly={zKonta}
+          aria-describedby={zKonta ? 'imie-z-konta' : undefined}
+        />
+        {zKonta && <span id="imie-z-konta" className="muted">Imię z konta dziecka.</span>}
       </label>
       <label className="field">Dzienny cel (minuty)
         <input type="number" min={5} max={180} value={p.dailyGoalMin} onChange={(e) => setP({ ...p, dailyGoalMin: Number(e.target.value) || 20 })} />

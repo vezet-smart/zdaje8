@@ -73,6 +73,10 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .nav a { color: var(--muted-on-dark); text-decoration: none; font-weight: 600; padding: 8px 12px; border-radius: 10px; font-size: 15px; }
 .nav a.active, .nav a:hover { color: var(--white); background: var(--ink-3); }
 .topbar .spacer { flex: 1; }
+.konto { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.konto-kto { font-size: 15px; color: var(--white); }
+.konto-label { color: var(--muted-on-dark); }
+.konto-btn { min-height: 44px; padding: 8px 14px; font-size: 14px; }
 
 /* Treść zadań */
 .task { background: var(--white); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }

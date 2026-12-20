@@ -12,7 +12,18 @@ import { useEffect, useState } from 'react';
 import { store } from './lib/store';
 import { obserwujLogowanie } from './lib/auth';
 import { startSesji } from './lib/sesja';
-import { kontekstAktywny } from './lib/sync';
+import { kontoAktywne } from './lib/sesja';
+import { trasaRodzica } from './lib/konto';
+
+const DEMO = import.meta.env.VITE_DEMO === '1';
+
+/** /rodzic: niezalogowany idzie na logowanie, dziecko na stronę ucznia, rodzic widzi panel. */
+function StronaRodzica() {
+  const trasa = trasaRodzica(kontoAktywne()?.rola ?? null, DEMO);
+  if (trasa === 'logowanie') return <Navigate to="/logowanie" replace />;
+  if (trasa === 'uczen') return <Navigate to="/uczen" replace />;
+  return <ParentPanel />;
+}
 
 /**
  * Co minutę, gdy karta jest widoczna, zapisuje „aplikacja otwarta” (do sesji nauki w panelu rodzica).
@@ -57,8 +68,8 @@ export default function App() {
       <Route path="/arkusze/:id" element={<SheetSolve />} />
       <Route path="/logowanie" element={<Logowanie />} />
       <Route path="/konto-dziecka" element={<ZalozDziecko />} />
-      {/* Konto dziecka nie widzi panelu rodzica. */}
-      <Route path="/rodzic" element={kontekstAktywny()?.mozeZapisywac ? <Navigate to="/uczen" replace /> : <ParentPanel />} />
+      {/* Konto dziecka nie widzi panelu rodzica, a bez logowania panel się nie otwiera (poza wersją demo). */}
+      <Route path="/rodzic" element={<StronaRodzica />} />
       <Route path="/cwicz/:sheetId/:num" element={<Practice />} />
       <Route path="/dzis" element={<Daily />} />
       <Route

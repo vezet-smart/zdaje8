@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
+import { PasekKonta } from './PasekKonta';
 
 export function Mark({ size = 32 }: { size?: number }) {
   return <img src={`${import.meta.env.BASE_URL}favicon.svg`} width={size} height={size} alt="" aria-hidden="true" />;
@@ -28,7 +29,7 @@ export function Topbar({ links, right }: { links: { to: string; label: string }[
           ))}
         </nav>
         <div className="spacer" />
-        {right}
+        {right ?? <PasekKonta />}
       </div>
     </header>
   );

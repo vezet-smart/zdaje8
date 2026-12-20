@@ -13,7 +13,9 @@ import {
 import { arrayUnion, doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db, firebaseConfig } from './firebase';
 
-export type Rola = 'rodzic' | 'uczen';
+import type { Rola } from './konto';
+
+export type { Rola };
 
 export interface Profil {
   uid: string;

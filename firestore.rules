@@ -1,0 +1,65 @@
+rules_version = '2';
+
+// Reguły dostępu do danych zdaje8 (B-04).
+// Model: users/{uid} (rola, rodzinaId, imie), rodziny/{rodzinaId} (lista dzieci),
+// rodziny/{rodzinaId}/dzieci/{dzieckoUid}/dane/{klucz} (postęp ucznia).
+// rodzinaId to UID konta rodzica.
+// Wdrożenie: `firebase deploy --only firestore:rules` albo wklejenie w konsoli Firebase.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function zalogowany() {
+      return request.auth != null;
+    }
+
+    function profil(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    // Rodzic rodziny: jego UID jest identyfikatorem rodziny.
+    function rodzic(rodzinaId) {
+      return zalogowany() && request.auth.uid == rodzinaId;
+    }
+
+    // Członek rodziny: rodzic albo dziecko z tej rodziny.
+    function czlonek(rodzinaId) {
+      return rodzic(rodzinaId)
+        || (zalogowany() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            && profil(request.auth.uid).rodzinaId == rodzinaId);
+    }
+
+    match /users/{uid} {
+      // Własny profil albo profil dziecka z rodziny rodzica (imię w powitaniu i w panelu).
+      allow read: if zalogowany()
+        && (request.auth.uid == uid || resource.data.rodzinaId == request.auth.uid);
+
+      // Rodzic zakłada swój profil przy rejestracji, a profil dziecka z głównej sesji
+      // (konto dziecka tworzy druga instancja Firebase, profil zapisuje sesja rodzica).
+      allow create: if zalogowany() && (
+        (request.auth.uid == uid
+          && request.resource.data.rola == 'rodzic'
+          && request.resource.data.rodzinaId == uid)
+        || (request.resource.data.rola == 'uczen'
+          && request.resource.data.rodzinaId == request.auth.uid
+          && profil(request.auth.uid).rola == 'rodzic')
+      );
+
+      // Profili nie zmieniamy z przeglądarki (rola i rodzina są stałe).
+      allow update, delete: if false;
+    }
+
+    match /rodziny/{rodzinaId} {
+      allow read: if czlonek(rodzinaId);
+      allow create, update: if rodzic(rodzinaId);
+      allow delete: if false;
+
+      match /dzieci/{dzieckoUid}/dane/{klucz} {
+        // Rodzic i to dziecko czytają, zapisuje tylko dziecko ze swojej rodziny.
+        allow read: if rodzic(rodzinaId) || (zalogowany() && request.auth.uid == dzieckoUid);
+        allow write: if zalogowany()
+          && request.auth.uid == dzieckoUid
+          && profil(dzieckoUid).rodzinaId == rodzinaId;
+      }
+    }
+  }
+}
