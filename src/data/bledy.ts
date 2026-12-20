@@ -3,6 +3,75 @@
 // Napisane od zera na podstawie przeliczenia każdej złej odpowiedzi. Podstawa: Metcalfe 2017 –
 // błąd pomaga w nauce, gdy dostajemy wyjaśnienie rozumowania, które do niego doprowadziło.
 export const WRONG_WHY: Record<string, Record<string, string>> = {
+  // ===== maj 2024 =====
+  'cke-2024-maj-01': {
+    '1': 'Odczytaj słupki: $25 + 30 + 40 + 35 = 130$ min. $130$ min to $2$ h i $10$ min, bo godzina ma $60$ min.',
+    '2': 'Różnica $50 - 30 = 20$ min. Procent liczymy względem piątku: $\\frac{20}{50} = 40\\%$.',
+  },
+  'cke-2024-maj-02': {
+    A: 'Zapisz granice jako czwarte części: $3 = \\frac{12}{4}$, $5 = \\frac{20}{4}$. Liczniki od $13$ do $19$ to $7$ liczb.',
+    C: 'Liczniki $12$ i $20$ nie pasują: $\\frac{12}{4} = 3$ i $\\frac{20}{4} = 5$, a ułamek ma być większy od $3$ i mniejszy od $5$.',
+    D: 'Doliczone zostały oba końce. $\\frac{12}{4}$ to dokładnie $3$, a $\\frac{20}{4}$ to dokładnie $5$. Zostaje $7$ ułamków.',
+  },
+  'cke-2024-maj-03': {
+    '1': 'Suma trzech liczb to $3 \\cdot 16 = 48$. Stąd $k = 48 - 26 = 22$.',
+    '2': 'Policz: $(48 + 11 + 17) : 5 = 76 : 5 = 15{,}2$. To mniej niż $16$.',
+  },
+  'cke-2024-maj-04': {
+    B: '$\\frac{4}{3}$ jest większe od $\\frac{4}{5}$, więc po dodaniu $-\\frac{4}{3}$ wynik jest ujemny: $-\\frac{8}{15}$.',
+    D: '$x = -\\frac{16}{15}$, $y = -\\frac{8}{15}$. Z dwóch liczb ujemnych mniejsza jest ta dalej od zera: $x$.',
+  },
+  'cke-2024-maj-05': {
+    B: 'Policz po kolei: kąt $A = 180° - 135° = 45°$, kąt $CEB$ też $45°$ (bo $EC \\parallel AD$), a w trójkącie $EBC$: $180° - 45° - 80° = 55°$.',
+    C: '$45°$ to kąt $CEB$ (albo kąt $A$). Kąt $\\alpha$ leży przy $C$: $180° - 45° - 80° = 55°$.',
+    D: 'W trójkącie $EBC$ kąt przy $E$ ma $45°$ (tyle co kąt $A$). Zatem $\\alpha = 180° - 45° - 80° = 55°$.',
+  },
+  'cke-2024-maj-06': {
+    A: 'Równanie II jest złe: z $5x = \\frac{y}{w}$ mnożymy przez $w$ i dostajemy $y = 5xw$, a nie $\\frac{5x}{w}$.',
+    B: 'Równanie II jest złe ($y = 5xw$), a równanie I jest dobre: dzielimy obie strony przez $5$.',
+    D: 'Równanie II jest złe: $w$ trzeba przenieść mnożeniem, więc $y = 5x \\cdot w$.',
+  },
+  'cke-2024-maj-07': {
+    '1': '$9^5 = (3^2)^5 = 3^{10}$. Razy $3$ daje $3^{11}$, więc zdanie jest prawdziwe.',
+    '2': 'Licznik: $2^{8+7} = 2^{15}$. Dzielenie: $2^{15-10} = 2^5$. Prawda.',
+  },
+  'cke-2024-maj-08': {
+    A: '$\\frac{1}{3}$ to $\\frac{10}{30}$: wzięta liczba czerwonych sprzed losowania. Zostało $8$ czerwonych.',
+    B: '$\\frac{5}{16} = \\frac{10}{32}$ to szansa przy pierwszym losowaniu. Po wyjęciu dwóch czerwonych zostało $8$ czerwonych z $30$.',
+    D: '$\\frac{1}{4} = \\frac{8}{32}$: liczba czerwonych dobra, ale wszystkich balonów jest już $30$, nie $32$.',
+  },
+  'cke-2024-maj-09': {
+    A: 'Minus przed nawiasem zmienia znak także przy $5$: $-3 \\cdot (-5) = +15$, a $4x - 6x = -2x$.',
+    B: '$-3 \\cdot (-5) = +15$, a nie $+5$. Mnożymy przez $3$ każdy wyraz w nawiasie.',
+    C: '$4x - 6x = -2x$, a $-3 \\cdot (-5) = +15$. Znaki obu wyrazów się zmieniają.',
+  },
+  'cke-2024-maj-10': {
+    A: 'Opóźnienie odejmujemy od godziny przyjazdu, a nie dodajemy: planowy przyjazd to $17{:}27$, wyjazd $14{:}33$.',
+    B: 'Sprawdź: $14{:}41 + 2$ h $54$ min $= 17{:}35$. Pociąg przyjechał o $17{:}31$ z opóźnieniem $4$ min, więc plan to $17{:}27$.',
+    C: 'Sprawdź: $14{:}31 + 2$ h $54$ min $= 17{:}25$, a planowy przyjazd to $17{:}31 - 4$ min $= 17{:}27$.',
+  },
+  'cke-2024-maj-11': {
+    '1': 'Z wykresu $10$ litrów to $100$ m$^2$, więc $18$ litrów to $180$ m$^2$. Prawda.',
+    '2': '$125$ m$^2$ wymaga $12{,}5$ litra. $12$ litrów wystarczy tylko na $120$ m$^2$.',
+  },
+  'cke-2024-maj-12': {
+    B: '$P_3$ ma ujemną pierwszą współrzędną. Po dodaniu $4$ do $-1$ wychodzi $3$, dodatnia.',
+    C: '$P_4 = (2, 2)$. A nowy punkt to $(-1 + 4, -2 + 3) = (3, 1)$.',
+    D: 'Zwiększenie $x$ przesuwa w prawo, nie w lewo. $(3, 1)$ to $P_2$.',
+  },
+  'cke-2024-maj-13': {
+    A: 'Duży kwadrat ma bok $3$ razy dłuższy niż mały, a lewe kwadraty mają po $\\frac{b}{2}$. Stąd $a = \\frac{5}{4}b$.',
+    C: 'Sprawdź boki: mały kwadrat $\\frac{b}{4}$, duży $\\frac{3b}{4}$, lewy $\\frac{b}{2}$. Szerokość $a = \\frac{b}{2} + \\frac{3b}{4} = \\frac{5b}{4}$.',
+    D: 'Szerokość to lewy kwadrat plus duży: $\\frac{b}{2} + \\frac{3b}{4} = \\frac{5}{4}b$, więc $5 : 4$.',
+  },
+  'cke-2024-maj-14': {
+    '1': 'Trójkąt równoramienny prostokątny ma równe przyprostokątne: $\\frac{x^2}{2} = 200$, więc $x = 20$.',
+    '2': 'Przyprostokątne $ABC$: $20 - 7 = 13$ i $20 - 12 = 8$. Pole: $\\frac{13 \\cdot 8}{2} = 52$.',
+  },
+  'cke-2024-maj-15': {
+    A: 'Ostrosłup czworokątny ma $4$ ściany boczne, nie $3$: $4 \\cdot \\frac{2}{9}P = \\frac{8}{9}P$.',
+    D: 'Podstawa to $P - \\frac{8}{9}P = \\frac{1}{9}P$, a ściana boczna $\\frac{2}{9}P$. Podstawa jest dwa razy mniejsza.',
+  },
   // ===== czerwiec 2024 =====
   'cke-2024-czerwiec-01': {
     A: 'W Szklarskiej Porębie było $-8°$C: to jedyna para różniąca się o $6°$ to $-8°$ i $-2°$, a Karpacz był cieplejszy.',
