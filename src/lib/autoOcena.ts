@@ -49,3 +49,13 @@ export async function ocenWszystkie(
   };
   await Promise.all(Array.from({ length: Math.min(limit, queue.length) }, worker));
 }
+
+/** Wynik można pokazać, gdy każde zadanie otwarte ma punkty (z AI, wpisane w trybie testowym albo 0 za „Nie rozwiązałem”). */
+export function gotoweDoWyniku(sheet: Sheet, answers: AnswerMap): boolean {
+  return bezOceny(sheet, answers).length === 0;
+}
+
+/** Czy arkusz ma zadania otwarte (bez nich po oddaniu od razu idzie wynik). */
+export function maOtwarte(sheet: Sheet): boolean {
+  return sheet.tasks.some((t) => t.kind === 'open');
+}

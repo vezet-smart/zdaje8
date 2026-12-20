@@ -11,37 +11,13 @@ import { getSheet } from '../data/sheets';
 import { formatTime, isAnswered, pointsSplit, scoreSheet } from '../lib/grading';
 import { buildAttempt } from '../lib/attempt';
 import { store } from '../lib/store';
-import { recordOne, recordSheet } from '../lib/practice';
-import { keyOf } from '../lib/daily';
-import { bezOceny, doOceny, doZapisu, ocenWszystkie } from '../lib/autoOcena';
+import { recordSheet } from '../lib/practice';
+import { doOceny, doZapisu, maOtwarte, ocenWszystkie } from '../lib/autoOcena';
+import { OcenaOtwartych, type StanAuto } from '../components/OcenaOtwartych';
 import { gradeOpen } from '../lib/aiClient';
 import { normalizeForAI } from '../lib/mathInput';
 
-type Phase = 'intro' | 'solving' | 'result';
-
-/** Stan automatycznej oceny wpisanych zadań otwartych po oddaniu arkusza. */
-interface AutoOcena {
-  total: number;
-  done: number;
-  failed: number[];
-  demo: boolean;
-  running: boolean;
-}
-
-const jump = (n: number) => document.getElementById(`zadanie-${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-function ListaZadan({ nums }: { nums: number[] }) {
-  return (
-    <>
-      {nums.map((n, i) => (
-        <span key={n}>
-          {i > 0 && ', '}
-          <button type="button" className="linklike" onClick={() => jump(n)}>{n}</button>
-        </span>
-      ))}
-    </>
-  );
-}
+type Phase = 'intro' | 'solving' | 'oddane' | 'result';
 
 export default function SheetSolve() {
   const { id = '' } = useParams();
@@ -60,31 +36,29 @@ export default function SheetSolve() {
 function Solver({ sheet }: { sheet: Sheet }) {
   const navigate = useNavigate();
   const saved = useMemo(() => store.getProgress(sheet.id), [sheet.id]);
-  const [phase, setPhase] = useState<Phase>('intro');
+  // Oddany arkusz, który czeka na ocenę zadań otwartych, wraca od razu na ekran ocen (B-06).
+  const [phase, setPhase] = useState<Phase>(saved?.oddane ? 'oddane' : 'intro');
   const [answers, setAnswers] = useState<AnswerMap>(saved?.answers ?? {});
   const [secondsLeft, setSecondsLeft] = useState(saved?.secondsLeft ?? sheet.durationMin * 60);
   const [onPaper, setOnPaper] = useState(false);
   // Drugie kliknięcie potwierdza oddanie (window.confirm bywa zablokowane, np. w podglądzie).
   const [confirmHandIn, setConfirmHandIn] = useState(false);
-  const [attemptId, setAttemptId] = useState<string | null>(null);
+  const [attemptId, setAttemptId] = useState<string | null>(saved?.oddane ? (saved.attemptId ?? null) : null);
   const startRef = useRef<number>(0);
-  const [auto, setAuto] = useState<AutoOcena | null>(null);
-  const autoStarted = useRef(false);
+  const [stan, setStan] = useState<Record<number, StanAuto>>({});
+  const startedAt = saved?.startedAt;
 
   // Wpisane rozwiązania zadań otwartych AI sprawdza samo zaraz po oddaniu arkusza (B-05).
   const runAuto = useCallback(
-    (ans: AnswerMap) => {
-      const list = doOceny(sheet, ans);
-      if (list.length === 0 || autoStarted.current) return;
-      autoStarted.current = true;
-      setAuto({ total: list.length, done: 0, failed: [], demo: false, running: true });
+    (ans: AnswerMap, only?: number[]) => {
+      const list = (only ?? doOceny(sheet, ans)).filter((n) => doOceny(sheet, ans).includes(n));
+      if (list.length === 0) return;
+      setStan((st) => ({ ...st, ...Object.fromEntries(list.map((n) => [n, 'sprawdzam' as StanAuto])) }));
       void ocenWszystkie(
         list,
-        (n) =>
-          gradeOpen({ sheetId: sheet.id, taskNumber: n, text: normalizeForAI((ans[n] as OpenAnswer).text ?? '') }),
+        (n) => gradeOpen({ sheetId: sheet.id, taskNumber: n, text: normalizeForAI((ans[n] as OpenAnswer).text ?? '') }),
         (n, w) => {
-          const usable = w.ok && !w.result.unreadable && !w.result.demo;
-          if (w.ok && usable) {
+          if (w.ok && !w.result.unreadable && !w.result.demo) {
             const r = w.result;
             setAnswers((prev) => {
               const cur = (prev[n] as OpenAnswer | undefined) ?? {};
@@ -92,17 +66,15 @@ function Solver({ sheet }: { sheet: Sheet }) {
               return { ...prev, [n]: { ...cur, awarded: r.points, source: 'ai', grade: doZapisu(r) } };
             });
           }
-          const demo = w.ok && w.result.demo;
-          setAuto((st) =>
-            st && {
-              ...st,
-              done: st.done + 1,
-              demo: st.demo || demo,
-              failed: usable || demo ? st.failed : [...st.failed, n],
-            },
-          );
+          const next: StanAuto | undefined = w.ok && w.result.demo ? 'demo' : w.ok && !w.result.unreadable ? undefined : 'blad';
+          setStan((st) => {
+            const copy = { ...st };
+            if (next) copy[n] = next;
+            else delete copy[n];
+            return copy;
+          });
         },
-      ).then(() => setAuto((st) => st && { ...st, running: false }));
+      );
     },
     [sheet],
   );
@@ -120,10 +92,10 @@ function Solver({ sheet }: { sheet: Sheet }) {
       sheetId: sheet.id,
       answers,
       secondsLeft,
-      startedAt: saved?.startedAt ?? new Date().toISOString(),
+      startedAt: startedAt ?? new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     });
-  }, [answers, secondsLeft, sheet.id, saved?.startedAt]);
+  }, [answers, secondsLeft, sheet.id, startedAt]);
 
   useEffect(() => {
     if (phase !== 'solving') return;
@@ -131,52 +103,82 @@ function Solver({ sheet }: { sheet: Sheet }) {
     return () => clearInterval(t);
   }, [phase, persist]);
 
+  const spentSec = sheet.durationMin * 60 - secondsLeft;
+
+  /** Wynik widoczny: zapis do powtórek i historii sesji, koniec postępu. */
+  const showResult = useCallback(
+    (ans: AnswerMap, id: string) => {
+      const attempt = { ...buildAttempt(sheet, ans, spentSec, onPaper), id };
+      store.updateAttempt(attempt);
+      recordSheet(sheet, ans);
+      store.addEvent({ k: 'arkusz', at: new Date().toISOString(), sheetId: sheet.id, total: attempt.total, max: attempt.max, spentSec: Math.max(0, spentSec) });
+      store.clearProgress(sheet.id);
+      setPhase('result');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [onPaper, sheet, spentSec],
+  );
+
   const finish = useCallback(() => {
-    const spent = sheet.durationMin * 60 - secondsLeft;
-    const attempt = buildAttempt(sheet, answers, spent, onPaper);
+    const attempt = buildAttempt(sheet, answers, spentSec, onPaper);
     store.addAttempt(attempt);
-    recordSheet(sheet, answers);
-    store.addEvent({ k: 'arkusz', at: new Date().toISOString(), sheetId: sheet.id, total: attempt.total, max: attempt.max, spentSec: Math.max(0, spent) });
-    store.clearProgress(sheet.id);
     setAttemptId(attempt.id);
-    setPhase('result');
+    if (!maOtwarte(sheet)) {
+      showResult(answers, attempt.id);
+      return;
+    }
+    // Najpierw ocena zadań otwartych, wynik i rozwiązania dopiero potem (B-06).
+    store.saveProgress({
+      sheetId: sheet.id,
+      answers,
+      secondsLeft,
+      startedAt: startedAt ?? new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      oddane: true,
+      attemptId: attempt.id,
+    });
+    setPhase('oddane');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     runAuto(answers);
-  }, [answers, onPaper, secondsLeft, sheet, runAuto]);
+  }, [answers, onPaper, runAuto, secondsLeft, sheet, showResult, spentSec, startedAt]);
 
   // Koniec czasu
   useEffect(() => {
     if (phase === 'solving' && secondsLeft === 0) finish();
   }, [phase, secondsLeft, finish]);
 
-  // Po ręcznej zmianie punktów otwartych w wyniku aktualizujemy zapisane podejście
-  // Punkty za zadania otwarte przyznane po oddaniu też trafiają do powtórek
-  const recordedOpen = useRef(new Set<number>());
+  // Powrót do oddanego arkusza: wpisane, jeszcze nieocenione zadania idą do oceny ponownie.
+  const resumed = useRef(false);
   useEffect(() => {
-    if (phase !== 'result') return;
-    for (const t of sheet.tasks) {
-      const aw = t.kind === 'open' ? (answers[t.number] as OpenAnswer | undefined)?.awarded : undefined;
-      if (t.kind === 'open' && aw !== undefined && !recordedOpen.current.has(t.number)) {
-        recordedOpen.current.add(t.number);
-        recordOne(keyOf(sheet.id, t.number), aw / t.points);
-      }
-    }
-  }, [answers, phase, sheet]);
+    if (resumed.current || !saved?.oddane) return;
+    resumed.current = true;
+    runAuto(saved.answers);
+  }, [runAuto, saved]);
 
+  // Na ekranie ocen każda nowa ocena trafia do zapisanego postępu i podejścia.
+  useEffect(() => {
+    if (phase !== 'oddane' || !attemptId) return;
+    store.saveProgress({
+      sheetId: sheet.id,
+      answers,
+      secondsLeft,
+      startedAt: startedAt ?? new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      oddane: true,
+      attemptId,
+    });
+    store.updateAttempt({ ...buildAttempt(sheet, answers, spentSec, onPaper), id: attemptId });
+  }, [answers, attemptId, onPaper, phase, secondsLeft, sheet, spentSec, startedAt]);
+
+  // W wyniku można jeszcze zgłosić „Nie zgadzam się z oceną”.
   useEffect(() => {
     if (phase !== 'result' || !attemptId) return;
-    const spent = sheet.durationMin * 60 - secondsLeft;
-    store.updateAttempt({ ...buildAttempt(sheet, answers, spent, onPaper), id: attemptId });
-  }, [answers, attemptId, onPaper, phase, secondsLeft, sheet]);
+    store.updateAttempt({ ...buildAttempt(sheet, answers, spentSec, onPaper), id: attemptId });
+  }, [answers, attemptId, onPaper, phase, sheet, spentSec]);
 
   const answered = sheet.tasks.filter((t) => isAnswered(t, answers[t.number])).length;
   const result = scoreSheet(sheet, answers);
   const split = pointsSplit(result);
-  const brakOceny = bezOceny(sheet, answers);
-  const failed = auto?.failed ?? [];
-  // Bez punktów i bez wpisanego tekstu: rozwiązanie na kartce albo pominięte.
-  const bezZdjecia = brakOceny.filter((n) => !(answers[n] as OpenAnswer | undefined)?.text?.trim());
-  const autoRunning = Boolean(auto?.running);
   const setAnswer = (n: number) => (a: AnswerMap[number]) => setAnswers((prev) => ({ ...prev, [n]: a }));
 
   if (phase === 'intro') {
@@ -233,6 +235,31 @@ function Solver({ sheet }: { sheet: Sheet }) {
     );
   }
 
+
+  if (phase === 'oddane') {
+    return (
+      <>
+        <div className="sheetbar">
+          <div className="wrap">
+            <strong>Arkusz oddany · ocena zadań otwartych</strong>
+            <div style={{ flex: 1 }} />
+            <button className="btn btn-ghost-light" onClick={() => navigate('/arkusze')}>Dokończę później</button>
+          </div>
+        </div>
+        <main className="narrow" style={{ padding: '20px 16px 80px' }}>
+          <OcenaOtwartych
+            sheet={sheet}
+            answers={answers}
+            onAnswer={(n, a) => setAnswers((prev) => ({ ...prev, [n]: a }))}
+            stan={stan}
+            onRetry={(n) => runAuto(answers, [n])}
+            onShowResult={() => attemptId && showResult(answers, attemptId)}
+          />
+        </main>
+      </>
+    );
+  }
+
   const reveal = phase === 'result';
   return (
     <>
@@ -240,9 +267,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
         <div className="wrap">
           {reveal ? (
             <>
-              <strong>
-                Twój wynik{brakOceny.length > 0 ? ' (wstępny)' : ''}: {result.total}/{result.max} pkt ({result.percent}%)
-              </strong>
+              <strong>Twój wynik: {result.total}/{result.max} pkt ({result.percent}%)</strong>
               <div style={{ flex: 1 }} />
               <button className="btn btn-ghost-light" onClick={() => navigate('/arkusze')}>Lista arkuszy</button>
             </>
@@ -291,26 +316,6 @@ function Solver({ sheet }: { sheet: Sheet }) {
             <div style={{ marginTop: 12 }}>
               <PointsGrid sure={split.sure} near={split.near} max={result.max} dark />
             </div>
-            {autoRunning && auto && (
-              <p style={{ marginTop: 14, color: 'var(--mustard)' }} role="status">
-                Sprawdzam zadania otwarte: {auto.done} z {auto.total}…
-              </p>
-            )}
-            {!autoRunning && auto?.demo && (
-              <p style={{ marginTop: 14, color: 'var(--mustard)' }}>
-                Tryb testowy bez AI: przy zadaniach otwartych kliknij „Sprawdź z AI” i wpisz punkty.
-              </p>
-            )}
-            {!autoRunning && !auto?.demo && failed.some((n) => brakOceny.includes(n)) && (
-              <p style={{ marginTop: 14, color: 'var(--mustard)' }}>
-                Nie udało się sprawdzić zadań: <ListaZadan nums={failed.filter((n) => brakOceny.includes(n))} />. Kliknij „Sprawdź z AI” przy zadaniu, żeby spróbować ponownie.
-              </p>
-            )}
-            {!autoRunning && bezZdjecia.length > 0 && (
-              <p style={{ marginTop: 14, color: 'var(--mustard)' }}>
-                Wynik niepełny. Brakuje oceny zadań: <ListaZadan nums={bezZdjecia} />. Jeśli rozwiązanie jest na kartce, zrób zdjęcie przy zadaniu.
-              </p>
-            )}
           </div>
         )}
         {reveal && (
@@ -331,6 +336,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
             answer={answers[t.number]}
             onAnswer={setAnswer(t.number)}
             reveal={reveal}
+            openReadOnly
           />
         ))}
         {!reveal && (

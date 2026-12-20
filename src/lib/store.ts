@@ -20,6 +20,10 @@ export interface SheetProgress {
   secondsLeft: number;
   startedAt: string;
   updatedAt: string;
+  /** Arkusz oddany, czeka na ocenę zadań otwartych (B-06). Odpowiedzi są już zamknięte. */
+  oddane?: boolean;
+  /** Podejście zapisane przy oddaniu, aktualizowane przy kolejnych ocenach. */
+  attemptId?: string;
 }
 
 export interface Attempt {

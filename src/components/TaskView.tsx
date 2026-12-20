@@ -28,6 +28,7 @@ export function TaskView({
   onAnswer,
   reveal,
   title,
+  openReadOnly,
 }: {
   task: Task;
   sheetId: string;
@@ -36,6 +37,8 @@ export function TaskView({
   reveal: boolean;
   /** Nagłówek zamiast „Zadanie N.” (np. w zestawie dziennym, gdzie numer z arkusza by mylił). */
   title?: string;
+  /** Wynik pełnego arkusza: zadania otwarte tylko do odczytu, bez dodawania zdjęć (B-06). */
+  openReadOnly?: boolean;
 }) {
   const got = task.kind === 'open' ? (answer as OpenAnswer | undefined)?.awarded : scoreClosed(task, answer as ClosedAnswer);
   return (
@@ -91,6 +94,7 @@ export function TaskView({
           value={(answer as OpenAnswer | undefined) ?? {}}
           onChange={onAnswer}
           gradeMode={reveal}
+          readOnly={reveal && openReadOnly}
         />
       )}
 

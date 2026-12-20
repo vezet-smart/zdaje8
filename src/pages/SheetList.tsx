@@ -47,7 +47,7 @@ export default function SheetList() {
                       </div>
                     </div>
                     {inProgress ? (
-                      <span className="pill badge-mid">w trakcie</span>
+                      <span className="pill badge-mid">{inProgress.oddane ? 'czeka na zdjęcia' : 'w trakcie'}</span>
                     ) : best ? (
                       <span className="pill" style={{ background: 'var(--paper)' }}>najlepszy: {best.total}/{best.max}</span>
                     ) : isProbny(s.id) ? (

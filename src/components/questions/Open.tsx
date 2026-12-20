@@ -66,6 +66,14 @@ export function OpenTextInput({
   );
 }
 
+function zrodlo(v: OpenAnswer): string {
+  if (v.awarded === undefined) return 'bez oceny';
+  if (v.source === 'ai') return 'ocena AI, orientacyjna';
+  if (v.source === 'reczne') return 'wpisane ręcznie (tryb testowy)';
+  if (v.source === 'brak') return 'nie rozwiązane';
+  return 'ocena zapisana';
+}
+
 /** Wynik oceny AI z rozbiciem na kryteria CKE. */
 export function GradeView({ result, task }: { result: GradeResult; task: OpenTask }) {
   const full = result.points === task.points;
@@ -112,6 +120,7 @@ export function OpenAnswerBlock({
   value,
   onChange,
   gradeMode,
+  readOnly,
 }: {
   task: OpenTask;
   sheetId: string;
@@ -119,6 +128,8 @@ export function OpenAnswerBlock({
   onChange: (v: OpenAnswer) => void;
   /** false w trakcie arkusza: tylko zapis rozwiązania, bez oceny (jak na egzaminie). */
   gradeMode: boolean;
+  /** Wynik arkusza (B-06): ocena już zapadła, bez zdjęć i bez ponownej oceny. */
+  readOnly?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -163,6 +174,29 @@ export function OpenAnswerBlock({
     (value.grade && value.awarded !== undefined
       ? { ...value.grade, points: value.awarded, maxPoints: task.points, unreadable: false, demo: false }
       : null);
+
+  if (readOnly) {
+    return (
+      <div>
+        {value.text?.trim() && <OpenTextInput value={value.text} onChange={() => undefined} disabled />}
+        {shown && <GradeView result={shown} task={task} />}
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
+          <strong>
+            {value.awarded ?? 0}/{task.points} pkt
+          </strong>
+          <span className="muted" style={{ fontSize: 13 }}>{zrodlo(value)}</span>
+          {value.source === 'ai' &&
+            (value.disputed ? (
+              <span className="muted" style={{ fontSize: 13 }}>· zgłoszone do sprawdzenia</span>
+            ) : (
+              <button type="button" className="btn btn-ghost" onClick={() => onChange({ ...value, disputed: true })}>
+                Nie zgadzam się z oceną
+              </button>
+            ))}
+        </div>
+      </div>
+    );
+  }
 
   if (!gradeMode) {
     return (
@@ -234,7 +268,7 @@ export function OpenAnswerBlock({
             {value.awarded}/{task.points} pkt
           </strong>
           <span className="muted" style={{ fontSize: 13 }}>
-            {value.source === 'ai' ? 'ocena AI, orientacyjna' : value.source === 'reczne' ? 'wpisane ręcznie (tryb testowy)' : 'ocena zapisana'}
+            {zrodlo(value)}
           </span>
           {value.source === 'ai' &&
             (value.disputed ? (
