@@ -3,6 +3,76 @@
 // Napisane od zera na podstawie przeliczenia każdej złej odpowiedzi. Podstawa: Metcalfe 2017 –
 // błąd pomaga w nauce, gdy dostajemy wyjaśnienie rozumowania, które do niego doprowadziło.
 export const WRONG_WHY: Record<string, Record<string, string>> = {
+  // ===== czerwiec 2025 =====
+  'cke-2025-czerwiec-01': {
+    A: 'Sprawdź: $244 + 46 = 290$, a $290 : 5 = 58$, nie $60$. Suma pięciu dni musi wynosić $5 \\cdot 60 = 300$.',
+    C: 'Sprawdź: $244 + 75 = 319$, a $319 : 5 = 63{,}8$. Do średniej $60$ potrzeba razem $5 \\cdot 60 = 300$ stron.',
+    D: 'Sprawdź: $244 + 76 = 320$, a $320 : 5 = 64$. Do średniej $60$ potrzeba razem $300$ stron.',
+  },
+  'cke-2025-czerwiec-02': {
+    A: '$\\frac{3}{2}$ to trzecia liczba: $6$, $3$, $\\frac{3}{2}$. Wypisz dalej aż do piątej.',
+    B: '$\\frac{3}{4}$ to czwarta liczba. Pierwsza jest $6$, więc piąta powstaje po czterech połowieniach: $\\frac{3}{8}$.',
+    D: '$\\frac{3}{16}$ to szósta liczba. Liczba $6$ jest już pierwsza, więc połowimy tylko $4$ razy.',
+  },
+  'cke-2025-czerwiec-03': {
+    B: '$5$ nagrań to $1250$ sekund, a Martyna miała $1200$ sekund. Piąte nagranie nie skończyłoby się w całości.',
+    C: '$8$ to mniej więcej $20 : 2{,}5$. Najpierw zamień minuty na sekundy: $20$ min $= 1200$ s, a $1200 : 250 = 4{,}8$.',
+    D: '$12$ nagrań to $3000$ s, czyli $50$ minut. Zamień $20$ minut na sekundy: $1200$ s.',
+  },
+  'cke-2025-czerwiec-04': {
+    '1': '$9$ to nie $3$, tylko $3^2$. Zatem $9^4 = 3^8$, a $3^8 : 3^2 = 3^6$.',
+    '2': '$3^5 \\cdot 3^2 = 3^7$ (wykładniki się dodaje). Trzy razy więcej: $3 \\cdot 3^7 = 3^8$, więc zdanie jest prawdziwe.',
+  },
+  'cke-2025-czerwiec-05': {
+    '1': '$69 + 83 = 152$, a $152 = 4 \\cdot 38$. Suma dzieli się przez $4$.',
+    '2': '$69$ dzieli się przez $3$ (suma cyfr $6 + 9 = 15$). Gdy jeden czynnik dzieli się przez $3$, cały iloczyn też.',
+  },
+  'cke-2025-czerwiec-06': {
+    A: '$\\frac{1}{18}$ to szansa na jedną konkretną kartę. Kwadratów są $4$ karty: $\\frac{4}{18} = \\frac{2}{9}$.',
+    D: 'Do kart z obwodem mniejszym od $18$ cm doliczony został trójkąt. Jego obwód to dokładnie $18$ cm, a $18$ nie jest mniejsze od $18$.',
+  },
+  'cke-2025-czerwiec-07': {
+    A: '$6$ km to $\\frac{1}{3}$ trasy. Cała trasa ma $18$ km, a jej połowa $9$ km.',
+    B: '$8$ km to $\\frac{2}{3}$ z $12$. Ale $12$ km to już $\\frac{2}{3}$ trasy, więc cała trasa jest dłuższa: $18$ km.',
+    D: 'Najpierw policz całą trasę: $\\frac{1}{3}$ to $6$ km, cała to $18$ km, połowa to $9$ km.',
+  },
+  'cke-2025-czerwiec-08': {
+    A: 'Sprawdź: dla $x = 2$ lewa strona to $5 - \\frac{1}{2} = 4\\frac{1}{2}$, a prawa $2$. Pomnóż obie strony przez $2$: $10 + 1 - x = 4x - 4$.',
+    B: 'Sprawdź: dla $x = 2\\frac{1}{2}$ lewa strona to $4\\frac{1}{4}$, a prawa $3$. Pewnie zgubiony nawias przy $2(x - 1)$.',
+    D: 'Przy mnożeniu przez $2$ trzeba pomnożyć każdy wyraz, także $5$ i prawą stronę: $10 + 1 - x = 4x - 4$.',
+  },
+  'cke-2025-czerwiec-09': {
+    '1': 'Pole rombu to połowa iloczynu przekątnych: $64 : 2 = 32$. Zdanie jest prawdziwe.',
+    '2': 'Kwadrat ma pole $8 \\cdot 8 = 64$, a romb $32$. Pole rombu to połowa iloczynu przekątnych, nie cały iloczyn.',
+  },
+  'cke-2025-czerwiec-10': {
+    B: 'Wniosek 2 jest fałszywy: trójkąt o kątach $120°$, $30°$, $30°$ jest rozwartokątny i równoramienny. Wniosek 3 jest prawdziwy.',
+    C: 'Wniosek 1 jest prawdziwy, a wniosek 2 nie: istnieje trójkąt o kątach $120°$, $30°$, $30°$.',
+    D: 'Wniosek 2 jest fałszywy. W trójkącie równoramiennym rozwarty może być kąt między ramionami, np. $120°$, $30°$, $30°$.',
+  },
+  'cke-2025-czerwiec-11': {
+    A: 'Ola jest o $2$ lata starsza od Kasi, nie od Ani. Kasia ma $3x$, więc Ola $3x + 2$.',
+    B: 'Zabrakło Oli albo Kasi. Wiek trzech osób: $x + 3x + (3x + 2) = 7x + 2$.',
+    C: 'Ola ma $3x + 2$, a nie $x + 2$: jest starsza od Kasi, nie od Ani.',
+  },
+  'cke-2025-czerwiec-12': {
+    B: 'Zabrakło dzielenia przez $2$ we wzorze na pole trapezu: $\\frac{(1 + 9) \\cdot 6}{2} = 30$.',
+    C: 'Najdłuższy jest ukośny bok. Z twierdzenia Pitagorasa dla przyprostokątnych $6$ i $8$ ma on $10$ cm.',
+  },
+  'cke-2025-czerwiec-13': {
+    A: '$25$ cm$^2$ to pole jednej ściany. Krawędź ma $5$ cm, więc objętość to $5^3 = 125$ cm$^3$.',
+    C: '$625 = 25^2$. Objętość to krawędź do sześcianu, a krawędź ma $5$ cm, nie $25$.',
+    D: '$750 = 150 \\cdot 5$. Objętość to $a^3$, gdzie $a = 5$ cm.',
+  },
+  'cke-2025-czerwiec-14': {
+    '1': '$AB$ i $DC$ są poziome i oba mają długość $4$. Dwa przeciwległe boki równoległe i równe, więc to zawsze równoległobok.',
+    '2': 'Romb ma wszystkie boki równe. $|AB| = 4$, a $|AD|^2 = 2^2 + 4^2 = 20$, czyli $|AD| \\neq 4$.',
+  },
+  'cke-2025-czerwiec-15': {
+    A: '$12$ wychodzi, gdy $c$ policzone jako $2$ dm. Skoro $1$ dm to $\\frac{2}{5}$ krawędzi $c$, to $c = 2{,}5$ dm.',
+    B: '$18$ wychodzi, gdy $c$ policzone jako $3$ dm. Skoro $1$ dm to $\\frac{2}{5}$ krawędzi $c$, to $c = 1 : \\frac{2}{5} = 2{,}5$ dm.',
+    C: 'Policz każdą krawędź osobno: $a = 3$ dm, $b = 2$ dm, $c = 1 : \\frac{2}{5} = 2{,}5$ dm. Objętość: $3 \\cdot 2 \\cdot 2{,}5 = 15$ dm$^3$.',
+  },
   // ===== maj 2025 =====
   'cke-2025-maj-01': {
     A: '$45\\%$ z $180$ zł to $81$ zł, a w styczniu i lutym Aldona odłożyła $50 + 40 = 90$ zł, czyli połowę, $50\\%$.',

@@ -93,6 +93,30 @@ describe('klucz maj 2025', () => {
   });
 });
 
+// Klucz CKE czerwiec 2025 (termin dodatkowy), przepisany z „Zasad oceniania rozwiązań”.
+describe('klucz czerwiec 2025', () => {
+  const key: Record<number, string> = { 1: 'B', 2: 'C', 3: 'A', 4: 'FP', 5: 'PP', 6: 'BC', 7: 'C', 8: 'C', 9: 'PF', 10: 'A', 11: 'D', 12: 'AD', 13: 'B', 14: 'PF', 15: 'D' };
+  const s = SHEETS.find((x) => x.id === 'cke-2025-czerwiec')!;
+  it('ma 21 zadań i 30 pkt', () => {
+    expect(s.tasks).toHaveLength(21);
+    expect(s.tasks.reduce((a, t) => a + t.points, 0)).toBe(30);
+  });
+  it.each(Object.entries(key))('zadanie %s = %s', (n, k) => {
+    const t = s.tasks.find((x) => x.number === Number(n))!;
+    const got = t.kind === 'choice' ? t.answer : t.kind === 'pair' ? t.pairs.map((p) => p.answer).join('') : t.kind === 'truefalse' ? t.statements.map((x) => x.answer).join('') : '';
+    expect(got).toBe(k);
+  });
+  it('wyniki zadań otwartych zgodne z CKE', () => {
+    const fin = (n: number) => { const t = s.tasks.find((x) => x.number === n)!; return t.kind === 'open' ? t.finalAnswer : ''; };
+    expect(fin(16)).toContain('0,96');
+    expect(fin(17)).toContain('96 zł');
+    expect(fin(18)).toContain('22 min');
+    expect(fin(19)).toContain('135');
+    expect(fin(20)).toContain('60');
+    expect(fin(21)).toContain('24,5');
+  });
+});
+
 import { KATALOG, katalogWgLat } from '../src/data/katalog';
 describe('katalog arkuszy', () => {
   it('każdy arkusz z SHEETS jest w katalogu', () => {
