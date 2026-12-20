@@ -17,7 +17,6 @@ export default function Daily() {
   const [idx, setIdx] = useState(firstOpen < 0 ? items.length : firstOpen);
   const [answer, setAnswer] = useState<AnswerMap[number]>(undefined);
   const [reveal, setReveal] = useState(false);
-  const [startedAt] = useState(() => Date.now());
   const [exampleSeen, setExampleSeen] = useState<Record<string, boolean>>({});
 
   const doneCount = Object.keys(set.done).length;
@@ -105,7 +104,6 @@ export default function Daily() {
               className="btn btn-dark"
               onClick={() => {
                 if (cur.task.kind === 'open' && openAwarded !== undefined) markDone(cur.key, openAwarded / cur.task.points);
-                if (idx + 1 >= items.length) store.addMinutes(Math.max(1, Math.round((Date.now() - startedAt) / 60000)));
                 setSet(todaySet());
                 next();
               }}

@@ -8,7 +8,8 @@ import { SHEETS, TRENINGOWE, getSheet } from '../data/sheets';
 import { SheetReportView } from '../components/SheetReportView';
 import { buildReport, shortName } from '../lib/report';
 import { loadDemo } from '../lib/demoData';
-import { currentPlan, todaySet } from '../lib/practice';
+import { activityMinutes, currentPlan, todaySet } from '../lib/practice';
+import { daySummary } from '../lib/sesje';
 import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
 import { TrendChart } from '../components/TrendChart';
 import { useState } from 'react';
@@ -18,7 +19,8 @@ export default function StudentHome() {
   const [, refresh] = useState(0);
   const profile = store.getProfile();
   const attempts = store.getAttempts();
-  const activity = store.getActivity();
+  const activity = activityMinutes();
+  const dzis = daySummary(store.getEvents());
   const last = attempts[0];
   const days = daysUntil(profile.examDate);
   const series = streak(activity);
@@ -80,6 +82,7 @@ export default function StudentHome() {
             <div className="label muted">Dziś</div>
             <div style={{ fontSize: 34, fontWeight: 800 }}>{Math.round(today)} / {profile.dailyGoalMin} min</div>
             <div className="bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (today / profile.dailyGoalMin) * 100)}%` }} /></div>
+            <div className="muted" style={{ fontSize: 14, marginTop: 6 }}>{dzis.tasks ? `${dzis.tasks} ${dzis.tasks === 1 ? 'zadanie' : dzis.tasks % 10 >= 2 && dzis.tasks % 10 <= 4 && (dzis.tasks % 100 < 12 || dzis.tasks % 100 > 14) ? 'zadania' : 'zadań'}, ${dzis.correct} dobrze` : 'Jeszcze żadnego zadania'}</div>
           </div>
         </div>
 

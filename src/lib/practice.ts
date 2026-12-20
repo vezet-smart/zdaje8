@@ -4,6 +4,7 @@ import { buildDaily, keyOf, record, type DailySet, type TaskKey } from './daily'
 import { scoreClosed, isAnswered } from './grading';
 import { dayKey, store } from './store';
 import { buildPlan, type Plan } from './plan';
+import { buildSessions, mergeActivity } from './sesje';
 
 /** Plan do egzaminu z bieżących danych ucznia. */
 export function currentPlan(today = dayKey()): Plan {
@@ -12,7 +13,7 @@ export function currentPlan(today = dayKey()): Plan {
     today,
     attempts: store.getAttempts(),
     log: store.getTaskLog(),
-    activity: store.getActivity(),
+    activity: activityMinutes(),
   });
 }
 
@@ -30,12 +31,14 @@ export function todaySet(date = dayKey()): DailySet {
 export function markDone(key: TaskKey, score: number, date = dayKey()) {
   const set = todaySet(date);
   if (set.done[key] === undefined) store.setTaskLog(record(store.getTaskLog(), key, score, date));
+  store.addEvent({ k: 'odp', at: new Date().toISOString(), key, score });
   store.saveDaily({ ...set, done: { ...set.done, [key]: score } });
 }
 
 /** Wynik pojedynczego zadania poza zestawem (tryb „Rozwiąż jeszcze raz”). */
 export function recordOne(key: TaskKey, score: number, date = dayKey()) {
   store.setTaskLog(record(store.getTaskLog(), key, score, date));
+  store.addEvent({ k: 'odp', at: new Date().toISOString(), key, score });
 }
 
 /** Po arkuszu: każde ocenione zadanie trafia do historii, a błędne wrócą w powtórkach. */
@@ -66,4 +69,9 @@ export function dailyStats(days = 7, today = new Date()) {
     return { date: k, done, total: s?.keys.length ?? 0, complete: !!s && done >= s.keys.length && s.keys.length > 0 };
   });
   return { list, completeDays: list.filter((x) => x.complete).length };
+}
+
+/** Minuty nauki na dzień: czas aktywny z sesji (B-02), dla starszych dni stary licznik. */
+export function activityMinutes(): Record<string, number> {
+  return mergeActivity(store.getActivity(), buildSessions(store.getEvents()));
 }

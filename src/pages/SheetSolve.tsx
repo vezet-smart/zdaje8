@@ -71,7 +71,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
     const attempt = buildAttempt(sheet, answers, spent, onPaper);
     store.addAttempt(attempt);
     recordSheet(sheet, answers);
-    store.addMinutes(Math.max(1, Math.round((Date.now() - startRef.current) / 60000)));
+    store.addEvent({ k: 'arkusz', at: new Date().toISOString(), sheetId: sheet.id, total: attempt.total, max: attempt.max, spentSec: Math.max(0, spent) });
     store.clearProgress(sheet.id);
     setAttemptId(attempt.id);
     setPhase('result');

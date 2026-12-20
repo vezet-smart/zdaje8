@@ -106,6 +106,7 @@ export function loadDemo(kid: DemoKid = 'ola') {
     day.setHours(17, 30, 0, 0);
     const a = buildAttempt(sheet, answers, p.minutes * 60, true);
     store.addAttempt({ ...a, id: `demo-${p.sheetId}`, finishedAt: day.toISOString() });
+    store.addEvent({ k: 'arkusz', at: day.toISOString(), sheetId: p.sheetId, total: a.total, max: a.max, spentSec: p.minutes * 60 });
     sheetDays.set(p.daysAgo, { sheetId: p.sheetId, answers });
   }
   // Dzień po dniu (bez dzisiaj): arkusze trafiają do historii zadań, a w pozostałe dni nauki
@@ -124,23 +125,25 @@ export function loadDemo(kid: DemoKid = 'ola') {
     } else if (pattern[pattern.length - 1 - ago] > 0) {
       let log = store.getTaskLog();
       const set = buildDaily(log, date);
-      for (const k of set.keys) {
+      const t0 = new Date(d);
+      t0.setHours(17, 30, 0, 0);
+      store.addEvent({ k: 'widok', at: t0.toISOString(), until: new Date(t0.getTime() + set.keys.length * 150000 + 60000).toISOString() });
+      set.keys.forEach((k, j) => {
         n++;
         const score = ((n * 37) % 100) / 100 < hit ? 1 : 0;
         set.done[k] = score;
         log = record(log, k, score, date);
-      }
+        store.addEvent({ k: 'odp', at: new Date(t0.getTime() + (j + 1) * (120000 + ((n * 53) % 90) * 1000)).toISOString(), key: k, score });
+      });
       store.setTaskLog(log);
       store.saveDaily(set);
     }
   }
-  // Minuty nauki z 4 tygodni
-  pattern.forEach((m, i) => {
-    if (!m) return;
-    const d = new Date(now);
-    d.setDate(d.getDate() - (pattern.length - 1 - i));
-    store.addMinutes(m, d);
-  });
+  // Wieczór z otwartą aplikacją bez żadnego zadania (żeby rodzic zobaczył, jak to wygląda w historii).
+  const idle = new Date(now);
+  idle.setDate(idle.getDate() - 2);
+  idle.setHours(20, 5, 0, 0);
+  store.addEvent({ k: 'widok', at: idle.toISOString(), until: new Date(idle.getTime() + 20 * 60000).toISOString() });
   const prof = store.getProfile();
   if (!prof.childName) store.setProfile({ ...prof, childName: cfg.name });
   try {
@@ -157,6 +160,7 @@ export function clearDemo() {
     localStorage.removeItem('zdaje8:activity');
     localStorage.removeItem('zdaje8:tasklog');
     localStorage.removeItem('zdaje8:daily');
+    localStorage.removeItem('zdaje8:events');
     const prof = store.getProfile();
     if (prof.childName === 'Ola' || prof.childName === 'Tomek') store.setProfile({ ...prof, childName: '' });
     localStorage.removeItem(FLAG);

@@ -8,7 +8,6 @@ import { DZIALY } from '../data/types';
 import { isAnswered, scoreClosed } from '../lib/grading';
 import { recordOne } from '../lib/practice';
 import { keyOf } from '../lib/daily';
-import { store } from '../lib/store';
 
 /** Jedno zadanie do przećwiczenia, bez zegara. Wynik nie liczy się do arkuszy. */
 export default function Practice() {
@@ -17,7 +16,6 @@ export default function Practice() {
   const task = sheet?.tasks.find((t) => t.number === Number(num));
   const [answer, setAnswer] = useState<AnswerMap[number]>(undefined);
   const [reveal, setReveal] = useState(false);
-  const [startedAt] = useState(() => Date.now());
 
   if (!sheet || !task) {
     return (
@@ -44,7 +42,6 @@ export default function Practice() {
               onClick={() => {
                 setReveal(true);
                 if (task.kind !== 'open') recordOne(keyOf(sheet.id, task.number), scoreClosed(task, answer as never) / task.points);
-                store.addMinutes(Math.max(1, Math.round((Date.now() - startedAt) / 60000)));
               }}
             >
               {task.kind === 'open' ? 'Pokaż rozwiązanie i oceń' : 'Sprawdź'}

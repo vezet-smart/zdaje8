@@ -53,7 +53,22 @@ const K = {
   activity: 'zdaje8:activity', // { "2026-12-18": minuty }
   taskLog: 'zdaje8:tasklog',
   daily: 'zdaje8:daily', // { "2026-12-18": DailySet }
+  events: 'zdaje8:events', // Zdarzenie[] (sesje nauki)
 };
+
+/**
+ * Zdarzenia, z których składamy sesje nauki (B-02).
+ * - `widok`: aplikacja otwarta i widoczna od `at` do `until` (bez odpowiedzi to jeszcze nie nauka),
+ * - `odp`: odpowiedź na zadanie (ćwiczenia, zestaw dzienny), `score` 0–1,
+ * - `arkusz`: oddany arkusz; `spentSec` to czas pod zegarem.
+ */
+export type Zdarzenie =
+  | { k: 'widok'; at: string; until: string }
+  | { k: 'odp'; at: string; key: string; score: number }
+  | { k: 'arkusz'; at: string; sheetId: string; total: number; max: number; spentSec: number };
+
+const SEEN_JOIN_MS = 2 * 60000;
+const MAX_EVENTS = 3000;
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -114,6 +129,22 @@ export const store = {
     const act = this.getActivity();
     act[key] = Math.round(((act[key] ?? 0) + minutes) * 10) / 10;
     write(K.activity, act);
+  },
+  getEvents(): Zdarzenie[] {
+    return read<Zdarzenie[]>(K.events, []);
+  },
+  addEvent(e: Zdarzenie) {
+    write(K.events, [...this.getEvents(), e].slice(-MAX_EVENTS));
+  },
+  /** Aplikacja jest widoczna: przedłuża ostatni „widok” albo zaczyna nowy. */
+  seen(now = new Date()) {
+    const ev = this.getEvents();
+    const last = ev[ev.length - 1];
+    const t = now.toISOString();
+    if (last?.k === 'widok' && now.getTime() - new Date(last.until).getTime() <= SEEN_JOIN_MS) {
+      ev[ev.length - 1] = { ...last, until: t };
+      write(K.events, ev);
+    } else this.addEvent({ k: 'widok', at: t, until: t });
   },
   getTaskLog(): TaskLog {
     return read<TaskLog>(K.taskLog, {});

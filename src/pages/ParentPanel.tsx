@@ -7,7 +7,9 @@ import { dayKey, daysUntil, store, streak, type Profile } from '../lib/store';
 import { SheetReportView } from '../components/SheetReportView';
 import { SHEETS, getSheet } from '../data/sheets';
 import { buildReport, shortName } from '../lib/report';
-import { currentPlan, dailyStats } from '../lib/practice';
+import { activityMinutes, currentPlan, dailyStats } from '../lib/practice';
+import { buildSessions } from '../lib/sesje';
+import { HistoriaSesji } from '../components/HistoriaSesji';
 import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
 import { TrendChart } from '../components/TrendChart';
 import { DEMO_KIDS, clearDemo, demoKid, loadDemo, type DemoKid } from '../lib/demoData';
@@ -50,7 +52,8 @@ export default function ParentPanel() {
   const [, refresh] = useState(0);
   const [profile, setProfile] = useState(store.getProfile());
   const attempts = store.getAttempts();
-  const activity = store.getActivity();
+  const activity = activityMinutes();
+  const sessions = buildSessions(store.getEvents());
   const name = profile.childName || 'Dziecko';
 
   // Ostatnie 7 dni nauki
@@ -173,7 +176,7 @@ export default function ParentPanel() {
             <div className="muted" style={{ fontSize: 14 }}>{attempts.length ? `najlepszy: ${Math.max(...attempts.map((a) => a.total))} pkt` : 'zacznijcie od jednego'}</div>
           </div>
           <div className="card">
-            <div className="label muted">Nauka w tym tygodniu</div>
+            <div className="label muted">Aktywna nauka w tym tygodniu</div>
             <div style={{ fontSize: 34, fontWeight: 800 }}>{Math.round(weekMin)} min</div>
             <div className="muted" style={{ fontSize: 14 }}>Zestaw „20 minut” zrobiony w {dailyStats().completeDays} z 7 dni</div>
             <div className="week" aria-label="Minuty nauki w ostatnich 7 dniach">
@@ -212,16 +215,25 @@ export default function ParentPanel() {
         <div className="grid-2" style={{ marginTop: 14, alignItems: 'start' }}>
           <Settings key={profile.childName} profile={profile} onSave={(p) => { store.setProfile(p); setProfile(p); }} />
           <section className="card">
-            <h2 style={{ fontSize: 20, marginTop: 0 }}>Historia</h2>
-            {attempts.length === 0 && <p className="muted">Brak rozwiązanych arkuszy. <Link to="/arkusze">Wybierz arkusz</Link>.</p>}
-            <ul className="history">
-              {attempts.slice(0, 10).map((a) => (
-                <li key={a.id}>
-                  <span>{new Date(a.finishedAt).toLocaleDateString('pl-PL')} · {nameOf(a.sheetId, a.sheetName)}</span>
-                  <strong>{a.total}/{a.max}</strong>
-                </li>
-              ))}
-            </ul>
+            <h2 style={{ fontSize: 20, marginTop: 0 }}>Historia nauki</h2>
+            {sessions.length > 0 ? (
+              <>
+                <HistoriaSesji sessions={sessions} nameOf={nameOf} />
+                <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>Czas aktywny to czas od odpowiedzi do odpowiedzi (przerwa dłuższa niż 5 min się nie liczy) plus czas arkuszy pod zegarem. Samo otwarcie aplikacji to 0 min.</p>
+              </>
+            ) : (
+              <>
+                {attempts.length === 0 && <p className="muted">Brak rozwiązanych arkuszy. <Link to="/arkusze">Wybierz arkusz</Link>.</p>}
+                <ul className="history">
+                  {attempts.slice(0, 10).map((a) => (
+                    <li key={a.id}>
+                      <span>{new Date(a.finishedAt).toLocaleDateString('pl-PL')} · {nameOf(a.sheetId, a.sheetName)}</span>
+                      <strong>{a.total}/{a.max}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </section>
         </div>
       </main>
