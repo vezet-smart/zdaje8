@@ -1,4 +1,4 @@
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Landing from './pages/Landing';
 import StudentHome from './pages/StudentHome';
 import SheetList from './pages/SheetList';
@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { store } from './lib/store';
 import { obserwujLogowanie } from './lib/auth';
 import { startSesji } from './lib/sesja';
+import { kontekstAktywny } from './lib/sync';
 
 /**
  * Co minutę, gdy karta jest widoczna, zapisuje „aplikacja otwarta” (do sesji nauki w panelu rodzica).
@@ -56,7 +57,8 @@ export default function App() {
       <Route path="/arkusze/:id" element={<SheetSolve />} />
       <Route path="/logowanie" element={<Logowanie />} />
       <Route path="/konto-dziecka" element={<ZalozDziecko />} />
-      <Route path="/rodzic" element={<ParentPanel />} />
+      {/* Konto dziecka nie widzi panelu rodzica. */}
+      <Route path="/rodzic" element={kontekstAktywny()?.mozeZapisywac ? <Navigate to="/uczen" replace /> : <ParentPanel />} />
       <Route path="/cwicz/:sheetId/:num" element={<Practice />} />
       <Route path="/dzis" element={<Daily />} />
       <Route
