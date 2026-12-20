@@ -128,3 +128,18 @@ describe('katalog arkuszy', () => {
     expect(lata).toEqual([...lata].sort((a, b) => b - a));
   });
 });
+
+// Klucz grudzień 2026 (próbny, 21 zadań): rozwiązany samodzielnie. Do porównania z zasadami oceniania CKE OMAP-100-2612.
+describe('klucz grudzień 2026 (próbny)', () => {
+  const key: Record<number, string> = { 1: 'FF', 2: 'B', 3: 'B', 4: 'D', 5: 'A', 6: 'AC', 7: 'C', 8: 'C', 9: 'FP', 10: 'B', 11: 'C', 12: 'A', 13: 'BC', 14: 'C', 15: 'AD' };
+  const s = SHEETS.find((x) => x.id === 'cke-2026-grudzien')!;
+  it('ma 21 zadań: 15 zamkniętych i 6 otwartych', () => {
+    expect(s.tasks.length).toBe(21);
+    expect(s.tasks.filter((t) => t.kind === 'open').map((t) => t.number)).toEqual([16, 17, 18, 19, 20, 21]);
+  });
+  it.each(Object.entries(key))('zadanie %s = %s', (n, k) => {
+    const t = s.tasks.find((x) => x.number === Number(n))!;
+    const got = t.kind === 'choice' ? t.answer : t.kind === 'pair' ? t.pairs.map((p) => p.answer).join('') : t.kind === 'truefalse' ? t.statements.map((x) => x.answer).join('') : '';
+    expect(got).toBe(k);
+  });
+});

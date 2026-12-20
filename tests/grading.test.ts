@@ -3,7 +3,7 @@ import { scoreClosed, scoreSheet, pointsSplit } from '../src/lib/grading';
 import { SHEETS } from '../src/data/sheets';
 import type { AnswerMap } from '../src/data/types';
 
-const s = SHEETS[0];
+const s = SHEETS.find((x) => x.id === 'cke-2026-maj')!; // testy pisane pod maj 2026
 const t = (n: number) => s.tasks.find((x) => x.number === n)!;
 
 describe('scoreClosed', () => {

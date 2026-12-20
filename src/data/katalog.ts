@@ -24,6 +24,7 @@ export const RODZAJ: Record<RodzajSesji, string> = {
 };
 
 export const KATALOG: SesjaCke[] = [
+  { id: 'cke-2026-grudzien', rok: 2026, miesiac: 'grudzień', nrMiesiaca: 12, rodzaj: 'probny' },
   { id: 'cke-2026-czerwiec', rok: 2026, miesiac: 'czerwiec', nrMiesiaca: 6, rodzaj: 'dodatkowy' },
   { id: 'cke-2026-maj', rok: 2026, miesiac: 'maj', nrMiesiaca: 5, rodzaj: 'glowny' },
   { id: 'cke-2026-styczen', rok: 2026, miesiac: 'styczeń', nrMiesiaca: 1, rodzaj: 'probny' },
