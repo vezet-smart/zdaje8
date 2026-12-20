@@ -205,4 +205,77 @@ export const WRONG_WHY: Record<string, Record<string, string>> = {
     C: 'Przy sklejeniu znikają dwie ściany $6 \\times 10$ (po jednej z każdej bryły): $592 - 2 \\cdot 60 = 472$.',
     D: '$592$ to suma pól obu osobnych brył. Sklejone ściany nie są już na zewnątrz.',
   },
+
+  // ===== grudzień 2026 (próbny) =====
+  'cke-2026-gru-01': {
+    1: 'Policz, ile razy: $220 : 40 = 5{,}5$, a nie $7$. Odczytuj wartości z kratek (każda to $10$ g), nie na oko.',
+    2: '$80 + 40 + 20 = 140$ g, czyli dokładnie tyle co skand. „Tyle samo” to nie „mniej”.',
+  },
+  'cke-2026-gru-02': {
+    A: 'Równość III jest fałszywa. Najpierw działanie pod pierwiastkiem: $\\sqrt{25 - 16} = \\sqrt{9} = 3$. Pierwiastek z różnicy to nie różnica pierwiastków.',
+    C: 'Równość I jest prawdziwa: $\\sqrt{2} \\cdot \\sqrt{8} = \\sqrt{16} = 4$, a $6 \\cdot 4 = 24$. A III jest fałszywa: $\\sqrt{9} = 3$.',
+    D: 'Równość II jest prawdziwa: $5\\sqrt{5} = \\sqrt{25} \\cdot \\sqrt{5} = \\sqrt{125}$. A III jest fałszywa: $\\sqrt{25 - 16} = 3$.',
+  },
+  'cke-2026-gru-03': {
+    A: 'Licznik i mianownik nie są równe. Zamień na potęgi piątki: licznik $5^8 \\cdot 5^{12} = 5^{20}$, mianownik $5^{18}$.',
+    C: 'Wykładników przy różnych podstawach nie można łączyć. Najpierw $25 = 5^2$ i $125 = 5^3$, potem działania na potęgach piątki.',
+    D: 'Wykładnik $10 = 4 + 12 - 6$ wychodzi, gdy łączy się wykładniki bez sprowadzenia do wspólnej podstawy. $25^4 = 5^8$, $125^6 = 5^{18}$.',
+  },
+  'cke-2026-gru-04': {
+    A: 'Dwa znaki do sprawdzenia: $(-x) \\cdot 2 = -2x$, więc $3x - 2x = x$. A $3 \\cdot 2 = +6$.',
+    B: '$3 \\cdot 2 = +6$, nie $-6$. Minus stoi tylko przy $x$ w pierwszym nawiasie.',
+    C: '$(-x) \\cdot 2 = -2x$, więc $3x - 2x = x$, a nie $3x + 2x = 5x$.',
+  },
+  'cke-2026-gru-05': {
+    B: 'Setek jest o jeden WIĘCEJ niż pięćdziesiątek, więc pięćdziesiątek jest o jeden mniej: $2x - 1$.',
+    C: '$x$ to liczba dwusetek, więc dwusetki dają $200 \\cdot x$, a setki $100 \\cdot 2x$. Tu są zamienione.',
+    D: 'Dwusetki i setki są zamienione: dwusetek jest $x$, setek $2x$, pięćdziesiątek $2x - 1$.',
+  },
+  'cke-2026-gru-06': {
+    B: '$4\\%$ to $0{,}04$. $0{,}04 \\cdot 60 = 2{,}4$. Wynik $1{,}5$ to $60 : 40$, a dzieli się przez $100$, nie przez $40$.',
+    D: 'Policz też $b$: $0{,}08 \\cdot 30 = 2{,}4$. Dwa razy większy procent z dwa razy mniejszej liczby daje to samo.',
+  },
+  'cke-2026-gru-07': {
+    A: 'Sprawdź oba warunki. $30 : 9 = 3$ reszty $3$, ale $30 : 8 = 3$ reszty $6$, a powinno być $4$ reszty $7$.',
+    B: '$57 : 9 = 6$ reszty $3$ i $57 : 8 = 7$, ale reszta to $1$, nie $7$.',
+    D: '$120 : 9 = 13$ reszty $3$, ale $120 : 8 = 15$ bez reszty. Powinno być $14$ reszty $7$.',
+  },
+  'cke-2026-gru-08': {
+    A: 'Bez $10$ zostaje $95$, a $95 : 4 = 23{,}75$. Skreślenie małej liczby podnosi średnią.',
+    B: 'Bez $19$: $86 : 4 = 21{,}5$, a średnia pięciu liczb to $21$. Średnia się nie zmienia tylko po skreśleniu liczby równej średniej.',
+    D: 'Bez $26$: $79 : 4 = 19{,}75$. Skreślenie liczby większej od średniej obniża średnią.',
+    E: 'Bez $29$: $76 : 4 = 19$. Policz najpierw średnią wszystkich pięciu: $105 : 5 = 21$.',
+  },
+  'cke-2026-gru-09': {
+    1: '$60°$ to kąt przy $C$. W trójkącie $ABD$: $180° - 110° - 30° = 40°$.',
+    2: 'Kąt $ADC$ to $180° - 110° = 70°$, przy $C$ jest $60°$, więc trzeci kąt to $50°$. Zdanie jest prawdziwe.',
+  },
+  'cke-2026-gru-10': {
+    A: 'Sprawdź wysokości trójkątów: $A$ leży $3$ kratki pod przekątną $DB$, $C$ – $2$ kratki nad nią. Pole: $12 + 8$.',
+    C: 'Pole trójkąta to połowa iloczynu podstawy i wysokości. Policz każdy trójkąt osobno: $\\frac{1}{2} \\cdot 8 \\cdot 3 + \\frac{1}{2} \\cdot 8 \\cdot 2$.',
+    D: '$40 = 8 \\cdot (3 + 2)$ bez dzielenia przez $2$. Pole trójkąta ma $\\frac{1}{2}$.',
+  },
+  'cke-2026-gru-11': {
+    A: '$9$ km/h to tylko $150$ m na minutę. Marek biegł $600 : 1{,}5 = 400$ m na minutę.',
+    B: '$15$ km/h to $250$ m na minutę. Policz: $600 : 1{,}5 = 400$ m/min, a w godzinę $400 \\cdot 60 = 24\\,000$ m.',
+    D: '$25$ km/h to około $417$ m/min. Dokładnie: $600 : 1{,}5 = 400$ m/min, czyli $24$ km/h.',
+  },
+  'cke-2026-gru-12': {
+    B: 'Skalę trzeba zastosować do każdego boku osobno: $4$ m i $3{,}6$ m. Pole w rzeczywistości to $4 \\cdot 3{,}6 = 14{,}4$ m$^2$.',
+    C: 'Zamień każdy bok: $5 \\cdot 80 = 400$ cm $= 4$ m, $4{,}5 \\cdot 80 = 360$ cm $= 3{,}6$ m. Pole: $14{,}4$ m$^2$.',
+    D: '$22{,}5$ to pole na planie w cm$^2$ ($5 \\cdot 4{,}5$). Najpierw przelicz boki przez skalę.',
+  },
+  'cke-2026-gru-13': {
+    A: 'Trzeci bok musi spełniać $9 - 1 < a < 9 + 1$, więc $a = 9$. Dwa boki po $9$, czyli trójkąt równoramienny.',
+    D: '$18 = 9 + 9$ bez boku $1$. Obwód to suma wszystkich trzech boków: $9 + 9 + 1 = 19$.',
+  },
+  'cke-2026-gru-14': {
+    A: 'Pole prostokąta to $6 \\cdot 4 = 24$, a pole półkola to $\\frac{1}{2} \\cdot \\pi \\cdot 3^2 = 4{,}5\\pi$.',
+    B: '$3\\pi$ to długość półokręgu, a nie pole półkola. Pole: $\\frac{1}{2} \\cdot \\pi \\cdot 3^2 = 4{,}5\\pi$. Prostokąt: $24$.',
+    D: '$9\\pi$ to pole całego koła o promieniu $3$. Figura ma tylko połowę koła: $4{,}5\\pi$.',
+  },
+  'cke-2026-gru-15': {
+    B: '$1080 = 9 \\cdot 12 \\cdot 10$. Podstawa to trójkąt, więc jej pole to połowa: $\\frac{1}{2} \\cdot 9 \\cdot 12 = 54$.',
+    C: '$210 = (9 + 12) \\cdot 10$ – brakuje trzeciej ściany bocznej. Trzeci bok podstawy: $\\sqrt{81 + 144} = 15$.',
+  },
 };
