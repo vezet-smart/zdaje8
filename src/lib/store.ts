@@ -10,6 +10,9 @@ export function dayKey(d = new Date()): string {
   return z.toISOString().slice(0, 10);
 }
 
+/** Egzamin z matematyki 2027, termin główny (harmonogram CKE z 24.08.2026). */
+export const EXAM_DATE = '2027-05-11';
+
 export interface SheetProgress {
   sheetId: string;
   answers: AnswerMap;
@@ -71,7 +74,9 @@ function write(key: string, value: unknown) {
 
 export const store = {
   getProfile(): Profile {
-    return read<Profile>(K.profile, { childName: '', dailyGoalMin: 20, examDate: '2027-05-25' });
+    const p = read<Profile>(K.profile, { childName: '', dailyGoalMin: 20, examDate: EXAM_DATE });
+    // Stara domyślna data (25.05) była błędna: matematyka w 2027 r. jest 11 maja (harmonogram CKE).
+    return p.examDate === '2027-05-25' ? { ...p, examDate: EXAM_DATE } : p;
   },
   setProfile(p: Profile) {
     write(K.profile, p);

@@ -280,3 +280,42 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .kafel.st-opanowany { border-left-color: var(--ok); }
 .kafel.st-opanowany .kafel-status { background: var(--ok-bg); color: var(--ok); }
 .kafel.st-opanowany .kafel-bar span { background: var(--ok); }
+
+/* Plan do egzaminu */
+.plan { margin-top: 14px; }
+.plan-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.plan-head h2 { font-size: 22px; margin-top: 4px; }
+.plan-label { color: var(--red); }
+.plan-days { text-align: right; font-size: 14px; white-space: nowrap; }
+.plan-days strong { font-size: 30px; font-weight: 800; }
+.plan-days .muted { font-size: 13px; }
+.plan-axis { position: relative; height: 14px; margin: 18px 0 6px; background: var(--track); border-radius: 99px; }
+.plan-seg { position: absolute; top: 0; bottom: 0; border-radius: 99px; opacity: 0.45; }
+.plan-seg.now { opacity: 1; }
+.seg-podstawy { background: var(--mustard); }
+.seg-mieszanie { background: var(--ink-3); }
+.seg-finisz { background: var(--red); }
+.plan-mock { position: absolute; top: -4px; width: 10px; height: 22px; margin-left: -5px; border-radius: 4px; background: var(--white); border: 2px solid var(--ink); }
+.plan-mock.done { background: var(--ok); border-color: var(--ok); }
+.plan-today { position: absolute; top: -7px; width: 4px; height: 28px; margin-left: -2px; border-radius: 2px; background: var(--red); box-shadow: 0 0 0 2px var(--white); }
+.plan-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); }
+.plan-legend .now { color: var(--ink); font-weight: 700; }
+.plan-legend-mock::before { content: ''; display: inline-block; width: 7px; height: 12px; margin-right: 5px; vertical-align: -1px; border: 2px solid var(--ink); border-radius: 3px; }
+.plan-text { font-size: 16px; line-height: 1.5; margin: 14px 0 0; }
+.plan-focus { display: grid; gap: 2px; margin-top: 14px; padding: 12px 14px; border-radius: var(--radius); background: var(--mustard-bg); }
+.plan-focus strong { font-size: 18px; }
+.plan-focus .muted { font-size: 14px; color: var(--text-2); }
+.plan-cta { margin-top: 14px; }
+.plan-mocks { margin-top: 18px; }
+.plan-mocks h3 { font-size: 17px; }
+.plan-next { margin: 6px 0 4px; font-size: 15px; }
+.plan-next strong { color: var(--ink); }
+.plan-mock-list { list-style: none; padding: 0; margin: 8px 0 0; }
+.plan-mock-list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.plan-mock-no { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; border: 2px solid var(--ink); }
+.plan-mock-list li.zrobiony .plan-mock-no { background: var(--ok); border-color: var(--ok); color: var(--white); }
+.plan-mock-list li.dzis .plan-mock-no { background: var(--red); border-color: var(--red); color: var(--white); }
+.plan-mock-name { flex: 1; font-weight: 700; }
+.plan-mock-name .muted { font-weight: 400; }
+.plan-note { font-size: 13px; margin: 10px 0 0; }
+@media (max-width: 520px) { .plan-head { flex-direction: column; } .plan-days { text-align: left; } }

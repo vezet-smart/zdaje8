@@ -2,7 +2,7 @@
 //  - powtórki rozłożone w czasie: błędne zadanie wraca po 3 dniach, potem po 7 i 21 (Dunlosky i in. 2013),
 //  - przeplatanie: dwa kolejne zadania nigdy z tego samego działu (Rohrer i in. 2020),
 //  - poziom trudności tak, żeby trafiać ok. 80% (Rosenshine 2012): słabszy uczeń dostaje łatwiejsze zadania.
-import { SHEETS } from '../data/sheets';
+import { SHEETS, isProbny } from '../data/sheets';
 import type { Dzial, Sheet, Task } from '../data/types';
 
 export type TaskKey = string; // "<sheetId>#<numer>"
@@ -106,11 +106,16 @@ function chance(p: Pool, acc: ReturnType<typeof accuracy>): number {
 /**
  * Układa zestaw na dziś:
  *  1. do 2 zadań, których termin powtórki minął (najdawniej zaległe najpierw),
- *  2. reszta: nowe zadania z różnych działów, z szansą powodzenia blisko 80%,
- *     z jednym zadaniem z najsłabszego działu,
+ *  2. reszta: nowe zadania z różnych działów (bez arkuszy próbnych), z szansą powodzenia blisko 80%,
+ *     z 2 zadaniami z działu tygodnia (gdy plan go podaje) albo z jednym z najsłabszego działu,
  *  3. kolejność tak, żeby dwa kolejne nie były z tego samego działu.
  */
-export function buildDaily(log: TaskLog, date: string, pool: Pool[] = allTasks()): DailySet {
+export interface DailyOptions {
+  /** Dział tygodnia z planu: do 2 nowych zadań z tego działu zamiast jednego z najsłabszego. */
+  focus?: Dzial;
+}
+
+export function buildDaily(log: TaskLog, date: string, pool: Pool[] = allTasks(), opts: DailyOptions = {}): DailySet {
   const rnd = seeded(date);
   const acc = accuracy(log, pool);
   const chosen: Pool[] = [];
@@ -124,11 +129,17 @@ export function buildDaily(log: TaskLog, date: string, pool: Pool[] = allTasks()
     .slice(0, 2)
     .forEach(take);
 
-  // 2. Nowe zadania (jeszcze nierozwiązane), potem dawno opanowane
-  const fresh = pool.filter((p) => !used.has(p.key) && (!log[p.key] || (log[p.key].box === 3 && log[p.key].due <= date)));
-  const weak = Object.entries(acc.byDzial).sort((a, b) => a[1] - b[1])[0]?.[0] as Dzial | undefined;
-  const weakTask = weak && acc.overall < 0.95 ? fresh.filter((p) => p.task.dzialy[0] === weak && !used.has(p.key)).sort((a, b) => chance(b, acc) - chance(a, acc))[0] : undefined;
-  if (weakTask && chosen.length < DAILY_SIZE) take(weakTask);
+  // 2. Nowe zadania (jeszcze nierozwiązane), potem dawno opanowane. Bez arkuszy próbnych:
+  //    te uczeń ma zobaczyć pierwszy raz na egzaminie próbnym (powtórki błędów z nich zostają).
+  const fresh = pool.filter((p) => !used.has(p.key) && !isProbny(p.sheet.id) && (!log[p.key] || (log[p.key].box === 3 && log[p.key].due <= date)));
+  const best = (d: Dzial) => fresh.filter((p) => p.task.dzialy[0] === d && !used.has(p.key)).sort((a, b) => Math.abs(chance(a, acc) - 0.8) - Math.abs(chance(b, acc) - 0.8));
+  if (opts.focus) {
+    for (const p of best(opts.focus).slice(0, 2)) if (chosen.length < DAILY_SIZE && chosen.filter((c) => c.task.dzialy[0] === opts.focus).length < 2) take(p);
+  } else {
+    const weak = Object.entries(acc.byDzial).sort((a, b) => a[1] - b[1])[0]?.[0] as Dzial | undefined;
+    const weakTask = weak && acc.overall < 0.95 ? fresh.filter((p) => p.task.dzialy[0] === weak && !used.has(p.key)).sort((a, b) => chance(b, acc) - chance(a, acc))[0] : undefined;
+    if (weakTask && chosen.length < DAILY_SIZE) take(weakTask);
+  }
 
   // Słabszy uczeń (poniżej 60%): bez zadań za 3 pkt i najwyżej jedno otwarte.
   const weakStudent = acc.overall < 0.6;
@@ -150,12 +161,20 @@ export function buildDaily(log: TaskLog, date: string, pool: Pool[] = allTasks()
 
 /** Kolejność bez dwóch zadań z tego samego działu pod rząd (jeśli się da). Otwarte na końcu. */
 export function interleave(list: Pool[]): Pool[] {
-  const rest = [...list].sort((a, b) => Number(a.task.kind === 'open') - Number(b.task.kind === 'open'));
+  // Zachłannie, ale najpierw z działu, którego zostało najwięcej: inaczej przy dwóch zadaniach
+  // z jednego działu łatwo zostają one na sam koniec, jedno po drugim.
+  const rest = [...list];
   const out: Pool[] = [];
+  const left = (d: string) => rest.filter((p) => p.task.dzialy[0] === d).length;
   while (rest.length) {
     const prev = out[out.length - 1]?.task.dzialy[0];
-    const i = rest.findIndex((p) => p.task.dzialy[0] !== prev);
-    out.push(rest.splice(i < 0 ? 0 : i, 1)[0]);
+    const cands = rest.filter((p) => p.task.dzialy[0] !== prev);
+    const pick = (cands.length ? cands : rest).reduce((best, p) => {
+      const kb = [Number(best.task.kind === 'open'), -left(best.task.dzialy[0])];
+      const kp = [Number(p.task.kind === 'open'), -left(p.task.dzialy[0])];
+      return kp[0] < kb[0] || (kp[0] === kb[0] && kp[1] < kb[1]) ? p : best;
+    });
+    out.push(rest.splice(rest.indexOf(pick), 1)[0]);
   }
   return out;
 }

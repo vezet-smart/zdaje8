@@ -2,6 +2,7 @@
 import type { AnswerMap, ClosedAnswer, Dzial, OpenAnswer, OpenTask, Sheet, Task } from '../data/types';
 import { DZIALY } from '../data/types';
 import { WRONG_WHY } from '../data/bledy';
+import { isProbny } from '../data/sheets';
 import { isAnswered, scoreClosed } from './grading';
 
 export type IssueKind = 'brak' | 'pulapka' | 'zly-wybor' | 'otwarte-czesc' | 'otwarte-zero' | 'do-oceny';
@@ -157,7 +158,7 @@ export function buildReport(sheet: Sheet, answers: AnswerMap, all: Sheet[] = [sh
       skills: [...v.skills],
       tip: v.lostText * 2 > v.lost ? `${DZIAL_TIPS[d]} ${TEKSTOWE_TIP}` : DZIAL_TIPS[d],
       practice: all
-        .filter((s) => s.id !== sheet.id)
+        .filter((s) => s.id !== sheet.id && !isProbny(s.id))
         .flatMap((s) => s.tasks.filter((t) => t.dzialy[0] === d).map((t) => ({ sheetId: s.id, sheetName: shortName(s), number: t.number, skill: t.skill })))
         .slice(0, 4),
     }));

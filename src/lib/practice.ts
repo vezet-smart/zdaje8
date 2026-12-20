@@ -3,12 +3,25 @@ import type { AnswerMap, OpenAnswer, Sheet } from '../data/types';
 import { buildDaily, keyOf, record, type DailySet, type TaskKey } from './daily';
 import { scoreClosed, isAnswered } from './grading';
 import { dayKey, store } from './store';
+import { buildPlan, type Plan } from './plan';
+
+/** Plan do egzaminu z bieżących danych ucznia. */
+export function currentPlan(today = dayKey()): Plan {
+  return buildPlan({
+    examDate: store.getProfile().examDate,
+    today,
+    attempts: store.getAttempts(),
+    log: store.getTaskLog(),
+    activity: store.getActivity(),
+  });
+}
 
 /** Zestaw na dziś: ten sam przez cały dzień, układany przy pierwszym wejściu. */
 export function todaySet(date = dayKey()): DailySet {
   const existing = store.getDailyAll()[date];
   if (existing) return existing;
-  const set = buildDaily(store.getTaskLog(), date);
+  // Dział tygodnia z planu dostaje 2 zadania w zestawie (tylko w fazie podstaw).
+  const set = buildDaily(store.getTaskLog(), date, undefined, { focus: currentPlan(date).focus });
   store.saveDaily(set);
   return set;
 }

@@ -1,5 +1,5 @@
 // Mapa działów: stan każdego z 7 kafelków liczony z historii zadań (arkusze, zestaw dzienny, ćwiczenia).
-import { SHEETS } from '../data/sheets';
+import { SHEETS, isProbny } from '../data/sheets';
 import { DZIALY, type Dzial, type Sheet } from '../data/types';
 import { allTasks, type Pool, type TaskLog } from './daily';
 
@@ -54,8 +54,8 @@ export function buildMapa(log: TaskLog, sheets: Sheet[] = SHEETS): Record<Dzial,
     const bad = tried
       .filter((p) => !lastOk(log, p.key))
       .sort((a, b) => (log[b.key].last < log[a.key].last ? -1 : 1));
-    // Do ćwiczenia: najpierw błędne (najdawniej robione), potem nowe.
-    const fresh = mine.filter((p) => !log[p.key]);
+    // Do ćwiczenia: najpierw błędne (najdawniej robione), potem nowe, ale nie z arkuszy próbnych.
+    const fresh = mine.filter((p) => !log[p.key] && !isProbny(p.sheet.id));
     const pick: Pool | undefined = [...bad].reverse()[0] ?? fresh[0];
     out[d] = {
       dzial: d,
