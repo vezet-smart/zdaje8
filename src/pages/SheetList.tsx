@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { RODZAJ, katalogWgLat } from '../data/katalog';
-import { getSheet, isComplete } from '../data/sheets';
+import { getSheet, isComplete, isProbny } from '../data/sheets';
 import { store } from '../lib/store';
 
 export default function SheetList() {
@@ -50,6 +50,8 @@ export default function SheetList() {
                       <span className="pill badge-mid">w trakcie</span>
                     ) : best ? (
                       <span className="pill" style={{ background: 'var(--paper)' }}>najlepszy: {best.total}/{best.max}</span>
+                    ) : isProbny(s.id) ? (
+                      <span className="pill badge-mid" title="Ten arkusz jest w planie jako egzamin próbny">egzamin próbny</span>
                     ) : null}
                     <span aria-hidden="true" style={{ fontSize: 22 }}>→</span>
                   </Link>

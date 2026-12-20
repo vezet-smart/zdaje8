@@ -4,11 +4,12 @@ import { PointsGrid } from '../components/PointsGrid';
 import { DZIALY, normalizePerDzial } from '../data/types';
 import { MapaDzialow } from '../components/MapaDzialow';
 import { buildMapa } from '../lib/mapa';
-import { SHEETS, getSheet } from '../data/sheets';
+import { SHEETS, TRENINGOWE, getSheet } from '../data/sheets';
 import { SheetReportView } from '../components/SheetReportView';
 import { buildReport } from '../lib/report';
 import { loadDemo } from '../lib/demoData';
-import { todaySet } from '../lib/practice';
+import { currentPlan, todaySet } from '../lib/practice';
+import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
 import { useState } from 'react';
 import { dayKey, daysUntil, store, streak } from '../lib/store';
 
@@ -22,7 +23,9 @@ export default function StudentHome() {
   const series = streak(activity);
   const today = activity[dayKey()] ?? 0;
   const inProgress = SHEETS.map((s) => ({ s, p: store.getProgress(s.id) })).find((x) => x.p);
-  const next = SHEETS.find((s) => !attempts.some((a) => a.sheetId === s.id)) ?? SHEETS[0];
+  const plan = currentPlan();
+  // Kolejny arkusz według planu (diagnoza, próbny na dziś, treningowy). Arkusze próbne nie są podsuwane przed terminem.
+  const next = plan.polecanyArkusz?.sheet ?? TRENINGOWE.find((s) => !attempts.some((a) => a.sheetId === s.id));
 
   // Najsłabsze działy z ostatniego arkusza
   const weak = last
@@ -63,6 +66,8 @@ export default function StudentHome() {
             </section>
           );
         })()}
+
+        <PlanDoEgzaminu plan={plan} who="uczen" />
 
         <div className="grid-2" style={{ marginTop: 16 }}>
           <div className="card">

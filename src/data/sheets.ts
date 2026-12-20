@@ -10,6 +10,20 @@ import gru2026 from './arkusze/cke-2026-grudzien.js';
 // Pełną listę sesji (także jeszcze nieprzerobionych) trzyma src/data/katalog.ts.
 export const SHEETS: Sheet[] = [gru2026, cze2026, maj2026, sty2026, cze2025, maj2025];
 
+/**
+ * Arkusze odłożone na egzaminy próbne: 4 najnowsze, od najstarszego (w tej kolejności idą w planie).
+ * Nie trafiają do zadań dziennych, do „nowego zadania” na mapie ani do „co ćwiczyć” w raporcie,
+ * żeby uczeń zobaczył je pierwszy raz dopiero na egzaminie próbnym.
+ */
+export const PROBNE_IDS: readonly string[] = ['cke-2026-styczen', 'cke-2026-maj', 'cke-2026-czerwiec', 'cke-2026-grudzien'];
+
+export function isProbny(sheetId: string): boolean {
+  return PROBNE_IDS.includes(sheetId);
+}
+
+/** Arkusze, z których biorą się zadania do codziennych ćwiczeń. */
+export const TRENINGOWE: Sheet[] = SHEETS.filter((s) => !isProbny(s.id));
+
 export function getSheet(id: string): Sheet | undefined {
   return SHEETS.find((s) => s.id === id);
 }

@@ -7,7 +7,8 @@ import { dayKey, daysUntil, store, streak, type Attempt, type Profile } from '..
 import { SheetReportView } from '../components/SheetReportView';
 import { SHEETS, getSheet } from '../data/sheets';
 import { buildReport, shortName } from '../lib/report';
-import { dailyStats } from '../lib/practice';
+import { currentPlan, dailyStats } from '../lib/practice';
+import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
 import { DEMO_KIDS, clearDemo, demoKid, loadDemo, type DemoKid } from '../lib/demoData';
 import { DZIALY as DZ } from '../data/types';
 
@@ -125,6 +126,8 @@ export default function ParentPanel() {
             </p>
           );
         })()}
+        <PlanDoEgzaminu plan={currentPlan()} who="rodzic" childName={profile.childName} />
+
         {attempts.length >= 2 && (() => {
           const seq = [...attempts].reverse();
           const weakCount = new Map<string, number>();
