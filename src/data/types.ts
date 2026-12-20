@@ -108,6 +108,15 @@ export interface OpenAnswer {
   source?: 'ai' | 'reczne' | 'rodzic' | 'brak';
   /** Uczeń albo rodzic zgłosił, że nie zgadza się z oceną AI. Na razie zapis lokalny, wysyłka po dodaniu kont. */
   disputed?: boolean;
+  /** Szczegóły oceny AI zapisane razem z punktami, żeby były widoczne po odświeżeniu (bez zdjęcia). */
+  grade?: SavedGrade;
+}
+
+export interface SavedGrade {
+  transcription: string;
+  criteria: { description: string; met: boolean; comment: string }[];
+  feedback: string;
+  provider: string;
 }
 export type AnswerMap = Record<number, ClosedAnswer | OpenAnswer>;
 

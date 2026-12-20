@@ -325,3 +325,15 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .plan-mock-name .muted { font-weight: 400; }
 .plan-note { font-size: 13px; margin: 10px 0 0; }
 @media (max-width: 520px) { .plan-head { flex-direction: column; } .plan-days { text-align: left; } }
+
+/* Przycisk wyglądający jak link (np. numery zadań w karcie wyniku). */
+.linklike {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}

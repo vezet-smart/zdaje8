@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { OpenAnswer, OpenTask } from '../../data/types';
 import { compressImage, gradeOpen, GradeError, type GradeResult } from '../../lib/aiClient';
+import { doZapisu } from '../../lib/autoOcena';
 import { KEYBOARD, lineToTex, normalizeForAI } from '../../lib/mathInput';
 import { Tex } from '../Tex';
 
@@ -146,7 +147,7 @@ export function OpenAnswerBlock({
         image: image ?? undefined,
       });
       setResult(r);
-      if (!r.unreadable && !r.demo) onChange({ ...value, awarded: r.points, source: 'ai' });
+      if (!r.unreadable && !r.demo) onChange({ ...value, awarded: r.points, source: 'ai', grade: doZapisu(r) });
     } catch (e) {
       setError(e instanceof GradeError ? e.message : 'Ocena nie powiodła się.');
     } finally {
@@ -156,6 +157,12 @@ export function OpenAnswerBlock({
 
   const hasInput = Boolean(value.text?.trim()) || Boolean(image);
   const graded = value.awarded !== undefined;
+  // Ocena zapisana w odpowiedzi (np. automatyczna po oddaniu arkusza albo sprzed odświeżenia strony).
+  const shown: GradeResult | null =
+    result ??
+    (value.grade && value.awarded !== undefined
+      ? { ...value.grade, points: value.awarded, maxPoints: task.points, unreadable: false, demo: false }
+      : null);
 
   if (!gradeMode) {
     return (
@@ -202,7 +209,7 @@ export function OpenAnswerBlock({
         <img src={image} alt="Zdjęcie rozwiązania" style={{ marginTop: 10, maxHeight: 220, borderRadius: 12, border: '1px solid var(--line)' }} />
       )}
       {error && <div className="feedback bad" role="alert">{error}</div>}
-      {result && <GradeView result={result} task={task} />}
+      {shown && <GradeView result={shown} task={task} />}
 
       {result?.demo && !graded && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
