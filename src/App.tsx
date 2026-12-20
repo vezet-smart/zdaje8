@@ -6,6 +6,7 @@ import SheetSolve from './pages/SheetSolve';
 import ParentPanel from './pages/ParentPanel';
 import Practice from './pages/Practice';
 import Daily from './pages/Daily';
+import Logowanie from './pages/Logowanie';
 import { useEffect } from 'react';
 import { store } from './lib/store';
 
@@ -35,6 +36,7 @@ export default function App() {
       <Route path="/uczen" element={<StudentHome />} />
       <Route path="/arkusze" element={<SheetList />} />
       <Route path="/arkusze/:id" element={<SheetSolve />} />
+      <Route path="/logowanie" element={<Logowanie />} />
       <Route path="/rodzic" element={<ParentPanel />} />
       <Route path="/cwicz/:sheetId/:num" element={<Practice />} />
       <Route path="/dzis" element={<Daily />} />

@@ -1,0 +1,80 @@
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { zalogujSie, zarejestrujRodzica } from '../lib/auth';
+import { Brand } from '../components/Brand';
+
+const BLAD: Record<string, string> = {
+  'auth/invalid-credential': 'Nieprawidłowy e-mail albo hasło.',
+  'auth/invalid-email': 'Ten adres e-mail wygląda na błędny.',
+  'auth/email-already-in-use': 'Na ten adres e-mail jest już konto. Zaloguj się.',
+  'auth/weak-password': 'Hasło musi mieć co najmniej 6 znaków.',
+  'auth/too-many-requests': 'Za dużo prób. Odczekaj chwilę i spróbuj ponownie.',
+};
+
+export default function Logowanie() {
+  const nav = useNavigate();
+  const [tryb, setTryb] = useState<'logowanie' | 'rejestracja'>('logowanie');
+  const [imie, setImie] = useState('');
+  const [email, setEmail] = useState('');
+  const [haslo, setHaslo] = useState('');
+  const [blad, setBlad] = useState('');
+  const [trwa, setTrwa] = useState(false);
+
+  async function wyslij(e: FormEvent) {
+    e.preventDefault();
+    setBlad('');
+    setTrwa(true);
+    try {
+      if (tryb === 'logowanie') await zalogujSie(email.trim(), haslo);
+      else await zarejestrujRodzica(email.trim(), haslo, imie.trim());
+      nav('/rodzic');
+    } catch (err) {
+      const kod = (err as { code?: string }).code ?? '';
+      setBlad(BLAD[kod] ?? 'Coś poszło nie tak. Spróbuj ponownie.');
+    } finally {
+      setTrwa(false);
+    }
+  }
+
+  return (
+    <main className="narrow" style={{ padding: '40px 16px' }}>
+      <Brand />
+      <h1 style={{ marginTop: 24 }}>{tryb === 'logowanie' ? 'Zaloguj się' : 'Załóż konto rodzica'}</h1>
+      <form onSubmit={wyslij} style={{ display: 'grid', gap: 12, marginTop: 16 }}>
+        {tryb === 'rejestracja' && (
+          <label>
+            Twoje imię
+            <input value={imie} onChange={(e) => setImie(e.target.value)} required />
+          </label>
+        )}
+        <label>
+          E-mail
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+        </label>
+        <label>
+          Hasło
+          <input
+            type="password"
+            value={haslo}
+            onChange={(e) => setHaslo(e.target.value)}
+            required
+            minLength={6}
+            autoComplete={tryb === 'logowanie' ? 'current-password' : 'new-password'}
+          />
+        </label>
+        {blad && <p role="alert" style={{ color: 'var(--bad)' }}>{blad}</p>}
+        <button className="btn btn-primary" type="submit" disabled={trwa}>
+          {trwa ? 'Chwila…' : tryb === 'logowanie' ? 'Zaloguj' : 'Załóż konto'}
+        </button>
+      </form>
+      <p style={{ marginTop: 16 }}>
+        {tryb === 'logowanie' ? (
+          <button className="linklike" onClick={() => setTryb('rejestracja')}>Nie mam konta, zakładam nowe</button>
+        ) : (
+          <button className="linklike" onClick={() => setTryb('logowanie')}>Mam już konto</button>
+        )}
+      </p>
+      <p><Link to="/">Wróć na stronę główną</Link></p>
+    </main>
+  );
+}
