@@ -117,6 +117,30 @@ describe('klucz czerwiec 2025', () => {
   });
 });
 
+// Klucze CKE starszych arkuszy (wersja X tam, gdzie były wersje), przepisane z „Zasad oceniania”,
+// oraz wyniki zadań otwartych (fragment, który musi wystąpić w finalAnswer).
+const KEYS: Record<string, { key: string; open: Record<number, string> }> = {
+  'cke-2024-czerwiec': { key: 'D B FP BD D B2 PP AC PP AC B C A C A', open: { 16: '4/11', 17: '168', 18: '24', 19: '63' } },
+};
+describe.each(Object.entries(KEYS))('klucz %s', (id, k) => {
+  const s = SHEETS.find((x) => x.id === id)!;
+  it('arkusz jest na liście i jest kompletny', () => {
+    expect(s, id).toBeDefined();
+    expect(isComplete(s)).toBe(true);
+  });
+  it.each(k.key.split(' ').map((a, i) => [i + 1, a] as const))('zadanie %s = %s', (n, a) => {
+    const t = s.tasks.find((x) => x.number === n)!;
+    const got = t.kind === 'choice' ? t.answer : t.kind === 'pair' ? t.pairs.map((p) => p.answer).join('') : t.kind === 'truefalse' ? t.statements.map((x) => x.answer).join('') : '';
+    expect(got).toBe(a);
+  });
+  it('wyniki zadań otwartych', () => {
+    for (const [n, frag] of Object.entries(k.open)) {
+      const t = s.tasks.find((x) => x.number === Number(n))!;
+      expect(t.kind === 'open' ? t.finalAnswer : '', `zad. ${n}`).toContain(frag);
+    }
+  });
+});
+
 import { KATALOG, katalogWgLat } from '../src/data/katalog';
 describe('katalog arkuszy', () => {
   it('każdy arkusz z SHEETS jest w katalogu', () => {

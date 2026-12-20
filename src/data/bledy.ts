@@ -3,6 +3,76 @@
 // Napisane od zera na podstawie przeliczenia każdej złej odpowiedzi. Podstawa: Metcalfe 2017 –
 // błąd pomaga w nauce, gdy dostajemy wyjaśnienie rozumowania, które do niego doprowadziło.
 export const WRONG_WHY: Record<string, Record<string, string>> = {
+  // ===== czerwiec 2024 =====
+  'cke-2024-czerwiec-01': {
+    A: 'W Szklarskiej Porębie było $-8°$C: to jedyna para różniąca się o $6°$ to $-8°$ i $-2°$, a Karpacz był cieplejszy.',
+    B: 'Z dwóch pozostałych temperatur ($-5°$ i $-3°$) w Zakopanem była wyższa, bo w Wiśle było zimniej. Zakopane: $-3°$C.',
+    C: 'Karpacz był o $6°$ cieplejszy od Szklarskiej Poręby. Taką różnicę mają tylko $-2°$ i $-8°$, więc w Karpaczu było $-2°$C.',
+  },
+  'cke-2024-czerwiec-02': {
+    A: 'Sprawdź: $-9{,}25 + (-4) = -13{,}25$. Dodanie liczby ujemnej przesuwa w lewo na osi.',
+    C: 'Sprawdź: $1{,}25 + (-4) = -2{,}75$, a nie $-5{,}25$.',
+    D: 'Sprawdź: $9{,}25 + (-4) = 5{,}25$, liczba dodatnia. Potrzebne jest $-5{,}25$.',
+  },
+  'cke-2024-czerwiec-03': {
+    '1': 'Ułamek mniejszy od $1$ mnożony przez siebie robi się coraz mniejszy: $\\frac{1}{5} > \\frac{1}{25} > \\frac{1}{125}$. Wyższa potęga daje mniejszą liczbę.',
+    '2': 'Policz obie strony: $4 \\cdot \\frac{1}{4} = 1$ oraz $(-8) \\cdot (-\\frac{1}{8}) = 1$. Minus razy minus daje plus.',
+  },
+  'cke-2024-czerwiec-04': {
+    A: 'Niebieskich jest najwięcej: o $2$ więcej niż czerwonych, a czerwonych jest $3$ razy więcej niż zielonych.',
+    C: 'Niebieskich jest o $2$ więcej niż czerwonych, więc $3x + 2$, a nie $3x - 2$.',
+  },
+  'cke-2024-czerwiec-05': {
+    A: 'Odczytaj liczby z kratek: od $1$ do $3$ są $2$ kratki, więc kratka to $1$. Wtedy $k = -5$, $p = 7$ i $k + p = 2$.',
+    B: '$k = -5$, $m = -1$, $t = 5$, więc $k + m + t = -1$.',
+    C: '$k = -5$ i $t = 5$, więc $k + t = 0$.',
+  },
+  'cke-2024-czerwiec-06': {
+    A: 'Suma cyfr $2 + 7 + 7 + 3 + 3 = 22$ nie dzieli się przez $3$, więc liczba też się nie dzieli.',
+    '1': 'Ostatnia cyfra nic nie mówi o dzieleniu przez $3$ (np. $13$ się nie dzieli). Decyduje suma cyfr.',
+    '3': 'Dwie ostatnie cyfry działają przy dzieleniu przez $4$, nie przez $3$. Przy $3$ liczy się suma wszystkich cyfr.',
+  },
+  'cke-2024-czerwiec-07': {
+    '1': 'Dodaj oba warunki: $2\\alpha + \\beta + \\gamma = 250°$. Skoro $\\alpha + \\beta + \\gamma = 180°$, to $\\alpha = 70°$.',
+    '2': 'Kąty to $70°$, $60°$ i $50°$. Różnica największego i najmniejszego: $70° - 50° = 20°$.',
+  },
+  'cke-2024-czerwiec-08': {
+    B: '$48$ g to masa rodzynek. Pytanie dotyczy różnicy: $80 - 48 = 32$ g.',
+    D: '$25\\%$ to stosunek orzechów do płatków ($80 : 320$). Mieszanka waży razem $400$ g, a $80 : 400 = 20\\%$.',
+  },
+  'cke-2024-czerwiec-09': {
+    '1': 'Średnia to suma podzielona przez liczbę meczów: $84 : 6 = 14$.',
+    '2': 'Po $7$ meczach suma to $84 + 21 = 105$, a $105 : 7 = 15$.',
+  },
+  'cke-2024-czerwiec-10': {
+    B: 'Sprawdź: $3\\frac{1}{2} \\cdot 3\\frac{1}{2} = 12\\frac{1}{4}$. Zamień $6\\frac{1}{4}$ na $\\frac{25}{4}$: pierwiastek to $\\frac{5}{2}$.',
+    D: 'Sprawdź: $0{,}8^3 = 0{,}512$. Natomiast $0{,}4^3 = 0{,}064$.',
+  },
+  'cke-2024-czerwiec-11': {
+    A: '$H$ leży na osi $y$, więc ma pierwszą współrzędną $0$. Punkt $(2, 0)$ leży na osi $x$: to $E$.',
+    C: 'Pierwsza współrzędna to ruch w prawo, druga w górę. $(1, 4)$ to $G$, $(2, 0)$ to $E$.',
+    D: '$F$ leży $1$ kratkę nad osią $x$. Punkt $(1, 4)$ jest wysoko, to $G$.',
+  },
+  'cke-2024-czerwiec-12': {
+    A: '$8{,}4 \\cdot 5000 = 42\\,000$ cm. Przy zamianie na metry dzielimy przez $100$: $420$ m.',
+    B: 'Za mało zer: $42\\,000$ cm to $420$ m, nie $42$ m.',
+    D: '$4200$ m wyszłoby po podzieleniu cm przez $10$. W metrze jest $100$ cm: $42\\,000 : 100 = 420$ m.',
+  },
+  'cke-2024-czerwiec-13': {
+    B: 'Pasek ma wymiary $a \\times 6a$, a jego obwód $14a = 28$, więc $a = 2$. Bok kwadratu to $12$, obwód $48$.',
+    C: 'Sprawdź: przy obwodzie $96$ bok kwadratu to $24$, a pasek $4 \\times 24$ ma obwód $56$, nie $28$.',
+    D: '$144$ to pole kwadratu o boku $12$. Pytanie dotyczy obwodu: $4 \\cdot 12 = 48$.',
+  },
+  'cke-2024-czerwiec-14': {
+    A: '$14$ arów zajmują jabłonie. Śliwy rosną na reszcie: $70 - 14 = 56$ arów.',
+    B: '$\\frac{1}{5}$ liczymy z pozostałych $70$ arów, nie z całej działki.',
+    D: '$70$ arów to cała część bez warzyw. Trzeba jeszcze odjąć jabłonie: $70 - 14 = 56$.',
+  },
+  'cke-2024-czerwiec-15': {
+    B: 'Sprawdź: $30$ sześcianów to $360$ krawędzi, a $90$ ostrosłupów to $540$, razem $900$, a nie $720$.',
+    C: 'Ostrosłup trójkątny ma $6$ krawędzi, a sześcian $12$. Równanie: $12x + 6 \\cdot 3x = 720$, więc $x = 24$.',
+    D: 'Sprawdź liczbę krawędzi: sześcian $12$, ostrosłup trójkątny $6$ (nie $4$ ani $8$). $30x = 720$, więc $x = 24$.',
+  },
   // ===== czerwiec 2025 =====
   'cke-2025-czerwiec-01': {
     A: 'Sprawdź: $244 + 46 = 290$, a $290 : 5 = 58$, nie $60$. Suma pięciu dni musi wynosić $5 \\cdot 60 = 300$.',

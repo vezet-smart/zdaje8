@@ -63,10 +63,10 @@ export interface TrueFalseTask extends TaskBase {
   statements: { text: string; answer: 'P' | 'F' }[];
 }
 
-/** Uzupełnianie zdań: wybór z pary A/B oraz z pary C/D. Tekst zawiera znacznik ___ w miejscu luki. */
+/** Uzupełnianie zdań: wybór z pary A/B oraz z pary C/D (albo T/N i uzasadnienie 1/2/3). Tekst zawiera znacznik ___ w miejscu luki. */
 export interface PairTask extends TaskBase {
   kind: 'pair';
-  pairs: { text: string; options: [Option, Option]; answer: string }[];
+  pairs: { text: string; options: Option[]; answer: string }[];
 }
 
 export interface GradingRule {

@@ -4,10 +4,11 @@ import sty2026 from './arkusze/cke-2026-styczen.js';
 import cze2026 from './arkusze/cke-2026-czerwiec.js';
 import maj2025 from './arkusze/cke-2025-maj.js';
 import cze2025 from './arkusze/cke-2025-czerwiec.js';
+import cze2024 from './arkusze/cke-2024-czerwiec.js';
 
 // Arkusze ładowane statycznie. Przy kilkunastu arkuszach: import() na żądanie, żeby nie ładować całego banku naraz.
 // Pełną listę sesji (także jeszcze nieprzerobionych) trzyma src/data/katalog.ts.
-export const SHEETS: Sheet[] = [maj2026, cze2026, sty2026, cze2025, maj2025];
+export const SHEETS: Sheet[] = [maj2026, cze2026, sty2026, cze2025, maj2025, cze2024];
 
 export function getSheet(id: string): Sheet | undefined {
   return SHEETS.find((s) => s.id === id);
