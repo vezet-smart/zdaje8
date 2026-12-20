@@ -3,6 +3,78 @@
 // Napisane od zera na podstawie przeliczenia każdej złej odpowiedzi. Podstawa: Metcalfe 2017 –
 // błąd pomaga w nauce, gdy dostajemy wyjaśnienie rozumowania, które do niego doprowadziło.
 export const WRONG_WHY: Record<string, Record<string, string>> = {
+  // ===== czerwiec 2022 =====
+  'cke-2022-czerwiec-01': {
+    '1': 'Wszystkich osób jest $28$, zimę wybrało $7$. $\\frac{7}{28} = 25\\%$, czyli więcej niż $24\\%$.',
+    '2': 'Lato: $12$ osób z $28$. $\\frac{12}{28}$ skracamy przez $4$: $\\frac{3}{7}$.',
+  },
+  'cke-2022-czerwiec-02': {
+    B: 'Sprawdź: przy $45$ latach mamy córka ma $15$, razem $60$, ale $45$ to tylko $3$ razy więcej niż $15$. Ma być $4$ razy.',
+    C: 'Córka ma teraz $12$ lat ($60 : 5$). Za $8$ lat: $20$ lat.',
+  },
+  'cke-2022-czerwiec-03': {
+    B: '$-\\frac{7}{6}$ i $-\\frac{1}{6}$ wychodzą przy dodaniu i odjęciu $\\frac{1}{3}$. Ale $0{,}5 = \\frac{3}{6}$, więc $x = -\\frac{8}{6}$, $y = -\\frac{2}{6}$.',
+    C: '$y = -\\frac{5}{6} + \\frac{3}{6} = -\\frac{2}{6} = -\\frac{1}{3}$, a nie $-\\frac{1}{2}$.',
+    D: '$x = -\\frac{5}{6} - \\frac{3}{6} = -\\frac{8}{6} = -\\frac{4}{3}$. $0{,}5$ to $\\frac{3}{6}$, nie $\\frac{2}{6}$.',
+  },
+  'cke-2022-czerwiec-04': {
+    A: 'Sprawdź znak: po wymnożeniu $-2x + 2 - 6 + 3x = x - 4$. Zero wychodzi dla $x = 4$.',
+    B: '$-3(2 - x) = -6 + 3x$, plus przy $3x$. Wtedy $x - 4 = 0$ i $x = 4$.',
+    C: 'Minus przed nawiasem zmienia znaki obu wyrazów: $-2(x - 1) = -2x + 2$, $-3(2 - x) = -6 + 3x$.',
+    E: 'Sprawdź: dla $x = 8$: $-2 \\cdot 7 - 3 \\cdot (-6) = -14 + 18 = 4$, a nie $0$.',
+  },
+  'cke-2022-czerwiec-05': {
+    '1': 'Czekanie $50$ min to $5$ odstępów, więc odstęp to $10$ min. Przejazd z Iławy to $6$ odstępów: $60$ min.',
+    '2': '$20$ odstępów po $10$ min to $200$ min, czyli $3$ h $20$ min. $14{:}50 + 3{:}20 = 18{:}10$.',
+  },
+  'cke-2022-czerwiec-06': {
+    A: '$k = 9 + \\sqrt{3}$, a $\\sqrt{3} < 2$, więc $k < 11$. Ono też jest mniejsze od $11$.',
+    B: '$h = 8 + \\sqrt{17}$, a $\\sqrt{17} > 4$, więc $h > 12$. A $g = \\sqrt{120} < \\sqrt{121} = 11$.',
+    D: '$\\sqrt{17}$ jest większy od $4$, więc $h > 12$. Zamiast $h$ mniejsze od $11$ jest $k$.',
+  },
+  'cke-2022-czerwiec-07': {
+    '1': '$404 = 21 \\cdot 19 + 5$, a $5$ jest mniejsze od $19$. To właśnie reszta z dzielenia przez $19$.',
+    '2': '$404 - 5 = 21 \\cdot 19$, więc ta liczba dzieli się przez $21$ (i przez $19$).',
+  },
+  'cke-2022-czerwiec-08': {
+    A: 'Sprawdź wszystkie: $18, 27, 36$ mają sumę cyfr $9$, a $39$ ma $12$. To $4$ liczby.',
+    C: 'Suma cyfr ma być większa od $7$. $15$ i $24$ mają sumę $6$, a $30$ i $33$ jeszcze mniej.',
+    D: 'Liczby z sumą cyfr $6$ (np. $15$, $24$, $33$) nie spełniają warunku. Zostają $18, 27, 36, 39$.',
+  },
+  'cke-2022-czerwiec-09': {
+    A: '$1800$ zł to $1500$ zł plus $20\\%$ z $1500$. Ale $20\\%$ obniżki liczy się od ceny przed obniżką: $1500 : 0{,}8 = 1875$.',
+    C: 'Sprawdź: $2000$ zł po obniżce o $20\\%$ to $1600$ zł, nie $1500$ zł.',
+    D: 'Sprawdź: $2175 \\cdot 0{,}8 = 1740$ zł. Cena przed obniżką to $1500 : 0{,}8 = 1875$ zł.',
+  },
+  'cke-2022-czerwiec-10': {
+    A: 'Wykładników nie mnożymy. Zamień $9^6$ na $3^{12}$ i dodaj wykładniki: $3^{17}$.',
+    B: '$27^{11}$ to $3^{33}$. Poprawnie: $9^6 = 3^{12}$, więc $3^5 \\cdot 3^{12} = 3^{17}$.',
+    D: '$9^6$ to nie $3^8$. $9 = 3^2$, więc $9^6 = 3^{12}$, a razem $3^{17}$.',
+  },
+  'cke-2022-czerwiec-11': {
+    B: 'Najpierw przenosimy $P_b$, potem dzielimy przez $2$ całą różnicę: $\\frac{P_c - P_b}{2}$.',
+    C: 'Przez $2$ dzielimy całą lewą stronę $P_c - P_b$, nie tylko $P_b$.',
+    D: 'Zabrakło dzielenia przez $2$: we wzorze jest $2P_p$, więc $P_c - P_b = 2P_p$.',
+  },
+  'cke-2022-czerwiec-12': {
+    A: 'Ściany $T_1$ i $T_2$ stykają się wspólną krawędzią boczną. Ramiona mają $5$ cm i $6$ cm, więc nie pasują do siebie.',
+    '1': 'To, że podstawy trójkątów pasują do boków prostokąta, nie wystarcza. Liczą się też krawędzie boczne, a te się różnią.',
+    '2': 'Różne podstawy to nie problem: prostokąt ma boki $3$ cm i $8$ cm. Przeszkodą są różne ramiona trójkątów.',
+  },
+  'cke-2022-czerwiec-13': {
+    A: '$3\\sqrt{3}$ to wysokość trójkąta równobocznego o boku $6$. Dłuższa przekątna to dwie takie wysokości: $6\\sqrt{3}$.',
+    B: '$6$ cm to krótsza przekątna (bok trójkąta równobocznego). Pytanie dotyczy dłuższej.',
+    D: '$12$ cm to dwa boki. Dłuższa przekątna jest krótsza od sumy dwóch boków: $6\\sqrt{3} \\approx 10{,}4$ cm.',
+  },
+  'cke-2022-czerwiec-14': {
+    A: 'Z rysunku $x = 9$ i $y = 3$, a $9 - 3 = 6$. To równanie jest poprawne, a szukamy niepoprawnego.',
+    B: '$9 + 3 = 12$, więc to równanie jest poprawne. Szukamy tego, które nie pasuje.',
+    C: '$9 \\cdot 3 = 27$, więc to równanie jest poprawne. Niepoprawne jest $y : x = 3$, bo $3 : 9 = \\frac{1}{3}$.',
+  },
+  'cke-2022-czerwiec-15': {
+    B: 'Najpierw potęga, potem mnożenie: $2 \\cdot (-3)^2 = 18$, a $2 - 18 = -16$.',
+    C: 'Połowę bierzemy z obu wyrazów: $\\frac{1}{2} \\cdot 2a^2 = a^2$, więc $1 - a^2$.',
+  },
   // ===== maj 2023 =====
   'cke-2023-maj-01': {
     '1': '$40$ gofrów to $5$ porcji po $8$. Jajek: $5 \\cdot 2 = 10$.',
