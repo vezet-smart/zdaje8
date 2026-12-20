@@ -3,6 +3,80 @@
 // Napisane od zera na podstawie przeliczenia każdej złej odpowiedzi. Podstawa: Metcalfe 2017 –
 // błąd pomaga w nauce, gdy dostajemy wyjaśnienie rozumowania, które do niego doprowadziło.
 export const WRONG_WHY: Record<string, Record<string, string>> = {
+  // ===== maj 2022 =====
+  'cke-2022-maj-01': {
+    '1': '$4$ uczniów to $5\\%$, czyli $\\frac{1}{20}$ wszystkich. Wszystkich jest $20 \\cdot 4 = 80$.',
+    '2': 'Fantasy: $40\\%$ z $80 = 32$, przyrodnicze: $15\\%$ z $80 = 12$. Różnica to $20$ uczniów.',
+  },
+  'cke-2022-maj-02': {
+    B: '$-\\frac{22}{5}$ wychodzi, gdy $3^2$ policzone jako $6$. Potęga to mnożenie: $3^2 = 9$.',
+    C: '$\\frac{7}{5}$ wychodzi przy $\\frac{16 - 9}{5}$: dziewiątki też trzeba zapisać w piątych, $9 = \\frac{45}{5}$.',
+    D: 'Odejmowanie, nie dodawanie: $\\frac{16}{5} - \\frac{45}{5} = -\\frac{29}{5}$.',
+  },
+  'cke-2022-maj-03': {
+    A: 'Najmniejsza liczba to $105$, nie $114$. Cyfra dziesiątek może być zerem.',
+    C: 'Najmniejsza liczba trzycyfrowa z sumą cyfr $6$ to $105$, a nie $006$. Największa to $600$.',
+    D: 'Największa liczba to $600$ (cała szóstka w setkach), a nie $222$ czy $321$.',
+  },
+  'cke-2022-maj-04': {
+    B: '$323 + 160 = 483$, a $4 + 8 + 3 = 15$ dzieli się przez $3$. Liczba jest podzielna.',
+    '1': 'Ostatnia cyfra nie mówi nic o dzieleniu przez $3$. Liczy się suma wszystkich cyfr.',
+    '2': 'Składniki mogą się nie dzielić przez $3$, a suma tak (np. $1 + 2 = 3$). Sprawdzamy sumę cyfr wyniku.',
+  },
+  'cke-2022-maj-05': {
+    B: '$y = 10^{45} \\cdot 10^{60} = 10^{105}$, więcej niż $10^{100}$. Mniejsze jest $x = 10^{99}$.',
+    C: '$z = 10^{50} \\cdot 10^{60} = 10^{110}$, więcej niż $10^{100}$.',
+    D: '$y$ i $z$ mają wykładniki większe od $100$. Tylko $x = 10^{99}$ jest mniejsze.',
+  },
+  'cke-2022-maj-06': {
+    B: '$150$ wychodzi po odjęciu $90$ od $240$. To proporcja: $3$ bluzki $S$ to $2$ bluzki $L$, więc $240$ bluzek $S$ to $160$ bluzek $L$.',
+    D: 'Na $2$ bluzki $L$ idzie tyle materiału, co na $3$ bluzki $S$ ($90 : 60 = 3 : 2$).',
+  },
+  'cke-2022-maj-07': {
+    A: 'Dla $-3$: $(-3)^4 = 81$, wartość $13$. Parzysta potęga liczby ujemnej jest dodatnia.',
+    B: 'Dla $-1$: $(-1)^4 = 1$, wartość $-\\frac{1}{3}$. Dla $0$ wychodzi mniej: $-\\frac{1}{2}$.',
+    D: 'Dla $1$: $1^4 = 1$, wartość $-\\frac{1}{3}$. Dla $0$ jest mniej: $-\\frac{1}{2}$.',
+    E: 'Dla $3$ wartość to $13$, największa ze wszystkich.',
+  },
+  'cke-2022-maj-08': {
+    A: '$3^2 = 9$ i $4^2 = 16$, więc $\\sqrt{60}$ jest dużo większy od $4$. $\\sqrt{60}$ to nie $60 : 2$ ani $60 : 15$.',
+    B: '$5^2 = 25$, a $60$ jest dużo większe. Szukaj kwadratów blisko $60$: $49$ i $64$.',
+    D: '$8^2 = 64$, a to więcej niż $60$. Zatem $\\sqrt{60} < 8$.',
+  },
+  'cke-2022-maj-09': {
+    A: '$10$ to odległość od $P$ do $R$. Jedna część to $10 : 5 = 2$, a $S$ jest $3$ części za $R$: $13$.',
+    B: 'Od $R$ do $S$ są $3$ części po $2$, czyli $7 + 6 = 13$.',
+    D: 'Policz części: od $P$ do $R$ jest ich $5$, więc jedna to $2$. $S = 7 + 3 \\cdot 2 = 13$.',
+  },
+  'cke-2022-maj-10': {
+    A: 'Plik Lidki ma $2{,}5 \\cdot 13 = 32{,}5$ MB. Różnica: $32{,}5 - 13 = 19{,}5$ MB.',
+    C: '$2{,}5$ razy więcej to nie o $25$ MB więcej. Policz rozmiar pliku Lidki i odejmij $13$.',
+    D: '$32{,}5$ MB to cały plik Lidki. Pytanie: o ile większy? $32{,}5 - 13 = 19{,}5$.',
+  },
+  'cke-2022-maj-11': {
+    A: 'W czerwcu zużył połowę tego, co zostało, a nie połowę wszystkiego. I to zużycie trzeba odjąć, nie dodać.',
+    B: 'Czerwcowe zużycie trzeba odjąć od tego, co zostało po maju, a nie dodać.',
+    C: 'W czerwcu zużył połowę reszty $\\left(x - \\frac{1}{3}x\\right)$, a nie połowę całego $x$.',
+  },
+  'cke-2022-maj-12': {
+    A: '$7$ zł to cena jednego biletu każdego rodzaju ($4 + 3$). Ania kupiła po dwa: $14$ zł.',
+    C: 'Bilet $75$-minutowy kosztuje $24 : 6 = 4$ zł, a $20$-minutowy $12 : 4 = 3$ zł. $2 \\cdot 4 + 2 \\cdot 3 = 14$.',
+    D: 'Policz cenę jednego biletu: $4$ zł i $3$ zł. Za $2 + 2$ bilety: $14$ zł.',
+  },
+  'cke-2022-maj-13': {
+    A: 'Kąt $DAB$ wyznacza trójkąt równoramienny $ABD$: $\\frac{180° - 50°}{2} = 65°$. Do tego $15°$ z trójkąta $ADC$.',
+    B: 'Kąt $CAD$ to $180° - 130° - 35° = 15°$, a kąt $DAB$ to $65°$. Razem $80°$.',
+    C: 'Nic nie wskazuje na kąt prosty. Policz: $15° + 65° = 80°$.',
+  },
+  'cke-2022-maj-14': {
+    A: 'Sprawdź: przy $10$ dołożonych kulek jest ich $24$, a $\\frac{8}{24} = \\frac{1}{3}$, nie $\\frac{1}{4}$.',
+    B: 'Sprawdź: $14 + 16 = 30$, a $\\frac{8}{30}$ to nie $\\frac{1}{4}$. Wszystkich ma być $4 \\cdot 8 = 32$.',
+    D: '$24$ to liczba kulek, które nie są niebieskie, po dołożeniu. Było już $6$ zielonych, więc dołożono $18$.',
+  },
+  'cke-2022-maj-15': {
+    '1': 'Trzy trójkąty po $\\frac{3 \\cdot 4}{2} = 6$ cm$^2$ dają razem $18$ cm$^2$.',
+    '2': 'Ukośny bok $LM$ ma $5$ cm (Pitagoras). Obwód: $3 + 5 + 6 + 4 = 18$ cm.',
+  },
   // ===== czerwiec 2022 =====
   'cke-2022-czerwiec-01': {
     '1': 'Wszystkich osób jest $28$, zimę wybrało $7$. $\\frac{7}{28} = 25\\%$, czyli więcej niż $24\\%$.',
