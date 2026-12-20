@@ -24,7 +24,8 @@ export function grid(x0: number, y0: number, cols: number, rows: number, u: numb
 /** Odcinek. */
 export function seg(a: [number, number], b: [number, number], extra = ''): string {
   const sw = /stroke-width/.test(extra) ? '' : 'stroke-width="1.6" ';
-  return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${INK}" ${sw}${extra}/>`;
+  const st = /stroke=/.test(extra) ? '' : `stroke="${INK}" `;
+  return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" ${st}${sw}${extra}/>`;
 }
 
 /** Wielokąt. */

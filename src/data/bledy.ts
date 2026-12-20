@@ -3,6 +3,76 @@
 // Napisane od zera na podstawie przeliczenia każdej złej odpowiedzi. Podstawa: Metcalfe 2017 –
 // błąd pomaga w nauce, gdy dostajemy wyjaśnienie rozumowania, które do niego doprowadziło.
 export const WRONG_WHY: Record<string, Record<string, string>> = {
+  // ===== maj 2023 =====
+  'cke-2023-maj-01': {
+    '1': '$40$ gofrów to $5$ porcji po $8$. Jajek: $5 \\cdot 2 = 10$.',
+    '2': '$72 : 8 = 9$ porcji. Mleko: $9 \\cdot 1\\frac{1}{3} = 9 + 9 \\cdot \\frac{1}{3} = 9 + 3 = 12$ szklanek.',
+  },
+  'cke-2023-maj-02': {
+    A: 'Sześcian to potęga trzecia: $4^3 = 4 \\cdot 4 \\cdot 4 = 64$, nie $4 \\cdot 6$. Mianownik też jest zły: $45$ nie dzieli się przez $25$.',
+    B: 'Sześcian liczby $4$ to $4^3 = 64$, a nie $24$.',
+    C: '$45$ nie dzieli się przez $25$. Najmniejsza liczba podzielna przez $15$ i przez $25$ to $75$.',
+  },
+  'cke-2023-maj-03': {
+    A: '$G = 2x^2 + 2$ jest zawsze dodatnie, bo $x^2 \\geq 0$. Dla $x = \\pm 1$ daje $4$.',
+    B: 'Dla $x = 1$: $H = 2 + 2 = 4$. $H$ zeruje się tylko dla $x = -1$.',
+    D: 'Dla $x = -1$: $K = 2 - (-2) = 4$. $K$ zeruje się tylko dla $x = 1$.',
+  },
+  'cke-2023-maj-04': {
+    A: 'Grzbiet książki ma $21 : 6 = 3{,}5$ cm, a $28 : 3{,}5 = 8$, nie $7$.',
+    C: 'Na półce II liczy się grubość książki: $21 : 6 = 3{,}5$ cm. Mieści się $28 : 3{,}5 = 8$ książek.',
+    D: 'Policz grubość: $6$ książek ma razem $21$ cm, więc jedna $3{,}5$ cm. $28 : 3{,}5 = 8$.',
+  },
+  'cke-2023-maj-05': {
+    B: '$\\sqrt{81 - 49} = \\sqrt{32}$, ale w zadaniu jest różnica pierwiastków: $9 - 7 = 2$.',
+    C: '$13 = \\sqrt{144 + 25} = \\sqrt{169}$. W zadaniu jest suma pierwiastków: $12 + 5 = 17$.',
+  },
+  'cke-2023-maj-06': {
+    A: '$20$ to $40\\%$ z $50$. Ale $50$ to różnica, która stanowi $40\\%$ liczby jabłoni: jabłoni jest $50 : 0{,}4 = 125$.',
+    B: '$30$ wychodzi z $50 - 20$. Różnica $50$ drzew to $40\\%$ liczby jabłoni, więc jabłoni jest $125$.',
+    C: '$70$ to $50 \\cdot 1{,}4$. Różnica $50$ to $0{,}4$ liczby jabłoni: $50 : 0{,}4 = 125$.',
+  },
+  'cke-2023-maj-07': {
+    A: 'Przy jednakowym wykładniku dzielimy podstawy: $10 : 5 = 2$, więc $2^8$.',
+    C: 'Najpierw zamień $25^3 = 5^6$. Wtedy $2^6 \\cdot 5^6 = 10^6$. Podstaw i wykładników nie mnoży się razem.',
+  },
+  'cke-2023-maj-08': {
+    B: 'Przy $x$ najpierw dodajemy $7$, potem mnożymy cały wynik. Potrzebny nawias: $4(x + 7)$.',
+    C: 'Przy $y$ najpierw mnożymy, potem dodajemy $3$. Nawias zmieniłby kolejność: $5y + 3$.',
+    D: 'Obie kolejności są odwrócone: $x$ najpierw $+7$ (nawias), $y$ najpierw $\\cdot 5$ (bez nawiasu).',
+  },
+  'cke-2023-maj-09': {
+    A: 'Graniastosłup nie ma wierzchołka na górze, tylko drugą podstawę. Podstawa ma $15$ wierzchołków, więc razem $30$.',
+    C: '$32 = 2 \\cdot 16$, ale jeden z $16$ wierzchołków ostrosłupa to wierzchołek na górze. Podstawa ma ich $15$.',
+    D: '$45$ to liczba krawędzi graniastosłupa o podstawie $15$-kąta. Pytanie dotyczy wierzchołków: $30$.',
+  },
+  'cke-2023-maj-10': {
+    B: '$8 \\cdot 4000 = 32\\,000$ cm. W metrze jest $100$ cm: $320$ m.',
+    C: '$32\\,000$ cm to $320$ m, nie $3200$ m. Dzielimy przez $100$.',
+    D: 'Pomnóż $8$ cm przez $4000$: $32\\,000$ cm, czyli $320$ m.',
+  },
+  'cke-2023-maj-11': {
+    '1': 'Kul jest $30$, białych $18$: $\\frac{18}{30} = \\frac{3}{5}$.',
+    '2': '$\\frac{12}{30} = \\frac{2}{5} = 0{,}4$, a $\\frac{1}{3} \\approx 0{,}33$. Szansa na czarną jest większa od $\\frac{1}{3}$.',
+  },
+  'cke-2023-maj-12': {
+    A: '$64$ wychodzi, gdy bok $CD$ policzony jako $20$ cm (dwa razy $EF$). Z Pitagorasa $|FC| = 8$, więc $|CD| = 16$.',
+    C: '$E$ i $F$ to środki boków, więc boki prostokąta to $2 \\cdot 6 = 12$ i $2 \\cdot 8 = 16$. Obwód: $2 \\cdot 28 = 56$.',
+    D: '$28 = 2 \\cdot (6 + 8)$: to połówki boków. Boki prostokąta to $12$ i $16$, obwód $56$.',
+  },
+  'cke-2023-maj-13': {
+    '1': 'Ukośne odcinki idą po przekątnych kratek ($45°$). Odcinek $1$ idzie w górę, $7$ w dół, razem tworzą kąt prosty.',
+    '2': 'Wzór powtarza się co $4$: odcinki $1, 5, 9, \\ldots, 33$ wyglądają tak samo, więc są równoległe.',
+  },
+  'cke-2023-maj-14': {
+    A: 'Równe pola to za mało. Bok kwadratu $K$ ma $7$ cm, a z boków $3$ cm i $5$ cm nie da się ułożyć $7$ cm.',
+    '1': 'Obwody figur nie mówią, czy da się je ułożyć w kwadrat. Decyduje to, czy z boków figur da się złożyć bok $7$ cm.',
+    '2': 'Pola się zgadzają ($49$ cm$^2$), ale to nie wystarcza. Bok $7$ cm nie powstanie z boków $3$ cm i $5$ cm.',
+  },
+  'cke-2023-maj-15': {
+    '1': '$60°$ ma kąt w trójkącie równobocznym $ACD$. W trójkącie $ABC$ kąt przy $C$ to $131° - 60° = 71°$, tyle samo przy $B$.',
+    '2': 'Kąt $DAB$ to $60° + 38° = 98°$: $60°$ z trójkąta równobocznego i $38°$ z $ABC$ ($180° - 2 \\cdot 71°$).',
+  },
   // ===== czerwiec 2023 =====
   'cke-2023-czerwiec-01': {
     '1': 'Dodaj tylko ciemne słupki (sprzedaż): $45 + 85 + 60 = 190$.',
