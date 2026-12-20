@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { zalogujSie, zarejestrujRodzica } from '../lib/auth';
+import { startSesji } from '../lib/sesja';
 import { Brand } from '../components/Brand';
 
 const BLAD: Record<string, string> = {
@@ -27,7 +28,8 @@ export default function Logowanie() {
     try {
       if (tryb === 'logowanie') await zalogujSie(email.trim(), haslo);
       else await zarejestrujRodzica(email.trim(), haslo, imie.trim());
-      nav('/rodzic');
+      const profil = await startSesji();
+      nav(profil?.rola === 'uczen' ? '/uczen' : tryb === 'rejestracja' ? '/konto-dziecka' : '/rodzic');
     } catch (err) {
       const kod = (err as { code?: string }).code ?? '';
       setBlad(BLAD[kod] ?? 'Coś poszło nie tak. Spróbuj ponownie.');

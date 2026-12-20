@@ -1,8 +1,9 @@
-// Magazyn postępu. Na razie localStorage; interfejs jest gotowy na podmianę na Firebase (Firestore).
+// Magazyn postępu: localStorage jako szybka pamięć podręczna, zapisy są też wysyłane do Firestore (sync.ts).
 // WAŻNE przy Firebase: wyniki liczy i zapisuje serwer, nie przeglądarka (inaczej uczeń może dopisać punkty).
 
 import type { AnswerMap } from '../data/types';
 import type { DailySet, TaskLog } from './daily';
+import { zapiszZdalnie } from './sync';
 
 /** Data lokalna RRRR-MM-DD (nie UTC: wieczorem w Polsce UTC to już inny dzień). */
 export function dayKey(d = new Date()): string {
@@ -85,6 +86,7 @@ function write(key: string, value: unknown) {
   } catch {
     /* tryb prywatny albo brak miejsca: postęp zostaje tylko w pamięci */
   }
+  zapiszZdalnie(key, value);
 }
 
 export const store = {
@@ -108,6 +110,7 @@ export const store = {
     } catch {
       /* ignoruj */
     }
+    zapiszZdalnie(K.progress(sheetId), null);
   },
   getAttempts(): Attempt[] {
     return read<Attempt[]>(K.attempts, []);

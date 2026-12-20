@@ -10,7 +10,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { arrayUnion, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, db, firebaseConfig } from './firebase';
 
 export type Rola = 'rodzic' | 'uczen';
@@ -45,6 +45,7 @@ export async function zarejestrujRodzica(email: string, haslo: string, imie: str
   const cred = await createUserWithEmailAndPassword(auth, email, haslo);
   const profil: Profil = { uid: cred.user.uid, rola: 'rodzic', rodzinaId: cred.user.uid, imie };
   await setDoc(doc(db, 'users', cred.user.uid), profil);
+  await setDoc(doc(db, 'rodziny', cred.user.uid), { dzieci: [] });
 }
 
 /**
@@ -64,6 +65,7 @@ export async function zalozKontoDziecka(
     const cred = await createUserWithEmailAndPassword(drugiAuth, email, haslo);
     const profil: Profil = { uid: cred.user.uid, rola: 'uczen', rodzinaId: rodzic.rodzinaId, imie };
     await setDoc(doc(db, 'users', cred.user.uid), profil);
+    await updateDoc(doc(db, 'rodziny', rodzic.rodzinaId), { dzieci: arrayUnion(cred.user.uid) });
     await signOut(drugiAuth);
   } finally {
     await deleteApp(drugaApp);

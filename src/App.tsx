@@ -7,8 +7,11 @@ import ParentPanel from './pages/ParentPanel';
 import Practice from './pages/Practice';
 import Daily from './pages/Daily';
 import Logowanie from './pages/Logowanie';
-import { useEffect } from 'react';
+import ZalozDziecko from './pages/ZalozDziecko';
+import { useEffect, useState } from 'react';
 import { store } from './lib/store';
+import { obserwujLogowanie } from './lib/auth';
+import { startSesji } from './lib/sesja';
 
 /**
  * Co minutę, gdy karta jest widoczna, zapisuje „aplikacja otwarta” (do sesji nauki w panelu rodzica).
@@ -30,6 +33,21 @@ function useSeen() {
 
 export default function App() {
   useSeen();
+  // Strony czytają dane synchronicznie, więc pokazujemy je dopiero po ściągnięciu danych konta.
+  const [gotowe, setGotowe] = useState(false);
+  useEffect(() => {
+    return obserwujLogowanie(async (user) => {
+      try {
+        await startSesji(user);
+      } catch (err) {
+        console.warn('Nie udało się wczytać konta:', err);
+      }
+      setGotowe(true);
+    });
+  }, []);
+  if (!gotowe) {
+    return <main className="narrow" style={{ padding: '60px 16px' }}><p>Ładowanie…</p></main>;
+  }
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
@@ -37,6 +55,7 @@ export default function App() {
       <Route path="/arkusze" element={<SheetList />} />
       <Route path="/arkusze/:id" element={<SheetSolve />} />
       <Route path="/logowanie" element={<Logowanie />} />
+      <Route path="/konto-dziecka" element={<ZalozDziecko />} />
       <Route path="/rodzic" element={<ParentPanel />} />
       <Route path="/cwicz/:sheetId/:num" element={<Practice />} />
       <Route path="/dzis" element={<Daily />} />
