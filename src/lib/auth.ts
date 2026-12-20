@@ -10,7 +10,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { arrayUnion, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { arrayUnion, doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db, firebaseConfig } from './firebase';
 
 export type Rola = 'rodzic' | 'uczen';
@@ -65,7 +65,8 @@ export async function zalozKontoDziecka(
     const cred = await createUserWithEmailAndPassword(drugiAuth, email, haslo);
     const profil: Profil = { uid: cred.user.uid, rola: 'uczen', rodzinaId: rodzic.rodzinaId, imie };
     await setDoc(doc(db, 'users', cred.user.uid), profil);
-    await updateDoc(doc(db, 'rodziny', rodzic.rodzinaId), { dzieci: arrayUnion(cred.user.uid) });
+    // merge: rodzina założona przed tym krokiem może nie mieć jeszcze dokumentu
+    await setDoc(doc(db, 'rodziny', rodzic.rodzinaId), { dzieci: arrayUnion(cred.user.uid) }, { merge: true });
     await signOut(drugiAuth);
   } finally {
     await deleteApp(drugaApp);
