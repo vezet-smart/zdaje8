@@ -6,10 +6,11 @@ import { MapaDzialow } from '../components/MapaDzialow';
 import { buildMapa } from '../lib/mapa';
 import { SHEETS, TRENINGOWE, getSheet } from '../data/sheets';
 import { SheetReportView } from '../components/SheetReportView';
-import { buildReport } from '../lib/report';
+import { buildReport, shortName } from '../lib/report';
 import { loadDemo } from '../lib/demoData';
 import { currentPlan, todaySet } from '../lib/practice';
 import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
+import { TrendChart } from '../components/TrendChart';
 import { useState } from 'react';
 import { dayKey, daysUntil, store, streak } from '../lib/store';
 
@@ -109,6 +110,11 @@ export default function StudentHome() {
         </section>
 
         <MapaDzialow mapa={buildMapa(store.getTaskLog())} who="uczen" />
+
+        <section className="card" style={{ marginTop: 14 }}>
+          <h2 style={{ fontSize: 20, marginTop: 0 }}>Twoje wyniki do egzaminu</h2>
+          <TrendChart attempts={attempts} examDate={profile.examDate} nameOf={(id, fb) => { const sh = getSheet(id); return sh ? shortName(sh) : fb; }} />
+        </section>
 
         {last?.answers && getSheet(last.sheetId) ? (
           <div style={{ marginTop: 14 }}>

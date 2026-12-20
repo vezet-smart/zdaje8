@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import { Topbar } from '../components/Brand';
 import { MapaDzialow } from '../components/MapaDzialow';
 import { buildMapa } from '../lib/mapa';
-import { dayKey, daysUntil, store, streak, type Attempt, type Profile } from '../lib/store';
+import { dayKey, daysUntil, store, streak, type Profile } from '../lib/store';
 import { SheetReportView } from '../components/SheetReportView';
 import { SHEETS, getSheet } from '../data/sheets';
 import { buildReport, shortName } from '../lib/report';
 import { currentPlan, dailyStats } from '../lib/practice';
 import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
+import { TrendChart } from '../components/TrendChart';
 import { DEMO_KIDS, clearDemo, demoKid, loadDemo, type DemoKid } from '../lib/demoData';
 import { DZIALY as DZ } from '../data/types';
 
@@ -21,33 +22,6 @@ const nameOf = (id: string, fallback: string) => {
   const sh = getSheet(id);
   return sh ? shortName(sh) : fallback;
 };
-
-/** Wykres wyników kolejnych arkuszy (procent punktów). */
-function TrendChart({ attempts }: { attempts: Attempt[] }) {
-  const pts = [...attempts].reverse().slice(-10);
-  if (pts.length < 2) return <p className="muted">Wykres pojawi się po drugim arkuszu.</p>;
-  const W = 560, H = 180, pad = 30;
-  const x = (i: number) => pad + (i * (W - 2 * pad)) / (pts.length - 1);
-  const y = (p: number) => H - pad - p * (H - 2 * pad);
-  const path = pts.map((a, i) => `${i ? 'L' : 'M'}${x(i)},${y(a.total / a.max)}`).join(' ');
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Wyniki ostatnich ${pts.length} arkuszy: ${pts.map((a) => a.total).join(', ')} punktów`} style={{ width: '100%', height: 'auto' }}>
-      {[0, 0.5, 1].map((g) => (
-        <g key={g}>
-          <line x1={pad} x2={W - pad} y1={y(g)} y2={y(g)} stroke="#E4DFD8" />
-          <text x={4} y={y(g) + 4} fontSize="11" fill="#6B655E">{g * 100}%</text>
-        </g>
-      ))}
-      <path d={path} fill="none" stroke="#E0362C" strokeWidth="3" strokeLinejoin="round" />
-      {pts.map((a, i) => (
-        <g key={a.id}>
-          <circle cx={x(i)} cy={y(a.total / a.max)} r="5" fill="#E0362C" />
-          <text x={x(i)} y={y(a.total / a.max) - 10} fontSize="12" fontWeight="700" textAnchor="middle" fill="#1D1B19">{a.total}</text>
-        </g>
-      ))}
-    </svg>
-  );
-}
 
 function Settings({ profile, onSave }: { profile: Profile; onSave: (p: Profile) => void }) {
   const [p, setP] = useState(profile);
@@ -217,7 +191,7 @@ export default function ParentPanel() {
 
         <section className="card" style={{ marginTop: 14 }}>
           <h2 style={{ fontSize: 20, marginTop: 0 }}>Wyniki arkuszy</h2>
-          <TrendChart attempts={attempts} />
+          <TrendChart attempts={attempts} examDate={profile.examDate} nameOf={nameOf} />
         </section>
 
         {last && (
