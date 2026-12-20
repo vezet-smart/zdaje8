@@ -120,6 +120,7 @@ describe('klucz czerwiec 2025', () => {
 // Klucze CKE starszych arkuszy (wersja X tam, gdzie były wersje), przepisane z „Zasad oceniania”,
 // oraz wyniki zadań otwartych (fragment, który musi wystąpić w finalAnswer).
 const KEYS: Record<string, { key: string; open: Record<number, string> }> = {
+  'cke-2023-czerwiec': { key: 'PP D C BC FP A C B AD A C PP PP C BC', open: { 16: '90', 17: '40', 18: '28', 19: '75' } },
   'cke-2024-maj': { key: 'PP B PF AC A C PP C D D PF A B PP BC', open: { 16: '600', 17: '650', 18: '2472', 19: '2 cm' } },
   'cke-2024-czerwiec': { key: 'D B FP BD D B2 PP AC PP AC B C A C A', open: { 16: '4/11', 17: '168', 18: '24', 19: '63' } },
 };

@@ -3,6 +3,75 @@
 // Napisane od zera na podstawie przeliczenia każdej złej odpowiedzi. Podstawa: Metcalfe 2017 –
 // błąd pomaga w nauce, gdy dostajemy wyjaśnienie rozumowania, które do niego doprowadziło.
 export const WRONG_WHY: Record<string, Record<string, string>> = {
+  // ===== czerwiec 2023 =====
+  'cke-2023-czerwiec-01': {
+    '1': 'Dodaj tylko ciemne słupki (sprzedaż): $45 + 85 + 60 = 190$.',
+    '2': 'W poniedziałek sprzedano $45$ z $60$ butelek: $\\frac{45}{60} = \\frac{3}{4}$.',
+  },
+  'cke-2023-czerwiec-02': {
+    A: 'Zostało $\\frac{2}{3} - \\frac{1}{2} = \\frac{1}{6}$ m, a $\\frac{1}{6}$ z $100$ cm to ponad $16$ cm.',
+    B: '$\\frac{1}{6}$ m to $100 : 6 \\approx 16{,}7$ cm, czyli więcej niż $16$ cm.',
+    C: '$100 : 6$ nie daje równo $16$: $6 \\cdot 16 = 96$, zostają jeszcze $4$ cm do podzielenia. Wynik to $16\\frac{2}{3}$ cm.',
+  },
+  'cke-2023-czerwiec-03': {
+    A: 'Najpierw zamień tony na kilogramy: $6$ t $= 6000$ kg. $6000 : 3 = 2000$.',
+    B: 'Jedna tona to $1000$ kg, nie $100$ kg. $6000 : 3 = 2000$.',
+    D: 'Jedna tona to $1000$ kg: $6$ t to $6000$ kg, a $6000 : 3 = 2000$.',
+  },
+  'cke-2023-czerwiec-04': {
+    A: '$1{,}35$ to $0{,}7 + 0{,}65$, czyli zgubiony minus. Najmniejsza liczba to $-0{,}65$: $0{,}7 + (-0{,}65) = 0{,}05$.',
+    D: '$1{,}106$ to suma $0{,}65 + 0{,}456$. Obie liczby są ujemne, więc odległość to różnica: $0{,}65 - 0{,}456 = 0{,}194$.',
+  },
+  'cke-2023-czerwiec-05': {
+    '1': 'Przy potędze potęgi wykładniki się mnoży: $(4^4)^3 = 4^{4 \\cdot 3} = 4^{12}$. Dodaje się je przy mnożeniu potęg.',
+    '2': 'Rozłóż $10^3 = 2^3 \\cdot 5^3$. Wtedy $5^3 \\cdot 10^3 = 5^6 \\cdot 2^3$, więc wartości są równe.',
+  },
+  'cke-2023-czerwiec-06': {
+    B: '$\\frac{1}{3}k - 3$ to część, którą odlał Marcin, minus $3$. W naczyniu zostaje $k$ minus wszystko, co odlano.',
+    C: 'Marcin odlał $\\frac{1}{3}$ z $k$ litrów, czyli $\\frac{1}{3}k$, a nie $\\frac{1}{3}$ litra.',
+    D: 'Minus przed nawiasem: oba odlania trzeba odjąć. W nawiasie musi być $+3$, czyli $k - \\left(\\frac{1}{3}k + 3\\right)$.',
+  },
+  'cke-2023-czerwiec-07': {
+    A: '$120$ zł to kwota, której organizator nie zwrócił ($15\\%$). Zwrot to $85\\%$: $680$ zł.',
+    B: '$70\\%$ dotyczy drugiego tygodnia. Trzeci dzień zajęć to pierwszy tydzień: $85\\%$, czyli $680$ zł.',
+    D: '$95\\%$ dotyczy rezygnacji przed kursem. Student zrezygnował już w trakcie, w pierwszym tygodniu: $85\\%$.',
+  },
+  'cke-2023-czerwiec-08': {
+    A: '$3$ minuty to $180$ s, a nie $60$ s. $180 : 10 = 18$.',
+    C: '$30$ wychodzi z dzielenia $3$ minut, ale $3$ minuty to $180$ sekund: $180 : 10 = 18$ porcji po $a$ kroków.',
+    D: '$180$ to liczba sekund. Ewa robi $a$ kroków co $10$ s, więc porcji jest $180 : 10 = 18$.',
+  },
+  'cke-2023-czerwiec-09': {
+    B: 'Policz od $11$ do $17$ włącznie: $11, 12, 13, 14, 15, 16, 17$ to $7$ liczb.',
+    C: '$\\sqrt[3]{10}$ jest większy od $2$ ($2^3 = 8$), więc $k = 2$ nie pasuje. Zostają $3, 4, 5$.',
+  },
+  'cke-2023-czerwiec-10': {
+    B: '$\\frac{1}{25}$ wychodzi przy $100$ liczbach. Liczb dwucyfrowych jest $90$ (od $10$ do $99$).',
+    C: 'Podzielne przez $20$ są tylko $20, 40, 60, 80$. To $4$ liczby z $90$.',
+    D: 'Liczb dwucyfrowych jest $90$, nie $99$. Od $10$ do $99$: $99 - 10 + 1 = 90$.',
+  },
+  'cke-2023-czerwiec-11': {
+    A: '$12$ minut to $\\frac{1}{5}$ godziny, więc w godzinę samochód przejedzie $5 \\cdot 18 = 90$ km.',
+    B: 'Sprawdź: przy $60$ km/h przez $12$ minut samochód przejechałby $12$ km, a nie $18$ km.',
+    D: 'Sprawdź: przy $120$ km/h przez $12$ minut samochód przejechałby $24$ km.',
+  },
+  'cke-2023-czerwiec-12': {
+    '1': 'Dwa boki każdego trójkąta to ramiona trapezów, a trapezy są identyczne i równoramienne. Te boki są równe.',
+    '2': 'Kąt trójkąta przy rogu prostokąta to $90° - 30° = 60°$. Trójkąt równoramienny z kątem $60°$ przy podstawie jest równoboczny.',
+  },
+  'cke-2023-czerwiec-13': {
+    '1': '$DE \\perp DC$, bo $DC \\parallel AB$. W $ECFD$ boki $DE$ i $CF$ są równoległe, a $DC$ jest do nich prostopadły, więc jest wysokością.',
+    '2': 'Oba pola to $|DC| \\cdot |DE|$: w $ABCD$ podstawą jest $DC$, a wysokością $DE$, w $ECFD$ odwrotnie.',
+  },
+  'cke-2023-czerwiec-14': {
+    A: '$2$ to liczba części, nie centymetry. Jedna część to $33 : 11 = 3$ cm, więc bok ma $6$ cm.',
+    B: '$3$ cm to jedna część. Najkrótszy bok to $2$ części: $6$ cm.',
+    D: '$11$ to liczba wszystkich części ($2 + 4 + 5$). Najkrótszy bok to $2$ części po $3$ cm.',
+  },
+  'cke-2023-czerwiec-15': {
+    A: 'Pole boczne to obwód podstawy razy wysokość: $(3 + 4 + 5) \\cdot 1 = 12$, a pole podstawy $6$.',
+    D: '$30$ wychodzi, gdy podstawa policzona jako $3 \\cdot 4 = 12$ bez dzielenia przez $2$. Pole trójkąta to $\\frac{3 \\cdot 4}{2} = 6$.',
+  },
   // ===== maj 2024 =====
   'cke-2024-maj-01': {
     '1': 'Odczytaj słupki: $25 + 30 + 40 + 35 = 130$ min. $130$ min to $2$ h i $10$ min, bo godzina ma $60$ min.',
