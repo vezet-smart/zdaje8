@@ -3,6 +3,77 @@
 // Napisane od zera na podstawie przeliczenia każdej złej odpowiedzi. Podstawa: Metcalfe 2017 –
 // błąd pomaga w nauce, gdy dostajemy wyjaśnienie rozumowania, które do niego doprowadziło.
 export const WRONG_WHY: Record<string, Record<string, string>> = {
+  // ===== maj 2025 =====
+  'cke-2025-maj-01': {
+    A: '$45\\%$ z $180$ zł to $81$ zł, a w styczniu i lutym Aldona odłożyła $50 + 40 = 90$ zł, czyli połowę, $50\\%$.',
+    C: 'Marzec to o $10$ zł więcej niż styczeń. To nie jest $10\\%$: procent liczymy względem stycznia, $\\frac{10}{50} = 20\\%$.',
+  },
+  'cke-2025-maj-02': {
+    A: 'Wynik ma zły znak i jest o $\\frac{1}{15}$ za duży. W nawiasie: $\\frac{36}{15} - \\frac{80}{15} = -\\frac{44}{15}$, a minus podzielony przez minus daje plus.',
+    B: 'Odejmowanie jest dobrze ($-\\frac{44}{15}$), ale zgubiony znak przy dzieleniu: liczba ujemna podzielona przez $(-2)$ daje wynik dodatni.',
+    D: 'Znak jest dobry, ale w nawiasie jest błąd rachunkowy. Sprowadź do mianownika $15$: $2{,}4 = \\frac{36}{15}$, $5\\frac{1}{3} = \\frac{80}{15}$, różnica to $-\\frac{44}{15}$, a połowa z $\\frac{44}{15}$ to $\\frac{22}{15} = 1\\frac{7}{15}$.',
+  },
+  'cke-2025-maj-03': {
+    A: '$91 = 7 \\cdot 13$, więc $91$ dzieli się przez $7$ bez reszty (reszta $0$).',
+    C: '$95 = 91 + 4$, więc reszta z dzielenia przez $7$ to $4$.',
+    D: '$97 = 91 + 6$, więc reszta z dzielenia przez $7$ to $6$.',
+  },
+  'cke-2025-maj-04': {
+    A: '$3$ to różnica średnich ($9 - 6$). Pytanie dotyczy sum: $4 \\cdot 9 = 36$ i $2 \\cdot 6 = 12$, różnica $24$.',
+    D: '$7{,}5$ to średnia dwóch średnich. Grupy mają różną liczbę liczb, więc liczymy od sum: $\\frac{36 + 12}{6} = 8$.',
+  },
+  'cke-2025-maj-05': {
+    B: 'Zły znak przy $c$. Przenosząc $c$ na drugą stronę, zmieniamy znak: $L - 2b - c = 2a$.',
+    C: 'Przy przenoszeniu zmieniony znak tylko przy $c$, a $2b$ nie. Do tego zapomniane dzielenie przez $2$.',
+    D: 'Przekształcenie dobre aż do $2a = L - 2b - c$. Brakuje ostatniego kroku: dzielenia obu stron przez $2$.',
+  },
+  'cke-2025-maj-06': {
+    B: 'Odwrócona zależność z czarnymi. Białych jest o $3$ mniej niż czarnych, więc czarnych jest o $3$ więcej: $4x + 3$, a nie $4x - 3$.',
+    C: 'Zamienione kolory: fioletowe to $x$, a białych jest $4$ razy więcej, czyli $4x$. Przy $x$ białych i $4x$ fioletowych wychodzi $6x + 3$.',
+    D: 'Dwa błędy: zamienione białe z fioletowymi i odwrócona zależność z czarnymi (czarnych jest o $3$ więcej niż białych).',
+  },
+  'cke-2025-maj-07': {
+    '1': 'Porównaj ułamki: $\\frac{1}{36}$ jest większe od $\\frac{1}{48}$ (mniejszy mianownik przy tym samym liczniku). Odejmujemy od większej liczby mniejszą, więc $K > 0$.',
+    '2': '$L = 36 - 48 = -12$, czyli liczba ujemna. $K$ jest dodatnie, więc to $K$ jest większe od $L$.',
+  },
+  'cke-2025-maj-08': {
+    A: 'Podzielone zostały podstawy i wykładniki ($8 : 4 = 2$, $6 : 3 = 2$). Tak nie wolno. Najpierw zapisz obie liczby jako potęgi dwójki: $2^{18} : 2^6$.',
+    B: 'Odjęte zostały wykładniki $6 - 3$, choć podstawy były różne ($8$ i $4$). Wykładniki odejmujemy dopiero przy tej samej podstawie: $2^{18} : 2^6 = 2^{12}$.',
+    C: 'Coś poszło nie tak przy zamianie na potęgi dwójki. $8^6 = (2^3)^6 = 2^{18}$, $4^3 = (2^2)^3 = 2^6$, różnica wykładników to $12$.',
+  },
+  'cke-2025-maj-09': {
+    A: 'Sprawdź: w $50$ sekund przy $5$ m na sekundę rowerzysta przejechałby $250$ m, a nie $100$ m.',
+    C: '$500$ to $100 \\cdot 5$. Czas liczymy dzieląc drogę przez prędkość: $100 : 5 = 20$ s.',
+    D: 'Sprawdź: w $200$ sekund przy $5$ m na sekundę rowerzysta przejechałby $1000$ m. Czas to $100 : 5 = 20$ s.',
+  },
+  'cke-2025-maj-10': {
+    A: '$26$ to $72 - 46$. Przy liczeniu losów od jednego numeru do drugiego trzeba dodać $1$. Do tego pytanie dotyczy losów pustych: od $10$ do $45$, czyli $36$.',
+    B: '$27$ to liczba wygrywających losów od $46$ do $72$. Pytanie dotyczy pustych: od $10$ do $45$, czyli $36$.',
+    C: 'Losów od $10$ do $45$ jest $45 - 10 + 1 = 36$, a nie $35$. Gdy liczysz numery od–do, dodaj $1$, bo liczą się oba końce.',
+  },
+  'cke-2025-maj-11': {
+    '1': 'Pole liczymy z przyprostokątnych $DB = 30$ i $BC$, a nie z $DC = 50$ (to przeciwprostokątna). Z Pitagorasa $BC = 40$, więc pole $= \\frac{1}{2} \\cdot 30 \\cdot 40 = 600$.',
+    '2': 'Trójkąty $ADC$ i $DBC$ mają równe podstawy ($30$ cm) i wspólną wysokość $BC$, więc mają równe pola. Cały trójkąt $ABC$ to suma obu, czyli dwa razy więcej niż $ADC$.',
+  },
+  'cke-2025-maj-12': {
+    '1': 'Jedna część to $(83 - 56) : 3 = 9$. Od $83$ do $C$ są jeszcze $2$ części: $83 + 18 = 101$, liczba nieparzysta.',
+    '2': 'Kreski idą co $9$: $56, 65, 74, 83$. Punkt $B$ leży przed kreską $74$, więc jego współrzędna jest mniejsza od $74$.',
+  },
+  'cke-2025-maj-13': {
+    B: 'Do obwodu dodane zostały odcinki $EG$ i $GF$ ($6 + 10$), które leżą w środku trapezu. Obwód to tylko brzeg: $24 + 10 + 16 + 6 = 56$.',
+    C: '$88$ to suma obwodów trzech figur: kwadratu ($24$), trójkąta ($24$) i rombu ($40$). Wspólne boki są wtedy liczone podwójnie.',
+    D: '$120$ to pole trapezu: $\\frac{(24 + 16) \\cdot 6}{2}$. Pytanie dotyczy obwodu.',
+  },
+  'cke-2025-maj-14': {
+    A: '$(4, -2)$ leży pod $C$. Wtedy $AB$ miałby $7$ kratek, a $DC$ ma $5$. W równoległoboku te boki są równe.',
+    B: 'Przesunięcie z $D$ do $C$ to $5$ kratek w prawo. Z $A = (-3, -2)$ wychodzi $(2, -2)$, a nie $(3, -2)$.',
+    D: '$(6, -2)$ to przesunięcie o $9$ kratek od $A$. Bok $AB$ musi być tak długi jak $DC$, czyli $5$ kratek.',
+  },
+  'cke-2025-maj-15': {
+    A: '$107$ to suma pól trzech różnych ścian. Prostopadłościan ma $6$ ścian, każda para jest jednakowa, więc trzeba to pomnożyć przez $2$.',
+    B: '$172$ to pole bez jednej ściany $6 \\times 7$ (jak pudełko bez wieczka). Ścian jest $6$: $2 \\cdot (30 + 35 + 42) = 214$.',
+    C: '$210 = 5 \\cdot 6 \\cdot 7$ to objętość. Pole powierzchni to suma pól ścian.',
+  },
   // ===== maj 2026 =====
   'cke-2026-maj-01': {
     B: '$18$ to $45\\%$ z $40$. Odejmij od $100\\%$ wszystkie cztery podane działy: $20 + 25 + 15 + 5 = 65\\%$, zostaje $35\\%$.',

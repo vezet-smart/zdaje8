@@ -1,45 +1,63 @@
 import { Link } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
-import { SHEETS, isComplete } from '../data/sheets';
+import { RODZAJ, katalogWgLat } from '../data/katalog';
+import { getSheet, isComplete } from '../data/sheets';
 import { store } from '../lib/store';
 
 export default function SheetList() {
   const attempts = store.getAttempts();
+  const lata = katalogWgLat();
   return (
     <>
       <Topbar links={STUDENT_LINKS} />
       <main className="narrow" style={{ padding: '28px 16px 60px' }}>
         <h1 style={{ fontSize: 32 }}>Arkusze CKE</h1>
         <p className="muted">Pełne arkusze z zegarem, jak na egzaminie. Zadania zamknięte sprawdzają się same, otwarte ocenia AI według kryteriów CKE.</p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 18 }}>
-          {SHEETS.map((s) => {
-            const best = attempts.filter((a) => a.sheetId === s.id).sort((a, b) => b.total - a.total)[0];
-            const inProgress = store.getProgress(s.id);
-            const complete = isComplete(s);
-            return (
-              <Link
-                key={s.id}
-                to={`/arkusze/${s.id}`}
-                className="card"
-                style={{ display: 'flex', alignItems: 'center', gap: 14, textDecoration: 'none', color: 'var(--ink)' }}
-              >
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 800, fontSize: 18 }}>{s.name}</div>
-                  <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>
-                    {s.tasks.length} zadań · {s.maxPoints} pkt · {s.durationMin} min
-                    {!complete && ' · wersja robocza, część zadań w przygotowaniu'}
-                  </div>
-                </div>
-                {inProgress ? (
-                  <span className="pill badge-mid">w trakcie</span>
-                ) : best ? (
-                  <span className="pill" style={{ background: 'var(--paper)' }}>najlepszy: {best.total}/{best.max}</span>
-                ) : null}
-                <span aria-hidden="true" style={{ fontSize: 22 }}>→</span>
-              </Link>
-            );
-          })}
-        </div>
+        {lata.map(({ rok, sesje }) => (
+          <section key={rok} style={{ marginTop: 26 }}>
+            <h2 style={{ fontSize: 22, margin: '0 0 10px' }}>{rok}</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {sesje.map((k) => {
+                const s = getSheet(k.id);
+                const tytul = `${k.miesiac[0].toUpperCase()}${k.miesiac.slice(1)} ${k.rok}`;
+                if (!s)
+                  return (
+                    <div key={k.id} className="card" style={{ display: 'flex', alignItems: 'center', gap: 14, opacity: 0.55 }}>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 800, fontSize: 18 }}>{tytul}</div>
+                        <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>{RODZAJ[k.rodzaj]}</div>
+                      </div>
+                      <span className="pill" style={{ background: 'var(--paper)' }}>w przygotowaniu</span>
+                    </div>
+                  );
+                const best = attempts.filter((a) => a.sheetId === s.id).sort((a, b) => b.total - a.total)[0];
+                const inProgress = store.getProgress(s.id);
+                return (
+                  <Link
+                    key={k.id}
+                    to={`/arkusze/${s.id}`}
+                    className="card"
+                    style={{ display: 'flex', alignItems: 'center', gap: 14, textDecoration: 'none', color: 'var(--ink)' }}
+                  >
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontWeight: 800, fontSize: 18 }}>{tytul}</div>
+                      <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>
+                        {RODZAJ[k.rodzaj]} · {s.tasks.length} zadań · {s.maxPoints} pkt · {s.durationMin} min
+                        {!isComplete(s) && ' · wersja robocza'}
+                      </div>
+                    </div>
+                    {inProgress ? (
+                      <span className="pill badge-mid">w trakcie</span>
+                    ) : best ? (
+                      <span className="pill" style={{ background: 'var(--paper)' }}>najlepszy: {best.total}/{best.max}</span>
+                    ) : null}
+                    <span aria-hidden="true" style={{ fontSize: 22 }}>→</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ))}
       </main>
     </>
   );

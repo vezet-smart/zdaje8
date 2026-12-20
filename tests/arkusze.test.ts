@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SHEETS, isComplete } from '../src/data/sheets';
-import maj2025 from '../src/data/arkusze/cke-2025-maj';
 
 // Sprawdzenie spójności danych: błąd w kluczu odpowiedzi to najgorszy możliwy błąd w tej aplikacji.
-const all = [...SHEETS, maj2025];
+const all = SHEETS;
 
 describe.each(all)('arkusz $id', (sheet) => {
   it('ma unikalne numery i id zadań', () => {
@@ -67,5 +66,41 @@ describe('klucz czerwiec 2026 (termin dodatkowy)', () => {
     const t = s.tasks.find((x) => x.number === Number(n))!;
     const got = t.kind === 'choice' ? t.answer : t.kind === 'pair' ? t.pairs.map((p) => p.answer).join('') : t.kind === 'truefalse' ? t.statements.map((x) => x.answer).join('') : '';
     expect(got).toBe(k);
+  });
+});
+
+// Klucz CKE maj 2025 (wersja X), przepisany z „Zasad oceniania rozwiązań”.
+describe('klucz maj 2025', () => {
+  const key: Record<number, string> = { 1: 'BD', 2: 'C', 3: 'B', 4: 'BC', 5: 'A', 6: 'A', 7: 'FF', 8: 'D', 9: 'B', 10: 'D', 11: 'PP', 12: 'FP', 13: 'A', 14: 'C', 15: 'D' };
+  const s = SHEETS.find((x) => x.id === 'cke-2025-maj')!;
+  it('ma 21 zadań: 15 zamkniętych i 6 otwartych', () => {
+    expect(s.tasks).toHaveLength(21);
+    expect(s.tasks.filter((t) => t.kind === 'open').map((t) => t.number)).toEqual([16, 17, 18, 19, 20, 21]);
+  });
+  it.each(Object.entries(key))('zadanie %s = %s', (n, k) => {
+    const t = s.tasks.find((x) => x.number === Number(n))!;
+    const got = t.kind === 'choice' ? t.answer : t.kind === 'pair' ? t.pairs.map((p) => p.answer).join('') : t.kind === 'truefalse' ? t.statements.map((x) => x.answer).join('') : '';
+    expect(got).toBe(k);
+  });
+  it('wyniki zadań otwartych zgodne z CKE', () => {
+    const fin = Object.fromEntries(s.tasks.filter((t) => t.kind === 'open').map((t) => [t.number, t.kind === 'open' ? t.finalAnswer : '']));
+    expect(fin[16]).toContain('1/10');
+    expect(fin[17]).toContain('42');
+    expect(fin[18]).toContain('132°');
+    expect(fin[19]).toContain('6');
+    expect(fin[20]).toContain('105');
+    expect(fin[21]).toContain('132');
+  });
+});
+
+import { KATALOG, katalogWgLat } from '../src/data/katalog';
+describe('katalog arkuszy', () => {
+  it('każdy arkusz z SHEETS jest w katalogu', () => {
+    for (const s of SHEETS) expect(KATALOG.map((k) => k.id), s.id).toContain(s.id);
+  });
+  it('id w katalogu są unikalne, lata idą od najnowszego', () => {
+    expect(new Set(KATALOG.map((k) => k.id)).size).toBe(KATALOG.length);
+    const lata = katalogWgLat().map((g) => g.rok);
+    expect(lata).toEqual([...lata].sort((a, b) => b - a));
   });
 });
