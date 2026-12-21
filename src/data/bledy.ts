@@ -3,6 +3,77 @@
 // Napisane od zera na podstawie przeliczenia każdej złej odpowiedzi. Podstawa: Metcalfe 2017 –
 // błąd pomaga w nauce, gdy dostajemy wyjaśnienie rozumowania, które do niego doprowadziło.
 export const WRONG_WHY: Record<string, Record<string, string>> = {
+  // ===== lipiec 2020 =====
+  'cke-2020-lipiec-01': {
+    A: 'Każda gra kosztuje osobno. Gra rodzinna: $4 + 4 \\cdot 1 = 8$ zł, dwie logiczne: $2 \\cdot (6 + 4 \\cdot 2) = 28$ zł. Razem $36$ zł.',
+    B: 'Za każdą z dwóch gier logicznych płacimy osobno: $2 \\cdot 14 = 28$ zł. Z grą rodzinną ($8$ zł): $36$ zł.',
+    D: 'Pierwsze $3$ dni są w cenie podstawowej. Kolejnych dni jest $4$, nie $7$.',
+    E: 'Cena „za pierwsze 3 dni” jest łączna, a nie za każdy dzień. Kolejne dni: $4$, nie $7$.',
+  },
+  'cke-2020-lipiec-02': {
+    A: 'III: $0{,}26 \\cdot 400 = 104$, więcej niż $100$. Wszystkie trzy są większe od $100$.',
+    B: 'II: $(4{,}6 + 5{,}5) \\cdot 10 = 10{,}1 \\cdot 10 = 101$, więcej niż $100$.',
+    C: 'I: $75{,}5 \\cdot 2 = 151$, a $7 \\cdot 6{,}99 < 49$. Wynik ponad $102$, więc też większy od $100$.',
+  },
+  'cke-2020-lipiec-03': {
+    A: '$40{,}50$ zł to obniżka o $10\\%$. Przy $15\\%$: $0{,}85 \\cdot 45 = 38{,}25$ zł.',
+    B: 'Obniżka to $15\\%$ z $45$, czyli $6{,}75$ zł, a nie $5{,}25$ zł. Cena: $38{,}25$ zł.',
+    D: 'Odjęte zostało $15$ zł zamiast $15\\%$. $15\\%$ z $45$ zł to $6{,}75$ zł.',
+  },
+  'cke-2020-lipiec-04': {
+    B: '$-\\frac{1}{3} = -\\frac{2}{6}$ to sam koniec przedziału, a nie liczba między końcami.',
+    C: '$-\\frac{5}{12}$ leży na lewo od $-\\frac{4}{12} = -\\frac{2}{6}$, czyli poza przedziałem.',
+    D: '$-\\frac{1}{2} = -\\frac{3}{6}$ jest mniejsze od $-\\frac{2}{6}$, więc leży poza przedziałem.',
+  },
+  'cke-2020-lipiec-05': {
+    '1': 'Do 10:30 piechur szedł $2{,}5$ h ($10$ km), a kolarz jechał $0{,}5$ h ($8$ km). $48 - 18 = 30$ km.',
+    '2': 'O 10:00 zostaje $40$ km. Zbliżają się o $20$ km na godzinę, więc spotkanie po $2$ h, o 12:00.',
+  },
+  'cke-2020-lipiec-06': {
+    B: '$44\\% + 72\\% = 116\\%$, czyli $16\\%$ uczniów policzono dwa razy. $16\\%$ to $4$ osoby, więc klasa liczy $25$ uczniów.',
+    C: 'Uczniowie z siostrą i bratem są w obu grupach. Ich udział to $116\\% - 100\\% = 16\\%$, a to $4$ osoby: $25$ uczniów.',
+    D: '$4$ uczniów to $16\\%$ klasy ($44\\% + 72\\% - 100\\%$). Cała klasa: $4 : 0{,}16 = 25$.',
+  },
+  'cke-2020-lipiec-07': {
+    A: 'Z $s = \\frac{at^2}{2}$ mnożymy przez $2$ i dzielimy przez $t^2$: $a = \\frac{2s}{t^2}$.',
+    B: 'Odwrócony ułamek. $2s = at^2$, więc $a = \\frac{2s}{t^2}$.',
+    D: '$t^2$ trzeba przenieść dzieleniem, nie mnożeniem: $a = \\frac{2s}{t^2}$.',
+  },
+  'cke-2020-lipiec-08': {
+    B: '$(-2)^4 = 16$, a $(-2)^3 = -8$. $16 : (-8) = -2$. Nieparzysta potęga liczby ujemnej jest ujemna.',
+    C: 'Przy mnożeniu potęg o tej samej podstawie podstawa się nie zmienia: $(-2)^{2+3} = (-2)^5$.',
+  },
+  'cke-2020-lipiec-09': {
+    B: '$14 = 6 + 8$, czyli pierwiastki liczone osobno. Najpierw dodaj: $\\sqrt{100} = 10$.',
+    D: '$1\\frac{3}{4}$ to $1 + \\sqrt{\\frac{9}{16}}$. Najpierw dodaj: $\\frac{25}{16}$, a $\\sqrt{\\frac{25}{16}} = \\frac{5}{4}$.',
+  },
+  'cke-2020-lipiec-10': {
+    A: 'Na tym diagramie tramwaj ma $30$ uczniów, a $30\\%$ z $180$ to $54$.',
+    B: 'Autobus to $\\frac{1}{4}$ z $180 = 45$, a rower $\\frac{1}{5}$ z $180 = 36$. Na diagramie B są zamienione.',
+    C: 'Tu procenty i ułamki potraktowano jak liczby uczniów. Policz: T $54$, A $45$, R $36$, S $45$.',
+  },
+  'cke-2020-lipiec-11': {
+    A: 'Trasa A przechodzi przez dwie ściany (dwa kwadraty), a tak właśnie musi iść mrówka. Tę trasę mogła pokonać.',
+    C: 'Trasa C prowadzi przez dwie sąsiednie ściany, tak jak na kostce. Szukamy trasy w obrębie jednej ściany: B.',
+    D: 'Trasa D idzie krawędzią, a potem przez sąsiednią ścianę. To możliwe. Niemożliwa jest trasa B, cała na jednej ścianie.',
+  },
+  'cke-2020-lipiec-12': {
+    A: 'Szereg zaczyna się i kończy chłopcem, więc chłopców jest o jednego więcej niż dziewcząt: $13$.',
+    C: 'W 8b jest $11$ chłopców, a dziewcząt o jedną więcej (szereg zaczyna się i kończy dziewczyną): $12$. Razem $23$.',
+  },
+  'cke-2020-lipiec-13': {
+    '1': 'Górny trójkąt ma przyprostokątne: wysokość i krótszą podstawę. Jest równoramienny, więc są równe.',
+    '2': 'Dłuższa podstawa to przeciwprostokątna drugiego trójkąta równoramiennego o wysokości $h$ poprowadzonej do niej: $2h$.',
+  },
+  'cke-2020-lipiec-14': {
+    A: '$\\sqrt{2}$ pojawia się w trójkącie o kątach $45°$. Tu: $a = 4$, przeciwprostokątna $8$, dłuższa przyprostokątna $4\\sqrt{3}$.',
+    C: '$6$ cm to połowa z $12$. Krótsza przyprostokątna $a$ i przeciwprostokątna $2a$ dają $3a = 12$, więc $a = 4$.',
+    D: '$8$ cm to przeciwprostokątna. Dłuższa przyprostokątna: $\\sqrt{64 - 16} = 4\\sqrt{3}$ cm.',
+  },
+  'cke-2020-lipiec-15': {
+    '1': '$(x - 4) - (x - 7) = 3$. $AC$ jest dłuższy o $3$, nie o $4$.',
+    '2': 'Z $3x - 8 = 31$ mamy $x = 13$. Boki $ACD$: $9$, $8$, $6$. Obwód $23$.',
+  },
   // ===== marzec 2021 (test diagnostyczny) =====
   'cke-2021-marzec-01': {
     A: 'Informacja II nie wynika z danych: nie wiemy, ilu jest wszystkich ósmoklasistów. Wynikają I ($4\\%$ to $6$ osób, więc $150$) i III ($24\\% + 16\\% = 40\\%$).',
