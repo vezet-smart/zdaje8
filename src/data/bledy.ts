@@ -3,6 +3,77 @@
 // Napisane od zera na podstawie przeliczenia każdej złej odpowiedzi. Podstawa: Metcalfe 2017 –
 // błąd pomaga w nauce, gdy dostajemy wyjaśnienie rozumowania, które do niego doprowadziło.
 export const WRONG_WHY: Record<string, Record<string, string>> = {
+  // ===== czerwiec 2021 =====
+  'cke-2021-czerwiec-01': {
+    A: 'To zdanie jest prawdziwe: pies to $100\\% - 5\\% - 20\\% - 25\\% - 5\\% = 45\\%$. Szukamy zdania fałszywego.',
+    B: 'To zdanie jest prawdziwe: $20\\% : 5\\% = 4$. Fałszywe jest C: kot to $25\\%$ z $80$, czyli $20$ uczniów.',
+    D: 'To zdanie jest prawdziwe: $20\\%$ to $16$ uczniów, więc wszystkich jest $16 \\cdot 5 = 80$.',
+  },
+  'cke-2021-czerwiec-02': {
+    A: 'Policz każdą liczbę: $p = 6{,}75$, $r = 2$, $s = 6$. Najmniejsza jest $r$.',
+    C: '$s = 18 : 3 = 6$, a $r = 36 : 18 = 2$. Kolejność: $r$, $s$, $p$.',
+    D: '$p = 243 : 36 = 6{,}75$, a $s = 6$, więc $s < p$. Kolejność: $r$, $s$, $p$.',
+  },
+  'cke-2021-czerwiec-03': {
+    A: 'Sprawdź sumy cyfr: $3321$ (9), $1764$ (18), $6114$ (12), $1452$ (12). To cztery liczby podzielne przez $3$.',
+    C: 'Przez $4$ dzielą się liczby z końcówką podzielną przez $4$: $64$, $36$, $52$. To trzy liczby.',
+  },
+  'cke-2021-czerwiec-04': {
+    A: '$-16{,}55 + 6{,}05 = -10{,}5$. To wyrażenie jest równe $-10\\frac{1}{2}$.',
+    B: '$-5\\frac{3}{4} = -5{,}75$, a $-5{,}75 - 4{,}75 = -10{,}5$. To wyrażenie pasuje.',
+    D: 'Dzielenie przez $\\frac{1}{7}$ to mnożenie przez $7$: $-1{,}5 \\cdot 7 = -10{,}5$. Pasuje.',
+  },
+  'cke-2021-czerwiec-05': {
+    A: '$\\frac{27^6}{3^6} = 9^6$, a nie $3^2$. Wykładnik $6$ zostaje: $9^6 = 3^{12}$.',
+    C: '$25^8 = 5^{16}$. Przy dzieleniu odejmujemy wykładniki: $16 - 4 = 12$, a nie $8 - 4$.',
+  },
+  'cke-2021-czerwiec-06': {
+    A: 'To zdanie jest prawdziwe: $a = 4$, $b = 5$, $c = 2$, $d = 2{,}5$. Kwadrat liczby ujemnej jest dodatni.',
+    B: 'To zdanie jest prawdziwe: $b = 5 > c = 2$. Fałszywe jest E: $c = 2 < d = 2{,}5$.',
+    C: 'To zdanie jest prawdziwe: $c = \\frac{1}{2} \\cdot 4 = 2$, a $a = 4$.',
+    D: 'To zdanie jest prawdziwe: $d = \\frac{5}{2}$, a $b = 5$. Uwaga: $\\sqrt{9 + 16} = 5$, a nie $3 + 4$.',
+  },
+  'cke-2021-czerwiec-07': {
+    '1': 'Od każdej liczby odejmujemy $6$, czyli od sumy razem $12$: $46 - 12 = 34$. Zdanie jest prawdziwe.',
+    '2': 'Zwiększenie o połowę to mnożenie przez $1{,}5$. Suma też rośnie $1{,}5$ raza: $1{,}5 \\cdot 46 = 69$.',
+  },
+  'cke-2021-czerwiec-08': {
+    B: 'Porównaj cenę $1$ dag: w promocji I $9{,}60 : 24 = 0{,}40$ zł, w promocji II $7{,}68 : 20 = 0{,}384$ zł. II jest tańsza.',
+    '1': 'To prawda, ale większa masa nie mówi, która promocja jest tańsza. Trzeba porównać cenę za dag.',
+    '3': 'Liczba czekolad nie rozstrzyga. Policz koszt: $5 \\cdot 9{,}60 = 48$ zł kontra $6 \\cdot 7{,}68 = 46{,}08$ zł.',
+  },
+  'cke-2021-czerwiec-09': {
+    B: '$b + c = -1 - a$. Dla $a = -3$ wychodzi $-1 + 3 = 2$. Gdy $a < -1$, suma $b + c$ jest dodatnia.',
+    D: '$b \\cdot c = 1 : a$, a $a > 0$. Iloraz dwóch liczb dodatnich jest dodatni.',
+  },
+  'cke-2021-czerwiec-10': {
+    A: '$13$ wychodzi przy $x = 2$ albo przy dodaniu samych wyrażeń bez rozwiązania. Ramiona są równe: $3x + 1 = 2x + 4$, więc $x = 3$.',
+    B: 'Najpierw $x$ z równości ramion: $3x + 1 = 2x + 4$, czyli $x = 3$. Boki: $10$, $10$, $7$.',
+    D: '$30$ to trzy boki po $10$. Podstawa ma inną długość: $2 \\cdot 3 + 1 = 7$. Obwód: $27$.',
+  },
+  'cke-2021-czerwiec-11': {
+    A: '$\\frac{1}{4}$ to szansa przed wyjęciem $12$ białych. Teraz jest $18$ czarnych na $60$ piłeczek: $\\frac{3}{10}$.',
+    B: 'Czarnych jest $18$, a zostało $60$ piłeczek, nie $54$. $\\frac{18}{60} = \\frac{3}{10}$.',
+    D: 'Liczymy czarne do wszystkich, a nie do białych: $\\frac{18}{60} = \\frac{3}{10}$.',
+  },
+  'cke-2021-czerwiec-12': {
+    '1': 'Boki prostokąta: $18 : 3 = 6$ cm i $\\sqrt{64} = 8$ cm. Pole $48$ cm$^2$, czyli o $16$ mniej niż $64$.',
+    '2': 'Obwód prostokąta $2 \\cdot (6 + 8) = 28$ cm, a trójkąta $18$ cm. Różnica: $10$ cm.',
+  },
+  'cke-2021-czerwiec-13': {
+    A: 'Dodaj obwody: $16 + 30 = 46$. To obwód $ABC$ ($34$) plus dwa razy $DE$. $2|DE| = 12$, więc $|DE| = 6$.',
+    C: 'Odcinek $DE$ należy do obu figur, więc w sumie obwodów jest liczony dwa razy: $46 - 34 = 12 = 2|DE|$.',
+    D: '$12$ cm to podwójny odcinek $DE$. Po podzieleniu przez $2$: $6$ cm.',
+  },
+  'cke-2021-czerwiec-14': {
+    B: 'Ostrosłup ma $6$ krawędzi podstawy i $6$ bocznych: $6a + 6 \\cdot 4a = 30a = 450$, więc $a = 15$.',
+    C: 'Liczba krawędzi: $12$, a nie $9$. Równanie: $6a + 24a = 450$, czyli $a = 15$.',
+    D: '$60$ to krawędź boczna ($4 \\cdot 15$). Pytanie dotyczy krawędzi podstawy: $15$.',
+  },
+  'cke-2021-czerwiec-15': {
+    '1': 'Największa ściana boczna leży przy najdłuższym boku podstawy, czyli $5$: $5 \\cdot 7 = 35$.',
+    '2': 'Podstawa to trójkąt prostokątny $3$–$4$–$5$. Pole trójkąta to połowa iloczynu: $\\frac{3 \\cdot 4}{2} = 6$.',
+  },
   // ===== maj 2021 =====
   'cke-2021-maj-01': {
     '1': 'Złotych jest $3 + 4 + 3 + 2 = 12$, a wszystkich $43$. Jedna trzecia z $43$ to ponad $14$, więc $12$ to mniej niż jedna trzecia.',
