@@ -13,7 +13,7 @@ import { daySummary } from '../lib/sesje';
 import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
 import { TrendChart } from '../components/TrendChart';
 import { useState } from 'react';
-import { dayKey, daysUntil, store, streak } from '../lib/store';
+import { dayKey, store, streak } from '../lib/store';
 
 export default function StudentHome() {
   const [, refresh] = useState(0);
@@ -22,7 +22,6 @@ export default function StudentHome() {
   const activity = activityMinutes();
   const dzis = daySummary(store.getEvents());
   const last = attempts[0];
-  const days = daysUntil(profile.examDate);
   const series = streak(activity);
   const today = activity[dayKey()] ?? 0;
   const inProgress = SHEETS.map((s) => ({ s, p: store.getProgress(s.id) })).find((x) => x.p);
@@ -44,7 +43,6 @@ export default function StudentHome() {
       <Topbar links={STUDENT_LINKS} />
       <main className="narrow" style={{ padding: '24px 16px 60px' }}>
         <h1 style={{ fontSize: 30, marginBottom: 4 }}>{profile.childName ? `Cześć, ${profile.childName}!` : 'Cześć!'}</h1>
-        <p className="muted" style={{ marginTop: 0 }}>Do egzaminu zostało <strong style={{ color: 'var(--ink)' }}>{days} dni</strong>.</p>
 
         {(() => {
           const set = todaySet();

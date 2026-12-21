@@ -197,6 +197,11 @@ export function buildPlan({ examDate, today = dayKey(), attempts, log, activity 
   };
 }
 
+/** Krótka data do osi próbnych, np. „27 lut”. */
+export function dataKrotka(d: string): string {
+  return toDate(d).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
+}
+
 /** Data po polsku, np. „sobota, 27 lutego”. */
 export function dataPl(d: string, withDay = true): string {
   return toDate(d).toLocaleDateString('pl-PL', withDay ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long' });

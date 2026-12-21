@@ -306,12 +306,15 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .seg-podstawy { background: var(--mustard); }
 .seg-mieszanie { background: var(--ink-3); }
 .seg-finisz { background: var(--red); }
-.plan-mock { position: absolute; top: -4px; width: 10px; height: 22px; margin-left: -5px; border-radius: 4px; background: var(--white); border: 2px solid var(--ink); }
-.plan-mock.done { background: var(--ok); border-color: var(--ok); }
+.plan-mock { position: absolute; top: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--white); }
+.plan-mock.done { background: var(--ok); }
+.plan-mock em { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 12px; color: var(--muted); }
 .plan-today { position: absolute; top: -7px; width: 4px; height: 28px; margin-left: -2px; border-radius: 2px; background: var(--red); box-shadow: 0 0 0 2px var(--white); }
+.plan-labels { position: relative; height: 18px; font-size: 13px; color: var(--muted); }
+.plan-labels > span { position: absolute; top: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plan-labels .now { color: var(--ink); font-weight: 700; }
 .plan-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); }
-.plan-legend .now { color: var(--ink); font-weight: 700; }
-.plan-legend-mock::before { content: ''; display: inline-block; width: 7px; height: 12px; margin-right: 5px; vertical-align: -1px; border: 2px solid var(--ink); border-radius: 3px; }
+.plan-legend-mock::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; vertical-align: 1px; border-radius: 50%; background: var(--ink); }
 .plan-text { font-size: 16px; line-height: 1.5; margin: 14px 0 0; }
 .plan-focus { display: grid; gap: 2px; margin-top: 14px; padding: 12px 14px; border-radius: var(--radius); background: var(--mustard-bg); }
 .plan-focus strong { font-size: 18px; }
