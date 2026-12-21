@@ -3,11 +3,18 @@ import type { User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { pobierzProfil, wylogujSie, type Profil } from './auth';
-import { pobierzZdalnie, ustawKontekst, type Kontekst } from './sync';
-import { imieDziecka, type KontoAktywne } from './konto';
+import { kontekstAktywny, pobierzZdalnie, ustawKontekst, type Kontekst } from './sync';
+import { imieDziecka, ktoreDziecko, type KontoAktywne } from './konto';
 import { store } from './store';
 
 let konto: KontoAktywne | null = null;
+
+export interface DzieckoRodziny {
+  uid: string;
+  imie: string;
+}
+
+let dzieci: DzieckoRodziny[] = [];
 
 /** Kto jest zalogowany w tej przeglądarce (null: nikt albo konto bez profilu). */
 export function kontoAktywne(): KontoAktywne | null {
@@ -55,43 +62,86 @@ export function startSesji(user: User | null = auth.currentUser): Promise<Profil
 async function uruchomSesje(user: User | null): Promise<Profil | null> {
   ustawKontekst(null);
   konto = null;
+  dzieci = [];
   if (!user) return null;
   const profil = await pobierzProfil(user.uid);
   if (!profil) return null;
   konto = { rola: profil.rola, imie: profil.imie };
 
-  let dzieckoUid: string | null = null;
   if (profil.rola === 'uczen') {
-    dzieckoUid = user.uid;
-  } else {
-    const rodzina = await getDoc(doc(db, 'rodziny', profil.rodzinaId));
-    const dzieci = (rodzina.data()?.dzieci ?? []) as string[];
-    dzieckoUid = dzieci[0] ?? null;
+    await wczytajDziecko({ rodzinaId: profil.rodzinaId, dzieckoUid: user.uid, mozeZapisywac: true }, profil.imie);
+    return profil;
   }
 
-  wyczyscLokalne();
-  if (!dzieckoUid) return profil;
-  const k: Kontekst = {
-    rodzinaId: profil.rodzinaId,
-    dzieckoUid,
-    mozeZapisywac: profil.rola === 'uczen',
-  };
-  await pobierzZdalnie(k);
-
-  let imie: string | null = null;
-  if (profil.rola === 'uczen') {
-    imie = profil.imie;
-  } else {
-    try {
-      imie = (await pobierzProfil(dzieckoUid))?.imie ?? null;
-    } catch (err) {
-      console.warn('Nie udało się odczytać imienia dziecka:', err);
-    }
+  const rodzina = await getDoc(doc(db, 'rodziny', profil.rodzinaId));
+  const uids = (rodzina.data()?.dzieci ?? []) as string[];
+  dzieci = await Promise.all(
+    uids.map(async (uid) => {
+      try {
+        return { uid, imie: (await pobierzProfil(uid))?.imie ?? '' };
+      } catch (err) {
+        console.warn('Nie udało się odczytać imienia dziecka:', err);
+        return { uid, imie: '' };
+      }
+    }),
+  );
+  const wybrane = ktoreDziecko(uids, zapamietaneDziecko());
+  if (!wybrane) {
+    wyczyscLokalne();
+    return profil;
   }
-  ustawImieDziecka(imie);
-
-  ustawKontekst(k);
+  await wczytajDziecko(
+    { rodzinaId: profil.rodzinaId, dzieckoUid: wybrane, mozeZapisywac: false },
+    dzieci.find((d) => d.uid === wybrane)?.imie ?? null,
+  );
   return profil;
+}
+
+/** Czyści przeglądarkę i ściąga dane jednego dziecka. Kontekst ustawiany na końcu, gdy dane już są. */
+async function wczytajDziecko(k: Kontekst, imie: string | null) {
+  ustawKontekst(null);
+  wyczyscLokalne();
+  await pobierzZdalnie(k);
+  ustawImieDziecka(imie);
+  ustawKontekst(k);
+}
+
+/** Dzieci rodziny zalogowanego rodzica (pusta lista dla konta dziecka). */
+export function dzieciRodziny(): DzieckoRodziny[] {
+  return dzieci;
+}
+
+/** UID dziecka, którego dane są teraz w tej przeglądarce. */
+export function aktywneDziecko(): string | null {
+  return kontekstAktywny()?.dzieckoUid ?? null;
+}
+
+/** Rodzic przełącza dziecko w panelu. Wybór zostaje zapamiętany na tym urządzeniu. */
+export async function wybierzDziecko(uid: string): Promise<void> {
+  const k = kontekstAktywny();
+  const d = dzieci.find((x) => x.uid === uid);
+  if (!k || k.mozeZapisywac || !d) return;
+  zapamietajDziecko(uid);
+  await wczytajDziecko({ rodzinaId: k.rodzinaId, dzieckoUid: uid, mozeZapisywac: false }, d.imie);
+}
+
+// Klucz spoza `zdaje8:*`, żeby wybór nie znikał przy czyszczeniu danych.
+const KLUCZ_WYBORU = 'zdaje8-wybrane-dziecko';
+
+function zapamietaneDziecko(): string | null {
+  try {
+    return localStorage.getItem(KLUCZ_WYBORU);
+  } catch {
+    return null;
+  }
+}
+
+function zapamietajDziecko(uid: string) {
+  try {
+    localStorage.setItem(KLUCZ_WYBORU, uid);
+  } catch {
+    /* ignoruj */
+  }
 }
 
 /**
@@ -102,5 +152,6 @@ export async function wylogujIWyczysc(): Promise<void> {
   await wylogujSie();
   ustawKontekst(null);
   konto = null;
+  dzieci = [];
   wyczyscLokalne();
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { kontekstAktywny } from '../lib/sync';
+import { aktywneDziecko, dzieciRodziny, wybierzDziecko } from '../lib/sesja';
 import { Link } from 'react-router-dom';
 import { Topbar } from '../components/Brand';
 import { MapaDzialow } from '../components/MapaDzialow';
@@ -58,7 +59,7 @@ function Settings({ profile, onSave }: { profile: Profile; onSave: (p: Profile) 
   );
 }
 
-export default function ParentPanel() {
+function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
   const [, refresh] = useState(0);
   const [profile, setProfile] = useState(store.getProfile());
   const attempts = store.getAttempts();
@@ -84,6 +85,7 @@ export default function ParentPanel() {
     <>
       <Topbar links={PARENT_LINKS} />
       <main className="wrap" style={{ padding: '24px 20px 60px' }}>
+        {zakladki}
         <h1 style={{ fontSize: 30, marginBottom: 4 }}>Panel rodzica</h1>
         <p className="muted" style={{ marginTop: 0 }}>{name}: {daysUntil(profile.examDate)} dni do egzaminu, seria {streak(activity)} {streak(activity) === 1 ? 'dzień' : 'dni'}.</p>
 
@@ -249,4 +251,67 @@ export default function ParentPanel() {
       </main>
     </>
   );
+}
+
+/** Zakładki z imionami dzieci, gdy w rodzinie jest więcej niż jedno dziecko. */
+function ZakladkiDzieci({ aktywne, trwa, onWybierz }: { aktywne: string | null; trwa: boolean; onWybierz: (uid: string) => void }) {
+  const dzieci = dzieciRodziny();
+  if (dzieci.length < 2) return null;
+  return (
+    <div className="zakladki-dzieci" role="tablist" aria-label="Dziecko">
+      {dzieci.map((d) => (
+        <button
+          key={d.uid}
+          type="button"
+          role="tab"
+          aria-selected={d.uid === aktywne}
+          className={d.uid === aktywne ? 'zakladka active' : 'zakladka'}
+          disabled={trwa}
+          onClick={() => d.uid !== aktywne && onWybierz(d.uid)}
+        >
+          {d.imie || 'Dziecko'}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function ParentPanel() {
+  const [aktywne, setAktywne] = useState(aktywneDziecko());
+  const [trwa, setTrwa] = useState(false);
+  const [blad, setBlad] = useState('');
+
+  async function wybierz(uid: string) {
+    setTrwa(true);
+    setBlad('');
+    try {
+      await wybierzDziecko(uid);
+    } catch (err) {
+      console.warn('Nie udało się wczytać danych dziecka:', err);
+      setBlad('Nie udało się wczytać danych. Spróbuj ponownie.');
+    } finally {
+      setAktywne(aktywneDziecko());
+      setTrwa(false);
+    }
+  }
+
+  const zakladki = (
+    <>
+      <ZakladkiDzieci aktywne={aktywne} trwa={trwa} onWybierz={wybierz} />
+      {blad && <p role="alert" className="bad-text">{blad}</p>}
+    </>
+  );
+  if (trwa) {
+    return (
+      <>
+        <Topbar links={PARENT_LINKS} />
+        <main className="wrap" style={{ padding: '24px 20px 60px' }}>
+          {zakladki}
+          <p>Wczytuję…</p>
+        </main>
+      </>
+    );
+  }
+  // key: po zmianie dziecka panel startuje od zera (wybrany arkusz, ustawienia).
+  return <PanelTresc key={aktywne ?? 'brak'} zakladki={zakladki} />;
 }

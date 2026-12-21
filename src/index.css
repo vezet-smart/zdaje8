@@ -76,6 +76,11 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .konto { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .konto-kto { font-size: 15px; color: var(--white); }
 .konto-label { color: var(--muted-on-dark); }
+.zakladki-dzieci { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.zakladka { min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 2px solid var(--line); background: var(--white); color: var(--ink); font-weight: 700; font-size: 15px; cursor: pointer; }
+.zakladka.active { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.zakladka:disabled { cursor: default; }
+.bad-text { color: var(--bad); }
 .konto-btn { min-height: 44px; padding: 8px 14px; font-size: 14px; }
 
 /* Treść zadań */

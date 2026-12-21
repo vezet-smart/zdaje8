@@ -13,7 +13,7 @@ import {
 import { arrayUnion, doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db, firebaseConfig } from './firebase';
 
-import type { Rola } from './konto';
+import { MAX_DZIECI, moznaDodacDziecko, type Rola } from './konto';
 
 export type { Rola };
 
@@ -60,6 +60,12 @@ export async function zalozKontoDziecka(
   haslo: string,
   imie: string,
 ): Promise<void> {
+  // Limit sprawdzamy przed założeniem konta w Auth, żeby nie zostało konto bez rodziny.
+  const rodzina = await getDoc(doc(db, 'rodziny', rodzic.rodzinaId));
+  const liczba = ((rodzina.data()?.dzieci ?? []) as string[]).length;
+  if (!moznaDodacDziecko(liczba)) {
+    throw new Error(`Rodzina może mieć najwyżej ${MAX_DZIECI} dzieci.`);
+  }
   const nazwa = 'uczen-' + Date.now();
   const drugaApp = initializeApp(firebaseConfig, nazwa);
   try {

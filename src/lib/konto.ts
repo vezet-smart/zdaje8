@@ -34,3 +34,16 @@ export function etykietaKonta(konto: KontoAktywne): string {
   const imie = konto.imie.trim() || (konto.rola === 'rodzic' ? 'Rodzic' : 'Uczeń');
   return konto.rola === 'rodzic' && konto.imie.trim() ? `${imie} (rodzic)` : imie;
 }
+
+/** Ile dzieci może mieć jedna rodzina (pakiet rodzinny). */
+export const MAX_DZIECI = 2;
+
+export function moznaDodacDziecko(liczbaDzieci: number): boolean {
+  return liczbaDzieci < MAX_DZIECI;
+}
+
+/** Które dziecko pokazać rodzicowi: zapamiętane, jeśli nadal jest w rodzinie, inaczej pierwsze. */
+export function ktoreDziecko(uids: string[], zapamietane: string | null): string | null {
+  if (zapamietane && uids.includes(zapamietane)) return zapamietane;
+  return uids[0] ?? null;
+}

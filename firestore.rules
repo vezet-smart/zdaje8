@@ -50,7 +50,9 @@ service cloud.firestore {
 
     match /rodziny/{rodzinaId} {
       allow read: if czlonek(rodzinaId);
-      allow create, update: if rodzic(rodzinaId);
+      // Najwyżej 2 dzieci w rodzinie (pakiet rodzinny, B-09).
+      allow create, update: if rodzic(rodzinaId)
+        && (!('dzieci' in request.resource.data) || request.resource.data.dzieci.size() <= 2);
       allow delete: if false;
 
       match /dzieci/{dzieckoUid}/dane/{klucz} {
