@@ -1,6 +1,10 @@
 import { Link } from 'react-router-dom';
 import { KIND_LABEL, type SheetReport, type TaskIssue } from '../lib/report';
 import { Tex } from './Tex';
+import { keyOf } from '../lib/daily';
+import { store } from '../lib/store';
+import { ileZadanWroci, kiedyPowtorki, zestawUrl } from '../lib/practice';
+
 
 type Audience = 'uczen' | 'rodzic';
 
@@ -69,6 +73,10 @@ export function SheetReportView({
   const issues = report.issues.filter((i) => i.kind !== 'do-oceny' && i.kind !== 'brak');
   const blank = report.issues.filter((i) => i.kind === 'brak');
   const pending = report.issues.filter((i) => i.kind === 'do-oceny');
+  const wrong = [...issues, ...blank];
+  const wrongCount = wrong.length;
+  const log = who === 'uczen' ? store.getTaskLog() : {};
+  const kiedy = who === 'uczen' ? kiedyPowtorki(wrong.map((i) => log[keyOf(sheetId, i.task.number)]?.due).filter((x): x is string => !!x)) : undefined;
   return (
     <section className="card report" aria-labelledby="report-h">
       <h2 id="report-h" style={{ fontSize: 22, margin: 0 }}>{who === 'uczen' ? 'Co poprawić' : 'Co poszło źle i jak pomóc'}</h2>
@@ -97,23 +105,28 @@ export function SheetReportView({
                   <strong>{f.label}</strong>
                   <span className="pill badge-bad">−{f.lost} pkt · zad. {f.tasks.join(', ')}</span>
                 </div>
-                {who === 'uczen' && f.skills.length > 0 && <p className="muted" style={{ margin: '4px 0' }}>{f.skills.join(' · ')}</p>}
+                {who === 'uczen' && f.skills.length > 0 && (
+                  <p className="muted" style={{ margin: '4px 0' }}>
+                    {f.skills.slice(0, 3).join(' · ')}
+                    {f.skills.length > 3 && ` i ${f.skills.length - 3} więcej`}
+                  </p>
+                )}
                 <p style={{ margin: '6px 0' }}>{f.tip}</p>
                 {who === 'uczen' && f.practice.length > 0 && (
-                  <p style={{ margin: '6px 0', fontSize: 15 }}>
-                    Podobne zadania: 
-                    {f.practice.map((p, k) => (
-                      <span key={`${p.sheetId}-${p.number}`}>
-                        {k > 0 && ', '}
-                        <Link to={`/cwicz/${p.sheetId}/${p.number}`} title={p.skill}>{p.sheetName} zad. {p.number}</Link>
-                      </span>
-                    ))}
-                  </p>
+                  <Link className="btn btn-primary" style={{ marginTop: 4 }} to={zestawUrl(f.practice.map((p) => keyOf(p.sheetId, p.number)))}>
+                    Ćwicz teraz: {f.practice.length} podobnych zadań →
+                  </Link>
                 )}
               </li>
             ))}
           </ol>
         </>
+      )}
+
+      {who === 'uczen' && wrongCount > 0 && kiedy && (
+        <p className="feedback info" style={{ margin: '14px 0 0' }}>
+          {ileZadanWroci(wrongCount)} w „Dzisiejszych 20 minutach” {kiedy}. Nic nie musisz dodawać.
+        </p>
       )}
 
       {/* Zasada: najpierw tylko to, co trzeba zrobić. Szczegóły zadań na żądanie. */}

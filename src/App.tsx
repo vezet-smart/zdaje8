@@ -6,6 +6,7 @@ import SheetSolve from './pages/SheetSolve';
 import ParentPanel from './pages/ParentPanel';
 import Practice from './pages/Practice';
 import Daily from './pages/Daily';
+import Zestaw from './pages/Zestaw';
 import Logowanie from './pages/Logowanie';
 import ZalozDziecko from './pages/ZalozDziecko';
 import { useEffect, useState } from 'react';
@@ -72,6 +73,7 @@ export default function App() {
       <Route path="/rodzic" element={<StronaRodzica />} />
       <Route path="/cwicz/:sheetId/:num" element={<Practice />} />
       <Route path="/dzis" element={<Daily />} />
+      <Route path="/zestaw" element={<Zestaw />} />
       <Route
         path="*"
         element={

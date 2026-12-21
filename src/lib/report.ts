@@ -112,6 +112,38 @@ export function shortName(s: Sheet): string {
   return /próbny/i.test(s.name) ? `${base} (próbny)` : base;
 }
 
+/** Liczba zadań w zestawie „Ćwicz teraz” pod raportem. */
+export const ZESTAW_SIZE = 5;
+
+/**
+ * Podobne zadania do zestawu „Ćwicz teraz”: ten sam dział, bez arkusza, który był pisany, i bez egzaminów próbnych.
+ * Najpierw zadania o podobnej umiejętności, zamknięte (sprawdza je kod), a arkusze na zmianę, żeby nie było 5 zadań z jednego.
+ */
+export function podobne(all: Sheet[], sheetId: string, d: Dzial, skills: string[], n = ZESTAW_SIZE): FocusArea['practice'] {
+  const words = skills.join(' ').toLowerCase().split(/[^a-ząćęłńóśźż0-9]+/).filter((w) => w.length > 4);
+  const cands = all
+    .filter((s) => s.id !== sheetId && !isProbny(s.id))
+    .flatMap((s) => s.tasks.filter((t) => t.dzialy[0] === d).map((t) => ({ s, t })))
+    .map(({ s, t }) => {
+      const sk = (t.skill ?? '').toLowerCase();
+      const score = words.filter((w) => sk.includes(w)).length * 3 + (t.kind === 'open' ? 0 : 2);
+      return { s, t, score };
+    })
+    .sort((a, b) => b.score - a.score || a.s.id.localeCompare(b.s.id) || a.t.number - b.t.number);
+  const out: typeof cands = [];
+  const used = new Map<string, number>();
+  // Najwyżej 2 zadania z jednego arkusza, dopóki są inne.
+  for (const limit of [2, Infinity]) {
+    for (const c of cands) {
+      if (out.length >= n) break;
+      if (out.includes(c) || (used.get(c.s.id) ?? 0) >= limit) continue;
+      out.push(c);
+      used.set(c.s.id, (used.get(c.s.id) ?? 0) + 1);
+    }
+  }
+  return out.map(({ s, t }) => ({ sheetId: s.id, sheetName: shortName(s), number: t.number, skill: t.skill }));
+}
+
 export function buildReport(sheet: Sheet, answers: AnswerMap, all: Sheet[] = [sheet]): SheetReport {
   const issues: TaskIssue[] = [];
   const perfect: Task[] = [];
@@ -157,10 +189,7 @@ export function buildReport(sheet: Sheet, answers: AnswerMap, all: Sheet[] = [sh
       tasks: v.tasks,
       skills: [...v.skills],
       tip: v.lostText * 2 > v.lost ? `${DZIAL_TIPS[d]} ${TEKSTOWE_TIP}` : DZIAL_TIPS[d],
-      practice: all
-        .filter((s) => s.id !== sheet.id && !isProbny(s.id))
-        .flatMap((s) => s.tasks.filter((t) => t.dzialy[0] === d).map((t) => ({ sheetId: s.id, sheetName: shortName(s), number: t.number, skill: t.skill })))
-        .slice(0, 4),
+      practice: podobne(all, sheet.id, d, [...v.skills]),
     }));
 
   const lostOnTraps = issues.filter((i) => i.kind === 'pulapka').reduce((s, i) => s + i.max - i.got, 0);

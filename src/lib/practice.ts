@@ -75,3 +75,31 @@ export function dailyStats(days = 7, today = new Date()) {
 export function activityMinutes(): Record<string, number> {
   return mergeActivity(store.getActivity(), buildSessions(store.getEvents()));
 }
+
+/** Adres zestawu „Ćwicz teraz” z raportu: /zestaw?k=klucz1,klucz2,… */
+export function zestawUrl(keys: string[]): string {
+  return `/zestaw?${new URLSearchParams({ k: keys.join(',') }).toString()}`;
+}
+
+const DNI = ['niedzieli', 'poniedziałku', 'wtorku', 'środy', 'czwartku', 'piątku', 'soboty'];
+
+/** „od czwartku” / „od jutra” / „już dziś”: najbliższy termin powtórki zadań z błędem z tego arkusza. */
+export function kiedyPowtorki(dues: string[], today = dayKey()): string | undefined {
+  const next = dues.filter(Boolean).sort()[0];
+  if (!next) return undefined;
+  if (next <= today) return 'już dziś';
+  const d = new Date(next + 'T12:00:00');
+  const t = new Date(today + 'T12:00:00');
+  const days = Math.round((d.getTime() - t.getTime()) / 86400000);
+  if (days === 1) return 'od jutra';
+  if (days < 7) return `od ${DNI[d.getDay()]}`;
+  return `od ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/** „Zadanie z błędem wróci”, „3 zadania z błędem wrócą”, „7 zadań z błędem wróci”. */
+export function ileZadanWroci(n: number): string {
+  if (n === 1) return 'Zadanie z błędem wróci';
+  const d = n % 10, dd = n % 100;
+  const kilka = d >= 2 && d <= 4 && (dd < 12 || dd > 14);
+  return kilka ? `${n} zadania z błędem wrócą` : `${n} zadań z błędem wróci`;
+}

@@ -1,0 +1,121 @@
+import { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { STUDENT_LINKS, Topbar } from '../components/Brand';
+import { TaskView } from '../components/TaskView';
+import { DZIALY, type AnswerMap, type OpenAnswer } from '../data/types';
+import { findTask } from '../lib/daily';
+import { isAnswered, scoreClosed } from '../lib/grading';
+import { recordOne } from '../lib/practice';
+
+
+/**
+ * Zestaw „Ćwicz teraz” spod raportu arkusza: kilka podobnych zadań z jednego działu, jedno na ekranie.
+ * Wyniki idą do powtórek i do czasu aktywnej nauki (recordOne), tak jak pojedyncze ćwiczenie.
+ */
+export default function Zestaw() {
+  const [params] = useSearchParams();
+  const items = useMemo(
+    () => (params.get('k') ?? '').split(',').filter(Boolean).map((k) => findTask(k)).filter(Boolean) as NonNullable<ReturnType<typeof findTask>>[],
+    [params],
+  );
+  const [idx, setIdx] = useState(0);
+  const [answer, setAnswer] = useState<AnswerMap[number]>(undefined);
+  const [reveal, setReveal] = useState(false);
+  const [wyniki, setWyniki] = useState<number[]>([]);
+  const cur = items[idx];
+
+  if (items.length === 0) {
+    return (
+      <>
+        <Topbar links={STUDENT_LINKS} />
+        <main className="narrow" style={{ padding: '28px 16px 60px' }}>
+          <p>Nie ma zadań w tym zestawie. <Link to="/dzis">Przejdź do „Dzisiejsze 20 minut”</Link></p>
+        </main>
+      </>
+    );
+  }
+
+  if (!cur) {
+    const good = wyniki.filter((s) => s >= 0.99).length;
+    return (
+      <>
+        <Topbar links={STUDENT_LINKS} />
+        <main className="narrow" style={{ padding: '28px 16px 60px' }}>
+          <section className="card dark" style={{ padding: 24 }}>
+            <div className="label" style={{ color: 'var(--mustard)' }}>Zestaw gotowy</div>
+            <div style={{ fontSize: 44, fontWeight: 800, margin: '6px 0' }}>
+              {good} / {items.length} <span style={{ fontSize: 20, color: 'var(--muted-on-dark)' }}>dobrze</span>
+            </div>
+            <p style={{ lineHeight: 1.5, color: 'var(--muted-on-dark)' }}>
+              {good === items.length ? 'Komplet.' : 'Zadania z błędem wrócą w „Dzisiejszych 20 minutach” za 3 dni.'}
+            </p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <Link to="/dzis" className="btn btn-primary">Dzisiejsze 20 minut →</Link>
+              <Link to="/uczen" className="btn btn-ghost">Wróć na start</Link>
+            </div>
+          </section>
+        </main>
+      </>
+    );
+  }
+
+  const zapisz = (score: number) => {
+    recordOne(cur.key, score);
+    setWyniki((w) => [...w, score]);
+  };
+  const next = () => {
+    setAnswer(undefined);
+    setReveal(false);
+    setIdx((i) => i + 1);
+    window.scrollTo({ top: 0 });
+  };
+  const isOpen = cur.task.kind === 'open';
+  const openAwarded = isOpen ? (answer as OpenAnswer | undefined)?.awarded : undefined;
+
+  return (
+    <>
+      <Topbar links={STUDENT_LINKS} />
+      <main className="narrow" style={{ padding: '16px 16px 60px' }}>
+        <div className="daily-head">
+          <strong>Ćwicz: {DZIALY[cur.task.dzialy[0]]}</strong>
+          <span className="muted">Zadanie {idx + 1} z {items.length}</span>
+        </div>
+        <div className="daily-dots" aria-hidden="true">
+          {items.map((p, i) => {
+            const d = wyniki[i];
+            return <span key={p.key} className={d === undefined ? (i === idx ? 'cur' : '') : d >= 0.99 ? 'ok' : 'bad'} />;
+          })}
+        </div>
+
+        <TaskView task={cur.task} sheetId={cur.sheet.id} answer={answer} onAnswer={setAnswer} reveal={reveal} title={cur.task.skill ?? 'Zadanie'} />
+
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
+          {!reveal ? (
+            <button
+              className="btn btn-primary"
+              disabled={!isOpen && !isAnswered(cur.task, answer)}
+              onClick={() => {
+                setReveal(true);
+                if (!isOpen) zapisz(scoreClosed(cur.task, answer as never) / cur.task.points);
+              }}
+            >
+              {isOpen ? 'Pokaż rozwiązanie' : 'Sprawdź'}
+            </button>
+          ) : isOpen && openAwarded === undefined ? (
+            <p className="muted" style={{ margin: 0 }}>Porównaj z rozwiązaniem i zaznacz wyżej, ile punktów by było.</p>
+          ) : (
+            <button
+              className="btn btn-dark"
+              onClick={() => {
+                if (isOpen && openAwarded !== undefined) zapisz(openAwarded / cur.task.points);
+                next();
+              }}
+            >
+              {idx + 1 >= items.length ? 'Zakończ' : 'Dalej →'}
+            </button>
+          )}
+        </div>
+      </main>
+    </>
+  );
+}
