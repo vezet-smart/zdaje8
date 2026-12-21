@@ -30,10 +30,17 @@ export interface DzialStan {
 
 // Progi. Przy 60 zadaniach w bazie działy mają po kilka zadań, więc progi są łagodne.
 // Docelowo (gdy będą szablony): 8 z ostatnich 10 dobrze, w tym 2 na poziomie egzaminu.
-export const PROG = { minDoOceny: 2, minOpanowany: 4, opanowany: 0.85, slaby: 0.6 };
+export const PROG = { minDoOceny: 4, minOpanowany: 4, opanowany: 0.85, slaby: 0.6 };
 
 /** Ostatnia próba poszła dobrze: zadanie jest w pudełku 2 lub 3 (patrz daily.record). */
 const lastOk = (log: TaskLog, key: string) => (log[key]?.box ?? 1) > 1;
+
+/** Etykieta stanu na kafelku i w tabeli rodzica. Poniżej progu 4 odpowiedzi nie oceniamy: „Za mało danych”. */
+export function etykietaStatusu(status: Status, tried: number): string {
+  if (status === 'niesprawdzony' || status === 'do-cwiczenia' || status === 'opanowany') return STATUS_LABEL[status];
+  if (tried < PROG.minOpanowany) return 'Za mało danych';
+  return STATUS_LABEL['w-toku'];
+}
 
 export function statusOf(tried: number, ok: number): Status {
   if (tried === 0) return 'niesprawdzony';

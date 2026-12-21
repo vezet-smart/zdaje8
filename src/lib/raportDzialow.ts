@@ -3,7 +3,6 @@
 import { SHEETS } from '../data/sheets';
 import { DZIALY, normalizePerDzial, type Dzial, type Sheet } from '../data/types';
 import { allTasks } from './daily';
-import { PROG, STATUS_LABEL, type Status } from './mapa';
 import type { Attempt, Zdarzenie } from './store';
 
 const DZIEN_MS = 86400000;
@@ -95,14 +94,6 @@ export function buildRaport(
       arkusze: arkusze[d] && arkusze[d]!.max > 0 ? arkusze[d] : undefined,
     };
   });
-}
-
-/** Stan działu dla rodzica: tylko to, co wynika z odpowiedzi. Bez prognozy zdania. */
-export function etykietaStanu(status: Status, tried: number): string {
-  if (status === 'do-cwiczenia') return STATUS_LABEL[status];
-  if (status === 'opanowany') return STATUS_LABEL[status];
-  if (tried < PROG.minOpanowany) return 'Za mało danych';
-  return STATUS_LABEL['w-toku'];
 }
 
 /** Jedno zdanie o najniższym wyniku w tygodniu; tylko z działów z pełnym procentem. */

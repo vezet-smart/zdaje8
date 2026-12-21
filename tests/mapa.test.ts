@@ -35,7 +35,8 @@ describe('status kafelka', () => {
   it('progi', () => {
     expect(statusOf(0, 0)).toBe('niesprawdzony');
     expect(statusOf(1, 0)).toBe('w-toku'); // za mało danych, żeby uznać dział za słaby
-    expect(statusOf(3, 1)).toBe('do-cwiczenia');
+    expect(statusOf(3, 1)).toBe('w-toku'); // poniżej 4 odpowiedzi nie oceniamy
+    expect(statusOf(4, 1)).toBe('do-cwiczenia');
     expect(statusOf(3, 3)).toBe('w-toku'); // za mało zadań na „opanowany”
     expect(statusOf(5, 5)).toBe('opanowany');
     expect(statusOf(5, 3)).toBe('w-toku');
@@ -49,7 +50,7 @@ describe('status kafelka', () => {
     log = record(log, keyOf(b.s.id, b.t.number), 0, '2026-12-02');
     log = record(log, keyOf(c.s.id, c.t.number), 1, '2026-12-02');
     let m = buildMapa(log).bryly;
-    expect([m.tried, m.ok, m.status]).toEqual([3, 1, 'do-cwiczenia']);
+    expect([m.tried, m.ok, m.status]).toEqual([3, 1, 'w-toku']); // 3 odpowiedzi to za mało, żeby oceniać
     expect(m.next).toEqual({ sheetId: a.s.id, number: a.t.number }); // najdawniej zrobione błędne
     // poprawka: ostatnia próba dobra, zadanie liczy się już jako dobre
     log = record(log, keyOf(a.s.id, a.t.number), 1, '2026-12-05');
