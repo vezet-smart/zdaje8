@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { DZIALY } from '../data/types';
-import { FAZY, dataPl, type Plan } from '../lib/plan';
+import { FAZY, dataKrotka, dataPl, type Plan } from '../lib/plan';
 import { shortName } from '../lib/report';
 
 interface Props {
@@ -17,7 +17,8 @@ export function PlanDoEgzaminu({ plan, who, childName }: Props) {
   const f = FAZY[plan.faza];
   const start = plan.odcinki[0]?.od ?? plan.today;
   const span = Math.max(1, (t(plan.examDate) - t(start)) / DAY);
-  const pos = (d: string) => `${Math.min(100, Math.max(0, ((t(d) - t(start)) / DAY / span) * 100))}%`;
+  const pctOf = (d: string) => Math.min(100, Math.max(0, ((t(d) - t(start)) / DAY / span) * 100));
+  const pos = (d: string) => `${pctOf(d)}%`;
   const np = plan.nastepnyProbny;
   const kto = childName || 'Dziecko';
 
@@ -46,16 +47,28 @@ export function PlanDoEgzaminu({ plan, who, childName }: Props) {
             />
           ))}
           {plan.probne.map((p) => (
-            <span key={p.sheet.id} className={`plan-mock${p.status === 'zrobiony' ? ' done' : ''}`} style={{ left: pos(p.date) }} />
+            <span key={p.sheet.id} className={`plan-mock${p.status === 'zrobiony' ? ' done' : ''}`} style={{ left: pos(p.date) }}>
+              <em>{dataKrotka(p.date)}</em>
+            </span>
           ))}
           <span className="plan-today" style={{ left: pos(plan.today) }} />
         </div>
       )}
       {plan.faza !== 'po-egzaminie' && (
-        <div className="plan-legend">
+        <div className="plan-labels" aria-hidden="true">
           {plan.odcinki.map((o) => (
-            <span key={o.faza} className={plan.faza === o.faza ? 'now' : ''}>{FAZY[o.faza].nazwa}</span>
+            <span
+              key={o.faza}
+              className={plan.faza === o.faza ? 'now' : ''}
+              style={{ left: pos(o.od), width: `calc(${pos(o.do)} - ${pos(o.od)})` }}
+            >
+              {FAZY[o.faza].nazwa}
+            </span>
           ))}
+        </div>
+      )}
+      {plan.faza !== 'po-egzaminie' && (
+        <div className="plan-legend">
           <span className="plan-legend-mock">egzamin próbny</span>
         </div>
       )}
@@ -68,7 +81,7 @@ export function PlanDoEgzaminu({ plan, who, childName }: Props) {
           <strong>{DZIALY[plan.focus]}</strong>
           <span className="muted">
             {plan.focusPowod === 'slaby'
-              ? who === 'uczen' ? 'Tu ostatnio najwięcej błędów, więc 2 z 6 zadań dziennie będą z tego działu.' : `${kto} ma tu ostatnio najwięcej błędów, więc 2 z 6 zadań dziennie są z tego działu.`
+              ? who === 'uczen' ? 'Warto to podszlifować, więc 2 z 6 zadań dziennie będą z tego działu.' : `${kto} ma tu ostatnio najwięcej błędów, więc 2 z 6 zadań dziennie są z tego działu.`
               : who === 'uczen' ? '2 z 6 zadań dziennie będą z tego działu. W kolejnym tygodniu następny dział.' : '2 z 6 zadań dziennie są z tego działu. Działy idą po kolei, od tych za najwięcej punktów.'}
           </span>
         </div>
