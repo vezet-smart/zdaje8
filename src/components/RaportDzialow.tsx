@@ -1,6 +1,6 @@
 // Raport per dział w panelu rodzica (B-07): tabela z ostatnim tygodniem i zmianą względem poprzedniego.
 import type { Dzial } from '../data/types';
-import { PROG_ODPOWIEDZI, type WierszDzialu } from '../lib/raportDzialow';
+import { PROG_ODPOWIEDZI, najnizszyWynik, type WierszDzialu } from '../lib/raportDzialow';
 
 const STRZALKA = { up: '↑ lepiej', down: '↓ gorzej', flat: '→ bez zmian' } as const;
 
@@ -10,7 +10,7 @@ function Procent({ stat }: { stat: WierszDzialu['tydzien'] }) {
   return <>{stat.pct}%</>;
 }
 
-export function RaportDzialow({ rows, skills }: { rows: WierszDzialu[]; skills: Partial<Record<Dzial, string[]>> }) {
+export function RaportDzialow({ rows, skills, stany }: { rows: WierszDzialu[]; skills: Partial<Record<Dzial, string[]>>; stany: Partial<Record<Dzial, string>> }) {
   const aktywne = rows.some((r) => r.tydzien.odp > 0 || r.poprzedni.odp > 0 || r.arkusze);
   return (
     <section className="card" style={{ marginTop: 14 }}>
@@ -26,6 +26,7 @@ export function RaportDzialow({ rows, skills }: { rows: WierszDzialu[]; skills: 
                 <th>Dział</th>
                 <th>Odpowiedzi</th>
                 <th>Dobrze</th>
+                <th>Stan</th>
                 <th>Zmiana</th>
                 <th>Arkusze (pkt)</th>
                 <th>Do poprawy</th>
@@ -37,6 +38,7 @@ export function RaportDzialow({ rows, skills }: { rows: WierszDzialu[]; skills: 
                   <th scope="row">{r.label}</th>
                   <td>{r.tydzien.odp}</td>
                   <td><Procent stat={r.tydzien} /></td>
+                  <td>{stany[r.dzial] ?? <span className="muted">—</span>}</td>
                   <td>{r.zmiana ? STRZALKA[r.zmiana] : <span className="muted">—</span>}</td>
                   <td>{r.arkusze ? `${r.arkusze.got}/${r.arkusze.max}` : <span className="muted">—</span>}</td>
                   <td>{skills[r.dzial]?.length ? skills[r.dzial]!.join(', ') : <span className="muted">—</span>}</td>
@@ -44,6 +46,7 @@ export function RaportDzialow({ rows, skills }: { rows: WierszDzialu[]; skills: 
               ))}
             </tbody>
           </table>
+          <p style={{ fontSize: 14, margin: '10px 0 0' }}>{najnizszyWynik(rows)}</p>
         </div>
       )}
     </section>

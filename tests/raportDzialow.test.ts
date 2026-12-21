@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SHEETS } from '../src/data/sheets';
 import type { Dzial } from '../src/data/types';
 import { allTasks } from '../src/lib/daily';
-import { buildRaport, OKNO_MS, PROG_ODPOWIEDZI } from '../src/lib/raportDzialow';
+import { buildRaport, etykietaStanu, najnizszyWynik, OKNO_MS, PROG_ODPOWIEDZI, type WierszDzialu } from '../src/lib/raportDzialow';
 import type { Attempt, Zdarzenie } from '../src/lib/store';
 
 const NOW = new Date('2027-01-20T12:00:00Z');
@@ -82,5 +82,38 @@ describe('raport per dział', () => {
 
   it('okno ma 7 dni', () => {
     expect(OKNO_MS).toBe(7 * 86400000);
+  });
+});
+
+describe('stan działu dla rodzica (B-17)', () => {
+  it('etykiety stanu bez prognozy, z progiem 4 odpowiedzi', () => {
+    expect(etykietaStanu('niesprawdzony', 0)).toBe('Za mało danych');
+    expect(etykietaStanu('w-toku', 3)).toBe('Za mało danych');
+    expect(etykietaStanu('w-toku', 6)).toBe('W toku');
+    expect(etykietaStanu('opanowany', 5)).toBe('Opanowany');
+    expect(etykietaStanu('do-cwiczenia', 3)).toBe('Do ćwiczenia');
+  });
+
+  const wiersz = (label: string, odp: number, pct?: number): WierszDzialu => ({
+    dzial: 'liczby', label, tydzien: pct === undefined ? { odp } : { odp, pct }, poprzedni: { odp: 0 },
+  });
+
+  it('najniższy wynik bierze tylko działy z procentem i pisze o nich rzeczowo', () => {
+    const txt = najnizszyWynik([wiersz('Liczby', 8, 75), wiersz('Figury', 6, 50), wiersz('Bryły', 2)]);
+    expect(txt).toBe('Najniższy wynik w tym tygodniu: Figury, 50% dobrze (6 odpowiedzi).');
+  });
+
+  it('bez działów z progiem nie wskazuje działu', () => {
+    expect(najnizszyWynik([wiersz('Bryły', 2)])).toBe('Za mało odpowiedzi w tym tygodniu, żeby wskazać dział do poprawy.');
+  });
+
+  it('teksty nie zawierają zakazanych fraz (zda, dobrej drodze, opóźnienie)', () => {
+    const teksty = [
+      etykietaStanu('opanowany', 9), etykietaStanu('w-toku', 6), etykietaStanu('w-toku', 1),
+      najnizszyWynik([wiersz('Liczby', 8, 75)]), najnizszyWynik([]),
+    ];
+    for (const t of teksty) {
+      expect(t.toLowerCase()).not.toMatch(/\bzda\b|dobrej drodze|opóźnieni/);
+    }
   });
 });
