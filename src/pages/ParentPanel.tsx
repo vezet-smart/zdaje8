@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { Topbar } from '../components/Brand';
 import { MapaDzialow } from '../components/MapaDzialow';
 import { buildMapa } from '../lib/mapa';
-import { buildRaport } from '../lib/raportDzialow';
+import { buildRaport, etykietaStanu } from '../lib/raportDzialow';
 import { RaportDzialow } from '../components/RaportDzialow';
 import { dayKey, daysUntil, store, streak, type Profile } from '../lib/store';
 import { SheetReportView } from '../components/SheetReportView';
@@ -85,6 +85,7 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
   const mapa = buildMapa(store.getTaskLog());
   const raport = buildRaport(store.getEvents(), attempts);
   const umiejetnosci = Object.fromEntries(Object.entries(mapa).map(([d, s]) => [d, s.weakSkills]));
+  const stany = Object.fromEntries(Object.entries(mapa).map(([d, s]) => [d, etykietaStanu(s.status, s.tried)]));
 
   return (
     <>
@@ -209,7 +210,7 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
 
         <MapaDzialow mapa={mapa} who="rodzic" childName={profile.childName} />
 
-        <RaportDzialow rows={raport} skills={umiejetnosci} />
+        <RaportDzialow rows={raport} skills={umiejetnosci} stany={stany} />
 
         <section className="card" style={{ marginTop: 14 }}>
           <h2 style={{ fontSize: 20, marginTop: 0 }}>Wyniki arkuszy</h2>
