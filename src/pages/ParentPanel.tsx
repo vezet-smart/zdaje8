@@ -14,6 +14,8 @@ import { buildReport, shortName } from '../lib/report';
 import { activityMinutes, currentPlan, dailyStats } from '../lib/practice';
 import { buildSessions } from '../lib/sesje';
 import { HistoriaSesji } from '../components/HistoriaSesji';
+import { Heatmapa } from '../components/Heatmapa';
+import { ostatnieDni } from '../lib/heatmapa';
 import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
 import { TrendChart } from '../components/TrendChart';
 import { DEMO_KIDS, clearDemo, demoKid, loadDemo, type DemoKid } from '../lib/demoData';
@@ -238,6 +240,7 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
             <h2 style={{ fontSize: 20, marginTop: 0 }}>Historia nauki</h2>
             {sessions.length > 0 ? (
               <>
+                <Heatmapa dni={ostatnieDni(activity)} />
                 <HistoriaSesji sessions={sessions} nameOf={nameOf} />
                 <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>Czas aktywny to czas od odpowiedzi do odpowiedzi (przerwa dłuższa niż 5 min się nie liczy) plus czas arkuszy pod zegarem. Samo otwarcie aplikacji to 0 min.</p>
               </>
