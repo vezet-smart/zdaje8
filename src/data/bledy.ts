@@ -3,6 +3,76 @@
 // Napisane od zera na podstawie przeliczenia każdej złej odpowiedzi. Podstawa: Metcalfe 2017 –
 // błąd pomaga w nauce, gdy dostajemy wyjaśnienie rozumowania, które do niego doprowadziło.
 export const WRONG_WHY: Record<string, Record<string, string>> = {
+  // ===== marzec 2021 (test diagnostyczny) =====
+  'cke-2021-marzec-01': {
+    A: 'Informacja II nie wynika z danych: nie wiemy, ilu jest wszystkich ósmoklasistów. Wynikają I ($4\\%$ to $6$ osób, więc $150$) i III ($24\\% + 16\\% = 40\\%$).',
+    C: 'II nie wynika z artykułu, a I wynika: „nie wiem” to $4\\%$, czyli $6$ uczniów, więc wszystkich jest $150$.',
+    D: 'Z artykułu nie wiadomo, czy ankietę wypełnili wszyscy ósmoklasiści. Informacja II nie wynika z danych.',
+  },
+  'cke-2021-marzec-02': {
+    '1': 'Piłek jest $186 \\cdot 6 = 1116$. Końcówka $16$ dzieli się przez $4$, więc cała liczba też.',
+    '2': 'Suma cyfr $1116$ to $9$, więc liczba dzieli się przez $9$: $1116 : 9 = 124$.',
+  },
+  'cke-2021-marzec-03': {
+    A: 'Przy tym samym mianowniku większy jest ułamek z większym licznikiem: $\\frac{25}{9} > \\frac{23}{9}$.',
+    B: '$\\frac{5}{4} + \\frac{5}{2} = \\frac{5}{4} + \\frac{10}{4} = \\frac{15}{4} = 3{,}75$. To mniej niż $4$.',
+    C: '$\\frac{13}{17} \\cdot 3 = \\frac{39}{17}$. Liczby są równe, więc nierówność „większe” jest fałszywa.',
+  },
+  'cke-2021-marzec-04': {
+    B: 'III też jest całkowite: $2\\frac{1}{4} = 2{,}25$, więc $7{,}25 - 2{,}25 = 5$.',
+    C: 'I też jest całkowite: $6 \\cdot \\frac{5}{3} = \\frac{30}{3} = 10$.',
+    D: 'II też jest całkowite: $6 : 1{,}2 = 60 : 12 = 5$.',
+  },
+  'cke-2021-marzec-05': {
+    A: 'O 18:20 kończy się pierwsza część. Potem jest jeszcze $10$ minut przerwy: druga część zaczyna się o 18:30.',
+    B: 'Zajęcia trwały $80$ min, w tym $10$ min przerwy. Część to $35$ min: 17:45 + 35 min = 18:20, plus przerwa = 18:30.',
+    D: '$80$ minut minus $10$ minut przerwy to $70$ minut, czyli po $35$ na część. Druga zaczyna się o 18:30.',
+  },
+  'cke-2021-marzec-06': {
+    '1': 'Cofnij obniżki: $2400 + 150 = 2550$ zł, a to $85\\%$ ceny. Cena: $2550 : 0{,}85 = 3000$ zł.',
+    '2': '$85\\%$ zostało po pierwszej obniżce. Po drugiej: $\\frac{2400}{3000} = 80\\%$.',
+  },
+  'cke-2021-marzec-07': {
+    A: '$6^8 = 2^8 \\cdot 3^8$. Dzielimy tylko dwójki: $2^{8-4}$. Trójki zostają w potędze $8$.',
+    B: '$6^8 : 2^4$ to nie $(6 : 2)^{8-4}$. Rozłóż $6^8 = 2^8 \\cdot 3^8$ i podziel przez $2^4$.',
+    C: 'Przy dzieleniu odejmujemy wykładniki: $2^{8-4} = 2^4$, a nie $2^2$.',
+  },
+  'cke-2021-marzec-08': {
+    A: 'Najpierw dodaj: $1 + \\frac{25}{144} = \\frac{169}{144}$. Pierwiastek: $\\frac{13}{12} = 1\\frac{1}{12}$. Nie wolno pierwiastkować składników osobno.',
+    D: '$3 + \\frac{3}{8} = \\frac{27}{8}$, a $\\sqrt[3]{27} = 3$ i $\\sqrt[3]{8} = 2$. Wynik: $\\frac{3}{2} = 1\\frac{1}{2}$.',
+  },
+  'cke-2021-marzec-09': {
+    B: 'Porównaj: przed $\\frac{80}{120} = \\frac{2}{3}$, po $\\frac{100}{160} = \\frac{5}{8}$. Prawdopodobieństwo się zmieniło.',
+    '1': 'Prawdopodobieństwo zależy od stosunku wygrywających do wszystkich, a nie od różnicy liczby losów.',
+    '2': 'Dołożenie po równo nie zachowuje szansy, gdy na początku losów wygrywających było więcej niż przegrywających.',
+  },
+  'cke-2021-marzec-10': {
+    '1': 'Dwunastokąt: $\\frac{12 \\cdot 9}{2} = 54$, czworokąt: $\\frac{4 \\cdot 1}{2} = 2$. To $27$ razy więcej, a nie $3$.',
+    '2': 'Ośmiokąt: $\\frac{8 \\cdot 5}{2} = 20$, sześciokąt: $\\frac{6 \\cdot 3}{2} = 9$. Różnica to $11$.',
+  },
+  'cke-2021-marzec-11': {
+    '1': '$R$ ma tę samą podstawę co $P$, a wysokość dwa odstępy linii zamiast jednego. Pole: $2 \\cdot 4 = 8$.',
+    '2': 'Trójkąt $S$ ma tę samą podstawę i wysokość co $R$, więc jego pole to połowa: $4$.',
+  },
+  'cke-2021-marzec-12': {
+    B: 'Jedna część to $180° : 12 = 15°$. Kąty: $30°$, $45°$, $105°$. Żaden nie ma $90°$, a $105°$ jest rozwarty.',
+    C: 'Największy kąt: $7 \\cdot 15° = 105°$. To kąt rozwarty, więc trójkąt nie jest ostrokątny.',
+    D: 'Wszystkie trzy kąty są różne ($30°$, $45°$, $105°$), więc trójkąt nie ma dwóch równych boków.',
+  },
+  'cke-2021-marzec-13': {
+    '1': 'Pole $EFCD$: $11 \\cdot 2 = 22$, czyli $\\frac{2}{7}$ całości. Całość: $22 : 2 \\cdot 7 = 77$ cm$^2$.',
+    '2': '$7$ cm to cały bok $AD$ ($77 : 11$). Odcinek $AE$ jest krótszy o $ED = 2$ cm: $5$ cm.',
+  },
+  'cke-2021-marzec-14': {
+    A: '$120$ to połowa pola. Pole rombu: iloczyn przekątnych podzielony przez $2$: $\\frac{30 \\cdot 16}{2} = 240$.',
+    C: '$255 = 17 \\cdot 15$: bok razy połowa przekątnej. Policz drugą przekątną z Pitagorasa: $16$ cm, pole $240$.',
+    D: '$480 = 30 \\cdot 16$, bez dzielenia przez $2$. Pole rombu to połowa iloczynu przekątnych.',
+  },
+  'cke-2021-marzec-15': {
+    A: '$35$ to liczba małych sześcianów, czyli objętość. Pole powierzchni prostopadłościanu $1 \\times 5 \\times 7$: $94$.',
+    B: '$47 = 5 + 7 + 35$ to pola trzech różnych ścian. Każda ściana występuje dwa razy: $2 \\cdot 47 = 94$.',
+    D: '$142$ to pole prostopadłościanu $1 \\times 1 \\times 35$, ale on ma kwadratowe ściany $1 \\times 1$. Pasuje $1 \\times 5 \\times 7$.',
+  },
   // ===== czerwiec 2021 =====
   'cke-2021-czerwiec-01': {
     A: 'To zdanie jest prawdziwe: pies to $100\\% - 5\\% - 20\\% - 25\\% - 5\\% = 45\\%$. Szukamy zdania fałszywego.',
