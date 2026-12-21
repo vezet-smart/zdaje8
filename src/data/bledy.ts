@@ -3,6 +3,77 @@
 // Napisane od zera na podstawie przeliczenia każdej złej odpowiedzi. Podstawa: Metcalfe 2017 –
 // błąd pomaga w nauce, gdy dostajemy wyjaśnienie rozumowania, które do niego doprowadziło.
 export const WRONG_WHY: Record<string, Record<string, string>> = {
+  // ===== maj 2021 =====
+  'cke-2021-maj-01': {
+    '1': 'Złotych jest $3 + 4 + 3 + 2 = 12$, a wszystkich $43$. Jedna trzecia z $43$ to ponad $14$, więc $12$ to mniej niż jedna trzecia.',
+    '2': 'Złote medale z czterech igrzysk: $12$. Średnio: $12 : 4 = 3$. Zdanie jest prawdziwe.',
+  },
+  'cke-2021-maj-02': {
+    A: '$x = -32{,}5$, a $y = -27$. Wśród liczb ujemnych większa jest ta bliżej zera, czyli $y$.',
+    C: '$t = -12 : 0{,}3 = -40$, a nie $-4$. Dzielenie przez $0{,}3$ zwiększa liczbę. Największe jest $y = -27$.',
+    D: '$u \\approx -48$ ma największą wartość bezwzględną, więc jest najmniejsze, a nie największe.',
+  },
+  'cke-2021-maj-03': {
+    A: 'Sprowadź do mianownika $35$: $\\frac{15}{35} + \\frac{21}{35} = \\frac{36}{35}$, czyli więcej niż $1$.',
+    D: '$\\frac{3}{7}$ jest mniejsze od $\\frac{3}{5}$ (ten sam licznik, większy mianownik), więc różnica jest ujemna.',
+  },
+  'cke-2021-maj-04': {
+    B: 'Do potęgi trzeba podnieść też szóstkę: $(6 \\cdot 10^7)^3 = 6^3 \\cdot 10^{21}$.',
+    C: '$(10^7)^3$ to $10^{7 \\cdot 3} = 10^{21}$. Przy potędze potęgi wykładniki mnożymy, a nie dodajemy.',
+    D: 'Dwa błędy: szóstka też idzie do sześcianu, a $(10^7)^3 = 10^{21}$ (wykładniki mnożymy).',
+  },
+  'cke-2021-maj-05': {
+    B: 'Wśród pięciu kolejnych liczb zawsze jest wielokrotność $5$ i liczba parzysta, więc iloczyn dzieli się przez $10$.',
+    '1': 'To prawda, że może nie być liczby podzielnej przez $10$ (np. $1, 2, 3, 4, 5$), ale iloczyn i tak się dzieli: $2 \\cdot 5 = 10$.',
+    '2': 'Liczba parzysta daje tylko podzielność przez $2$. Do $10$ potrzebna jest jeszcze piątka.',
+  },
+  'cke-2021-maj-06': {
+    B: 'W tabeli: $18\\%$ podstawy, a potem odejmujemy $556{,}02$ zł. Kwotę $556{,}02$ odejmujemy od podatku, a nie od podstawy.',
+    C: '$32\\%$ liczymy tylko od nadwyżki ponad $85\\,528$ zł, czyli od $97\\,300 - 85\\,528$.',
+  },
+  'cke-2021-maj-07': {
+    B: '$\\sqrt{10}$ jest trochę większy od $3$ (bo $3^2 = 9$), więc $5 - \\sqrt{10}$ to około $1{,}8$, więcej niż $1$.',
+    C: 'Wynik jest dodatni: $5$ jest większe od $\\sqrt{10}$, bo $5^2 = 25 > 10$.',
+    D: 'Wynik jest dodatni: $5 > \\sqrt{10}$, bo $5^2 = 25$, a pod pierwiastkiem jest tylko $10$.',
+  },
+  'cke-2021-maj-08': {
+    A: '$2n$ jest zawsze parzyste, a po dodaniu $1$ wychodzi liczba nieparzysta.',
+    D: 'Wymnóż: $b = 2n^2 + 2n$. Wtedy $c - b = 1$, niezależnie od $n$.',
+  },
+  'cke-2021-maj-09': {
+    B: 'Najmniejsza jest $a = 2n + 1 = 9$, więc $n = 4$. Wstaw do wzoru: $c = 2 \\cdot 16 + 8 + 1 = 41$.',
+    C: '$145$ wychodzi dla $n = 8$. Z $2n + 1 = 9$ jest $2n = 8$, więc $n = 4$, a nie $8$.',
+    D: '$181$ wychodzi dla $n = 9$. Liczba $9$ to $a$, nie $n$. Z $2n + 1 = 9$ mamy $n = 4$ i $c = 41$.',
+  },
+  'cke-2021-maj-10': {
+    A: 'Średnia $6$ zł z czterech cen oznacza, że razem wydała $4 \\cdot 6 = 24$ zł. Blok: $24 - 15 = 9$ zł.',
+    B: '$5$ zł to cena jednego zeszytu ($15 : 3$). Pytanie dotyczy bloku: $24 - 15 = 9$ zł.',
+    C: 'Najpierw suma wszystkich cen: $4 \\cdot 6 = 24$ zł. Blok to $24 - 15 = 9$ zł.',
+  },
+  'cke-2021-maj-11': {
+    A: '$120$ to losy, które zostały po wyciągnięciu $30$. Wygrywających jest $150 : 6 = 25$.',
+    D: 'Wyciągnięto $30$ losów, więc zostało $150 - 30 = 120$, a nie $125$. Wygrywających nadal jest $25$.',
+  },
+  'cke-2021-maj-12': {
+    A: 'Kąt przyległy do $138°$ ma $42°$. W trójkącie z kątem prostym przy $D$: $\\alpha = 90° - 42° = 48°$.',
+    B: '$42°$ to kąt przy przecięciu wysokości, a nie przy $A$. Trzeci kąt trójkąta: $180° - 90° - 42° = 48°$.',
+    C: 'Kąt $\\alpha$ wynika z rachunku: $180° - 138° = 42°$, a potem $90° - 42° = 48°$.',
+  },
+  'cke-2021-maj-13': {
+    A: 'Na $50$ cm jest koniec listewki, a nie linia cięcia. Wspólne linie to $10$, $20$, $30$, $40$ cm.',
+    C: 'Linie pokrywają się co $10$ cm (NWW liczb $5$ i $2$): $10$, $20$, $30$, $40$ – to $4$ linie.',
+    D: 'Wspólne miejsca to wielokrotności $10$ mniejsze od $50$: jest ich $4$.',
+  },
+  'cke-2021-maj-14': {
+    A: '$1{,}8$ m$^3$ to cała pojemność skrzyni. Piasek zajmuje $\\frac{3}{4}$: $1{,}35$ m$^3$.',
+    B: '$0{,}45$ m$^3$ to pusta część skrzyni ($\\frac{1}{4}$). Piasek to $\\frac{3}{4}$ z $1{,}8$, czyli $1{,}35$ m$^3$.',
+    D: 'Pojemność to $1{,}5 \\cdot 1{,}2 \\cdot 1 = 1{,}8$ m$^3$. Piasku jest mniej niż pojemność: $\\frac{3}{4} \\cdot 1{,}8 = 1{,}35$.',
+  },
+  'cke-2021-maj-15': {
+    A: 'Każda ściana ma $80 : 5 = 16$ cm$^2$. Po sklejeniu znikają tylko dwie podstawy: $160 - 32 = 128$ cm$^2$.',
+    C: 'Sklejone są obie podstawy, nie jedna. Znikają $2$ ściany po $16$ cm$^2$: $160 - 32 = 128$.',
+    D: '$160$ to suma pól dwóch osobnych klocków. Podstawy po sklejeniu są w środku: $8 \\cdot 16 = 128$ cm$^2$.',
+  },
   // ===== maj 2022 =====
   'cke-2022-maj-01': {
     '1': '$4$ uczniów to $5\\%$, czyli $\\frac{1}{20}$ wszystkich. Wszystkich jest $20 \\cdot 4 = 80$.',

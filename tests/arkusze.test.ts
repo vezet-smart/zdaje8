@@ -125,6 +125,7 @@ const KEYS: Record<string, { key: string; open: Record<number, string> }> = {
   'cke-2023-maj': { key: 'PP D C B AD D BD A B A PF B PP B3 FP', open: { 16: '80', 17: '210', 18: '10', 19: '225' } },
   'cke-2023-czerwiec': { key: 'PP D C BC FP A C B AD A C PP PP C BC', open: { 16: '90', 17: '40', 18: '28', 19: '75' } },
   'cke-2024-maj': { key: 'PP B PF AC A C PP C D D PF A B PP BC', open: { 16: '600', 17: '650', 18: '2472', 19: '2 cm' } },
+  'cke-2021-maj': { key: 'FP B BC A A3 AD A BC A D BC D B C B', open: { 16: '13/12', 17: '17:56', 18: '3,60', 19: '9,6' } },
   'cke-2024-czerwiec': { key: 'D B FP BD D B2 PP AC PP AC B C A C A', open: { 16: '4/11', 17: '168', 18: '24', 19: '63' } },
 };
 describe.each(Object.entries(KEYS))('klucz %s', (id, k) => {
