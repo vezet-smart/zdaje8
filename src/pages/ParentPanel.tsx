@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import { Topbar } from '../components/Brand';
 import { MapaDzialow } from '../components/MapaDzialow';
 import { buildMapa } from '../lib/mapa';
+import { buildRaport } from '../lib/raportDzialow';
+import { RaportDzialow } from '../components/RaportDzialow';
 import { dayKey, daysUntil, store, streak, type Profile } from '../lib/store';
 import { SheetReportView } from '../components/SheetReportView';
 import { SHEETS, getSheet } from '../data/sheets';
@@ -80,6 +82,9 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
   const [pick, setPick] = useState<string | undefined>(undefined);
   const chosen = attempts.find((a) => a.id === pick) ?? last;
   const chosenSheet = chosen && getSheet(chosen.sheetId);
+  const mapa = buildMapa(store.getTaskLog());
+  const raport = buildRaport(store.getEvents(), attempts);
+  const umiejetnosci = Object.fromEntries(Object.entries(mapa).map(([d, s]) => [d, s.weakSkills]));
 
   return (
     <>
@@ -202,7 +207,9 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
           </div>
         </div>
 
-        <MapaDzialow mapa={buildMapa(store.getTaskLog())} who="rodzic" childName={profile.childName} />
+        <MapaDzialow mapa={mapa} who="rodzic" childName={profile.childName} />
+
+        <RaportDzialow rows={raport} skills={umiejetnosci} />
 
         <section className="card" style={{ marginTop: 14 }}>
           <h2 style={{ fontSize: 20, marginTop: 0 }}>Wyniki arkuszy</h2>
