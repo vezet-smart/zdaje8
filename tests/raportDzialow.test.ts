@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { SHEETS } from '../src/data/sheets';
 import type { Dzial } from '../src/data/types';
 import { allTasks } from '../src/lib/daily';
-import { buildRaport, etykietaStanu, najnizszyWynik, OKNO_MS, PROG_ODPOWIEDZI, type WierszDzialu } from '../src/lib/raportDzialow';
+import { buildRaport, najnizszyWynik, OKNO_MS, PROG_ODPOWIEDZI, type WierszDzialu } from '../src/lib/raportDzialow';
+import { etykietaStatusu } from '../src/lib/mapa';
 import type { Attempt, Zdarzenie } from '../src/lib/store';
 
 const NOW = new Date('2027-01-20T12:00:00Z');
@@ -85,13 +86,14 @@ describe('raport per dział', () => {
   });
 });
 
-describe('stan działu dla rodzica (B-17)', () => {
+describe('stan działu dla rodzica (B-17, B-20)', () => {
   it('etykiety stanu bez prognozy, z progiem 4 odpowiedzi', () => {
-    expect(etykietaStanu('niesprawdzony', 0)).toBe('Za mało danych');
-    expect(etykietaStanu('w-toku', 3)).toBe('Za mało danych');
-    expect(etykietaStanu('w-toku', 6)).toBe('W toku');
-    expect(etykietaStanu('opanowany', 5)).toBe('Opanowany');
-    expect(etykietaStanu('do-cwiczenia', 3)).toBe('Do ćwiczenia');
+    expect(etykietaStatusu('niesprawdzony', 0)).toBe('Jeszcze nie sprawdzony');
+    expect(etykietaStatusu('w-toku', 3)).toBe('Za mało danych');
+    expect(etykietaStatusu('w-toku', 6)).toBe('W toku');
+    expect(etykietaStatusu('opanowany', 5)).toBe('Opanowany');
+    expect(etykietaStatusu('do-cwiczenia', 4)).toBe('Do ćwiczenia');
+    expect(etykietaStatusu('w-toku', 3)).toBe('Za mało danych');
   });
 
   const wiersz = (label: string, odp: number, pct?: number): WierszDzialu => ({
@@ -109,7 +111,7 @@ describe('stan działu dla rodzica (B-17)', () => {
 
   it('teksty nie zawierają zakazanych fraz (zda, dobrej drodze, opóźnienie)', () => {
     const teksty = [
-      etykietaStanu('opanowany', 9), etykietaStanu('w-toku', 6), etykietaStanu('w-toku', 1),
+      etykietaStatusu('opanowany', 9), etykietaStatusu('w-toku', 6), etykietaStatusu('w-toku', 1),
       najnizszyWynik([wiersz('Liczby', 8, 75)]), najnizszyWynik([]),
     ];
     for (const t of teksty) {

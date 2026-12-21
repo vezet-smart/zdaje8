@@ -163,6 +163,7 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .data-table { border-collapse: collapse; width: 100%; font-size: 15px; background: #fff; }
 .data-table th, .data-table td { border: 1.5px solid var(--ink); padding: 8px 10px; text-align: center; }
 .data-table thead th { background: var(--paper); font-weight: 700; }
+.data-table tbody th[scope="row"] { text-align: left; word-break: keep-all; overflow-wrap: normal; }
 .data-table tbody th { text-align: left; font-weight: 600; }
 
 /* Wspólne */
