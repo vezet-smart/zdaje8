@@ -46,9 +46,7 @@ export default function Practice() {
             >
               {task.kind === 'open' ? 'Pokaż rozwiązanie i oceń' : 'Sprawdź'}
             </button>
-          ) : (
-            <button className="btn btn-ghost" onClick={() => { setAnswer(undefined); setReveal(false); }}>Spróbuj jeszcze raz</button>
-          )}
+          ) : null}
           {/* Bez „następnego z działu”: zadania jednego typu pod rząd uczą słabiej niż przemieszane (Rohrer i in. 2020). */}
           <Link className="btn btn-dark" to="/dzis">Dzisiejsze 20 minut →</Link>
         </div>
