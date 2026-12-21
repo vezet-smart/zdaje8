@@ -3,6 +3,79 @@
 // Napisane od zera na podstawie przeliczenia każdej złej odpowiedzi. Podstawa: Metcalfe 2017 –
 // błąd pomaga w nauce, gdy dostajemy wyjaśnienie rozumowania, które do niego doprowadziło.
 export const WRONG_WHY: Record<string, Record<string, string>> = {
+  // ===== czerwiec 2020 =====
+  'cke-2020-czerwiec-01': {
+    B: 'Cała trasa ma $105$ km, połowa to $52{,}5$ km. W poniedziałek i wtorek: $26 + 27 = 53$ km, czyli więcej.',
+    C: 'Środa: $\\frac{21}{105}$. Skróć przez $21$: $\\frac{1}{5}$, a nie $\\frac{1}{4}$.',
+  },
+  'cke-2020-czerwiec-02': {
+    A: 'Najpierw mnożenie, potem odejmowanie. $\\frac{2}{7} \\cdot \\left(-\\frac{3}{2}\\right) = -\\frac{3}{7}$, a $\\frac{5}{7} + \\frac{3}{7} = \\frac{8}{7}$.',
+    B: 'Odejmowanie liczby ujemnej to dodawanie: $\\frac{5}{7} - \\left(-\\frac{3}{7}\\right) = \\frac{8}{7}$.',
+    C: '$\\frac{2}{7}$ wychodzi przy odjęciu $\\frac{3}{7}$. Minus razy minus daje plus: $\\frac{5}{7} + \\frac{3}{7}$.',
+  },
+  'cke-2020-czerwiec-03': {
+    A: '$14\\,000$ zł to jedna część. Janusz ma $3$ części: $42\\,000$ zł.',
+    B: '$28\\,000$ zł to kwota Adama ($2$ części). Janusz wpłacił $3$ części, czyli $42\\,000$ zł.',
+    D: '$84\\,000$ zł to kwota Oskara ($6$ części). Janusz: $3 \\cdot 14\\,000 = 42\\,000$ zł.',
+  },
+  'cke-2020-czerwiec-04': {
+    '1': 'Jedna część to $(311 - 287) : 3 = 8$. $R$ i $T$ dzieli $3$ części, czyli $24$.',
+    '2': '$R$ leży $2$ części na lewo od $S$: $287 - 2 \\cdot 8 = 271$.',
+  },
+  'cke-2020-czerwiec-05': {
+    A: '$7{,}5$ s to czas na samą długość pociągu ($150 : 20$). Trzeba dodać tunel: $500 : 20 = 25$ s.',
+    B: '$17{,}5$ s to czas na sam tunel ($350 : 20$). Koniec pociągu musi jeszcze wyjechać: $+150$ m.',
+    D: 'Droga to $350 + 150 = 500$ m, a $500 : 20 = 25$ s.',
+  },
+  'cke-2020-czerwiec-06': {
+    A: '$\\sqrt{27} - \\sqrt{12} = 3\\sqrt{3} - 2\\sqrt{3} = \\sqrt{3}$, a potem jeszcze mnożenie przez $\\sqrt{3}$: $3$.',
+    C: 'Nie wolno odejmować liczb pod pierwiastkami: $\\sqrt{27} - \\sqrt{12} \\ne \\sqrt{15}$. Wyłącz czynnik: $3\\sqrt{3} - 2\\sqrt{3}$.',
+    D: 'Pomnóż przez $\\sqrt{3}$ każdy pierwiastek: $\\sqrt{81} - \\sqrt{36} = 9 - 6 = 3$.',
+  },
+  'cke-2020-czerwiec-07': {
+    A: '$3 \\cdot 3^{14} = 3^{15}$. Ta liczba jest równa $3^{15}$.',
+    B: '$3^9 \\cdot 3^6 = 3^{15}$ (wykładniki dodajemy). Ta liczba jest równa $3^{15}$.',
+    C: '$9 = 3^2$, więc $3^{17} : 3^2 = 3^{15}$. Ta liczba jest równa $3^{15}$.',
+    D: '$(3^5)^3 = 3^{15}$ (wykładniki mnożymy). Szukamy liczby różnej od $3^{15}$: E.',
+  },
+  'cke-2020-czerwiec-08': {
+    A: 'Średnia to $203$ cm. Wyżej skoczyli zawodnicy z wynikami $205$, $206$ i $208$ – trzech.',
+    C: 'Wyniki $202$ cm są poniżej średniej $203$ cm. Powyżej są tylko $3$ wyniki.',
+    D: 'Policz średnią: $1421 : 7 = 203$. Wyżej: $205$, $206$, $208$.',
+  },
+  'cke-2020-czerwiec-09': {
+    A: 'Puste koło i pusty kwadrat leżą na siatce nad i pod tym samym kwadratem, więc na kostce są naprzeciwko siebie. Nie widać ich naraz.',
+    B: 'Zamalowane koło i pusty trójkąt są w rzędzie co drugie, czyli na przeciwległych ścianach.',
+    D: 'Puste koło i pusty kwadrat są na przeciwległych ścianach, więc nie mogą być widoczne razem.',
+  },
+  'cke-2020-czerwiec-10': {
+    A: 'Najpierw mnożymy przez $2$ i dzielimy przez $h$: $x + y = \\frac{2P}{h}$. Potem $x = \\frac{2P}{h} - y$.',
+    B: 'Dzielenie przez $2$ zamiast mnożenia. Z $P = \\frac{(x+y)h}{2}$ mamy $2P = (x + y)h$.',
+    C: 'Przez $h$ trzeba podzielić całe $2P$, a nie mnożyć $y$ przez $h$: $x = \\frac{2P}{h} - y$.',
+  },
+  'cke-2020-czerwiec-11': {
+    '1': 'Trójkąt z dwoma bokami po $4$ cm i kątem $60°$ między nimi ma też pozostałe kąty po $60°$. Jest równoboczny.',
+    '2': 'Romb to dwa trójkąty równoboczne o boku $4$: $2 \\cdot \\frac{16\\sqrt{3}}{4} = 8\\sqrt{3}$ cm$^2$.',
+  },
+  'cke-2020-czerwiec-12': {
+    B: 'Długości: $3, 8, 15, 24, 35, 48$. Długość $48$ ma szósta łamana (VI).',
+    C: '$63$ ma łamana VII ($7 \\cdot 9$). Łamana VIII: $8 \\cdot 10 = 80$.',
+  },
+  'cke-2020-czerwiec-13': {
+    B: 'Beta: płacimy $70\\%$ ceny. Alfa: $\\frac{2}{3} \\approx 66{,}7\\%$, czyli mniej.',
+    C: 'Gamma: płacimy $75\\%$ ceny – najwięcej. Najtaniej jest w Alfie: $\\frac{2}{3}$ ceny.',
+    D: 'Porównaj, ile płacimy: $\\frac{2}{3} \\approx 66{,}7\\%$, $70\\%$ i $75\\%$. Ceny są różne.',
+  },
+  'cke-2020-czerwiec-14': {
+    A: '$10\\sqrt{3}$ to dwie wysokości. Obwód $ADC$: $5 + 10 + 5\\sqrt{3}$.',
+    B: 'Obwód to suma trzech boków: $|AD| = 5$, $|AC| = 10$, $|CD| = 5\\sqrt{3}$.',
+    C: 'Brakuje boku $AC = 10$ cm. Obwód: $5 + 10 + 5\\sqrt{3} = 15 + 5\\sqrt{3}$.',
+  },
+  'cke-2020-czerwiec-15': {
+    B: 'Pole trójkąta to połowa iloczynu boku i wysokości: $\\frac{2x(k + 1)}{2} = x(k + 1)$.',
+    C: 'Wysokość $KN$ jest opuszczona na bok $LM = 2x$, a nie na $KL$. Pole: $x(k + 1)$.',
+    D: 'Bok $KL$ nie ma wysokości $k + 1$. Ta wysokość pasuje do boku $LM$: $\\frac{2x(k+1)}{2}$.',
+  },
   // ===== lipiec 2020 =====
   'cke-2020-lipiec-01': {
     A: 'Każda gra kosztuje osobno. Gra rodzinna: $4 + 4 \\cdot 1 = 8$ zł, dwie logiczne: $2 \\cdot (6 + 4 \\cdot 2) = 28$ zł. Razem $36$ zł.',

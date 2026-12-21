@@ -126,6 +126,7 @@ const KEYS: Record<string, { key: string; open: Record<number, string> }> = {
   'cke-2023-czerwiec': { key: 'PP D C BC FP A C B AD A C PP PP C BC', open: { 16: '90', 17: '40', 18: '28', 19: '75' } },
   'cke-2024-maj': { key: 'PP B PF AC A C PP C D D PF A B PP BC', open: { 16: '600', 17: '650', 18: '2472', 19: '2 cm' } },
   'cke-2021-czerwiec': { key: 'C B BD C BD E PP A2 AC C C PP B A PF', open: { 16: '1,2 kg', 17: '24', 18: '57', 19: '120' } },
+  'cke-2020-czerwiec': { key: 'AD D C PP C B E B C D PP AD A D A', open: { 16: '90°', 17: '7 możliwości', 18: '16', 19: '462', 20: '652', 21: '100' } },
   'cke-2020-lipiec': { key: 'C D C A PP A C AD AC D B BD PP B FP', open: { 16: 'β = 2α', 17: '4', 18: '576', 19: '9', 20: '502', 21: '5%' } },
   'cke-2021-marzec': { key: 'B PP D A C PF D BC A3 FP PP A PF B C', open: { 16: '1/7', 17: '6 minut', 18: '16', 19: '66' } },
   'cke-2021-maj': { key: 'FP B BC A A3 AD A BC A D BC D B C B', open: { 16: '13/12', 17: '17:56', 18: '3,60', 19: '9,6' } },
