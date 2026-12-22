@@ -3,9 +3,9 @@ import type { User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { pobierzProfil, wylogujSie, type Profil } from './auth';
-import { kontekstAktywny, pobierzZdalnie, ustawKontekst, type Kontekst } from './sync';
+import { kontekstAktywny, pobierzZdalnie, ustawKontekst, zapiszZdalnie, type Kontekst } from './sync';
+import { odlozPostep, przywrocPostep } from './lokalnyPostep';
 import { imieDziecka, ktoreDziecko, type KontoAktywne } from './konto';
-import { lokalnePostepy, lokalnyWygrywa } from './postep';
 import { store } from './store';
 
 let konto: KontoAktywne | null = null;
@@ -101,42 +101,18 @@ async function uruchomSesje(user: User | null): Promise<Profil | null> {
 /** Czyści przeglądarkę i ściąga dane jednego dziecka. Kontekst ustawiany na końcu, gdy dane już są. */
 async function wczytajDziecko(k: Kontekst, imie: string | null) {
   ustawKontekst(null);
-  // Niewysłany postęp arkusza ratujemy tylko na koncie dziecka, którego dane są w tej przeglądarce.
-  const postepy = k.mozeZapisywac && wlascicielDanych() === k.dzieckoUid ? lokalnePostepy() : [];
+  const odlozone = k.mozeZapisywac ? odlozPostep(k.dzieckoUid) : {};
   wyczyscLokalne();
+  let doWyslania: string[] = [];
   try {
     await pobierzZdalnie(k);
-  } catch (err) {
-    postepy.forEach((p) => store.przywrocPostep(p));
-    throw err;
+  } finally {
+    // Także gdy pobieranie się nie uda: rozpoczęty arkusz zostaje w przeglądarce.
+    if (k.mozeZapisywac) doWyslania = przywrocPostep(k.dzieckoUid, odlozone);
   }
   ustawImieDziecka(imie);
   ustawKontekst(k);
-  if (k.mozeZapisywac) ustawWlasciciela(k.dzieckoUid);
-  const podejscia = store.getAttempts();
-  for (const p of postepy) {
-    if (lokalnyWygrywa(p, store.getProgress(p.sheetId), podejscia)) store.przywrocPostep(p);
-  }
-}
-
-// Klucz spoza `zdaje8:*`: czyje dane są w tej przeglądarce (UID dziecka).
-const KLUCZ_WLASCICIELA = 'zdaje8-dane-dziecka';
-
-function wlascicielDanych(): string | null {
-  try {
-    return localStorage.getItem(KLUCZ_WLASCICIELA);
-  } catch {
-    return null;
-  }
-}
-
-function ustawWlasciciela(uid: string | null) {
-  try {
-    if (uid) localStorage.setItem(KLUCZ_WLASCICIELA, uid);
-    else localStorage.removeItem(KLUCZ_WLASCICIELA);
-  } catch {
-    /* ignoruj */
-  }
+  for (const key of doWyslania) zapiszZdalnie(key, JSON.parse(localStorage.getItem(key) ?? 'null'));
 }
 
 /** Dzieci rodziny zalogowanego rodzica (pusta lista dla konta dziecka). */
@@ -187,5 +163,4 @@ export async function wylogujIWyczysc(): Promise<void> {
   konto = null;
   dzieci = [];
   wyczyscLokalne();
-  ustawWlasciciela(null);
 }
