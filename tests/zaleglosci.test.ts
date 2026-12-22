@@ -2,7 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { baza, siec } = vi.hoisted(() => ({ baza: new Map<string, Record<string, unknown>>(), siec: { jest: true, zapis: true } }));
-vi.mock('../src/lib/firebase', () => ({ auth: {}, db: {}, app: {}, firebaseConfig: {} }));
+const { auth } = vi.hoisted(() => ({ auth: { currentUser: null as unknown } }));
+vi.mock('../src/lib/firebase', () => ({ auth, db: {}, app: {}, firebaseConfig: {} }));
 vi.mock('firebase/auth', () => ({ signOut: async () => undefined }));
 vi.mock('firebase/firestore', () => {
   const snap = (p: string) => ({ id: p.split('/').pop()!, exists: () => baza.has(p), data: () => baza.get(p) });
@@ -12,14 +13,22 @@ vi.mock('firebase/firestore', () => {
     collection: (_: unknown, ...s: string[]) => s.join('/'),
     getDoc: async (p: string) => { online(); return snap(p); },
     getDocsFromServer: async (c: string) => { online(); return [...baza.keys()].filter((k) => k.startsWith(c + '/')).map(snap); },
-    // Jak w Firestore: bez internetu obietnica zapisu nigdy się nie kończy.
-    setDoc: (p: string, d: Record<string, unknown>) => (siec.jest && siec.zapis ? (baza.set(p, d), Promise.resolve()) : new Promise(() => undefined)),
+    setDoc: async (p: string, d: Record<string, unknown>) => { online(); baza.set(p, d); },
+    runTransaction: async (_: unknown, f: (t: unknown) => Promise<unknown>) => {
+      const zapisy: [string, Record<string, unknown>][] = [];
+      const bezSieci = () => { if (!siec.jest || !siec.zapis) throw new Error('unavailable'); };
+      bezSieci();
+      const w = await f({ get: async (p: string) => snap(p), set: (p: string, d: Record<string, unknown>) => zapisy.push([p, d]) });
+      bezSieci();
+      zapisy.forEach(([p, d]) => baza.set(p, d));
+      return w;
+    },
     arrayUnion: (x: unknown) => [x],
   };
 });
 
 import type { User } from 'firebase/auth';
-import { startSesji, wylogujIWyczysc } from '../src/lib/sesja';
+import { poPowrocieSieci, startSesji, wylogujIWyczysc } from '../src/lib/sesja';
 import { store, type SheetProgress } from '../src/lib/store';
 import { markDone, recordOne, todaySet } from '../src/lib/practice';
 import { scal } from '../src/lib/zaleglosci';
@@ -27,7 +36,7 @@ import { buildAttempt } from '../src/lib/attempt';
 import { getSheet } from '../src/data/sheets';
 
 const login = (uid: string) => startSesji({ uid } as User);
-const chwila = () => new Promise((r) => setTimeout(r, 0));
+const chwila = () => new Promise((r) => setTimeout(r, 5));
 const wChmurze = (uid: string, d: string) => JSON.parse((baza.get(`rodziny/mama/dzieci/${uid}/dane/${d}`)?.json as string) ?? 'null');
 const odp = () => store.getEvents().filter((e) => e.k === 'odp');
 const A = 'cke-2025-maj#1', B = 'cke-2025-maj#2', C = 'cke-2025-maj#3';
@@ -37,6 +46,7 @@ beforeEach(() => {
   baza.clear();
   siec.jest = true;
   siec.zapis = true;
+  auth.currentUser = null;
   baza.set('users/mama', { uid: 'mama', rola: 'rodzic', rodzinaId: 'mama', imie: 'Anna' });
   for (const u of ['ola', 'jan']) baza.set(`users/${u}`, { uid: u, rola: 'uczen', rodzinaId: 'mama', imie: u });
   baza.set('rodziny/mama', { dzieci: ['ola', 'jan'] });
@@ -89,6 +99,52 @@ describe('ćwiczenia bez internetu', () => {
     siec.zapis = true;
     await login('ola');
     expect(odp().map((e) => (e as { key: string }).key).sort()).toEqual([A, B, C]);
+  });
+
+  it('oba urządzenia online: telefon ze starymi danymi nie kasuje wyników z komputera', async () => {
+    await login('ola');
+    recordOne(A, 1);
+    await chwila();
+    const D = 'rodziny/mama/dzieci/ola/dane/';
+    baza.set(D + 'events', { json: JSON.stringify([...wChmurze('ola', 'events'), { k: 'odp', at: new Date().toISOString(), key: C, score: 0 }]) });
+    baza.set(D + 'tasklog', { json: JSON.stringify({ ...wChmurze('ola', 'tasklog'), [C]: { box: 1, due: '', last: '2026-12-22', seen: 1, correct: 0 } }) });
+    recordOne(B, 1);
+    await chwila();
+    expect(wChmurze('ola', 'events')).toHaveLength(3);
+    expect(Object.keys(wChmurze('ola', 'tasklog')).sort()).toEqual([A, B, C]);
+    expect(odp()).toHaveLength(3); // telefon też już widzi wynik z komputera
+  });
+
+  it('powrót internetu wysyła zaległości bez ponownego otwierania aplikacji', async () => {
+    auth.currentUser = { uid: 'ola' };
+    await login('ola');
+    siec.zapis = false;
+    recordOne(A, 1);
+    await chwila();
+    expect(wChmurze('ola', 'events')).toBeNull();
+    siec.zapis = true;
+    await poPowrocieSieci();
+    expect(wChmurze('ola', 'events')).toHaveLength(1);
+    // Także po starcie bez internetu.
+    siec.jest = false;
+    await expect(login('ola')).rejects.toThrow();
+    recordOne(B, 1);
+    siec.jest = true;
+    await poPowrocieSieci();
+    await chwila();
+    expect(wChmurze('ola', 'events')).toHaveLength(2);
+  });
+
+  it('odpowiedź kliknięta w trakcie wysyłania nie ginie', async () => {
+    await login('ola');
+    recordOne(A, 1);
+    recordOne(B, 1);
+    await Promise.resolve();
+    recordOne(C, 1);
+    await chwila();
+    expect(odp()).toHaveLength(3);
+    expect(wChmurze('ola', 'events')).toHaveLength(3);
+    expect(localStorage.getItem('zdaje8-niewyslane')).toBe('{}');
   });
 
   it('zmiana konta bez internetu: nic nie ginie i nic nie trafia do innego dziecka', async () => {

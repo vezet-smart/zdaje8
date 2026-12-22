@@ -3,7 +3,7 @@ import type { User } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { pobierzProfil, wylogujSie, type Profil } from './auth';
-import { kontekstAktywny, pobierzZdalnie, ustawKontekst, zapiszZdalnie, type Kontekst } from './sync';
+import { kontekstAktywny, pobierzZdalnie, ustawKontekst, wyslijZaleglosci, zapiszZdalnie, type Kontekst } from './sync';
 import { odlozZaleglosci, scal, ustawWlasciciela, wlasciciel, wyczyscZaleglosci, zaleglosci } from './zaleglosci';
 import { imieDziecka, ktoreDziecko, type KontoAktywne } from './konto';
 import { store } from './store';
@@ -119,6 +119,8 @@ async function wczytajDziecko(k: Kontekst, imie: string | null) {
     if (!k.mozeZapisywac || wlasciciel() !== uid) wyczyscLokalne();
     throw err;
   }
+  const rodzina = await pobierzRodzine(k);
+  // Od czyszczenia do ustawienia kontekstu bez `await`: odpowiedź kliknięta w tym czasie mogłaby zginąć.
   wyczyscLokalne();
   const polaczone = k.mozeZapisywac ? scal(zdalne, zaleglosci(uid)) : {};
   for (const [key, json] of Object.entries({ ...zdalne, ...polaczone })) {
@@ -129,23 +131,29 @@ async function wczytajDziecko(k: Kontekst, imie: string | null) {
       /* brak miejsca: zostanie to, co już jest */
     }
   }
-  await wczytajUstawienia(k);
+  store.setProfile({ ...store.getProfile(), ...ustawieniaDziecka(rodzina, uid) });
   ustawImieDziecka(imie);
   if (k.mozeZapisywac) ustawWlasciciela(uid);
   ustawKontekst(k);
-  for (const [key, json] of Object.entries(polaczone)) zapiszZdalnie(key, json === null ? null : JSON.parse(json));
+  for (const key of Object.keys(polaczone)) zapiszZdalnie(key);
   // Dopiero teraz: zapisy są znowu na liście niepotwierdzonych.
   if (k.mozeZapisywac) wyczyscZaleglosci(uid);
 }
 
 /** Cel dzienny i data egzaminu wybrane przez rodzica. Bez nich aplikacja działa na wartościach domyślnych. */
-async function wczytajUstawienia(k: Kontekst) {
+async function pobierzRodzine(k: Kontekst): Promise<unknown> {
   try {
-    const rodzina = await getDoc(doc(db, 'rodziny', k.rodzinaId));
-    store.setProfile({ ...store.getProfile(), ...ustawieniaDziecka(rodzina.data(), k.dzieckoUid) });
+    return (await getDoc(doc(db, 'rodziny', k.rodzinaId))).data();
   } catch (err) {
     console.warn('Nie udało się wczytać ustawień rodzica:', err);
+    return undefined;
   }
+}
+
+/** Internet wrócił: wysyła zaległości. Gdy aplikacja wystartowała bez internetu, najpierw kończy start sesji ucznia. */
+export async function poPowrocieSieci(): Promise<void> {
+  if (kontekstAktywny()) return wyslijZaleglosci();
+  if (auth.currentUser && wlasciciel() === auth.currentUser.uid) await startSesji();
 }
 
 /** Bez internetu Firestore czeka w nieskończoność, a rodzic ma wiedzieć, że zapisu nie potwierdzono. */
@@ -213,6 +221,8 @@ function zapamietajDziecko(uid: string) {
  * żeby następna osoba przy tym urządzeniu nie widziała cudzych wyników.
  */
 export async function wylogujIWyczysc(): Promise<void> {
+  // Ostatnia szansa na wysłanie. Co się nie uda, czeka w schowku na następne logowanie tego ucznia tutaj.
+  await Promise.race([wyslijZaleglosci(), new Promise((r) => setTimeout(r, 4000))]);
   await wylogujSie();
   ustawKontekst(null);
   konto = null;

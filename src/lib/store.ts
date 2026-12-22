@@ -90,7 +90,7 @@ function write(key: string, value: unknown) {
   } catch {
     /* tryb prywatny albo brak miejsca: postęp zostaje tylko w pamięci */
   }
-  zapiszZdalnie(key, value);
+  zapiszZdalnie(key);
 }
 
 export const store = {
@@ -114,7 +114,7 @@ export const store = {
     } catch {
       /* ignoruj */
     }
-    zapiszZdalnie(K.progress(sheetId), null);
+    zapiszZdalnie(K.progress(sheetId));
   },
   getAttempts(): Attempt[] {
     return read<Attempt[]>(K.attempts, []);

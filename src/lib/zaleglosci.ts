@@ -46,26 +46,28 @@ export function ustawWlasciciela(uid: string | null) {
   else usun(WLASCICIEL);
 }
 
-/** Zapis bez potwierdzenia. Zwrócony znacznik oddaje się w `potwierdz`. Bez ucznia w przeglądarce: null. */
-export function oznacz(key: string): string | null {
-  if (!wlasciciel()) return null;
-  const znacznik = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  pisz(BRUDNE, { ...czytaj<Record<string, string>>(BRUDNE, {}), [key]: znacznik });
-  return znacznik;
+/** Zapisy bez potwierdzenia: { klucz: znacznik }. */
+export const niewyslane = () => czytaj<Record<string, string>>(BRUDNE, {});
+
+/** Zapis czeka na potwierdzenie. Bez ucznia w przeglądarce (demo, rodzic) nic nie robi. Profil ustala rodzic. */
+export function oznacz(key: string) {
+  if (!wlasciciel() || key === 'zdaje8:profile') return;
+  pisz(BRUDNE, { ...niewyslane(), [key]: `${Date.now()}-${Math.random().toString(36).slice(2)}` });
 }
 
 /** Chmura potwierdziła zapis. Nowszy zapis tego samego klucza dalej czeka na swoje potwierdzenie. */
-export function potwierdz(key: string, znacznik: string | null) {
-  const b = czytaj<Record<string, string>>(BRUDNE, {});
-  if (!znacznik || b[key] !== znacznik) return;
+export function potwierdz(key: string, znacznik: string): boolean {
+  const b = niewyslane();
+  if (b[key] !== znacznik) return false;
   delete b[key];
   pisz(BRUDNE, b);
+  return true;
 }
 
 /** Przed czyszczeniem przeglądarki: przenosi niepotwierdzone dane do schowka ich właściciela. */
 export function odlozZaleglosci() {
   const uid = wlasciciel();
-  const klucze = Object.keys(czytaj<Record<string, string>>(BRUDNE, {}));
+  const klucze = Object.keys(niewyslane());
   if (uid && klucze.length) {
     const s = czytaj<Mapa>(schowek(uid), {});
     for (const k of klucze) s[k] = localStorage.getItem(k);
@@ -77,7 +79,12 @@ export function odlozZaleglosci() {
 export const zaleglosci = (uid: string): Mapa => czytaj<Mapa>(schowek(uid), {});
 export const wyczyscZaleglosci = (uid: string) => usun(schowek(uid));
 
+export const PODEJSCIA = 'zdaje8:attempts';
 const K = { events: 'zdaje8:events', attempts: 'zdaje8:attempts', activity: 'zdaje8:activity', log: 'zdaje8:tasklog', daily: 'zdaje8:daily', progress: 'zdaje8:progress:' };
+
+/** Te same limity co w store.ts, żeby łączenie nie przywracało starych danych bez końca. */
+const MAX_ZDARZEN = 3000;
+const MAX_DNI = 60;
 
 const scalZdarzenia = (z: Zdarzenie[], l: Zdarzenie[]) => {
   const m = new Map<string, Zdarzenie>();
@@ -87,7 +94,7 @@ const scalZdarzenia = (z: Zdarzenie[], l: Zdarzenie[]) => {
     const bylo = m.get(id);
     if (!bylo || (e.k === 'widok' && bylo.k === 'widok' && e.until > bylo.until)) m.set(id, e);
   }
-  return [...m.values()].sort((a, b) => a.at.localeCompare(b.at));
+  return [...m.values()].sort((a, b) => a.at.localeCompare(b.at)).slice(-MAX_ZDARZEN);
 };
 
 const scalPodejscia = (z: Attempt[], l: Attempt[]) => {
@@ -115,7 +122,7 @@ const scalDni = (z: Record<string, DailySet>, l: Record<string, DailySet>) => {
     else if (b.keys.join() === s.keys.join()) o[d] = { ...b, done: { ...b.done, ...s.done } };
     else if (n(s) >= n(b)) o[d] = s; // zestaw ułożony osobno na dwóch urządzeniach: zostaje ten bardziej zrobiony
   }
-  return o;
+  return Object.fromEntries(Object.keys(o).sort().slice(-MAX_DNI).map((d) => [d, o[d]]));
 };
 
 /**

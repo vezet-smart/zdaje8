@@ -21,6 +21,10 @@ vi.mock('firebase/firestore', () => {
       if (awaria.zapis) throw new Error('offline');
       baza.set(p, o?.merge ? scal(baza.get(p) ?? {}, d) : d);
     },
+    runTransaction: async (_: unknown, f: (t: unknown) => Promise<unknown>) => {
+      if (awaria.zapis) throw new Error('offline');
+      return f({ get: async (p: string) => snap(p), set: (p: string, d: Ob) => baza.set(p, d) });
+    },
     arrayUnion: (x: unknown) => [x],
   };
 });
@@ -32,7 +36,8 @@ import { bladUstawien, ustawieniaDziecka } from '../src/lib/ustawienia';
 import { buildAttempt } from '../src/lib/attempt';
 import { getSheet } from '../src/data/sheets';
 
-const login = (uid: string) => startSesji({ uid } as User);
+/** Logowanie po wysłaniu poprzednich zapisów. */
+const login = async (uid: string) => { await new Promise((r) => setTimeout(r, 5)); return startSesji({ uid } as User); };
 
 beforeEach(() => {
   localStorage.clear();

@@ -1,4 +1,5 @@
 import { kontekstAktywny } from './sync';
+import { wlasciciel } from './zaleglosci';
 // Przykładowe dane: dwoje uczniów po 3 arkuszach, żeby rodzic od razu zobaczył panel i raport.
 // Ola: idzie jej dobrze (21 → 25 → 28 pkt), drobne pułapki w geometrii.
 // Tomek: dużo pracy przed nim (6 → 9 → 12 pkt), braki w kilku działach, brakuje mu czasu, uczy się nieregularnie.
@@ -85,7 +86,7 @@ export function demoKid(): DemoKid | null {
 }
 
 export function loadDemo(kid: DemoKid = 'ola') {
-  if (kontekstAktywny()) return; // dane przykładowe nie trafiają na konto prawdziwego dziecka
+  if (kontekstAktywny() || wlasciciel()) return; // dane przykładowe nie trafiają na konto prawdziwego dziecka
   if (hasDemo()) clearDemo();
   const cfg = DEMO_KIDS[kid];
   const now = new Date();
@@ -156,7 +157,7 @@ export function loadDemo(kid: DemoKid = 'ola') {
 }
 
 export function clearDemo() {
-  if (kontekstAktywny()) return;
+  if (kontekstAktywny() || wlasciciel()) return;
   try {
     const attempts = store.getAttempts().filter((a) => !a.id.startsWith('demo-'));
     localStorage.setItem('zdaje8:attempts', JSON.stringify(attempts));
