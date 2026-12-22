@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { kontekstAktywny } from '../lib/sync';
 import { aktywneDziecko, dzieciRodziny, kontoAktywne, wybierzDziecko, zapiszUstawienia } from '../lib/sesja';
 import { CEL_MAX, CEL_MIN, bladUstawien } from '../lib/ustawienia';
 import { ArkuszeCzekajace } from '../components/ArkuszeCzekajace';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Topbar } from '../components/Brand';
 import { MapaDzialow } from '../components/MapaDzialow';
 import { buildMapa } from '../lib/mapa';
@@ -20,7 +20,7 @@ import { Heatmapa } from '../components/Heatmapa';
 import { ostatnieDni } from '../lib/heatmapa';
 import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
 import { TrendChart } from '../components/TrendChart';
-import { DEMO_KIDS, clearDemo, demoKid, loadDemo, type DemoKid } from '../lib/demoData';
+import { DEMO_KIDS, clearDemo, demoKid, loadDemo, przykladZAdresu, type DemoKid } from '../lib/demoData';
 import { najslabszyDzial } from '../lib/najslabszy';
 import { dataPl, dniDo } from '../lib/plan';
 import { opisWynikow } from '../lib/wynikiOpis';
@@ -29,6 +29,8 @@ const PARENT_LINKS = [
   { to: '/rodzic', label: 'Panel rodzica' },
   { to: '/uczen', label: 'Widok ucznia' },
 ];
+
+const DEMO = import.meta.env.VITE_DEMO === '1';
 
 const nameOf = (id: string, fallback: string) => {
   const sh = getSheet(id);
@@ -102,8 +104,13 @@ const WIDOKI = [
   { id: 'ustawienia', label: 'Ustawienia' },
 ] as const;
 
+/** Przykładowy panel (B-27) ma te same podstrony, ale bez ustawień. */
+const widokiDla = (przyklad?: DemoKid) => WIDOKI.filter((w) => !przyklad || w.id !== 'ustawienia');
+const adresPanelu = (przyklad?: DemoKid, widok?: string) =>
+  `/${przyklad ? 'przyklad' : 'rodzic'}${widok ? `/${widok}` : ''}${przyklad ? `?u=${przyklad}` : ''}`;
+
 /** Strona główna panelu: czy wyniki rosną, gdzie uciekają punkty i jak pomóc, ile było nauki. Reszta pod linkami. */
-function Skrot({ name, onDemo }: { name: string; onDemo: () => void }) {
+function Skrot({ name, przyklad, onDemo }: { name: string; przyklad?: DemoKid; onDemo: () => void }) {
   const wyniki = store.getWyniki();
   const czekajace = store.getCzekajace();
   const plan = currentPlan();
@@ -121,7 +128,7 @@ function Skrot({ name, onDemo }: { name: string; onDemo: () => void }) {
     ? buildReport(lastSheet, last.answers, SHEETS).issues.filter((i) => i.kind !== 'do-oceny' && i.task.dzialy[0] === slaby.dzial)
     : [];
   const zadanie = (issues.find((i) => i.kind !== 'brak') ?? issues[0])?.task.number;
-  const bezDziecka = kontoAktywne()?.rola === 'rodzic' && !kontekstAktywny();
+  const bezDziecka = !przyklad && kontoAktywne()?.rola === 'rodzic' && !kontekstAktywny();
 
   return (
     <div className="start">
@@ -183,9 +190,11 @@ function Skrot({ name, onDemo }: { name: string; onDemo: () => void }) {
         <section className="card">
           <h3>Zacznijcie od jednego arkusza</h3>
           <p>Pełny arkusz, 125 minut, najlepiej w weekend. Po nim zobaczysz tu wynik i dział, od którego warto zacząć.</p>
-          {!kontekstAktywny() && (
+          {!przyklad && (
             <div style={{ display: 'grid', marginTop: 6 }}>
-              {(Object.keys(DEMO_KIDS) as DemoKid[]).map((k) => (
+              {(Object.keys(DEMO_KIDS) as DemoKid[]).map((k) => !DEMO ? (
+                <Link key={k} className="btn btn-ghost" to={`/przyklad?u=${k}`}>Przykład: {DEMO_KIDS[k].name}, {DEMO_KIDS[k].label}</Link>
+              ) : (
                 <button key={k} className="btn btn-ghost" onClick={() => { loadDemo(k); onDemo(); }}>
                   Przykład: {DEMO_KIDS[k].name}, {DEMO_KIDS[k].label}
                 </button>
@@ -220,8 +229,8 @@ function Skrot({ name, onDemo }: { name: string; onDemo: () => void }) {
       )}
 
       <nav className="card linki" aria-label="Szczegóły">
-        {WIDOKI.map((w) => (
-          <Link key={w.id} to={`/rodzic/${w.id}`}>{w.label}<span aria-hidden="true">→</span></Link>
+        {widokiDla(przyklad).map((w) => (
+          <Link key={w.id} to={adresPanelu(przyklad, w.id)}>{w.label}<span aria-hidden="true">→</span></Link>
         ))}
       </nav>
     </div>
@@ -301,22 +310,29 @@ function Historia() {
   );
 }
 
-function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
+/** `przyklad`: panel z danymi Oli albo Tomka, dostępny bez konta (B-27). Bez ustawień i linków do prawdziwych danych. */
+function PanelTresc({ zakladki, przyklad }: { zakladki?: React.ReactNode; przyklad?: DemoKid }) {
   const { widok } = useParams();
   const [, refresh] = useState(0);
   const [profile, setProfile] = useState(store.getProfile());
   const name = profile.childName || 'Panel rodzica';
-  const otwarty = WIDOKI.find((w) => w.id === widok);
+  const otwarty = widokiDla(przyklad).find((w) => w.id === widok);
   const odswiez = () => { setProfile(store.getProfile()); refresh((x) => x + 1); };
-  useEffect(() => { window.scrollTo(0, 0); }, [widok]); // klamry: w nowym Chrome scrollTo zwraca obietnicę
-  const cur = demoKid();
-  const other: DemoKid = cur === 'ola' ? 'tomek' : 'ola';
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [widok]); // klamry: w nowym Chrome scrollTo zwraca obietnicę
+  const cur = przyklad ? null : demoKid();
+  const other: DemoKid = (przyklad ?? cur) === 'ola' ? 'tomek' : 'ola';
 
   return (
     <>
-      <Topbar links={PARENT_LINKS} />
+      {przyklad ? <NaglowekPrzykladu /> : <Topbar links={PARENT_LINKS} />}
       <main className="narrow" style={{ padding: '24px 16px 60px' }}>
         {zakladki}
+        {przyklad && (
+          <p className="demo-note" style={{ margin: '0 0 14px' }}>
+            Dane przykładowe: {DEMO_KIDS[przyklad].name} ({DEMO_KIDS[przyklad].label}).{' '}
+            <Link className="link-btn" to={adresPanelu(other)}>Pokaż: {DEMO_KIDS[other].name}</Link>
+          </p>
+        )}
         {cur && (
           <p className="demo-note" style={{ margin: '0 0 14px' }}>
             Dane przykładowe: {DEMO_KIDS[cur].name} ({DEMO_KIDS[cur].label}).{' '}
@@ -327,7 +343,7 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
         )}
         {otwarty ? (
           <>
-            <Link className="start-link" to="/rodzic">← {name}</Link>
+            <Link className="start-link" to={adresPanelu(przyklad)}>← {name}</Link>
             <h1 style={{ fontSize: 28, margin: '4px 0 14px' }}>{otwarty.label}</h1>
             {otwarty.id === 'dzialy' && <Dzialy profile={profile} />}
             {otwarty.id === 'arkusze' && <Arkusze profile={profile} />}
@@ -337,11 +353,32 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
             )}
           </>
         ) : (
-          <Skrot name={name} onDemo={odswiez} />
+          <Skrot name={name} przyklad={przyklad} onDemo={odswiez} />
         )}
       </main>
     </>
   );
+}
+
+/** W przykładzie: logo prowadzi na stronę startową, a po prawej założenie konta albo powrót na swoje. */
+function NaglowekPrzykladu() {
+  const konto = kontoAktywne();
+  return (
+    <Topbar
+      links={[]}
+      brandTo="/"
+      right={konto
+        ? <Link className="btn btn-ghost-light" to={konto.rola === 'uczen' ? '/uczen' : '/rodzic'}>Moje konto</Link>
+        : <Link className="btn btn-primary" to="/logowanie?nowe=1">Załóż konto</Link>}
+    />
+  );
+}
+
+/** /przyklad?u=ola|tomek. Dane przykładowe wczytuje App (`ustawPrzyklad`) przed narysowaniem strony. */
+export function PrzykladowyPanel() {
+  const [parametry] = useSearchParams();
+  const kto = przykladZAdresu('/przyklad', parametry.toString()) ?? 'ola';
+  return <PanelTresc key={kto} przyklad={kto} />;
 }
 
 /** Zakładki z imionami dzieci, gdy w rodzinie jest więcej niż jedno dziecko. */

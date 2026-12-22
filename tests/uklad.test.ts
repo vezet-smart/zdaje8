@@ -4,10 +4,10 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import ParentPanel from '../src/pages/ParentPanel';
+import ParentPanel, { PrzykladowyPanel } from '../src/pages/ParentPanel';
 import Postepy from '../src/pages/Postepy';
 import StudentHome from '../src/pages/StudentHome';
-import { loadDemo } from '../src/lib/demoData';
+import { loadDemo, ustawPrzyklad } from '../src/lib/demoData';
 import { najslabszyDzial } from '../src/lib/najslabszy';
 import { currentPlan } from '../src/lib/practice';
 import { store } from '../src/lib/store';
@@ -21,6 +21,7 @@ function otworz(path: string) {
     createElement(Routes, null,
       createElement(Route, { path: '/uczen', element: createElement(StudentHome) }),
       createElement(Route, { path: '/postepy', element: createElement(Postepy) }),
+      createElement(Route, { path: '/przyklad/:widok?', element: createElement(PrzykladowyPanel) }),
       createElement(Route, { path: '/rodzic/:widok?', element: createElement(ParentPanel) }),
     ))));
   return box.textContent ?? '';
@@ -56,6 +57,15 @@ describe('panel rodzica', () => {
     const plan = currentPlan();
     if (plan.faza === 'podstawy') expect(plan.focus).toBe(slaby.dzial); // w dalszych fazach nie ma działu tygodnia
     expect(otworz('/rodzic')).toContain(slaby.label.toLowerCase());
+  });
+  it('przykładowy panel ma podstrony, nie ma ustawień i da się z niego wyjść', () => {
+    ustawPrzyklad('tomek');
+    expect(otworz('/przyklad?u=tomek')).not.toContain('Ustawienia');
+    expect([...box.querySelectorAll('.linki a')].map((a) => a.getAttribute('href'))).toContain('/przyklad/arkusze?u=tomek');
+    expect(otworz('/przyklad/arkusze?u=tomek')).toContain('Raport dla arkusza');
+    wyjdz();
+    expect(box.textContent).toContain('Cześć');
+    ustawPrzyklad(null);
   });
   it('bez danych podpowiada pierwszy krok', () => {
     expect(otworz('/rodzic')).toContain('Zacznijcie od jednego arkusza');

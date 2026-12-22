@@ -237,7 +237,7 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .trend-line .up, .trend-line .down { white-space: nowrap; display: inline-block; }
 .demo-pick { margin-top: 22px; background: var(--white); border-radius: var(--radius-lg); padding: 18px; }
 .demo-kids { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-.demo-kid { display: grid; gap: 4px; text-align: left; font: inherit; background: var(--paper); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer; color: var(--ink); }
+.demo-kid { display: grid; gap: 4px; text-align: left; font: inherit; background: var(--paper); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer; color: var(--ink); text-decoration: none; }
 .demo-kid:hover, .demo-kid:focus-visible { border-color: var(--ink); }
 .demo-name { font-size: 22px; font-weight: 800; }
 .demo-pts { font-size: 18px; font-weight: 700; margin-top: 4px; }

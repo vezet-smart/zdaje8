@@ -1,5 +1,5 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { DEMO_KIDS, loadDemo, type DemoKid } from '../lib/demoData';
+import { Link } from 'react-router-dom';
+import { DEMO_KIDS, type DemoKid } from '../lib/demoData';
 import { Brand } from '../components/Brand';
 import { kontoAktywne } from '../lib/sesja';
 import { PointsGrid } from '../components/PointsGrid';
@@ -12,9 +12,7 @@ const FAQ: [string, string][] = [
 ];
 
 export default function Landing() {
-  const nav = useNavigate();
   const konto = kontoAktywne();
-  const show = (k: DemoKid) => { loadDemo(k); nav('/rodzic'); };
   return (
     <div className="landing">
       <header className="topbar">
@@ -95,18 +93,18 @@ export default function Landing() {
           <p style={{ marginTop: 14 }}>Przy każdej ocenie AI widzisz odczyt rozwiązania i kryteria CKE, więc wiesz, skąd wzięły się punkty. Ocena jest orientacyjna, a błędną możesz zgłosić.</p>
           <div className="demo-pick">
             <strong>Zobacz przykładowy panel rodzica</strong>
-            <p className="muted" style={{ margin: '4px 0 12px' }}>Dwoje uczniów po 3 arkuszach CKE. Dane przykładowe, możesz je potem usunąć jednym kliknięciem.</p>
+            <p className="muted" style={{ margin: '4px 0 12px' }}>Dwoje uczniów po 3 arkuszach CKE. Bez zakładania konta.</p>
             <div className="demo-kids">
               {(Object.keys(DEMO_KIDS) as DemoKid[]).map((k) => {
                 const d = DEMO_KIDS[k];
                 const pts = k === 'ola' ? '21 → 25 → 28 pkt' : '6 → 9 → 12 pkt';
                 return (
-                  <button key={k} className="demo-kid" onClick={() => show(k)}>
+                  <Link key={k} className="demo-kid" to={`/przyklad?u=${k}`}>
                     <span className="demo-name">{d.name}</span>
                     <span className="muted">{d.label}</span>
                     <span className="demo-pts">{pts}</span>
                     <span className="demo-go">Otwórz panel rodzica →</span>
-                  </button>
+                  </Link>
                 );
               })}
             </div>

@@ -75,9 +75,25 @@ export type Zdarzenie =
 const SEEN_JOIN_MS = 2 * 60000;
 const MAX_EVENTS = 3000;
 
+/**
+ * Piaskownica przykładowego panelu (B-27): gdy jest otwarta, store czyta i pisze tylko w pamięci.
+ * Dane Oli i Tomka nie trafiają wtedy ani do przeglądarki, ani na konto.
+ */
+let piaskownica: Map<string, string> | null = null;
+
+export function otworzPiaskownice() {
+  piaskownica = new Map();
+}
+export function zamknijPiaskownice() {
+  piaskownica = null;
+}
+export function wPiaskownicy(): boolean {
+  return piaskownica !== null;
+}
+
 function read<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = piaskownica ? piaskownica.get(key) : localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
@@ -85,6 +101,10 @@ function read<T>(key: string, fallback: T): T {
 }
 
 function write(key: string, value: unknown) {
+  if (piaskownica) {
+    piaskownica.set(key, JSON.stringify(value));
+    return;
+  }
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -109,6 +129,10 @@ export const store = {
     write(K.progress(p.sheetId), { ...p, updatedAt: new Date().toISOString() });
   },
   clearProgress(sheetId: string) {
+    if (piaskownica) {
+      piaskownica.delete(K.progress(sheetId));
+      return;
+    }
     try {
       localStorage.removeItem(K.progress(sheetId));
     } catch {
