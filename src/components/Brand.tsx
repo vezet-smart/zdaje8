@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { kontoAktywne } from '../lib/sesja';
+import { wlasciciel } from '../lib/zaleglosci';
 import { PasekKonta } from './PasekKonta';
 
 export function Mark({ size = 32 }: { size?: number }) {
@@ -23,7 +24,7 @@ export function Topbar({ links, right, brandTo = '/uczen' }: { links: { to: stri
       <div className="wrap">
         <Brand withPl={false} to={brandTo} />
         <nav className="nav" aria-label="Główne">
-          {(links === STUDENT_LINKS && kontoAktywne()?.rola !== 'uczen' ? [...links, RODZIC_LINK] : links).map((l) => (
+          {(links === STUDENT_LINKS && kontoAktywne()?.rola !== 'uczen' && !wlasciciel() ? [...links, RODZIC_LINK] : links).map((l) => (
             <NavLink key={l.to} to={l.to} end>
               {l.label}
             </NavLink>
@@ -42,5 +43,5 @@ export const STUDENT_LINKS = [
   { to: '/postepy', label: 'Postępy' },
 ];
 
-/** Powrót do panelu z widoku ucznia. Na koncie dziecka go nie ma. */
+/** Powrót do panelu z widoku ucznia. Na koncie dziecka go nie ma, także po starcie bez internetu (wtedy znamy tylko właściciela danych). */
 const RODZIC_LINK = { to: '/rodzic', label: 'Rodzic' };

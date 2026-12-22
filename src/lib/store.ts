@@ -87,6 +87,16 @@ export function otworzPiaskownice() {
 export function zamknijPiaskownice() {
   piaskownica = null;
 }
+/** Zapis prawdziwych danych, gdy na ekranie jest przykładowy panel (np. sieć wróciła i kończy się start sesji). Bez `await` w środku. */
+export function pozaPiaskownica(f: () => void) {
+  const p = piaskownica;
+  piaskownica = null;
+  try {
+    f();
+  } finally {
+    piaskownica = p;
+  }
+}
 export function wPiaskownicy(): boolean {
   return piaskownica !== null;
 }
@@ -110,7 +120,7 @@ function write(key: string, value: unknown) {
   } catch {
     /* tryb prywatny albo brak miejsca: postęp zostaje tylko w pamięci */
   }
-  zapiszZdalnie(key, value);
+  zapiszZdalnie(key);
 }
 
 export const store = {
@@ -138,7 +148,7 @@ export const store = {
     } catch {
       /* ignoruj */
     }
-    zapiszZdalnie(K.progress(sheetId), null);
+    zapiszZdalnie(K.progress(sheetId));
   },
   getAttempts(): Attempt[] {
     return read<Attempt[]>(K.attempts, []);

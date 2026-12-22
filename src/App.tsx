@@ -13,7 +13,7 @@ import ZalozDziecko from './pages/ZalozDziecko';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { store } from './lib/store';
 import { obserwujLogowanie } from './lib/auth';
-import { startSesji } from './lib/sesja';
+import { poPowrocieSieci, startSesji } from './lib/sesja';
 import { kontoAktywne } from './lib/sesja';
 import { trasaRodzica } from './lib/konto';
 import { kontekstAktywny } from './lib/sync';
@@ -71,6 +71,12 @@ export default function App() {
       if (!DEMO && !kontekstAktywny() && hasDemo()) clearDemo();
       setGotowe(true);
     });
+  }, []);
+  // Wyniki zrobione bez internetu wysyłamy, gdy sieć wróci (B-26).
+  useEffect(() => {
+    const wyslij = () => { poPowrocieSieci().catch((err) => console.warn('Nie udało się wysłać zaległości:', err)); };
+    window.addEventListener('online', wyslij);
+    return () => window.removeEventListener('online', wyslij);
   }, []);
   if (!gotowe) {
     return <main className="narrow" style={{ padding: '60px 16px' }}><p>Ładowanie…</p></main>;

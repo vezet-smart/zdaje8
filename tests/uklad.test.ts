@@ -11,6 +11,7 @@ import { loadDemo, ustawPrzyklad } from '../src/lib/demoData';
 import { najslabszyDzial } from '../src/lib/najslabszy';
 import { currentPlan } from '../src/lib/practice';
 import { store } from '../src/lib/store';
+import { ustawWlasciciela } from '../src/lib/zaleglosci';
 
 let root: Root;
 let box: HTMLElement;
@@ -81,6 +82,16 @@ describe('uczeń', () => {
     loadDemo('tomek');
     otworz('/uczen');
     expect(box.querySelectorAll('.btn-primary')).toHaveLength(1);
+  });
+  it('dziecko po starcie bez internetu nie widzi linku do panelu rodzica', () => {
+    const linki = () => [...box.querySelectorAll('.nav a')].map((x) => x.textContent);
+    otworz('/uczen');
+    expect(linki()).toContain('Rodzic');
+    act(() => root.unmount());
+    root = createRoot(box);
+    ustawWlasciciela('ola');
+    otworz('/uczen');
+    expect(linki()).toEqual(['Start', 'Arkusze', 'Postępy']);
   });
   it('Postępy otwierają się bez danych i z danymi', () => {
     expect(otworz('/postepy')).toContain('Mapa działów');

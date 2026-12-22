@@ -3,10 +3,10 @@ import type { User } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { pobierzProfil, wylogujSie, type Profil } from './auth';
-import { kontekstAktywny, pobierzZdalnie, ustawKontekst, zapiszZdalnie, type Kontekst } from './sync';
-import { odlozPostep, przywrocPostep } from './lokalnyPostep';
+import { kontekstAktywny, pobierzZdalnie, ustawKontekst, wyslijZaleglosci, zapiszZdalnie, type Kontekst } from './sync';
+import { odlozZaleglosci, przejmijStaryFormat, scal, ustawWlasciciela, wlasciciel, wyczyscZaleglosci, zaleglosci } from './zaleglosci';
 import { imieDziecka, ktoreDziecko, type KontoAktywne } from './konto';
-import { store } from './store';
+import { pozaPiaskownica, store } from './store';
 import { ustawieniaDziecka, type Ustawienia } from './ustawienia';
 
 let konto: KontoAktywne | null = null;
@@ -23,8 +23,13 @@ export function kontoAktywne(): KontoAktywne | null {
   return konto;
 }
 
-/** Czyści dane z tej przeglądarki (w tym dane przykładowe), żeby nie mieszać ich z kontem. */
+/**
+ * Czyści dane z tej przeglądarki (w tym dane przykładowe), żeby nie mieszać ich z kontem.
+ * Niepotwierdzone zapisy ucznia idą wcześniej do schowka i wrócą przy jego następnym logowaniu tutaj.
+ */
 function wyczyscLokalne() {
+  odlozZaleglosci();
+  ustawWlasciciela(null);
   try {
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i);
@@ -99,32 +104,59 @@ async function uruchomSesje(user: User | null): Promise<Profil | null> {
   return profil;
 }
 
-/** Czyści przeglądarkę i ściąga dane jednego dziecka. Kontekst ustawiany na końcu, gdy dane już są. */
+/**
+ * Ściąga dane jednego dziecka i zastępuje nimi dane w przeglądarce. Kontekst ustawiany na końcu, gdy dane już są.
+ * Niepotwierdzone zapisy ucznia łączymy z tym, co jest w chmurze, i wysyłamy ponownie (B-26).
+ */
 async function wczytajDziecko(k: Kontekst, imie: string | null) {
   ustawKontekst(null);
-  const odlozone = k.mozeZapisywac ? odlozPostep(k.dzieckoUid) : {};
-  wyczyscLokalne();
-  let doWyslania: string[] = [];
+  przejmijStaryFormat();
+  const uid = k.dzieckoUid;
+  let zdalne: Record<string, string>;
   try {
-    await pobierzZdalnie(k);
-  } finally {
-    // Także gdy pobieranie się nie uda: rozpoczęty arkusz zostaje w przeglądarce.
-    if (k.mozeZapisywac) doWyslania = przywrocPostep(k.dzieckoUid, odlozone);
+    zdalne = await pobierzZdalnie(k);
+  } catch (err) {
+    // Bez internetu uczeń ćwiczy dalej na swoich danych z tej przeglądarki. Cudzych nie pokazujemy.
+    if (!k.mozeZapisywac || wlasciciel() !== uid) wyczyscLokalne();
+    throw err;
   }
-  await wczytajUstawienia(k);
-  ustawImieDziecka(imie);
+  const rodzina = await pobierzRodzine(k);
+  // Od czyszczenia do ustawienia kontekstu bez `await`: odpowiedź kliknięta w tym czasie mogłaby zginąć.
+  wyczyscLokalne();
+  const polaczone = k.mozeZapisywac ? scal(zdalne, zaleglosci(uid)) : {};
+  for (const [key, json] of Object.entries({ ...zdalne, ...polaczone })) {
+    try {
+      if (json === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, json);
+    } catch {
+      /* brak miejsca: zostanie to, co już jest */
+    }
+  }
+  pozaPiaskownica(() => {
+    store.setProfile({ ...store.getProfile(), ...ustawieniaDziecka(rodzina, uid) });
+    ustawImieDziecka(imie);
+  });
+  if (k.mozeZapisywac) ustawWlasciciela(uid);
   ustawKontekst(k);
-  for (const key of doWyslania) zapiszZdalnie(key, JSON.parse(localStorage.getItem(key) ?? 'null'));
+  for (const key of Object.keys(polaczone)) zapiszZdalnie(key);
+  // Dopiero teraz: zapisy są znowu na liście niepotwierdzonych.
+  if (k.mozeZapisywac) wyczyscZaleglosci(uid);
 }
 
 /** Cel dzienny i data egzaminu wybrane przez rodzica. Bez nich aplikacja działa na wartościach domyślnych. */
-async function wczytajUstawienia(k: Kontekst) {
+async function pobierzRodzine(k: Kontekst): Promise<unknown> {
   try {
-    const rodzina = await getDoc(doc(db, 'rodziny', k.rodzinaId));
-    store.setProfile({ ...store.getProfile(), ...ustawieniaDziecka(rodzina.data(), k.dzieckoUid) });
+    return (await getDoc(doc(db, 'rodziny', k.rodzinaId))).data();
   } catch (err) {
     console.warn('Nie udało się wczytać ustawień rodzica:', err);
+    return undefined;
   }
+}
+
+/** Internet wrócił: wysyła zaległości. Gdy aplikacja wystartowała bez internetu, najpierw kończy start sesji ucznia. */
+export async function poPowrocieSieci(): Promise<void> {
+  if (kontekstAktywny()) return wyslijZaleglosci();
+  if (auth.currentUser && wlasciciel() === auth.currentUser.uid) await startSesji();
 }
 
 /** Bez internetu Firestore czeka w nieskończoność, a rodzic ma wiedzieć, że zapisu nie potwierdzono. */
@@ -192,6 +224,8 @@ function zapamietajDziecko(uid: string) {
  * żeby następna osoba przy tym urządzeniu nie widziała cudzych wyników.
  */
 export async function wylogujIWyczysc(): Promise<void> {
+  // Ostatnia szansa na wysłanie. Co się nie uda, czeka w schowku na następne logowanie tego ucznia tutaj.
+  await Promise.race([wyslijZaleglosci(), new Promise((r) => setTimeout(r, 4000))]);
   await wylogujSie();
   ustawKontekst(null);
   konto = null;
