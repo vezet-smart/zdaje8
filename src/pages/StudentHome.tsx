@@ -55,6 +55,14 @@ export default function StudentHome() {
           {!gotowe && <Link className={`btn ${probny ? 'btn-ghost' : 'btn-primary'}`} to="/dzis">{done ? 'Dokończ' : 'Zaczynam'}</Link>}
         </section>
 
+        <Link className="card wiersz" to="/dzial">
+          <span>
+            <strong>Poćwicz wybrany dział</strong>
+            <span className="muted">Na przykład przed sprawdzianem</span>
+          </span>
+          <span aria-hidden="true">→</span>
+        </Link>
+
         {zaczety && (
           <Link className="card wiersz" to={`/arkusze/${zaczety.s.id}`}>
             <span>

@@ -12,6 +12,7 @@ import { store } from '../lib/store';
 /** Postępy ucznia: ostatni arkusz, wykres, mapa działów i plan. Strona Start zostaje na jedną rzecz do zrobienia. */
 export default function Postepy() {
   const wyniki = store.getWyniki();
+  const plan = currentPlan();
   const last = wyniki[0];
   const sheet = last && getSheet(last.sheetId);
   return (
@@ -33,8 +34,8 @@ export default function Postepy() {
             </section>
           </>
         )}
-        <MapaDzialow mapa={buildMapa(store.getTaskLog())} who="uczen" />
-        <PlanDoEgzaminu plan={currentPlan()} who="uczen" />
+        <MapaDzialow mapa={buildMapa(store.getTaskLog())} who="uczen" focus={plan.focus} />
+        <PlanDoEgzaminu plan={plan} who="uczen" />
       </main>
     </>
   );

@@ -8,6 +8,7 @@ import ParentPanel from './pages/ParentPanel';
 import Practice from './pages/Practice';
 import Daily from './pages/Daily';
 import Zestaw from './pages/Zestaw';
+import Dzial from './pages/Dzial';
 import Logowanie from './pages/Logowanie';
 import ZalozDziecko from './pages/ZalozDziecko';
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -42,7 +43,7 @@ function StronaRodzica() {
  * Co minutę, gdy karta jest widoczna, zapisuje „aplikacja otwarta” (do sesji nauki w panelu rodzica).
  * Tylko na stronach ucznia: wizyta rodzica w panelu nie może wyglądać jak pusta sesja dziecka.
  */
-const STUDENT_PATHS = ['/uczen', '/dzis', '/cwicz', '/arkusze', '/postepy', '/zestaw'];
+const STUDENT_PATHS = ['/uczen', '/dzis', '/cwicz', '/arkusze', '/postepy', '/zestaw', '/dzial'];
 function useSeen() {
   const { pathname } = useLocation();
   const student = STUDENT_PATHS.some((p) => pathname.startsWith(p));
@@ -114,6 +115,7 @@ export default function App() {
       <Route path="/cwicz/:sheetId/:num" element={<Practice />} />
       <Route path="/dzis" element={<Daily />} />
       <Route path="/zestaw" element={<Zestaw />} />
+      <Route path="/dzial/:id?" element={<Dzial />} />
       {TestAI && <Route path="/test-ai" element={<Suspense fallback={null}><TestAI /></Suspense>} />}
       <Route
         path="*"

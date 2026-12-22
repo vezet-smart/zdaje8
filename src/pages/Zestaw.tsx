@@ -3,14 +3,15 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
 import { TaskView } from '../components/TaskView';
-import { DZIALY, type AnswerMap } from '../data/types';
+import { TEMATY } from '../data/tematy';
+import { DZIALY, type AnswerMap, type Dzial } from '../data/types';
 import { findTask } from '../lib/daily';
 import { isAnswered, scoreClosed } from '../lib/grading';
 import { recordOne } from '../lib/practice';
 
 
 /**
- * Zestaw „Ćwicz teraz” spod raportu arkusza: kilka podobnych zadań z jednego działu, jedno na ekranie.
+ * Zestaw „Ćwicz teraz” spod raportu arkusza albo z tematu w dziale (B-28): kilka zadań, jedno na ekranie.
  * Wyniki idą do powtórek i do czasu aktywnej nauki (recordOne), tak jak pojedyncze ćwiczenie.
  */
 export default function Zestaw() {
@@ -24,6 +25,9 @@ export default function Zestaw() {
   const [reveal, setReveal] = useState(false);
   const [wyniki, setWyniki] = useState<number[]>([]);
   const cur = items[idx];
+  const d = params.get('dzial') ?? '';
+  const dzial = d in DZIALY ? (d as Dzial) : undefined;
+  const temat = dzial && TEMATY[dzial].find((t) => t.id === params.get('temat'));
 
   if (items.length === 0) {
     return (
@@ -52,7 +56,9 @@ export default function Zestaw() {
             </p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <Link to="/dzis" className="btn btn-primary">Dzisiejsze 20 minut →</Link>
-              <Link to="/uczen" className="btn btn-ghost">Wróć na start</Link>
+              {dzial
+                ? <Link to={`/dzial/${dzial}`} className="btn btn-ghost">Wybierz kolejny temat</Link>
+                : <Link to="/uczen" className="btn btn-ghost">Wróć na start</Link>}
             </div>
           </section>
         </main>
@@ -76,7 +82,7 @@ export default function Zestaw() {
       <Topbar links={STUDENT_LINKS} />
       <main className="narrow" style={{ padding: '16px 16px 60px' }}>
         <div className="daily-head">
-          <strong>Ćwicz: {DZIALY[cur.task.dzialy[0]]}</strong>
+          <strong>Ćwicz: {temat?.nazwa ?? DZIALY[cur.task.dzialy[0]]}</strong>
           <span className="muted">Zadanie {idx + 1} z {items.length}</span>
         </div>
         <div className="daily-dots" aria-hidden="true">

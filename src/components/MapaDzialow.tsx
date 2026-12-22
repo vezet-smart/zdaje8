@@ -9,9 +9,11 @@ interface Props {
   /** Uczeń widzi przycisk ćwiczenia, rodzic: co konkretnie nie idzie. */
   who: 'uczen' | 'rodzic';
   childName?: string;
+  /** Dział tygodnia z planu: podświetlony na mapie ucznia. */
+  focus?: Dzial;
 }
 
-export function MapaDzialow({ mapa, who, childName }: Props) {
+export function MapaDzialow({ mapa, who, childName, focus }: Props) {
   const all = Object.values(mapa);
   const done = all.filter((d) => d.status === 'opanowany').length;
   const tried = all.some((d) => d.tried > 0);
@@ -34,7 +36,8 @@ export function MapaDzialow({ mapa, who, childName }: Props) {
             {o.dzialy.map((d) => {
               const s = mapa[d];
               return (
-                <div key={d} className={`kafel st-${s.status}`}>
+                <div key={d} className={`kafel st-${s.status}${focus === d ? ' tygodnia' : ''}`}>
+                  {focus === d && <span className="kafel-tydzien">Dział tygodnia</span>}
                   <div className="kafel-naglowek">
                     <IkonaDzialu dzial={d} />
                     <div className="kafel-nazwa">
@@ -54,10 +57,8 @@ export function MapaDzialow({ mapa, who, childName }: Props) {
                       {s.weakSkills.map((k) => <li key={k}>{k}</li>)}
                     </ul>
                   )}
-                  {who === 'uczen' && s.next && s.status !== 'opanowany' && (
-                    <Link className="kafel-go" to={`/cwicz/${s.next.sheetId}/${s.next.number}`}>
-                      {s.status === 'do-cwiczenia' ? 'Popraw błędne zadanie →' : s.tried ? 'Kolejne zadanie →' : 'Sprawdź się →'}
-                    </Link>
+                  {who === 'uczen' && (
+                    <Link className="kafel-go" to={`/dzial/${d}`} aria-label={`${s.label}: wybierz temat`}>Wybierz temat →</Link>
                   )}
                 </div>
               );

@@ -320,6 +320,16 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .kafel-liczby { font-size: 13px; color: var(--text-2); }
 .kafel-skills { margin: 2px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
 .kafel-go { padding: 12px 0; margin: -6px 0; font-weight: 700; font-size: 14px; text-decoration: none; }
+/* Podświetlenie działu tygodnia i polecanego tematu (B-28). Grafit, bo kolory na kafelku oznaczają stan. */
+.kafel.tygodnia { border-color: var(--ink); }
+.kafel-tydzien, .temat-znak { justify-self: start; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: var(--ink); color: var(--white); }
+.tematy { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.temat { padding: 16px 18px; border: 2px solid transparent; }
+.wiersz > span.dzial-wiersz:first-child { display: flex; align-items: center; gap: 12px; }
+.dzial-wiersz > span { display: grid; gap: 4px; }
+.card.dark .btn-ghost { color: var(--white); border-color: var(--muted-on-dark); }
+.card.dark .btn-ghost:hover { background: var(--ink-3); }
+.temat.polecany { border-color: var(--ink); }
 .kafel.st-do-cwiczenia { border-left-color: var(--red); }
 .kafel.st-do-cwiczenia .kafel-status { background: var(--bad-bg); color: var(--bad); }
 .kafel.st-do-cwiczenia .kafel-bar span { background: var(--red); }

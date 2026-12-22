@@ -1,7 +1,7 @@
 // Mapa działów: stan każdego z 7 kafelków liczony z historii zadań (arkusze, zestaw dzienny, ćwiczenia).
-import { SHEETS, isProbny } from '../data/sheets';
+import { SHEETS } from '../data/sheets';
 import { DZIALY, type Dzial, type Sheet } from '../data/types';
-import { allTasks, type Pool, type TaskLog } from './daily';
+import { allTasks, type TaskLog } from './daily';
 
 export type Status = 'niesprawdzony' | 'do-cwiczenia' | 'w-toku' | 'opanowany';
 
@@ -24,8 +24,6 @@ export interface DzialStan {
   total: number;
   /** Umiejętności z zadań, które ostatnio poszły źle (do 3). */
   weakSkills: string[];
-  /** Zadanie do przećwiczenia: najpierw to, które poszło źle, potem nowe. */
-  next?: { sheetId: string; number: number };
 }
 
 // Progi. Przy 60 zadaniach w bazie działy mają po kilka zadań, więc progi są łagodne.
@@ -61,9 +59,6 @@ export function buildMapa(log: TaskLog, sheets: Sheet[] = SHEETS): Record<Dzial,
     const bad = tried
       .filter((p) => !lastOk(log, p.key))
       .sort((a, b) => (log[b.key].last < log[a.key].last ? -1 : 1));
-    // Do ćwiczenia: najpierw błędne (najdawniej robione), potem nowe, ale nie z arkuszy próbnych.
-    const fresh = mine.filter((p) => !log[p.key] && !isProbny(p.sheet.id));
-    const pick: Pool | undefined = [...bad].reverse()[0] ?? fresh[0];
     out[d] = {
       dzial: d,
       label: DZIALY[d],
@@ -72,7 +67,6 @@ export function buildMapa(log: TaskLog, sheets: Sheet[] = SHEETS): Record<Dzial,
       ok: ok.length,
       total: mine.length,
       weakSkills: [...new Set(bad.map((p) => p.task.skill).filter((s): s is string => !!s))].slice(0, 3),
-      next: pick && { sheetId: pick.sheet.id, number: pick.task.number },
     };
   }
   return out;

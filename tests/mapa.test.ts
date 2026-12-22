@@ -42,7 +42,7 @@ describe('status kafelka', () => {
     expect(statusOf(5, 3)).toBe('w-toku');
   });
 
-  it('liczy z ostatniej próby i wskazuje błędne zadanie do poprawy', () => {
+  it('liczy z ostatniej próby i wskazuje umiejętności do poprawy', () => {
     const bryly = all.filter(({ t }) => t.dzialy[0] === 'bryly');
     let log: TaskLog = {};
     const [a, b, c] = bryly;
@@ -51,7 +51,6 @@ describe('status kafelka', () => {
     log = record(log, keyOf(c.s.id, c.t.number), 1, '2026-12-02');
     let m = buildMapa(log).bryly;
     expect([m.tried, m.ok, m.status]).toEqual([3, 1, 'w-toku']); // 3 odpowiedzi to za mało, żeby oceniać
-    expect(m.next).toEqual({ sheetId: a.s.id, number: a.t.number }); // najdawniej zrobione błędne
     // poprawka: ostatnia próba dobra, zadanie liczy się już jako dobre
     log = record(log, keyOf(a.s.id, a.t.number), 1, '2026-12-05');
     m = buildMapa(log).bryly;
@@ -59,10 +58,9 @@ describe('status kafelka', () => {
     expect(m.weakSkills).toEqual(b.t.skill ? [b.t.skill] : []);
   });
 
-  it('pusty dziennik: wszystko niesprawdzone, z zadaniem na start', () => {
+  it('pusty dziennik: wszystko niesprawdzone', () => {
     for (const s of Object.values(buildMapa({}))) {
       expect(s.status).toBe('niesprawdzony');
-      expect(s.next).toBeDefined();
     }
   });
 });
