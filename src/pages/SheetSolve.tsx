@@ -230,7 +230,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
         <main className="narrow" style={{ padding: '28px 16px 60px' }}>
           <Link to="/arkusze">← Arkusze</Link>
           <div className="card" style={{ marginTop: 14, padding: 24 }}>
-            <div className="label" style={{ color: 'var(--red)' }}>{sheet.source}</div>
+            <div className="label" style={{ color: 'var(--red-ink)' }}>{sheet.source}</div>
             <h1 style={{ fontSize: 30, marginTop: 6 }}>{sheet.name}</h1>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '16px 0' }}>
               <span className="pill" style={{ background: 'var(--paper)' }}>{sheet.tasks.length} zadań</span>

@@ -2,11 +2,12 @@ import { useState } from 'react';
 import type { OpenAnswer, OpenTask } from '../data/types';
 import { gradeOpen, GradeError } from '../lib/aiClient';
 import { doZapisu } from '../lib/autoOcena';
+import { zapiszZdjecie } from '../lib/zdjecie';
 import { normalizeForAI } from '../lib/mathInput';
 import { OcenaZadania } from './OcenaOtwartych';
 import { OpenTextInput } from './questions/Open';
 
-/** Zadanie otwarte: najpierw ocena (zdjęcie, wpisany tekst albo „Nie rozwiązałem”), wzorzec dopiero potem (B-21). */
+/** Zadanie otwarte: najpierw ocena (zdjęcie, wpisany tekst albo „Nie mam rozwiązania”), wzorzec dopiero potem (B-21). */
 export function OcenaWCwiczeniu({ task, sheetId, title, onOcena }: {
   task: OpenTask;
   sheetId: string;
@@ -14,7 +15,11 @@ export function OcenaWCwiczeniu({ task, sheetId, title, onOcena }: {
   /** Wywoływane raz, z gotowymi punktami. */
   onOcena: (a: OpenAnswer, awarded: number) => void;
 }) {
-  const gotowe = (a: OpenAnswer) => { if (a.awarded !== undefined) onOcena(a, a.awarded); };
+  const gotowe = (a: OpenAnswer) => {
+    if (a.awarded === undefined) return;
+    zapiszZdjecie(sheetId, task.number, null);
+    onOcena(a, a.awarded);
+  };
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +43,7 @@ export function OcenaWCwiczeniu({ task, sheetId, title, onOcena }: {
     <>
       <OcenaZadania task={task} sheetId={sheetId} title={title} value={{}} onChange={gotowe} onRetry={() => undefined} />
       <details className="card">
-        <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Wolę wpisać rozwiązanie</summary>
+        <summary>Wolę wpisać rozwiązanie</summary>
         <div style={{ marginTop: 12 }}>
           <OpenTextInput value={text} onChange={setText} disabled={busy} />
           {demo ? (

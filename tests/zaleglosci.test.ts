@@ -28,7 +28,10 @@ vi.mock('firebase/firestore', () => {
 });
 
 import type { User } from 'firebase/auth';
-import { poPowrocieSieci, startSesji, wylogujIWyczysc } from '../src/lib/sesja';
+import { poPowrocieSieci, sesjaNieudana, startSesji, wylogujIWyczysc } from '../src/lib/sesja';
+import { StanKonta } from '../src/components/StanKonta';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
 import { store, type SheetProgress } from '../src/lib/store';
 import { markDone, recordOne, todaySet } from '../src/lib/practice';
 import { scal } from '../src/lib/zaleglosci';
@@ -240,5 +243,36 @@ describe('scalanie arkusza', () => {
     );
     expect(JSON.parse(w[L]!)).toMatchObject({ [A]: { box: 2 }, [B]: { box: 3 } });
     expect(JSON.parse(w[E]!)).toEqual([{ k: 'widok', at: '1', until: '5' }]);
+  });
+});
+
+describe('komunikat, gdy dane konta się nie wczytają (B-24)', () => {
+  const pasek = () => renderToStaticMarkup(createElement(StanKonta, { onPonow: () => undefined }));
+  const start = async (uid: string) => { auth.currentUser = { uid }; await login(uid).catch(() => undefined); };
+
+  it('rodzic widzi komunikat i przycisk, a po udanej próbie znika', async () => {
+    siec.jest = false;
+    await start('mama');
+    expect(sesjaNieudana()).toBe(true);
+    expect(pasek()).toContain('Spróbuj ponownie');
+    siec.jest = true;
+    await start('mama');
+    expect(pasek()).toBe('');
+  });
+  it('dziecko na swoim urządzeniu wie, że może ćwiczyć, a po powrocie sieci komunikat znika', async () => {
+    await start('ola');
+    expect(pasek()).toBe('');
+    siec.jest = false;
+    await start('ola');
+    expect(pasek()).toContain('Możesz ćwiczyć dalej');
+    expect(pasek()).not.toContain('<button');
+    siec.jest = true;
+    await poPowrocieSieci();
+    expect(pasek()).toBe('');
+  });
+  it('bez logowania nie ma komunikatu', async () => {
+    auth.currentUser = null;
+    await startSesji(null);
+    expect(pasek()).toBe('');
   });
 });

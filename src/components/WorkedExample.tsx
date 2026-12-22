@@ -21,7 +21,7 @@ export function WorkedExample({ task, onDone }: { task: Task; onDone: () => void
   const steps = task.kind === 'open' ? task.solutions[0]?.steps ?? [] : task.explanation;
   return (
     <article className="task worked">
-      <div className="label" style={{ color: 'var(--red)' }}>Najpierw przykład</div>
+      <div className="label" style={{ color: 'var(--red-ink)' }}>Najpierw przykład</div>
       <p className="muted" style={{ marginTop: 4 }}>Przeczytaj, jak rozwiązano podobne zadanie. Potem zrobisz swoje.</p>
       {task.intro.map((p, i) => <Tex key={i} as="p">{p}</Tex>)}
       {task.figure && <FigureView f={task.figure} />}

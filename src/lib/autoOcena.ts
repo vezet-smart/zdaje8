@@ -50,7 +50,7 @@ export async function ocenWszystkie(
   await Promise.all(Array.from({ length: Math.min(limit, queue.length) }, worker));
 }
 
-/** Wynik można pokazać, gdy każde zadanie otwarte ma punkty (z AI, wpisane w trybie testowym albo 0 za „Nie rozwiązałem”). */
+/** Wynik można pokazać, gdy każde zadanie otwarte ma punkty (z AI, wpisane w trybie testowym albo 0 za „Nie mam rozwiązania”). */
 export function gotoweDoWyniku(sheet: Sheet, answers: AnswerMap): boolean {
   return bezOceny(sheet, answers).length === 0;
 }

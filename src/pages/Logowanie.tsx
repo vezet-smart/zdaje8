@@ -9,6 +9,8 @@ const BLAD: Record<string, string> = {
   'auth/invalid-email': 'Ten adres e-mail wygląda na błędny.',
   'auth/email-already-in-use': 'Na ten adres e-mail jest już konto. Zaloguj się.',
   'auth/weak-password': 'Hasło musi mieć co najmniej 6 znaków.',
+  'auth/network-request-failed': 'Brak połączenia. Sprawdź internet i spróbuj ponownie.',
+  unavailable: 'Brak połączenia. Sprawdź internet i spróbuj ponownie.',
   'auth/too-many-requests': 'Za dużo prób. Odczekaj chwilę i spróbuj ponownie.',
 };
 

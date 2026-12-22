@@ -8,6 +8,7 @@ import { odlozZaleglosci, przejmijStaryFormat, scal, ustawWlasciciela, wlascicie
 import { imieDziecka, ktoreDziecko, type KontoAktywne } from './konto';
 import { pozaPiaskownica, store } from './store';
 import { ustawieniaDziecka, type Ustawienia } from './ustawienia';
+import { usunZdjecia } from './zdjecie';
 
 let konto: KontoAktywne | null = null;
 
@@ -50,6 +51,11 @@ function ustawImieDziecka(imie: string | null) {
   if (nowe !== p.childName) store.setProfile({ ...p, childName: nowe });
 }
 
+let nieudana = false;
+
+/** Ostatni start sesji się nie powiódł (np. brak internetu), więc na ekranie nie ma danych z konta. */
+export const sesjaNieudana = () => nieudana;
+
 let biezaca: { uid: string | null; sesja: Promise<Profil | null> } | null = null;
 
 /**
@@ -59,9 +65,20 @@ let biezaca: { uid: string | null; sesja: Promise<Profil | null> } | null = null
 export function startSesji(user: User | null = auth.currentUser): Promise<Profil | null> {
   const uid = user?.uid ?? null;
   if (biezaca && biezaca.uid === uid) return biezaca.sesja;
-  const sesja = uruchomSesje(user).finally(() => {
-    if (biezaca?.sesja === sesja) biezaca = null;
-  });
+  const sesja: Promise<Profil | null> = uruchomSesje(user)
+    .then(
+      (p) => {
+        if (biezaca?.sesja === sesja) nieudana = false;
+        return p;
+      },
+      (err) => {
+        if (biezaca?.sesja === sesja) nieudana = true;
+        throw err;
+      },
+    )
+    .finally(() => {
+      if (biezaca?.sesja === sesja) biezaca = null;
+    });
   biezaca = { uid, sesja };
   return sesja;
 }
@@ -227,6 +244,8 @@ export async function wylogujIWyczysc(): Promise<void> {
   // Ostatnia szansa na wysłanie. Co się nie uda, czeka w schowku na następne logowanie tego ucznia tutaj.
   await Promise.race([wyslijZaleglosci(), new Promise((r) => setTimeout(r, 4000))]);
   await wylogujSie();
+  usunZdjecia();
+  nieudana = false;
   ustawKontekst(null);
   konto = null;
   dzieci = [];

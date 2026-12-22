@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import type { AnswerMap, OpenAnswer, OpenTask, Sheet } from '../data/types';
 import { compressImage, gradeOpen, GradeError, type GradeResult } from '../lib/aiClient';
+import { czytajZdjecie, zapiszZdjecie } from '../lib/zdjecie';
 import { doZapisu, gotoweDoWyniku, bezOceny } from '../lib/autoOcena';
 import { GradeView, OpenTextInput } from './questions/Open';
 import { FigureView, TableView } from './TaskView';
@@ -35,7 +36,7 @@ export function OcenaZadania({
   sheetId,
   title,
   value,
-  onChange,
+  onChange: zapisz,
   stan,
   onRetry,
 }: {
@@ -48,13 +49,23 @@ export function OcenaZadania({
   stan?: StanAuto;
   onRetry: () => void;
 }) {
-  const [image, setImage] = useState<string | null>(null);
+  const [image, ustawImage] = useState<string | null>(() => czytajZdjecie(sheetId, task.number));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [last, setLast] = useState<GradeResult | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const typed = Boolean(value.text?.trim());
   const graded = value.awarded !== undefined;
+
+  const setImage = (obraz: string | null) => {
+    ustawImage(obraz);
+    zapiszZdjecie(sheetId, task.number, obraz);
+  };
+  /** Zadanie ma ocenę albo „Nie mam rozwiązania”: kopia zdjęcia na wypadek odświeżenia nie jest już potrzebna. */
+  const onChange = (v: OpenAnswer) => {
+    zapiszZdjecie(sheetId, task.number, null);
+    zapisz(v);
+  };
 
   const pick = async (f: File | undefined) => {
     if (!f) return;
@@ -178,7 +189,7 @@ export function OcenaZadania({
               onClick={() => onChange({ ...value, awarded: 0, source: 'brak' })}
               disabled={busy}
             >
-              Nie rozwiązałem
+              Nie mam rozwiązania
             </button>
           </div>
           {!image && !last && (
@@ -226,7 +237,7 @@ export function OcenaOtwartych({
         <div className="label" style={{ color: 'var(--muted-on-dark)' }}>Arkusz oddany</div>
         <h2 style={{ fontSize: 26, margin: '6px 0 8px' }}>Oceń zadania otwarte</h2>
         <p style={{ margin: 0, color: 'var(--muted-on-dark)' }}>
-          Przy każdym zadaniu rozwiązanym na kartce zrób zdjęcie. Jeśli zadania nie rozwiązałeś, kliknij „Nie rozwiązałem”.
+          Przy każdym zadaniu rozwiązanym na kartce zrób zdjęcie. Jeśli któregoś nie ma na kartce, kliknij „Nie mam rozwiązania”.
           Wynik i rozwiązania zobaczysz, gdy wszystkie zadania będą ocenione.
         </p>
       </div>

@@ -84,7 +84,7 @@ describe('doZapisu', () => {
 });
 
 describe('gotoweDoWyniku / maOtwarte (B-06)', () => {
-  it('wynik dopiero, gdy każde otwarte ma punkty, także 0 za „Nie rozwiązałem”', async () => {
+  it('wynik dopiero, gdy każde otwarte ma punkty, także 0 za „Nie mam rozwiązania”', async () => {
     const { gotoweDoWyniku, maOtwarte } = await import('../src/lib/autoOcena');
     expect(maOtwarte(s)).toBe(true);
     const czesc: AnswerMap = Object.fromEntries(open.slice(1).map((n) => [n, { awarded: 1, source: 'ai' }]));

@@ -20,7 +20,7 @@ export function RaportDzialow({ rows, skills }: { rows: WierszDzialu[]; skills: 
         <p className="muted">Brak odpowiedzi w ostatnich 14 dniach. Gdy dziecko zacznie ćwiczyć, zestawienie pojawi się tutaj.</p>
       ) : (
         <details>
-        <summary style={{ cursor: 'pointer', fontWeight: 700, margin: '8px 0' }}>Szczegóły tygodnia</summary>
+        <summary>Szczegóły tygodnia</summary>
         <div style={{ overflowX: 'auto' }}>
           <table className="data-table">
             <thead>

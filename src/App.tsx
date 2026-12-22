@@ -13,6 +13,7 @@ import ZalozDziecko from './pages/ZalozDziecko';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { store } from './lib/store';
 import { obserwujLogowanie } from './lib/auth';
+import { StanKonta } from './components/StanKonta';
 import { poPowrocieSieci, startSesji } from './lib/sesja';
 import { kontoAktywne } from './lib/sesja';
 import { trasaRodzica } from './lib/konto';
@@ -60,6 +61,7 @@ export default function App() {
   const { pathname, search } = useLocation();
   // Strony czytają dane synchronicznie, więc pokazujemy je dopiero po ściągnięciu danych konta.
   const [gotowe, setGotowe] = useState(false);
+  const [, odswiez] = useState(0);
   useEffect(() => {
     return obserwujLogowanie(async (user) => {
       try {
@@ -74,15 +76,30 @@ export default function App() {
   }, []);
   // Wyniki zrobione bez internetu wysyłamy, gdy sieć wróci (B-26).
   useEffect(() => {
-    const wyslij = () => { poPowrocieSieci().catch((err) => console.warn('Nie udało się wysłać zaległości:', err)); };
+    const wyslij = () => {
+      poPowrocieSieci()
+        .catch((err) => console.warn('Nie udało się wysłać zaległości:', err))
+        .finally(() => odswiez((n) => n + 1)); // pasek „Brak połączenia z kontem” znika
+    };
     window.addEventListener('online', wyslij);
     return () => window.removeEventListener('online', wyslij);
   }, []);
+  const ponow = async () => {
+    setGotowe(false); // strony czytają dane przy montowaniu, więc po udanej próbie otwierają się od nowa
+    try {
+      await startSesji();
+    } catch (err) {
+      console.warn('Nie udało się wczytać konta:', err);
+    }
+    setGotowe(true);
+  };
   if (!gotowe) {
     return <main className="narrow" style={{ padding: '60px 16px' }}><p>Ładowanie…</p></main>;
   }
   ustawPrzyklad(przykladZAdresu(pathname, search));
   return (
+    <>
+    {pathname !== '/' && !pathname.startsWith('/przyklad') && <StanKonta onPonow={ponow} />}
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/uczen" element={<StudentHome />} />
@@ -108,5 +125,6 @@ export default function App() {
         }
       />
     </Routes>
+    </>
   );
 }
