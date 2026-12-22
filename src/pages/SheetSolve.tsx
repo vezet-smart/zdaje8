@@ -30,7 +30,7 @@ export default function SheetSolve() {
       </div>
     );
   }
-  return <Solver sheet={sheet} />;
+  return <Solver key={sheet.id} sheet={sheet} />;
 }
 
 /**

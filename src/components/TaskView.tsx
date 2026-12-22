@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import type { AnswerMap, ClosedAnswer, Figure, OpenAnswer, Task } from '../data/types';
 import { scoreClosed } from '../lib/grading';
 import { ChoiceInput, PairInput, TrueFalseInput } from './questions/Closed';
@@ -23,8 +24,23 @@ export function FigureView({ f }: { f: Figure }) {
 
 /** Tabela danych z treści zadania. */
 export function TableView({ table }: { table: NonNullable<Task['table']> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [zaSzeroka, setZaSzeroka] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const sprawdz = () => setZaSzeroka(el.scrollWidth > el.clientWidth + 1);
+    sprawdz();
+    if (typeof ResizeObserver === 'undefined') return;
+    const o = new ResizeObserver(sprawdz);
+    o.observe(el);
+    if (el.firstElementChild) o.observe(el.firstElementChild); // wzory i font dochodzą później
+    return () => o.disconnect();
+  }, []);
   return (
-    <div className="table-wrap">
+    <>
+    {zaSzeroka && <p className="table-hint">Tabela jest szersza niż ekran. Przesuń ją w bok →</p>}
+    <div className="table-wrap" ref={ref} tabIndex={zaSzeroka ? 0 : undefined}>
       <table className="data-table">
         <thead>
           <tr>{table.head.map((h, i) => <th key={i} scope="col"><Tex>{h}</Tex></th>)}</tr>
@@ -38,6 +54,7 @@ export function TableView({ table }: { table: NonNullable<Task['table']> }) {
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 
