@@ -316,7 +316,7 @@ const sheet: Sheet = {
       id: 'cke-2021-czerwiec-17', skill: 'Układanie równania z treści zadania', number: 17, points: 3, kind: 'open', dzialy: ['wyrazenia-rownania'], tagi: ['tekstowe'],
       intro: ['W zespole tańca nowoczesnego liczba dziewcząt jest dwa razy większa od liczby chłopców. Gdy na próbie nieobecnych było $2$ chłopców i $1$ dziewczyna, to liczba obecnych chłopców stanowiła $\\frac{2}{5}$ liczby obecnych dziewcząt.'],
       instruction: 'Z ilu osób składa się zespół? Zapisz obliczenia.',
-      hint: 'Oznacz liczbę chłopców przez $x$. Dziewcząt jest $2x$. Na próbie było $x - 2$ chłopców i $2x - 1$ dziewcząt.',
+      hint: 'Oznacz literą liczbę chłopców. Jak zapiszesz liczbę dziewcząt, a jak liczbę osób na próbie?',
       grading: [
         { points: 3, description: 'Pełne rozwiązanie: poprawny sposób obliczenia liczby osób w zespole, prawidłowe obliczenia i wynik 24.' },
         { points: 2, description: 'Poprawny sposób obliczenia liczby osób w zespole (np. poprawne równanie x − 2 = 2/5 · (2x − 1) z błędem rachunkowym). LUB sprawdzenie co najmniej dwóch przypadków z zachowaniem warunków zadania.' },
@@ -367,7 +367,7 @@ const sheet: Sheet = {
       intro: ['Równoległobok $ABCD$ zbudowano z czterech przystających trójkątów prostokątnych (patrz rysunek). Boki równoległoboku mają długości $|AB| = 24$ cm i $|AD| = 13$ cm.'],
       figure: { src: ROWNOLEGLOBOK_19, alt: 'Równoległobok ABCD. Punkty A, E, B na dolnym boku, D, F, C na górnym. Odcinki DE i FB są pionowe, odcinek EF ukośny. Cztery przystające trójkąty prostokątne: AED, EFD, EBF, BCF.', width: 360 },
       instruction: 'Oblicz pole równoległoboku $ABCD$. Zapisz obliczenia.',
-      hint: 'Trójkąty są przystające, więc $|AE| = |EB| = 12$ cm. Wysokość $DE$ policz z twierdzenia Pitagorasa w trójkącie $AED$.',
+      hint: 'Trójkąty są przystające, więc mają takie same boki. Jaką długość ma odcinek $AE$?',
       grading: [
         { points: 3, description: 'Pełne rozwiązanie: poprawny sposób obliczenia pola równoległoboku, prawidłowe obliczenia i wynik 120 cm².' },
         { points: 2, description: 'Poprawny sposób obliczenia pola równoległoboku (wysokość wyznaczona poprawnym sposobem i wzór na pole), z błędem rachunkowym.' },

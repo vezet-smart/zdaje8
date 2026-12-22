@@ -321,7 +321,7 @@ const sheet: Sheet = {
       id: 'cke-2020-czerwiec-16', skill: 'Uzasadnienie z sumy kątów trójkąta', number: 16, points: 2, kind: 'open', dzialy: ['figury-plaskie'], tagi: ['uzasadnienie'],
       intro: ['W trójkącie o kątach wewnętrznych $\\alpha$, $\\beta$, $\\gamma$ miara kąta $\\alpha$ jest równa różnicy miar dwóch pozostałych kątów.'],
       instruction: 'Uzasadnij, że ten trójkąt jest prostokątny.',
-      hint: 'Zapisz $\\alpha = \\beta - \\gamma$ i wstaw do $\\alpha + \\beta + \\gamma = 180°$.',
+      hint: 'Zapisz pierwsze zdanie zadania jako równanie. Jaką drugą równość spełniają kąty każdego trójkąta?',
       grading: [
         { points: 2, description: 'Pełne rozwiązanie: wykazanie, że jeden z kątów (β albo γ) ma miarę 90°.' },
         { points: 1, description: 'Poprawne równanie z dwiema niewiadomymi, które łączy zależność między kątami z sumą kątów trójkąta. LUB zapisanie α + β + γ = 180° i β = α + γ (albo γ = α + β).' },
@@ -342,7 +342,7 @@ const sheet: Sheet = {
       intro: ['Na rysunku przedstawiono układ miejsc w przedziale ośmioosobowym wagonu kolejowego i zaznaczono kierunek jazdy pociągu.', 'Edyta z Agnieszką planują zakup biletów na wspólną podróż. Wszystkie miejsca w przedziale są wolne. Edyta chce siedzieć przy oknie, natomiast Agnieszka chce siedzieć przodem do kierunku jazdy.'],
       figure: { src: PRZEDZIAL_17, alt: 'Przedział: drzwi po lewej, okno po prawej. Górny rząd foteli: 41, 43, 47, 45. Dolny rząd: 42, 48, 44, 46. Strzałka kierunku jazdy skierowana w górę.', width: 440 },
       instruction: 'Podaj wszystkie możliwości wyboru miejsc spełniające jednocześnie powyższe warunki. Zapisz rozwiązanie.',
-      hint: 'Przy oknie są miejsca $45$ i $46$. Przodem do kierunku jazdy siedzą osoby z rzędu zwróconego w stronę strzałki: $42$, $48$, $44$, $46$. Dziewczęta nie mogą zająć tego samego miejsca.',
+      hint: 'Wypisz osobno miejsca przy oknie i miejsca przodem do kierunku jazdy. Potem łącz je w pary.',
       grading: [
         { points: 2, description: 'Pełne rozwiązanie: wszystkie możliwości (Edyta, Agnieszka): 45 i 42, 45 i 48, 45 i 44, 45 i 46, 46 i 42, 46 i 48, 46 i 44. Uwaga: CKE uznaje też komplety dla innego przyjętego ustawienia foteli, jeśli są pełne i spójne z tym założeniem.' },
         { points: 1, description: 'Wszystkie możliwości dla Edyty na miejscu 45 (45 i 42, 45 i 48, 45 i 44, 45 i 46). LUB wszystkie dla Edyty na miejscu 46 (46 i 42, 46 i 48, 46 i 44). LUB wszystkie miejsca Edyty (45, 46) i wszystkie miejsca Agnieszki (42, 48, 44, 46). LUB pełna lista plus jedna para niespełniająca warunków.' },
@@ -363,7 +363,7 @@ const sheet: Sheet = {
       id: 'cke-2020-czerwiec-18', skill: 'Ułamek całości i różnica: równanie', number: 18, points: 2, kind: 'open', dzialy: ['wyrazenia-rownania'], tagi: ['tekstowe'],
       intro: ['W domu kultury zorganizowano konkurs recytatorski. Dla uczestników kupiono nagrody: książki i e-booki. Książki stanowiły $\\frac{2}{3}$ liczby kupionych nagród. E-booków było o $8$ mniej niż książek.'],
       instruction: 'Ile kupiono książek? Zapisz obliczenia.',
-      hint: 'Skoro książki to $\\frac{2}{3}$ nagród, to e-booki są $\\frac{1}{3}$. Różnica między nimi to $\\frac{1}{3}$ nagród.',
+      hint: 'Jaką częścią nagród są e-booki? O jaką część nagród jest ich mniej niż książek?',
       grading: [
         { points: 2, description: 'Pełne rozwiązanie: obliczenie liczby książek (16). LUB metodą prób: sprawdzenie warunków dla co najmniej dwóch przypadków, w tym 8 i 16 (albo 24 nagród), z podaniem 16.' },
         { points: 1, description: 'Poprawny sposób obliczenia liczby nagród, książek albo e-booków (np. równanie 2/3 x − 1/3 x = 8). LUB próby dla co najmniej dwóch przypadków bez właściwego. LUB sprawdzenie tylko liczby 16 albo tylko 24 nagród z poprawną odpowiedzią.' },

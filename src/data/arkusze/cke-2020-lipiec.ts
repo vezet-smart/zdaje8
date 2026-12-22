@@ -393,7 +393,7 @@ const sheet: Sheet = {
       intro: ['Dwa jednakowe prostopadłościany, każdy o wymiarach $5$ cm, $7$ cm i $9$ cm, sklejono tak, jak pokazano na rysunku.'],
       figure: { src: BRYLA_20, alt: 'Po lewej prostopadłościan stojący: szerokość 7 cm, wysokość 9 cm, głębokość 5 cm. Po prawej przyklejony drugi, leżący: szerokość 9 cm, wysokość 7 cm, głębokość 5 cm. Sklejone ścianami 7 cm × 5 cm.', width: 360 },
       instruction: 'Oblicz pole powierzchni całkowitej powstałej bryły. Zapisz obliczenia.',
-      hint: 'Policz pole jednego prostopadłościanu, podwój, a potem odejmij to, co zniknęło przy sklejeniu: po jednym prostokącie $7 \\times 5$ z każdej bryły.',
+      hint: 'Po sklejeniu część powierzchni znika w środku bryły. Które ściany i ile ich jest?',
       grading: [
         { points: 3, description: 'Pełne rozwiązanie: obliczenie pola powierzchni powstałej bryły (502 cm²).' },
         { points: 2, description: 'Poprawny sposób obliczenia pola powierzchni powstałej bryły (z błędem rachunkowym).' },
@@ -414,7 +414,7 @@ const sheet: Sheet = {
       id: 'cke-2020-lipiec-21', skill: 'Podwyżka w procentach z rocznych zarobków', number: 21, points: 3, kind: 'open', dzialy: ['procenty-proporcje', 'wyrazenia-rownania'], tagi: ['tekstowe'],
       intro: ['Pani Maria w 2015 roku łącznie zarobiła $43\\,740$ zł. W każdym miesiącu od stycznia do września włącznie otrzymywała pensję tej samej wysokości. W październiku otrzymała podwyżkę, po której miesięcznie zarabiała $3780$ zł.'],
       instruction: 'Oblicz, o ile procent wzrosła miesięczna pensja pani Marii po podwyżce. Zapisz obliczenia.',
-      hint: 'Po podwyżce zarabiała przez $3$ miesiące (październik–grudzień). Odejmij to od rocznej kwoty i podziel resztę na $9$ miesięcy.',
+      hint: 'Ile miesięcy pani Maria zarabiała po podwyżce? Zacznij od kwoty, którą wtedy dostała.',
       grading: [
         { points: 3, description: 'Pełne rozwiązanie: obliczenie podwyżki (5%).' },
         { points: 2, description: 'Poprawny sposób obliczenia podwyżki w procentach (np. 3780/3600 · 100% − 100%) z błędem rachunkowym.' },

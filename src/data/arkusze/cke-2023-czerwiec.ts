@@ -295,7 +295,7 @@ const sheet: Sheet = {
       id: 'cke-2023-czerwiec-17', skill: 'Układanie równania z treści zadania', number: 17, points: 3, kind: 'open', dzialy: ['wyrazenia-rownania'], tagi: ['tekstowe'],
       intro: ['Do księgarni językowej dostarczono łącznie $240$ książek napisanych w czterech różnych językach. Książek w języku włoskim było $3$ razy mniej niż książek w języku niemieckim, książek w języku angielskim było $2$ razy więcej niż w języku niemieckim, a książek w języku francuskim było o $20$ więcej niż w języku włoskim.'],
       instruction: 'Oblicz, ile książek napisanych w języku francuskim dostarczono do tej księgarni. Zapisz obliczenia.',
-      hint: 'Najwygodniej oznaczyć przez $w$ książki włoskie: wtedy niemieckich jest $3w$, angielskich $6w$, a francuskich $w + 20$.',
+      hint: 'Oznacz literą liczbę książek w tym języku, w którym jest ich najmniej. Pozostałe zapisz za pomocą tej litery.',
       grading: [
         { points: 3, description: 'Pełne rozwiązanie: poprawny sposób, prawidłowe obliczenia i wynik 40. LUB próby i błędy dla co najmniej dwóch liczb, w tym 40, z prawidłowym wynikiem.' },
         { points: 2, description: 'Poprawne równanie z jedną niewiadomą, np. w + 3w + 2 · 3w + w + 20 = 240. LUB próby i błędy dla co najmniej dwóch liczb, w tym 40. LUB sprawdzenie warunków tylko dla 40 z prawidłowymi obliczeniami.' },

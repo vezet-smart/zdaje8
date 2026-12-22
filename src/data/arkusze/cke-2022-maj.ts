@@ -337,7 +337,7 @@ const sheet: Sheet = {
       intro: ['Na rysunku przedstawiono siatkę graniastosłupa prawidłowego czworokątnego oraz zapisano niektóre wymiary tej siatki.'],
       figure: { src: NET_19, alt: 'Siatka graniastosłupa: cztery prostokąty ścian bocznych w rzędzie, kwadrat podstawy nad pierwszym i kwadrat pod czwartym. Szerokość trzech ścian bocznych: 48 cm. Wysokość od górnej krawędzi ścian bocznych do dolnej krawędzi dolnego kwadratu: 41 cm.', width: 220 },
       instruction: 'Oblicz objętość tego graniastosłupa. Zapisz obliczenia.',
-      hint: 'Odcinek $48$ cm to trzy krawędzie podstawy. Odcinek $41$ cm to wysokość graniastosłupa plus jedna krawędź podstawy.',
+      hint: 'Z jakich krawędzi graniastosłupa składa się odcinek $48$ cm, a z jakich odcinek $41$ cm?',
       grading: [
         { points: 3, description: 'Pełne rozwiązanie: poprawny sposób, prawidłowe obliczenia i wynik z jednostką: 6400 cm³.' },
         { points: 2, description: 'Sposób obliczenia krawędzi podstawy (a = 48 : 3) i wysokości (H = 41 − a) oraz wzór V = a² · H. LUB a = 16 cm i H = 25 cm (np. na siatce) i podstawienie do wzoru, np. V = 16² · 25.' },

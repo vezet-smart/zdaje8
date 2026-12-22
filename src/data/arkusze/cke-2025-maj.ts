@@ -561,7 +561,7 @@ const sheet: Sheet = {
       intro: ['Dany jest ostrosłup prawidłowy czworokątny, w którym wysokość ściany bocznej poprowadzona do krawędzi podstawy jest równa $12$ cm (zobacz rysunek). Pole powierzchni jednej ściany bocznej tego ostrosłupa jest równe $108$ cm$^2$.'],
       figure: { src: PYR_21, alt: 'Ostrosłup prawidłowy czworokątny. Na jednej ścianie bocznej zaznaczona wysokość 12 cm, prostopadła do krawędzi podstawy.', width: 300 },
       instruction: 'Oblicz sumę długości wszystkich krawędzi tego ostrosłupa. Zapisz obliczenia.',
-      hint: 'Z pola ściany (trójkąta) policz krawędź podstawy. Krawędź boczną dostaniesz z twierdzenia Pitagorasa: wysokość ściany i połowa krawędzi podstawy to przyprostokątne.',
+      hint: 'Ściana boczna to trójkąt. Znasz jego pole i wysokość, więc co możesz z nich policzyć?',
       grading: [
         { points: 3, description: 'Pełne rozwiązanie: poprawny sposób obliczenia sumy krawędzi, prawidłowe obliczenia i wynik z jednostką: 132 cm.' },
         { points: 2, description: 'Poprawny sposób obliczenia krawędzi podstawy oraz krawędzi bocznej (poprawne użycie Pitagorasa), np. 108 : (½ · 12) oraz 12² + [½ · 108 : (½ · 12)]² = c². LUB krawędź podstawy 18 cm obliczona poprawnie oraz krawędź boczna 15 cm podana bez obliczeń.' },

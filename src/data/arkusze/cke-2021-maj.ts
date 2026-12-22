@@ -332,7 +332,7 @@ const sheet: Sheet = {
       id: 'cke-2021-maj-18', skill: 'Układanie równania z treści zadania', number: 18, points: 2, kind: 'open', dzialy: ['wyrazenia-rownania'], tagi: ['tekstowe'],
       intro: ['Ania chciała kupić $10$ jednakowych puszek karmy dla psa, ale zabrakło jej $11$ złotych. Kupiła $6$ takich puszek karmy i zostało jej $3{,}40$ złotych.'],
       instruction: 'Ile kosztuje jedna puszka karmy? Zapisz obliczenia.',
-      hint: 'Pieniądze Ani można zapisać na dwa sposoby: koszt $10$ puszek minus $11$ zł albo koszt $6$ puszek plus $3{,}40$ zł. Przyrównaj te wyrażenia.',
+      hint: 'Oznacz literą cenę puszki. Ile pieniędzy miała Ania? Da się to zapisać na dwa sposoby.',
       grading: [
         { points: 2, description: 'Pełne rozwiązanie: poprawne równanie z jedną niewiadomą albo poprawne wyrażenia arytmetyczne, prawidłowe obliczenia i wynik 3,60 zł. LUB sprawdzenie wszystkich warunków zadania dla co najmniej jednej kwoty Ani, w tym 25 zł (albo dla co najmniej jednej ceny, w tym 3,60 zł), z prawidłowymi obliczeniami i podaniem ceny 3,60 zł.' },
         { points: 1, description: 'Poprawne równanie z jedną niewiadomą prowadzące do ceny puszki, np. 10x − 11 = 6x + 3,40. LUB poprawne wyrażenia arytmetyczne, np. (11 + 3,40) : 4. LUB poprawne równanie prowadzące do kwoty, którą ma Ania. LUB sprawdzenie warunków dla co najmniej dwóch kwot (albo cen) bez 25 zł (albo bez 3,60 zł), z prawidłowymi obliczeniami.' },
@@ -357,7 +357,7 @@ const sheet: Sheet = {
       intro: ['Dany jest prostokąt $ABCD$ o wymiarach $12$ cm i $16$ cm. Odcinek $AC$ jest przekątną tego prostokąta. Odcinek $DS$ jest wysokością trójkąta $ACD$ (patrz rysunek).'],
       figure: { src: PROST_19, alt: 'Prostokąt ABCD, bok DC krótszy (12 cm), bok AD dłuższy (16 cm). Przekątna AC. Z wierzchołka D poprowadzona wysokość DS prostopadła do AC.', width: 200 },
       instruction: 'Oblicz długość odcinka $DS$. Zapisz obliczenia.',
-      hint: 'Pole trójkąta $ACD$ policz na dwa sposoby: z przyprostokątnych $12$ i $16$ oraz z przekątnej $AC$ i wysokości $DS$. Długość $AC$ daje twierdzenie Pitagorasa.',
+      hint: 'Pole trójkąta $ACD$ da się policzyć na dwa sposoby. W którym z nich występuje $DS$?',
       grading: [
         { points: 3, description: 'Pełne rozwiązanie: poprawny sposób wyznaczenia DS, prawidłowe obliczenia i wynik 9,6 cm.' },
         { points: 2, description: 'Poprawny sposób wyznaczenia DS: porównanie pola trójkąta ACD z przyprostokątnych z polem z DS i przekątnej AC wyznaczonej poprawnie. ALBO porównanie pola trójkąta CDE (E – środek AC) z boku DC i wysokości na ten bok z polem z DS i połowy AC.' },

@@ -112,10 +112,10 @@ export default function Daily() {
             task={cur.task}
             sheetId={cur.sheet.id}
             title={cur.task.skill ?? "Zadanie"}
-            onOcena={(a, awarded) => {
+            onOcena={(a, awarded, zPodpowiedzia) => {
               setAnswer(a);
               setReveal(true);
-              markDone(cur.key, awarded / cur.task.points);
+              markDone(cur.key, awarded / cur.task.points, undefined, zPodpowiedzia);
               setSet(todaySet());
             }}
           />

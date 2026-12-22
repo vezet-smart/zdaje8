@@ -5,6 +5,7 @@ import { doZapisu } from '../lib/autoOcena';
 import { zapiszZdjecie } from '../lib/zdjecie';
 import { normalizeForAI } from '../lib/mathInput';
 import { OcenaZadania } from './OcenaOtwartych';
+import { Podpowiedz } from './Podpowiedz';
 import { OpenTextInput } from './questions/Open';
 
 /** Zadanie otwarte: najpierw ocena (zdjęcie, wpisany tekst albo „Nie mam rozwiązania”), wzorzec dopiero potem (B-21). */
@@ -12,14 +13,15 @@ export function OcenaWCwiczeniu({ task, sheetId, title, onOcena }: {
   task: OpenTask;
   sheetId: string;
   title?: string;
-  /** Wywoływane raz, z gotowymi punktami. */
-  onOcena: (a: OpenAnswer, awarded: number) => void;
+  /** Wywoływane raz, z gotowymi punktami i informacją, czy uczeń otworzył podpowiedź (B-28). */
+  onOcena: (a: OpenAnswer, awarded: number, zPodpowiedzia: boolean) => void;
 }) {
   const gotowe = (a: OpenAnswer) => {
     if (a.awarded === undefined) return;
     zapiszZdjecie(sheetId, task.number, null);
-    onOcena(a, a.awarded);
+    onOcena(a, a.awarded, podpowiedz);
   };
+  const [podpowiedz, setPodpowiedz] = useState(false);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +44,9 @@ export function OcenaWCwiczeniu({ task, sheetId, title, onOcena }: {
   return (
     <>
       <OcenaZadania task={task} sheetId={sheetId} title={title} value={{}} onChange={gotowe} onRetry={() => undefined} />
+      <div style={{ margin: '14px 0' }}>
+        <Podpowiedz tekst={task.hint} otwarta={podpowiedz} onPokaz={() => setPodpowiedz(true)} />
+      </div>
       <details className="card">
         <summary>Wolę wpisać rozwiązanie</summary>
         <div style={{ marginTop: 12 }}>

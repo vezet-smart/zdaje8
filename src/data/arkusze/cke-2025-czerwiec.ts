@@ -400,7 +400,7 @@ const sheet: Sheet = {
       id: 'cke-2025-czerwiec-21', skill: 'Objętość ostrosłupa', number: 21, points: 3, kind: 'open', dzialy: ['bryly'], tagi: ['tekstowe'],
       intro: ['Dany jest ostrosłup prawidłowy czworokątny, którego krawędź podstawy ma długość $3{,}5$ cm. Wysokość ostrosłupa jest o $8$ cm mniejsza od obwodu jego podstawy.'],
       instruction: 'Oblicz objętość tego ostrosłupa. Zapisz obliczenia.',
-      hint: 'Podstawa to kwadrat. Policz jej obwód, z niego wysokość, a potem użyj wzoru $V = \\frac{1}{3} \\cdot P_p \\cdot H$.',
+      hint: 'Podstawa to kwadrat. Zacznij od jej obwodu. Co dzięki niemu obliczysz?',
       grading: [
         { points: 3, description: 'Pełne rozwiązanie: poprawny sposób obliczenia objętości, prawidłowe obliczenia i wynik z jednostką: 24,5 cm³.' },
         { points: 2, description: 'Poprawny sposób obliczenia pola podstawy oraz poprawny sposób obliczenia wysokości ostrosłupa.' },

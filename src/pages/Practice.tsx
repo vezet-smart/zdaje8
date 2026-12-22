@@ -43,10 +43,10 @@ function Cwiczenie({ sheetId, num }: { sheetId: string; num: string }) {
           <OcenaWCwiczeniu
             task={task}
             sheetId={sheet.id}
-            onOcena={(a, awarded) => {
+            onOcena={(a, awarded, zPodpowiedzia) => {
               setAnswer(a);
               setReveal(true);
-              recordOne(keyOf(sheet.id, task.number), awarded / task.points);
+              recordOne(keyOf(sheet.id, task.number), awarded / task.points, undefined, zPodpowiedzia);
             }}
           />
         ) : (

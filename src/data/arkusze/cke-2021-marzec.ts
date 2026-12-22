@@ -334,7 +334,7 @@ const sheet: Sheet = {
       id: 'cke-2021-marzec-18', skill: 'Układanie równania z treści zadania', number: 18, points: 2, kind: 'open', dzialy: ['wyrazenia-rownania'], tagi: ['tekstowe'],
       intro: ['W kwiaciarni było trzy razy więcej czerwonych róż niż białych. Pan Nowak kupił $40$ czerwonych róż i wtedy w kwiaciarni zostało dwa razy więcej białych róż niż czerwonych.'],
       instruction: 'Ile białych róż było w kwiaciarni? Zapisz obliczenia.',
-      hint: 'Białych: $x$, czerwonych: $3x$. Po zakupie czerwonych zostało $3x - 40$, a białych jest dwa razy więcej niż tych czerwonych.',
+      hint: 'Oznacz literą liczbę białych róż. Jak zapiszesz liczbę czerwonych przed zakupem, a jak po zakupie?',
       grading: [
         { points: 2, description: 'Pełne rozwiązanie: obliczenie liczby białych róż (16).' },
         { points: 1, description: 'Poprawny sposób obliczenia liczby białych róż (np. równanie 2(3x − 40) = x) z błędem rachunkowym albo bez dokończenia.' },
@@ -356,7 +356,7 @@ const sheet: Sheet = {
       intro: ['Na rysunku przedstawiono kwadrat $ABCD$ o polu $400$ cm$^2$. Figurę tę podzielono na kwadrat $K_1$ o polu $49$ cm$^2$ i kwadrat $K_2$ oraz figurę $F$ (patrz rysunek).'],
       figure: { src: KWADRATY_19, alt: 'Kwadrat ABCD. W prawym górnym rogu mały kwadrat K1 przy wierzchołku C. Pod nim, w prawym dolnym rogu przy wierzchołku B, większy kwadrat K2. Reszta kwadratu po lewej to figura F w kształcie litery L.', width: 220 },
       instruction: 'Oblicz obwód figury $F$. Zapisz obliczenia.',
-      hint: 'Boki kwadratów wyznaczysz z pól: $\\sqrt{400}$ i $\\sqrt{49}$. Bok $K_2$ to bok $ABCD$ minus bok $K_1$. Potem obejdź figurę $F$ dookoła.',
+      hint: 'Zacznij od boków kwadratów $ABCD$ i $K_1$, znasz ich pola. Jak z nich otrzymasz bok $K_2$?',
       grading: [
         { points: 3, description: 'Pełne rozwiązanie: obliczenie obwodu figury F poprawnym sposobem (66 cm).' },
         { points: 2, description: 'Poprawny sposób obliczenia długości boków figury F.' },

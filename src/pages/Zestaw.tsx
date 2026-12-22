@@ -69,8 +69,8 @@ export default function Zestaw() {
     );
   }
 
-  const zapisz = (score: number) => {
-    recordOne(cur.key, score, undefined, podpowiedz);
+  const zapisz = (score: number, zPodpowiedzia = podpowiedz) => {
+    recordOne(cur.key, score, undefined, zPodpowiedzia);
     setWyniki((w) => [...w, score]);
   };
   const next = () => {
@@ -103,10 +103,10 @@ export default function Zestaw() {
             task={cur.task}
             sheetId={cur.sheet.id}
             title={cur.task.skill ?? 'Zadanie'}
-            onOcena={(a, awarded) => {
+            onOcena={(a, awarded, zPodpowiedzia) => {
               setAnswer(a);
               setReveal(true);
-              zapisz(awarded / cur.task.points);
+              zapisz(awarded / cur.task.points, zPodpowiedzia);
             }}
           />
         ) : (
