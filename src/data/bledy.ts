@@ -853,6 +853,75 @@ export const WRONG_WHY: Record<string, Record<string, string>> = {
     B: '$18$ wychodzi, gdy $c$ policzone jako $3$ dm. Skoro $1$ dm to $\\frac{2}{5}$ krawędzi $c$, to $c = 1 : \\frac{2}{5} = 2{,}5$ dm.',
     C: 'Policz każdą krawędź osobno: $a = 3$ dm, $b = 2$ dm, $c = 1 : \\frac{2}{5} = 2{,}5$ dm. Objętość: $3 \\cdot 2 \\cdot 2{,}5 = 15$ dm$^3$.',
   },
+  // ===== grudzień 2018 =====
+  'cke-2018-grudzien-01': {
+    A: 'Paczka 1 ma wymiar $66$ cm, a limit to $64$ cm. Mieszczą się tylko paczki 2 i 4.',
+    B: 'Paczka 3 waży $26$ kg, ponad limit $25$ kg.',
+    C: 'Paczka 3 waży $26$ kg, ponad limit. Paczka 2 ma dokładnie $25$ kg – to jeszcze dozwolone.',
+    E: 'Paczka 2 też się mieści: $38 \\le 38$, $38 \\le 41$, $59 \\le 64$, a $25$ kg to nie „więcej niż $25$ kg”.',
+  },
+  'cke-2018-grudzien-02': {
+    A: '$167$ mg jest w $100$ g. Cały jogurt ma $150$ g, czyli półtora raza więcej: około $250$ mg.',
+    C: 'Najpierw ujednolić jednostki: $4{,}6$ g $= 4600$ mg. $4600 : 0{,}25 = 18\\,400$.',
+  },
+  'cke-2018-grudzien-03': {
+    '1': '$1{,}2 \\cdot 180 = 216$ i $1{,}8 \\cdot 120 = 216$ – wyniki są równe.',
+    '2': '$0{,}2 \\cdot 36 = 7{,}2$ i $0{,}4 \\cdot 18 = 7{,}2$ – wyniki są równe.',
+  },
+  'cke-2018-grudzien-04': {
+    A: '$72$ nie dzieli się przez $90$. $x = 12$, $y = 90$, NWW $= 180$.',
+    B: '$108$ nie dzieli się przez $90$. Szukamy najmniejszej liczby podzielnej przez $12$ i $90$: $180$.',
+    D: '$216$ nie dzieli się przez $90$ (ani przez $5$). NWW$(12, 90) = 180$.',
+  },
+  'cke-2018-grudzien-05': {
+    '1': 'Dywan ma $150 \\times 90$ cm, czyli $2{,}5 \\times 1{,}5 = 3{,}75$ kafla – mniej niż $4$.',
+    '2': 'Dywan zajmuje $2{,}5$ kafla na szerokość ($150$ cm) i $1{,}5$ kafla na wysokość ($90$ cm), nie $120$ cm.',
+  },
+  'cke-2018-grudzien-06': {
+    A: 'Trzeba ujednolicić jednostki. Roślina: $1$ cm/s, człowiek: $200$ cm/s – $200$ razy.',
+    B: 'Sprawdź jednostki: $2$ m/s $= 200$ cm/s, a $60$ cm/min $= 1$ cm/s. To $200$ razy.',
+    D: '$60$ cm na minutę to $1$ cm na sekundę, nie $0{,}1$. Stosunek: $200 : 1 = 200$.',
+  },
+  'cke-2018-grudzien-07': {
+    A: '$x = 3500$, a $y = 3000$. Liczby nie są równe.',
+    '1': 'To prawda, ale nie wyjaśnia wyniku: mniejsza liczba może dać większe zaokrąglenie, jak tutaj.',
+    '2': 'Wspólna cyfra tysięcy nie decyduje: różne rzędy zaokrąglenia dały $3500$ i $3000$.',
+  },
+  'cke-2018-grudzien-08': {
+    A: 'Dwójkę dodajemy do $-4$, a nie do $3\\sqrt{2}$: $3\\sqrt{2} - 2$.',
+    C: 'Mnożymy tylko współczynnik przed pierwiastkiem: $2 \\cdot 3\\sqrt{2} = 6\\sqrt{2}$, a nie $6\\sqrt{4}$.',
+  },
+  'cke-2018-grudzien-09': {
+    A: 'Średnia $10$ przy czworgu dzieci daje sumę $40$. Córki mają $24$, syn $16$.',
+    B: 'Sprawdź: $(24 + 11) : 4 = 8{,}75$, nie $10$.',
+    C: 'Sprawdź: $(24 + 12) : 4 = 9$, nie $10$.',
+  },
+  'cke-2018-grudzien-10': {
+    '1': 'Liczby większe od $3$ na bączku I to $4$ i $5$: $\\frac{2}{5}$, a to mniej niż $\\frac{1}{2}$.',
+    '2': 'Na bączku I nieparzyste to $3$ z $5$ pól ($\\frac{3}{5}$), na bączku II – $3$ z $6$ ($\\frac{1}{2}$).',
+  },
+  'cke-2018-grudzien-11': {
+    A: 'Po lewej ma być $\\frac{1}{3}x$, nie $\\frac{2}{3}x$.',
+    B: 'Większa jest $\\frac{1}{3}x$, więc $\\frac{3}{4}$ dodajemy do $\\frac{1}{6}x$, nie do $\\frac{1}{3}x$.',
+    D: 'Odwrócone: to $\\frac{1}{3}x$ jest większa, więc $\\frac{3}{4}$ dodajemy do $\\frac{1}{6}x$.',
+  },
+  'cke-2018-grudzien-12': {
+    '1': '$2C = 180°$, więc $C = 90°$ i $B = 90° - 48° = 42°$.',
+    '2': 'Z sumy kątów $C = 90°$, więc trójkąt jest prostokątny.',
+  },
+  'cke-2018-grudzien-13': {
+    B: 'Przesunięcie z $A$ do $P$ to $(+6, +6)$. Z $P$ idziemy dalej w tę samą stronę: $(4, 8)$.',
+    C: 'Współrzędna $x$ rośnie od $A$ do $P$ ($-8 \\to -2$), więc dalej rośnie: $-2 + 6 = 4$.',
+    D: 'Współrzędna $y$ rośnie od $A$ do $P$ ($-4 \\to 2$), więc dalej rośnie: $2 + 6 = 8$.',
+  },
+  'cke-2018-grudzien-14': {
+    B: '$36$ cm$^3$ to jeden element. Są cztery: $144$ cm$^3$.',
+    C: '$162 = 9 \\cdot 9 \\cdot 2$. Otwór ma bok $7$ cm, nie $9$: $7 \\cdot 7 \\cdot 2 = 98$ cm$^3$.',
+  },
+  'cke-2018-grudzien-15': {
+    '1': 'Ostrosłup czworokątny ma $8$ krawędzi, graniastosłup trójkątny $9$ – suma jest mniejsza.',
+    '2': 'Ostrosłup: $1$ kwadrat i $4$ trójkąty, graniastosłup: $3$ kwadraty i $2$ trójkąty. Kwadrat ma większe pole niż trójkąt równoboczny o tym samym boku.',
+  },
   // ===== kwiecień 2019 =====
   'cke-2019-kwiecien-01': {
     '1': '$31$ sierpnia to czwartek, więc $17$ sierpnia (dwa tygodnie wcześniej) też. $18$ sierpnia to piątek.',
