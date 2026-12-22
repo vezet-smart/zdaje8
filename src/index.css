@@ -160,6 +160,7 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 
 /* Tabele danych w treści zadań */
 .table-wrap { overflow-x: auto; margin: 12px 0; }
+.table-hint { margin: 12px 0 -4px; font-size: 14px; font-weight: 600; color: var(--mustard-ink); }
 .data-table { border-collapse: collapse; width: 100%; font-size: 15px; background: #fff; }
 .data-table th, .data-table td { border: 1.5px solid var(--ink); padding: 8px 10px; text-align: center; }
 .data-table thead th { background: var(--paper); font-weight: 700; }
@@ -356,3 +357,14 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .heat-3 { background: var(--ok); }
 .heat-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin-top: 8px; }
 .heat-legend .heat { width: 10px; margin-right: 4px; vertical-align: -1px; }
+
+/* Na telefonie tabele z zadań są ciaśniejsze, żeby jak najczęściej mieściły się w całości (B-24). */
+@media (max-width: 520px) {
+  .table-wrap .data-table { font-size: 13px; }
+  .table-wrap .data-table th, .table-wrap .data-table td { padding: 7px 4px; }
+}
+
+/* Logowanie i konto dziecka: jasne tło, więc logo w kolorze tekstu. */
+.konto-strona .brand, .konto-strona .brand:hover { color: var(--ink); }
+.konto-strona .field input { width: 100%; min-height: 48px; }
+.konto-strona .linklike { min-height: 44px; }

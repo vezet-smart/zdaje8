@@ -39,25 +39,25 @@ export default function ZalozDziecko() {
   }
 
   return (
-    <main className="narrow" style={{ padding: '40px 16px' }}>
+    <main className="narrow konto-strona" style={{ padding: '40px 16px' }}>
       <Brand />
       <h1 style={{ marginTop: 24 }}>Konto dziecka</h1>
       {gotowe ? (
         <>
-          <p>Konto dziecka jest gotowe. Dziecko loguje się na stronie <strong>/logowanie</strong> adresem i hasłem, które przed chwilą wpisałeś.</p>
+          <p>Konto dziecka jest gotowe. Na swoim urządzeniu dziecko otwiera zdaje8.pl, wybiera <strong>„Zaloguj się”</strong> i wpisuje ten adres e-mail i hasło.</p>
           <p><Link to="/rodzic">Przejdź do panelu rodzica</Link></p>
         </>
       ) : (
         <form onSubmit={wyslij} style={{ display: 'grid', gap: 12, marginTop: 16 }}>
-          <label>
+          <label className="field">
             Imię dziecka
             <input value={imie} onChange={(e) => setImie(e.target.value)} required />
           </label>
-          <label>
+          <label className="field">
             E-mail dziecka (może być adres rodzica z dopiskiem, np. syn.nazwisko@...)
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </label>
-          <label>
+          <label className="field">
             Hasło dla dziecka (min. 6 znaków)
             <input type="password" value={haslo} onChange={(e) => setHaslo(e.target.value)} required minLength={6} autoComplete="new-password" />
           </label>

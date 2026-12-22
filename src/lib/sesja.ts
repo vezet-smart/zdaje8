@@ -5,6 +5,7 @@ import { auth, db } from './firebase';
 import { pobierzProfil, wylogujSie, type Profil } from './auth';
 import { kontekstAktywny, pobierzZdalnie, ustawKontekst, type Kontekst } from './sync';
 import { imieDziecka, ktoreDziecko, type KontoAktywne } from './konto';
+import { lokalnePostepy, lokalnyWygrywa } from './postep';
 import { store } from './store';
 
 let konto: KontoAktywne | null = null;
@@ -100,10 +101,42 @@ async function uruchomSesje(user: User | null): Promise<Profil | null> {
 /** Czyści przeglądarkę i ściąga dane jednego dziecka. Kontekst ustawiany na końcu, gdy dane już są. */
 async function wczytajDziecko(k: Kontekst, imie: string | null) {
   ustawKontekst(null);
+  // Niewysłany postęp arkusza ratujemy tylko na koncie dziecka, którego dane są w tej przeglądarce.
+  const postepy = k.mozeZapisywac && wlascicielDanych() === k.dzieckoUid ? lokalnePostepy() : [];
   wyczyscLokalne();
-  await pobierzZdalnie(k);
+  try {
+    await pobierzZdalnie(k);
+  } catch (err) {
+    postepy.forEach((p) => store.przywrocPostep(p));
+    throw err;
+  }
   ustawImieDziecka(imie);
   ustawKontekst(k);
+  if (k.mozeZapisywac) ustawWlasciciela(k.dzieckoUid);
+  const podejscia = store.getAttempts();
+  for (const p of postepy) {
+    if (lokalnyWygrywa(p, store.getProgress(p.sheetId), podejscia)) store.przywrocPostep(p);
+  }
+}
+
+// Klucz spoza `zdaje8:*`: czyje dane są w tej przeglądarce (UID dziecka).
+const KLUCZ_WLASCICIELA = 'zdaje8-dane-dziecka';
+
+function wlascicielDanych(): string | null {
+  try {
+    return localStorage.getItem(KLUCZ_WLASCICIELA);
+  } catch {
+    return null;
+  }
+}
+
+function ustawWlasciciela(uid: string | null) {
+  try {
+    if (uid) localStorage.setItem(KLUCZ_WLASCICIELA, uid);
+    else localStorage.removeItem(KLUCZ_WLASCICIELA);
+  } catch {
+    /* ignoruj */
+  }
 }
 
 /** Dzieci rodziny zalogowanego rodzica (pusta lista dla konta dziecka). */
@@ -154,4 +187,5 @@ export async function wylogujIWyczysc(): Promise<void> {
   konto = null;
   dzieci = [];
   wyczyscLokalne();
+  ustawWlasciciela(null);
 }

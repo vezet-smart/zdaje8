@@ -39,21 +39,21 @@ export default function Logowanie() {
   }
 
   return (
-    <main className="narrow" style={{ padding: '40px 16px' }}>
+    <main className="narrow konto-strona" style={{ padding: '40px 16px' }}>
       <Brand />
       <h1 style={{ marginTop: 24 }}>{tryb === 'logowanie' ? 'Zaloguj się' : 'Załóż konto rodzica'}</h1>
       <form onSubmit={wyslij} style={{ display: 'grid', gap: 12, marginTop: 16 }}>
         {tryb === 'rejestracja' && (
-          <label>
+          <label className="field">
             Twoje imię
             <input value={imie} onChange={(e) => setImie(e.target.value)} required />
           </label>
         )}
-        <label>
+        <label className="field">
           E-mail
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
         </label>
-        <label>
+        <label className="field">
           Hasło
           <input
             type="password"

@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { DEMO_KIDS, loadDemo, type DemoKid } from '../lib/demoData';
 import { Brand } from '../components/Brand';
+import { kontoAktywne } from '../lib/sesja';
 import { PointsGrid } from '../components/PointsGrid';
 
 const FAQ: [string, string][] = [
@@ -12,6 +13,7 @@ const FAQ: [string, string][] = [
 
 export default function Landing() {
   const nav = useNavigate();
+  const konto = kontoAktywne();
   const show = (k: DemoKid) => { loadDemo(k); nav('/rodzic'); };
   return (
     <div className="landing">
@@ -19,7 +21,11 @@ export default function Landing() {
         <div className="wrap">
           <Brand />
           <div className="spacer" />
-          <Link to="/rodzic" className="btn btn-ghost-light">Dla rodzica</Link>
+          {konto ? (
+            <Link to={konto.rola === 'uczen' ? '/uczen' : '/rodzic'} className="btn btn-ghost-light">Moje konto</Link>
+          ) : (
+            <Link to="/logowanie" className="btn btn-ghost-light">Zaloguj się</Link>
+          )}
           <Link to="/uczen" className="btn btn-primary">Zacznij</Link>
         </div>
       </header>

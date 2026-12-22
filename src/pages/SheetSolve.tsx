@@ -30,7 +30,7 @@ export default function SheetSolve() {
       </div>
     );
   }
-  return <Solver sheet={sheet} />;
+  return <Solver key={sheet.id} sheet={sheet} />;
 }
 
 function Solver({ sheet }: { sheet: Sheet }) {
@@ -42,7 +42,8 @@ function Solver({ sheet }: { sheet: Sheet }) {
   const [secondsLeft, setSecondsLeft] = useState(saved?.secondsLeft ?? sheet.durationMin * 60);
   const [onPaper, setOnPaper] = useState(false);
   // Drugie kliknięcie potwierdza oddanie (window.confirm bywa zablokowane, np. w podglądzie).
-  const [confirmHandIn, setConfirmHandIn] = useState(false);
+  const pytanieOd = useRef(0);
+  const [confirmHandIn, setConfirmHandIn] = useState<'gora' | 'dol' | null>(null);
   const [attemptId, setAttemptId] = useState<string | null>(saved?.oddane ? (saved.attemptId ?? null) : null);
   const startRef = useRef<number>(0);
   const [stan, setStan] = useState<Record<number, StanAuto>>({});
@@ -86,7 +87,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
     return () => clearInterval(t);
   }, [phase]);
 
-  // Zapis postępu co 5 s i przy wyjściu
+  // Autozapis: po każdej odpowiedzi, co 15 s (zegar) i przy wyjściu, zwinięciu albo zamknięciu strony.
   const persist = useCallback(() => {
     store.saveProgress({
       sheetId: sheet.id,
@@ -97,11 +98,31 @@ function Solver({ sheet }: { sheet: Sheet }) {
     });
   }, [answers, secondsLeft, sheet.id, startedAt]);
 
+  // Interwały czytają najnowszy zapis przez ref. Gdyby zależały od `persist`, zegar zerowałby je co sekundę.
+  const zapisz = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    zapisz.current = phase === 'solving' ? persist : () => undefined;
+  }, [phase, persist]);
+
   useEffect(() => {
     if (phase !== 'solving') return;
-    const t = setInterval(persist, 5000);
-    return () => clearInterval(t);
-  }, [phase, persist]);
+    const t = setTimeout(() => zapisz.current(), 400);
+    return () => clearTimeout(t);
+  }, [answers, phase]);
+
+  useEffect(() => {
+    const save = () => zapisz.current();
+    const onHide = () => { if (document.visibilityState === 'hidden') save(); };
+    const t = setInterval(save, 15000);
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', save);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', save);
+      save(); // wyjście ze strony, np. „Wstecz”
+    };
+  }, []);
 
   const spentSec = sheet.durationMin * 60 - secondsLeft;
 
@@ -176,10 +197,35 @@ function Solver({ sheet }: { sheet: Sheet }) {
     store.updateAttempt({ ...buildAttempt(sheet, answers, spentSec, onPaper), id: attemptId });
   }, [answers, attemptId, onPaper, phase, sheet, spentSec]);
 
+  // Pytanie o oddanie znika po chwili i po zmianie odpowiedzi, żeby późniejsze dotknięcie znowu pytało.
+  useEffect(() => {
+    if (!confirmHandIn) return;
+    const t = setTimeout(() => setConfirmHandIn(null), 6000);
+    return () => clearTimeout(t);
+  }, [confirmHandIn]);
+
   const answered = sheet.tasks.filter((t) => isAnswered(t, answers[t.number])).length;
   const result = scoreSheet(sheet, answers);
   const split = pointsSplit(result);
-  const setAnswer = (n: number) => (a: AnswerMap[number]) => setAnswers((prev) => ({ ...prev, [n]: a }));
+  const missing = sheet.tasks.length - answered;
+  /** Oddania nie da się cofnąć, więc oba przyciski pytają tak samo, także przy komplecie odpowiedzi. */
+  const oddajPrzycisk = (gdzie: 'gora' | 'dol') => (
+    <button
+      className="btn btn-primary"
+      onClick={() => {
+        if (confirmHandIn !== gdzie) {
+          pytanieOd.current = Date.now();
+          setConfirmHandIn(gdzie);
+        } else if (Date.now() - pytanieOd.current > 500) finish(); // szybkie podwójne dotknięcie to nie zgoda
+      }}
+    >
+      {confirmHandIn !== gdzie ? 'Oddaj arkusz' : missing > 0 ? `${missing} bez odpowiedzi. Oddać?` : 'Na pewno oddać?'}
+    </button>
+  );
+  const setAnswer = (n: number) => (a: AnswerMap[number]) => {
+    setConfirmHandIn(null);
+    setAnswers((prev) => ({ ...prev, [n]: a }));
+  };
 
   if (phase === 'intro') {
     const closed = sheet.tasks.filter((t) => t.kind !== 'open').length;
@@ -285,17 +331,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
               >
                 Zapisz i wyjdź
               </button>
-              <button
-                className="btn btn-primary"
-                onClick={() => {
-                  const missing = sheet.tasks.length - answered;
-                  if (missing === 0 || confirmHandIn) finish();
-                  else setConfirmHandIn(true);
-                }}
-                onBlur={() => setConfirmHandIn(false)}
-              >
-                {confirmHandIn ? `${sheet.tasks.length - answered} bez odpowiedzi. Oddać?` : 'Oddaj arkusz'}
-              </button>
+              {oddajPrzycisk('gora')}
             </>
           )}
         </div>
@@ -339,7 +375,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
         ))}
         {!reveal && (
           <div style={{ textAlign: 'center', marginTop: 20 }}>
-            <button className="btn btn-primary" onClick={finish}>Oddaj arkusz</button>
+            {oddajPrzycisk('dol')}
           </div>
         )}
       </main>

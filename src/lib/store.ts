@@ -108,6 +108,10 @@ export const store = {
   saveProgress(p: SheetProgress) {
     write(K.progress(p.sheetId), { ...p, updatedAt: new Date().toISOString() });
   },
+  /** Zapisuje postęp bez zmiany `updatedAt` (ratowanie zapisu, który nie dotarł do chmury). */
+  przywrocPostep(p: SheetProgress) {
+    write(K.progress(p.sheetId), p);
+  },
   clearProgress(sheetId: string) {
     try {
       localStorage.removeItem(K.progress(sheetId));
