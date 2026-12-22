@@ -329,6 +329,8 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .dzial-wiersz > span { display: grid; gap: 4px; }
 .card.dark .btn-ghost { color: var(--white); border-color: var(--muted-on-dark); }
 .card.dark .btn-ghost:hover { background: var(--ink-3); }
+.podpowiedz { flex-basis: 100%; order: -1; background: var(--mustard-bg); border-radius: var(--radius); padding: 12px 16px; line-height: 1.5; }
+.podpowiedz p { margin: 4px 0 0; }
 .temat.polecany { border-color: var(--ink); }
 .kafel.st-do-cwiczenia { border-left-color: var(--red); }
 .kafel.st-do-cwiczenia .kafel-status { background: var(--bad-bg); color: var(--bad); }

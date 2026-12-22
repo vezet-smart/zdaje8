@@ -29,7 +29,7 @@ const FAQ: [string, string][] = [
   ['Czy można rozwiązywać na kartce?', 'Tak, a przy pełnym arkuszu nawet to polecamy, bo tak jest na egzaminie. Odpowiedzi do zadań zamkniętych zaznacza się w aplikacji.'],
   ['Co się stanie ze zdjęciem kartki?', 'Gdy ocena zdjęć ruszy, zdjęcie trafi do dostawcy AI tylko po to, żeby ocenić zadanie. Na naszym serwerze go nie zapisujemy, do czasu oceny jest tylko w otwartej karcie przeglądarki. W aplikacji zostają odczytane rozwiązanie i punkty.'],
   ['Czy AI może się pomylić?', 'Może, dlatego ocena jest orientacyjna. Obok punktów widać odczytane rozwiązanie i kryteria CKE, a ocenę, z którą się nie zgadzacie, można oznaczyć.'],
-  ['Skąd są zadania?', 'Z prawdziwych arkuszy egzaminu ósmoklasisty publikowanych przez CKE. Wyjaśnienia piszemy sami.'],
+  ['Skąd są zadania?', 'Z prawdziwych arkuszy egzaminu ósmoklasisty publikowanych przez CKE. Część ćwiczeń układamy sami, w stylu egzaminu i z nowymi liczbami. Wyjaśnienia też są nasze.'],
 ];
 
 function Metody({ lista }: { lista: typeof METODY }) {
@@ -210,7 +210,7 @@ export default function Landing() {
       <footer className="footer">
         <div className="wrap">
           <Brand />
-          <p>Zadania pochodzą z arkuszy Centralnej Komisji Egzaminacyjnej. zdaje8.pl nie jest związany z CKE.</p>
+          <p>Arkusze pochodzą z Centralnej Komisji Egzaminacyjnej. zdaje8.pl nie jest związany z CKE.</p>
         </div>
       </footer>
     </div>

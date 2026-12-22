@@ -4,6 +4,8 @@
 //  - poziom trudności tak, żeby trafiać ok. 80% (Rosenshine 2012): słabszy uczeń dostaje łatwiejsze zadania.
 import { SHEETS, isProbny } from '../data/sheets';
 import type { Dzial, Sheet, Task } from '../data/types';
+import { cwiczoneSzablony, zKlucza } from './blizniaki';
+import { seeded } from './los';
 
 export type TaskKey = string; // "<sheetId>#<numer>"
 export const keyOf = (sheetId: string, n: number): TaskKey => `${sheetId}#${n}`;
@@ -37,12 +39,16 @@ function addDays(date: string, n: number): string {
   return dayKey(d);
 }
 
-/** Zapisuje wynik zadania i ustala termin następnej powtórki. */
-export function record(log: TaskLog, key: TaskKey, score: number, date: string): TaskLog {
+/**
+ * Zapisuje wynik zadania i ustala termin następnej powtórki.
+ * Dobra odpowiedź po podpowiedzi liczy się, ale zadanie wraca już po 7 dniach, żeby sprawdzić je bez pomocy.
+ */
+export function record(log: TaskLog, key: TaskKey, score: number, date: string, zPodpowiedzia = false): TaskLog {
   const ok = score >= 0.99;
   const prev = log[key];
   let box: 1 | 2 | 3;
   if (!ok) box = 1;
+  else if (zPodpowiedzia) box = 2;
   else if (!prev) box = 3; // dobrze za pierwszym razem: wraca rzadko
   else box = Math.min(3, prev.box + 1) as 1 | 2 | 3;
   return {
@@ -65,17 +71,6 @@ export interface Pool {
 
 export function allTasks(sheets: Sheet[] = SHEETS): Pool[] {
   return sheets.flatMap((sheet) => sheet.tasks.map((task) => ({ sheet, task, key: keyOf(sheet.id, task.number) })));
-}
-
-/** Prosty, powtarzalny los na dany dzień (ten sam zestaw po odświeżeniu). */
-function seeded(seed: string) {
-  let h = 2166136261;
-  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  return () => {
-    h = Math.imul(h ^ (h >>> 15), 2246822507);
-    h = Math.imul(h ^ (h >>> 13), 3266489909);
-    return ((h ^= h >>> 16) >>> 0) / 4294967296;
-  };
 }
 
 /** Skuteczność ucznia ogółem i w działach, z historii zadań. */
@@ -115,7 +110,7 @@ export interface DailyOptions {
   focus?: Dzial;
 }
 
-export function buildDaily(log: TaskLog, date: string, pool: Pool[] = allTasks(), opts: DailyOptions = {}): DailySet {
+export function buildDaily(log: TaskLog, date: string, pool: Pool[] = [...allTasks(), ...cwiczoneSzablony(log)], opts: DailyOptions = {}): DailySet {
   const rnd = seeded(date);
   const acc = accuracy(log, pool);
   const chosen: Pool[] = [];
@@ -180,7 +175,7 @@ export function interleave(list: Pool[]): Pool[] {
 }
 
 export function findTask(key: TaskKey, pool: Pool[] = allTasks()): Pool | undefined {
-  return pool.find((p) => p.key === key);
+  return zKlucza(key) ?? pool.find((p) => p.key === key);
 }
 
 /** Podobne zadanie jako przykład przed powtórką: ten sam dział, najlepiej już opanowane (żeby nie zdradzać nowych). */

@@ -69,7 +69,7 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 /** Opis pułapki z wyjaśnienia, dopasowany do wybranej odpowiedzi, jeśli się da. */
 export function trapFor(t: Task, chosen: string[]): string | undefined {
   // 1. Opis dopasowany do konkretnej złej odpowiedzi (src/data/bledy.ts)
-  const why = WRONG_WHY[t.id];
+  const why = t.bledy ?? WRONG_WHY[t.id];
   if (why) {
     if (t.kind === 'choice' && chosen[0] && chosen[0] !== t.answer && why[chosen[0]]) return why[chosen[0]];
     if (t.kind === 'pair') {

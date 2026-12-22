@@ -2,6 +2,7 @@
 // porównane z poprzednimi 7 dniami. Funkcja czysta: czas i dane przychodzą z zewnątrz.
 import { SHEETS } from '../data/sheets';
 import { DZIALY, normalizePerDzial, type Dzial, type Sheet } from '../data/types';
+import { zKlucza } from './blizniaki';
 import { allTasks } from './daily';
 import type { Attempt, Zdarzenie } from './store';
 
@@ -57,7 +58,7 @@ export function buildRaport(
   const odp: Record<number, Partial<Record<Dzial, { n: number; dobre: number }>>> = { 0: {}, 1: {} };
   for (const e of events) {
     if (e.k !== 'odp') continue;
-    const d = dzialOf.get(e.key);
+    const d = dzialOf.get(e.key) ?? zKlucza(e.key)?.task.dzialy[0];
     if (!d) continue;
     for (const k of [0, 1]) {
       if (!wOknie(e.at, k)) continue;

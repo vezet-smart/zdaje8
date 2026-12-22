@@ -2,6 +2,7 @@
 import { isProbny } from '../data/sheets';
 import { TEMATY, tematZadania, type Temat } from '../data/tematy';
 import type { Dzial } from '../data/types';
+import { cwiczoneSzablony, kluczSzablonu, SZABLONY, zKlucza } from './blizniaki';
 import { allTasks, type Pool, type TaskKey, type TaskLog } from './daily';
 import { statusOf, type Status } from './mapa';
 import { ZESTAW_SIZE } from './report';
@@ -23,8 +24,9 @@ function zTematu(dzial: Dzial, temat: Temat, log: TaskLog, pool: Pool[]): Pool[]
 
 /** Polecany jest temat z największą liczbą błędów, a gdy błędów nie ma: pierwszy jeszcze nie sprawdzony. */
 export function stanTematow(dzial: Dzial, log: TaskLog, pool: Pool[] = allTasks()): TematStan[] {
+  const wszystkie = [...pool, ...cwiczoneSzablony(log)];
   const stan = TEMATY[dzial].map((temat) => {
-    const tried = zTematu(dzial, temat, log, pool).filter((p) => log[p.key]);
+    const tried = zTematu(dzial, temat, log, wszystkie).filter((p) => log[p.key]);
     const ok = tried.filter((p) => log[p.key].box > 1).length;
     return { temat, status: statusOf(tried.length, ok), tried: tried.length, ok };
   });
@@ -35,7 +37,8 @@ export function stanTematow(dzial: Dzial, log: TaskLog, pool: Pool[] = allTasks(
 }
 
 /**
- * Zestaw z tematu: najpierw zadania z błędem (najdawniej robione), potem nowe, na końcu dawno zrobione dobrze.
+ * Zestaw z tematu: najpierw zadania z błędem (najdawniej robione), potem nowe z arkuszy, potem z szablonów
+ * (szablon z błędem przed pozostałymi). Gdy temat nie ma szablonów, na końcu są zadania dawno zrobione dobrze.
  * Błędy z dzisiaj idą na koniec, bo uczeń przed chwilą widział ich rozwiązanie.
  * W każdej grupie najpierw zadania zamknięte, a z jednego arkusza najwyżej 2, dopóki są inne.
  * `pomin`: zadania czekające w „Dzisiejszych 20 minutach”, żeby nie robić ich dwa razy.
@@ -49,12 +52,15 @@ export function zestawZTematu(dzial: Dzial, tematId: string, log: TaskLog, today
     if (s.last >= today) return 3;
     return s.box === 1 ? 0 : 2;
   };
-  const cands = zTematu(dzial, temat, log, pool)
+  let cands = zTematu(dzial, temat, log, pool)
     .filter((p) => !pomin.includes(p.key))
     .sort((a, b) =>
       grupa(a) - grupa(b) ||
       Number(a.task.kind === 'open') - Number(b.task.kind === 'open') ||
       (log[a.key]?.last ?? '').localeCompare(log[b.key]?.last ?? ''));
+  const szablony = zadaniaZSzablonow(dzial, temat, log, today, n);
+  // Zadanie z nowymi liczbami uczy więcej niż to samo zadanie drugi raz.
+  if (szablony.length) cands = cands.filter((p) => grupa(p) < 2);
   const out: Pool[] = [];
   for (const limit of [2, Infinity]) {
     for (const p of cands) {
@@ -63,5 +69,28 @@ export function zestawZTematu(dzial: Dzial, tematId: string, log: TaskLog, today
       out.push(p);
     }
   }
-  return out.sort((a, b) => cands.indexOf(a) - cands.indexOf(b)).map((p) => p.key);
+  out.sort((a, b) => cands.indexOf(a) - cands.indexOf(b));
+  return [...out.map((p) => p.key), ...szablony].slice(0, n);
+}
+
+/** `n` zadań z szablonów tematu, na zmianę, każde z innymi liczbami. Po powtórzeniu zestawu liczby są nowe. */
+function zadaniaZSzablonow(dzial: Dzial, temat: Temat, log: TaskLog, today: string, n: number): TaskKey[] {
+  const stan = (s: (typeof SZABLONY)[number]) => log[kluczSzablonu(s)];
+  const kolejnosc = (s: (typeof SZABLONY)[number]) => (!stan(s) ? 1 : stan(s).box === 1 ? 0 : 2);
+  const moje = SZABLONY.filter((s) => s.dzial === dzial && temat.skills.includes(s.skill))
+    .sort((a, b) => kolejnosc(a) - kolejnosc(b) || (stan(a)?.last ?? '').localeCompare(stan(b)?.last ?? ''));
+  if (!moje.length) return [];
+  const dzien = Number(today.replace(/-/g, ''));
+  const out: TaskKey[] = [];
+  const tresci = new Set<string>();
+  for (let i = 0; out.length < n; i++) {
+    const s = moje[i % moje.length];
+    const key = kluczSzablonu(s, dzien * 10000 + (stan(s)?.seen ?? 0) * 50 + i);
+    const t = zKlucza(key)!.task;
+    const tresc = [...t.intro, t.kind === 'choice' ? t.stem : ''].join('|');
+    if (tresci.has(tresc)) continue;
+    tresci.add(tresc);
+    out.push(key);
+  }
+  return out;
 }

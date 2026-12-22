@@ -47,6 +47,10 @@ interface TaskBase {
   instruction: string;
   /** Wyjaśnienie krok po kroku pokazywane po sprawdzeniu. */
   explanation: string[];
+  /** Pierwszy krok bez wyniku, na życzenie ucznia. Na razie tylko w zadaniach z szablonów. */
+  podpowiedz?: string;
+  /** Opis błędu przy złej odpowiedzi (litera → tekst). Zadania z arkuszy mają je w bledy.ts. */
+  bledy?: Record<string, string>;
 }
 
 /** Jedna odpowiedź spośród A–D (lub A–E). */

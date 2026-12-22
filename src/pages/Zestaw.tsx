@@ -2,9 +2,11 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
+import { Podpowiedz } from '../components/Podpowiedz';
 import { TaskView } from '../components/TaskView';
 import { TEMATY } from '../data/tematy';
 import { DZIALY, type AnswerMap, type Dzial } from '../data/types';
+import { jestSzablonem } from '../lib/blizniaki';
 import { findTask } from '../lib/daily';
 import { isAnswered, scoreClosed } from '../lib/grading';
 import { recordOne } from '../lib/practice';
@@ -23,6 +25,7 @@ export default function Zestaw() {
   const [idx, setIdx] = useState(0);
   const [answer, setAnswer] = useState<AnswerMap[number]>(undefined);
   const [reveal, setReveal] = useState(false);
+  const [podpowiedz, setPodpowiedz] = useState(false);
   const [wyniki, setWyniki] = useState<number[]>([]);
   const cur = items[idx];
   const d = params.get('dzial') ?? '';
@@ -67,12 +70,13 @@ export default function Zestaw() {
   }
 
   const zapisz = (score: number) => {
-    recordOne(cur.key, score);
+    recordOne(cur.key, score, undefined, podpowiedz);
     setWyniki((w) => [...w, score]);
   };
   const next = () => {
     setAnswer(undefined);
     setReveal(false);
+    setPodpowiedz(false);
     setIdx((i) => i + 1);
     window.scrollTo({ top: 0 });
   };
@@ -92,6 +96,7 @@ export default function Zestaw() {
           })}
         </div>
 
+        {jestSzablonem(cur.key) && <p className="muted" style={{ fontSize: 14, margin: '10px 0' }}>Nasze zadanie, w stylu egzaminu</p>}
         {cur.task.kind === 'open' && !reveal ? (
           <OcenaWCwiczeniu
             key={cur.key}
@@ -110,6 +115,7 @@ export default function Zestaw() {
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
           {!reveal ? cur.task.kind !== 'open' && (
+            <>
             <button
               className="btn btn-primary"
               disabled={!isAnswered(cur.task, answer)}
@@ -120,6 +126,8 @@ export default function Zestaw() {
             >
               Sprawdź
             </button>
+            {cur.task.podpowiedz && <Podpowiedz tekst={cur.task.podpowiedz} otwarta={podpowiedz} onPokaz={() => setPodpowiedz(true)} />}
+            </>
           ) : (
             <button
               className="btn btn-dark"

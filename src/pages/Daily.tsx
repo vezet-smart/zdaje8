@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
+import { Podpowiedz } from '../components/Podpowiedz';
 import { TaskView } from '../components/TaskView';
 import { DZIALY, type AnswerMap } from '../data/types';
+import { blizniak, jestSzablonem } from '../lib/blizniaki';
 import { findTask, pickExample } from '../lib/daily';
 import { WorkedExample } from '../components/WorkedExample';
 import { isAnswered, scoreClosed } from '../lib/grading';
@@ -18,14 +20,26 @@ export default function Daily() {
   const [idx, setIdx] = useState(firstOpen < 0 ? items.length : firstOpen);
   const [answer, setAnswer] = useState<AnswerMap[number]>(undefined);
   const [reveal, setReveal] = useState(false);
+  const [podpowiedz, setPodpowiedz] = useState(false);
+  // Powtórka to ta sama umiejętność z nowymi liczbami, jeśli mamy szablon (B-12). Ustalone na wejściu, bo odpowiedź
+  // zmienia stan powtórek. Zadanie dawno opanowane (pudełko 3) wraca w oryginale, żeby zobaczyć typ z egzaminu.
+  const [blizniaki] = useState(() => {
+    const log = store.getTaskLog();
+    return Object.fromEntries(set.keys
+      .filter((k) => log[k] && set.done[k] === undefined && (log[k].box < 3 || jestSzablonem(k)))
+      .map((k) => [k, blizniak(k, set.date)]));
+  });
   const [exampleSeen, setExampleSeen] = useState<Record<string, boolean>>({});
 
   const doneCount = Object.keys(set.done).length;
-  const cur = items[idx];
+  const oryginal = items[idx];
+  const nowy = oryginal && blizniaki[oryginal.key];
+  const cur = nowy ?? oryginal;
 
   const next = () => {
     setAnswer(undefined);
     setReveal(false);
+    setPodpowiedz(false);
     setIdx((i) => i + 1);
     window.scrollTo({ top: 0 });
   };
@@ -56,13 +70,14 @@ export default function Daily() {
   const check = () => {
     if (cur.task.kind === 'open') return;
     setReveal(true);
-    markDone(cur.key, scoreClosed(cur.task, answer as never) / cur.task.points);
+    markDone(cur.key, scoreClosed(cur.task, answer as never) / cur.task.points, undefined, podpowiedz);
     setSet(todaySet());
   };
-  // Powtórka zadania z błędem: najpierw przykład rozwiązany krok po kroku (Barbieri i in. 2023)
+  // Powtórka zadania z błędem: najpierw przykład rozwiązany krok po kroku (Barbieri i in. 2023).
+  // Gdy jest bliźniak, przykładem jest to samo zadanie, w którym był błąd.
   const logNow = store.getTaskLog();
   const isReview = !!logNow[cur.key] && logNow[cur.key].box === 1 && set.done[cur.key] === undefined;
-  const example = isReview && !exampleSeen[cur.key] ? pickExample(cur, logNow, set.keys) : undefined;
+  const example = isReview && !exampleSeen[cur.key] ? (nowy ? oryginal : pickExample(cur, logNow, set.keys)) : undefined;
 
 
   return (
@@ -81,7 +96,7 @@ export default function Daily() {
         </div>
         <p className="muted" style={{ fontSize: 14, margin: '10px 0' }}>
           {DZIALY[cur.task.dzialy[0]]}
-          {store.getTaskLog()[cur.key] ? ' · powtórka' : ''}
+          {store.getTaskLog()[cur.key] ? ' · powtórka' : ''}{nowy && !example ? ' · nowe liczby' : ''}
         </p>
 
         {example ? (
@@ -107,9 +122,12 @@ export default function Daily() {
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
           {!reveal ? cur.task.kind !== 'open' && (
+            <>
             <button className="btn btn-primary" disabled={!isAnswered(cur.task, answer)} onClick={check}>
               Sprawdź
             </button>
+            {cur.task.podpowiedz && <Podpowiedz tekst={cur.task.podpowiedz} otwarta={podpowiedz} onPokaz={() => setPodpowiedz(true)} />}
+            </>
           ) : (
             <button
               className="btn btn-dark"

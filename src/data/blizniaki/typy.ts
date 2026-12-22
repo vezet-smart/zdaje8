@@ -1,0 +1,34 @@
+import type { Los } from '../../lib/los';
+import type { Dzial } from '../types';
+
+/** Odpowiedź do wyboru: tekst i wartość liczbowa (po niej odrzucamy powtórzone opcje). */
+export interface Opcja {
+  text: string;
+  v: number;
+}
+export interface ZlaOpcja extends Opcja {
+  /** Jaki błąd prowadzi do tej odpowiedzi i jak go poprawić. */
+  why: string;
+}
+
+/** Wylosowane zadanie, jeszcze bez liter A–D. */
+export interface Losowanie {
+  intro?: string[];
+  stem: string;
+  dobra: Opcja;
+  /** Co najmniej 3 różne. Nadmiarowe i powtórzone odpadają. */
+  zle: ZlaOpcja[];
+  /** Pierwszy krok, bez wyniku. */
+  podpowiedz: string;
+  explanation: string[];
+}
+
+export interface Szablon {
+  id: string;
+  dzial: Dzial;
+  /** Jedna z umiejętności z tematy.ts: z niej wynika temat. */
+  skill: string;
+  /** Zadania CKE, które ten szablon zastępuje w powtórkach. */
+  dla: string[];
+  losuj: (los: Los) => Losowanie;
+}

@@ -1,6 +1,7 @@
 // Mapa działów: stan każdego z 7 kafelków liczony z historii zadań (arkusze, zestaw dzienny, ćwiczenia).
 import { SHEETS } from '../data/sheets';
 import { DZIALY, type Dzial, type Sheet } from '../data/types';
+import { cwiczoneSzablony } from './blizniaki';
 import { allTasks, type TaskLog } from './daily';
 
 export type Status = 'niesprawdzony' | 'do-cwiczenia' | 'w-toku' | 'opanowany';
@@ -49,7 +50,7 @@ export function statusOf(tried: number, ok: number): Status {
 }
 
 export function buildMapa(log: TaskLog, sheets: Sheet[] = SHEETS): Record<Dzial, DzialStan> {
-  const pool = allTasks(sheets);
+  const pool = [...allTasks(sheets), ...cwiczoneSzablony(log)];
   const out = {} as Record<Dzial, DzialStan>;
   for (const d of Object.keys(DZIALY) as Dzial[]) {
     // Zadanie liczy się tylko do działu głównego, tak jak w raporcie: każde zadanie jest na jednym kafelku.

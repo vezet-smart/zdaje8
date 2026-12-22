@@ -1,5 +1,6 @@
 // Łączy logikę zestawu dziennego z zapisem postępu.
 import type { AnswerMap, OpenAnswer, Sheet } from '../data/types';
+import { kluczPowtorki } from './blizniaki';
 import { buildDaily, keyOf, record, type DailySet, type TaskKey } from './daily';
 import { scoreClosed, isAnswered } from './grading';
 import { dayKey, store } from './store';
@@ -29,16 +30,16 @@ export function todaySet(date = dayKey()): DailySet {
 }
 
 /** Wynik zadania z zestawu dziennego (score 0–1). */
-export function markDone(key: TaskKey, score: number, date = dayKey()) {
+export function markDone(key: TaskKey, score: number, date = dayKey(), zPodpowiedzia = false) {
   const set = todaySet(date);
-  if (set.done[key] === undefined) store.setTaskLog(record(store.getTaskLog(), key, score, date));
+  if (set.done[key] === undefined) store.setTaskLog(record(store.getTaskLog(), key, score, date, zPodpowiedzia));
   store.addEvent({ k: 'odp', at: new Date().toISOString(), key, score });
   store.saveDaily({ ...set, done: { ...set.done, [key]: score } });
 }
 
 /** Wynik pojedynczego zadania poza zestawem (tryb „Rozwiąż jeszcze raz”). */
-export function recordOne(key: TaskKey, score: number, date = dayKey()) {
-  store.setTaskLog(record(store.getTaskLog(), key, score, date));
+export function recordOne(key: TaskKey, score: number, date = dayKey(), zPodpowiedzia = false) {
+  store.setTaskLog(record(store.getTaskLog(), kluczPowtorki(key), score, date, zPodpowiedzia));
   store.addEvent({ k: 'odp', at: new Date().toISOString(), key, score });
 }
 
