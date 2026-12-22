@@ -853,6 +853,80 @@ export const WRONG_WHY: Record<string, Record<string, string>> = {
     B: '$18$ wychodzi, gdy $c$ policzone jako $3$ dm. Skoro $1$ dm to $\\frac{2}{5}$ krawędzi $c$, to $c = 1 : \\frac{2}{5} = 2{,}5$ dm.',
     C: 'Policz każdą krawędź osobno: $a = 3$ dm, $b = 2$ dm, $c = 1 : \\frac{2}{5} = 2{,}5$ dm. Objętość: $3 \\cdot 2 \\cdot 2{,}5 = 15$ dm$^3$.',
   },
+  // ===== grudzień 2017 =====
+  'cke-2017-grudzien-01': {
+    B: '$32\\%$ to poziomy niższe niż Asia (I–III). Pytanie dotyczy wyższych: V i VI, czyli $40\\%$.',
+    C: '$28\\%$ to poziom IV – ten, na którym skończyła Asia. Wyżej są V i VI: $40\\%$.',
+    D: '$8\\%$ to tylko poziom VI. Wyżej niż Asia jest też poziom V ($32\\%$): razem $40\\%$.',
+  },
+  'cke-2017-grudzien-02': {
+    B: 'Przecinki przesuwamy o tyle samo miejsc w dzielnej i dzielniku: $4{,}5 \\to 450$ i $0{,}75 \\to 75$.',
+    C: 'W czynnikach są razem trzy miejsca po przecinku ($1{,}25$ – dwa, $0{,}4$ – jedno), więc dzielimy przez $1000$.',
+  },
+  'cke-2017-grudzien-03': {
+    '1': 'Najkrótszy przejazd: $5{:}53$–$8{:}10$, czyli $2$ h $17$ min, za $49$ zł.',
+    '2': 'Autobus jedzie $4$ h $55$ min, pociągi krócej niż $4$ h (najdłuższy $3$ h $48$ min).',
+  },
+  'cke-2017-grudzien-04': {
+    A: 'Sprawdź: prostokąt $8 \\times 2$ ma obwód $20$ cm, a ma mieć $26$ cm.',
+    B: 'Sprawdź: prostokąt $8 \\times 4$ ma obwód $24$ cm, a ma mieć $26$ cm.',
+    D: '$8$ cm to bok kwadratu. Prostokąt $8 \\times 8$ miałby obwód $32$ cm, nie $26$ cm.',
+  },
+  'cke-2017-grudzien-05': {
+    '1': 'Pierwszy wiersz: $6 + 1 + 8 = 15$, więc każdy iloczyn to $5^{15}$, także na przekątnej.',
+    '2': 'Środkowa kolumna: wykładniki $1 + 5 + x = 15$, więc $x = 9$.',
+  },
+  'cke-2017-grudzien-06': {
+    A: '$1{,}5$ to różnica w m/s. Trzeba zamienić na km/h: $1{,}5 \\cdot 3{,}6 = 5{,}4$.',
+    C: '$9$ km/h to prędkość Oli. Pytanie dotyczy różnicy: $14{,}4 - 9 = 5{,}4$ km/h.',
+    D: '$14{,}4$ km/h to prędkość Jacka. Różnica: $14{,}4 - 9 = 5{,}4$ km/h.',
+  },
+  'cke-2017-grudzien-07': {
+    '1': 'Wyniki $2, 3, 4, 5, 6$ są różne i dają razem $20$ oczek.',
+    '2': 'Najwięcej w $16$ rzutach to $16 \\cdot 6 = 96$ oczek, mniej niż $100$.',
+  },
+  'cke-2017-grudzien-08': {
+    A: 'Podstaw do wzoru: $5 + \\frac{1}{2} \\cdot 6 - 1 = 7$. Nie zapominaj o połowie $B$.',
+    B: 'Połowa z $6$ to $3$, więc $P = 5 + 3 - 1 = 7$.',
+    D: 'We wzorze odejmujemy $1$: $5 + 3 - 1 = 7$.',
+  },
+  'cke-2017-grudzien-09': {
+    A: 'Przy $B = 7$ połowa $B$ to $3{,}5$, a pole byłoby niecałkowite. Pole $15$ wymaga parzystego $B$.',
+    C: 'Gdy $B = 2W$: $P = W + W - 1 = 2W - 1$ – liczba nieparzysta.',
+  },
+  'cke-2017-grudzien-10': {
+    T: 'Wycięcie przy narożniku nie zmienia pola: trzy zabrane kwadraty zastępują trzy takie same we wnęce.',
+    A: 'Wielkość wyciętego sześcianu nie ma znaczenia – pole zawsze zostaje takie jak kostki.',
+    C: 'Większa wnęka, ale też więcej zabranej powierzchni zewnętrznej. Te pola się równoważą.',
+  },
+  'cke-2017-grudzien-11': {
+    A: '$|AE| = 2 \\cdot |DE| = 6$ cm, a $|AC| = 8$ cm. Różnica to $2$ cm.',
+    B: 'Policz z trójkątów o kątach $30°$, $60°$, $90°$: $|AC| = 8$ cm, $|AE| = 6$ cm, więc $|EC| = 2$ cm.',
+    D: '$4$ cm to $|BC|$. Szukamy $|EC| = |AC| - |AE| = 8 - 6 = 2$ cm.',
+    E: '$3\\sqrt{3}$ cm to $|AD|$. Szukamy $|EC| = 8 - 6 = 2$ cm.',
+  },
+  'cke-2017-grudzien-12': {
+    A: 'Nowa wartość to $500\\%$ starej, ale wzrost to tylko nadwyżka ponad $100\\%$: $400\\%$.',
+    C: '$80\\%$ wyszłoby z dzielenia $224 : 280$. Wzrost odnosimy do ceny zakupu: $224 : 56 = 4 = 400\\%$.',
+    D: '$20\\%$ to $56 : 280$ – stara wartość jako część nowej. Wzrost względem zakupu to $400\\%$.',
+  },
+  'cke-2017-grudzien-13': {
+    '1': 'Trójkąt $DOC$ jest równoramienny z kątem $140°$, więc kąty przy podstawie mają po $20°$.',
+    '2': 'W trójkącie prostokątnym $ACD$: $90° - 20° = 70°$.',
+  },
+  'cke-2017-grudzien-14': {
+    A: '$\\sqrt{125} > 11$, bo $11^2 = 121$. Zatem $a > 10$.',
+    D: '$4\\sqrt{6} = \\sqrt{96} < 10$, więc $b$ jest ujemna.',
+  },
+  'cke-2017-grudzien-15': {
+    A: 'Punkt $(8, 7)$ to $A + S$. Środek leży w połowie drogi, więc $B = (2 \\cdot 3 - 5, 2 \\cdot 2 - 5) = (1, -1)$.',
+    B: 'Od $A$ do $S$ współrzędne maleją, więc od $S$ do $B$ też maleją: $B = (1, -1)$.',
+    C: 'Sprawdź $x$: $(5 + (-1)) : 2 = 2$, a powinno być $3$.',
+  },
+  'cke-2017-grudzien-16': {
+    '1': 'Oprócz $5$ środków białych ścian jedną białą ścianę mają też $4$ środki krawędzi czerwonej ściany. Razem $9$.',
+    '2': 'Trzy białe ściany mają tylko $4$ narożniki po stronie przeciwnej do czerwonej ściany.',
+  },
   // ===== grudzień 2018 =====
   'cke-2018-grudzien-01': {
     A: 'Paczka 1 ma wymiar $66$ cm, a limit to $64$ cm. Mieszczą się tylko paczki 2 i 4.',
