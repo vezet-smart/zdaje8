@@ -1,12 +1,13 @@
 // Start sesji po zalogowaniu: ustala, czyje dane są w tej przeglądarce, i ściąga je z Firestore.
 import type { User } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { pobierzProfil, wylogujSie, type Profil } from './auth';
 import { kontekstAktywny, pobierzZdalnie, ustawKontekst, zapiszZdalnie, type Kontekst } from './sync';
 import { odlozPostep, przywrocPostep } from './lokalnyPostep';
 import { imieDziecka, ktoreDziecko, type KontoAktywne } from './konto';
 import { store } from './store';
+import { ustawieniaDziecka, type Ustawienia } from './ustawienia';
 
 let konto: KontoAktywne | null = null;
 
@@ -110,9 +111,42 @@ async function wczytajDziecko(k: Kontekst, imie: string | null) {
     // Także gdy pobieranie się nie uda: rozpoczęty arkusz zostaje w przeglądarce.
     if (k.mozeZapisywac) doWyslania = przywrocPostep(k.dzieckoUid, odlozone);
   }
+  await wczytajUstawienia(k);
   ustawImieDziecka(imie);
   ustawKontekst(k);
   for (const key of doWyslania) zapiszZdalnie(key, JSON.parse(localStorage.getItem(key) ?? 'null'));
+}
+
+/** Cel dzienny i data egzaminu wybrane przez rodzica. Bez nich aplikacja działa na wartościach domyślnych. */
+async function wczytajUstawienia(k: Kontekst) {
+  try {
+    const rodzina = await getDoc(doc(db, 'rodziny', k.rodzinaId));
+    store.setProfile({ ...store.getProfile(), ...ustawieniaDziecka(rodzina.data(), k.dzieckoUid) });
+  } catch (err) {
+    console.warn('Nie udało się wczytać ustawień rodzica:', err);
+  }
+}
+
+/** Bez internetu Firestore czeka w nieskończoność, a rodzic ma wiedzieć, że zapisu nie potwierdzono. */
+const LIMIT_ZAPISU_MS = 10_000;
+
+/** Rodzic zapisuje ustawienia aktywnego dziecka. Rzuca błąd, gdy serwer nie potwierdził zapisu. */
+export async function zapiszUstawienia(u: Ustawienia): Promise<void> {
+  const k = kontekstAktywny();
+  if (!k || k.mozeZapisywac) throw new Error('Ustawienia zapisuje tylko rodzic.');
+  let limit: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      setDoc(
+        doc(db, 'rodziny', k.rodzinaId),
+        { ustawienia: { [k.dzieckoUid]: { dailyGoalMin: u.dailyGoalMin, examDate: u.examDate } } },
+        { merge: true },
+      ),
+      new Promise((_, odrzuc) => { limit = setTimeout(() => odrzuc(new Error('Brak potwierdzenia zapisu.')), LIMIT_ZAPISU_MS); }),
+    ]);
+  } finally {
+    clearTimeout(limit);
+  }
 }
 
 /** Dzieci rodziny zalogowanego rodzica (pusta lista dla konta dziecka). */

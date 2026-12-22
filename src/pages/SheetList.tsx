@@ -5,7 +5,7 @@ import { getSheet, isComplete, isProbny } from '../data/sheets';
 import { store } from '../lib/store';
 
 export default function SheetList() {
-  const attempts = store.getAttempts();
+  const attempts = store.getWyniki();
   const lata = katalogWgLat();
   return (
     <>

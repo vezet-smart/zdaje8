@@ -119,6 +119,18 @@ export const store = {
   getAttempts(): Attempt[] {
     return read<Attempt[]>(K.attempts, []);
   },
+  /** Oddany arkusz, w którym zadania otwarte nie mają jeszcze oceny (B-25). Punkty są wtedy zaniżone. */
+  czekaNaOcene(a: Attempt): boolean {
+    const p = this.getProgress(a.sheetId);
+    return Boolean(p?.oddane && p.attemptId === a.id);
+  },
+  /** Podejścia z pełnym wynikiem. Tylko z nich liczymy wyniki, wykres i raporty. */
+  getWyniki(): Attempt[] {
+    return this.getAttempts().filter((a) => !this.czekaNaOcene(a));
+  },
+  getCzekajace(): Attempt[] {
+    return this.getAttempts().filter((a) => this.czekaNaOcene(a));
+  },
   addAttempt(a: Attempt) {
     write(K.attempts, [a, ...this.getAttempts()].slice(0, 100));
   },

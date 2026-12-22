@@ -18,7 +18,7 @@ import { dayKey, store, streak } from '../lib/store';
 export default function StudentHome() {
   const [, refresh] = useState(0);
   const profile = store.getProfile();
-  const attempts = store.getAttempts();
+  const attempts = store.getWyniki();
   const activity = activityMinutes();
   const dzis = daySummary(store.getEvents());
   const last = attempts[0];
@@ -27,7 +27,7 @@ export default function StudentHome() {
   const inProgress = SHEETS.map((s) => ({ s, p: store.getProgress(s.id) })).find((x) => x.p);
   const plan = currentPlan();
   // Kolejny arkusz według planu (diagnoza, próbny na dziś, treningowy). Arkusze próbne nie są podsuwane przed terminem.
-  const next = plan.polecanyArkusz?.sheet ?? TRENINGOWE.find((s) => !attempts.some((a) => a.sheetId === s.id));
+  const next = plan.polecanyArkusz?.sheet ?? TRENINGOWE.find((s) => !store.getAttempts().some((a) => a.sheetId === s.id));
 
   // Najsłabsze działy z ostatniego arkusza
   const weak = last
@@ -102,7 +102,7 @@ export default function StudentHome() {
           )}
           <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
             {inProgress ? (
-              <Link className="btn btn-primary" to={`/arkusze/${inProgress.s.id}`}>Dokończ: {inProgress.s.name}</Link>
+              <Link className="btn btn-primary" to={`/arkusze/${inProgress.s.id}`}>{inProgress.p?.oddane ? 'Dokończ ocenę' : 'Dokończ'}: {inProgress.s.name}</Link>
             ) : (
               next && <Link className="btn btn-primary" to={`/arkusze/${next.id}`}>Rozwiąż: {next.name}</Link>
             )}

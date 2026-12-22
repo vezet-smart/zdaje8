@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { kontekstAktywny } from '../lib/sync';
-import { aktywneDziecko, dzieciRodziny, wybierzDziecko } from '../lib/sesja';
+import { aktywneDziecko, dzieciRodziny, kontoAktywne, wybierzDziecko, zapiszUstawienia } from '../lib/sesja';
+import { CEL_MAX, CEL_MIN, bladUstawien } from '../lib/ustawienia';
+import { ArkuszeCzekajace } from '../components/ArkuszeCzekajace';
 import { Link } from 'react-router-dom';
 import { Topbar } from '../components/Brand';
 import { MapaDzialow } from '../components/MapaDzialow';
@@ -31,21 +33,45 @@ const nameOf = (id: string, fallback: string) => {
   return sh ? shortName(sh) : fallback;
 };
 
-function Settings({ profile, onSave }: { profile: Profile; onSave: (p: Profile) => void }) {
+function Settings({ profile, onSave }: { profile: Profile; onSave: (p: Profile) => Promise<void> }) {
   const [p, setP] = useState(profile);
+  const [stan, setStan] = useState<{ t: 'zapisuje' | 'ok' | 'blad'; tekst: string } | null>(null);
+  const zmien = (x: Partial<Profile>) => { setP({ ...p, ...x }); setStan(null); };
   // Przy koncie dziecka imię pochodzi z konta (jedno źródło na wszystkich urządzeniach).
   const zKonta = kontekstAktywny() !== null;
+  // Rodzic bez konta dziecka: nie ma dla kogo zapisać, a zapis w samej przeglądarce by zniknął.
+  if (!zKonta && kontoAktywne()?.rola === 'rodzic') {
+    return (
+      <section className="card">
+        <h2 style={{ fontSize: 20, marginTop: 0 }}>Ustawienia</h2>
+        <p style={{ marginBottom: 0 }}><Link to="/konto-dziecka">Załóż konto dziecka</Link>, żeby ustawić cel dzienny i datę egzaminu.</p>
+      </section>
+    );
+  }
+  const zapisz = async () => {
+    const zle = bladUstawien(p);
+    if (zle) return setStan({ t: 'blad', tekst: zle });
+    setStan({ t: 'zapisuje', tekst: 'Zapisuję…' });
+    try {
+      await onSave(p);
+      setStan({ t: 'ok', tekst: zKonta ? 'Zapisano. Dziecko zobaczy zmianę, gdy otworzy aplikację.' : 'Zapisano.' });
+    } catch (err) {
+      console.warn('Zapis ustawień nie powiódł się:', err);
+      setStan({ t: 'blad', tekst: 'Nie udało się zapisać. Sprawdź internet i spróbuj ponownie.' });
+    }
+  };
   return (
     <form
       className="card"
-      onSubmit={(e) => { e.preventDefault(); onSave(p); }}
+      noValidate
+      onSubmit={(e) => { e.preventDefault(); void zapisz(); }}
       style={{ display: 'grid', gap: 12 }}
     >
       <h2 style={{ fontSize: 20, margin: 0 }}>Ustawienia</h2>
       <label className="field">Imię dziecka
         <input
           value={p.childName}
-          onChange={(e) => setP({ ...p, childName: e.target.value })}
+          onChange={(e) => zmien({ childName: e.target.value })}
           maxLength={30}
           readOnly={zKonta}
           aria-describedby={zKonta ? 'imie-z-konta' : undefined}
@@ -53,12 +79,13 @@ function Settings({ profile, onSave }: { profile: Profile; onSave: (p: Profile) 
         {zKonta && <span id="imie-z-konta" className="muted">Imię z konta dziecka.</span>}
       </label>
       <label className="field">Dzienny cel (minuty)
-        <input type="number" min={5} max={180} value={p.dailyGoalMin} onChange={(e) => setP({ ...p, dailyGoalMin: Number(e.target.value) || 20 })} />
+        <input type="number" inputMode="numeric" min={CEL_MIN} max={CEL_MAX} value={p.dailyGoalMin || ''} onChange={(e) => zmien({ dailyGoalMin: Number(e.target.value) })} />
       </label>
       <label className="field">Data egzaminu (sprawdź w harmonogramie CKE)
-        <input type="date" value={p.examDate} onChange={(e) => setP({ ...p, examDate: e.target.value })} />
+        <input type="date" value={p.examDate} onChange={(e) => zmien({ examDate: e.target.value })} />
       </label>
-      <button className="btn btn-dark" type="submit">Zapisz</button>
+      <button className="btn btn-dark" type="submit" disabled={stan?.t === 'zapisuje'}>Zapisz</button>
+      {stan && <p role={stan.t === 'blad' ? 'alert' : 'status'} className={stan.t === 'blad' ? 'bad-text' : 'muted'} style={{ margin: 0 }}>{stan.tekst}</p>}
     </form>
   );
 }
@@ -66,7 +93,9 @@ function Settings({ profile, onSave }: { profile: Profile; onSave: (p: Profile) 
 function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
   const [, refresh] = useState(0);
   const [profile, setProfile] = useState(store.getProfile());
-  const attempts = store.getAttempts();
+  // Arkusz bez ocen zadań otwartych ma zaniżone punkty, więc nie wchodzi do wyników (B-25).
+  const attempts = store.getWyniki();
+  const czekajace = store.getCzekajace();
   const activity = activityMinutes();
   const sessions = buildSessions(store.getEvents());
   const name = profile.childName || 'Dziecko';
@@ -96,7 +125,9 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
         <h1 style={{ fontSize: 30, marginBottom: 4 }}>Panel rodzica</h1>
         <p className="muted" style={{ marginTop: 0 }}>{name}: {daysUntil(profile.examDate)} dni do egzaminu, seria {streak(activity)} {streak(activity) === 1 ? 'dzień' : 'dni'}.</p>
 
-        {attempts.length === 0 && (
+        <ArkuszeCzekajace attempts={czekajace} />
+
+        {attempts.length === 0 && czekajace.length === 0 && (
           <section className="card demo-cta">
             <strong>Jeszcze nie ma rozwiązanych arkuszy.</strong>
             <p className="muted" style={{ margin: '6px 0 12px' }}>Zobacz, jak wygląda panel po 3 arkuszach, na przykładzie dwojga uczniów.</p>
@@ -234,7 +265,7 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
         )}
 
         <div className="grid-2" style={{ marginTop: 14, alignItems: 'start' }}>
-          <Settings key={profile.childName} profile={profile} onSave={(p) => { store.setProfile(p); setProfile(p); }} />
+          <Settings key={profile.childName} profile={profile} onSave={async (p) => { if (kontekstAktywny()) await zapiszUstawienia(p); store.setProfile(p); setProfile(p); }} />
           <section className="card">
             <h2 style={{ fontSize: 20, marginTop: 0 }}>Historia nauki</h2>
             {sessions.length > 0 ? (
