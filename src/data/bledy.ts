@@ -853,6 +853,79 @@ export const WRONG_WHY: Record<string, Record<string, string>> = {
     B: '$18$ wychodzi, gdy $c$ policzone jako $3$ dm. Skoro $1$ dm to $\\frac{2}{5}$ krawędzi $c$, to $c = 1 : \\frac{2}{5} = 2{,}5$ dm.',
     C: 'Policz każdą krawędź osobno: $a = 3$ dm, $b = 2$ dm, $c = 1 : \\frac{2}{5} = 2{,}5$ dm. Objętość: $3 \\cdot 2 \\cdot 2{,}5 = 15$ dm$^3$.',
   },
+  // ===== kwiecień 2019 =====
+  'cke-2019-kwiecien-01': {
+    '1': '$31$ sierpnia to czwartek, więc $17$ sierpnia (dwa tygodnie wcześniej) też. $18$ sierpnia to piątek.',
+    '2': 'Od $31$ sierpnia do $2$ października mija $32$ dni: $4$ tygodnie i $4$ dni. Czwartek $+ 4$ dni to poniedziałek.',
+  },
+  'cke-2019-kwiecien-02': {
+    A: 'Do $1450$ zaokrąglają się liczby od $1445$ do $1454$ – to $10$ liczb. Bez $1450$ zostaje $9$.',
+    B: 'Liczy się obie strony: $1445$–$1449$ (zaokrąglane w górę) i $1451$–$1454$ (w dół). Razem $9$ liczb.',
+    D: '$10$ liczb ($1445$–$1454$) liczy też samą $1450$, a pytanie jej nie obejmuje. Zostaje $9$.',
+  },
+  'cke-2019-kwiecien-03': {
+    A: 'W I jest $5^2 \\cdot 5^4 = 5^6$, a w $50^8 = 5^8 \\cdot 10^8$ potrzeba $5^8$.',
+    C: 'III też pasuje: $2^8 \\cdot 5^8 = 10^8$, więc $10^8 \\cdot 5^8 = 50^8$.',
+    D: 'II też pasuje: $5^{10} : 5^2 = 5^8$, więc $5^8 \\cdot 10^8 = 50^8$.',
+  },
+  'cke-2019-kwiecien-04': {
+    A: 'II: $\\sqrt{17} > 4$, więc $6 + \\sqrt{17} > 10$.',
+    B: 'II: $\\sqrt{17} > 4$, więc ponad $10$. III: $\\sqrt{48} < 7$, więc $17 - \\sqrt{48} > 10$.',
+    C: 'III: $\\sqrt{48} < 7$, więc $17 - \\sqrt{48} > 10$.',
+  },
+  'cke-2019-kwiecien-05': {
+    A: 'Cztery arkusze, każdy na $4$ części, a każda znów na $4$: $4 \\cdot 4 \\cdot 4 = 64$.',
+    D: '$13 \\cdot 5 = 65$ kart, a jest tylko $64$. Każdy gracz dostaje najwyżej $12$.',
+  },
+  'cke-2019-kwiecien-06': {
+    A: 'Syrop ma $5 + 3 = 8$ części, cukier to $5$ z nich: $\\frac{5}{8} = 62{,}5\\%$.',
+    B: '$37{,}5\\% = \\frac{3}{8}$ to woda, nie cukier.',
+    C: '$40\\%$ to $\\frac{2}{5}$. Cukier to $\\frac{5}{8} = 62{,}5\\%$.',
+    D: '$60\\% = \\frac{3}{5}$ – to wynik dzielenia $3 : 5$. Cukier to $5$ z $8$ części: $62{,}5\\%$.',
+  },
+  'cke-2019-kwiecien-07': {
+    '1': 'Połowa zarabia $3000$, połowa $4000$, więc średnia to $\\frac{3000 + 4000}{2} = 3500$ zł.',
+    '2': 'Z każdej grupy odchodzi jedna osoba, więc grupy nadal są równe i średnia zostaje $3500$ zł.',
+  },
+  'cke-2019-kwiecien-08': {
+    A: 'To byłby kwadrat różnicy $(2a - 3b)^2$. Tu czynniki to suma i różnica tych samych wyrazów: $9b^2 - 4a^2$.',
+    B: 'To kwadrat sumy $(2a + 3b)^2$. W tym iloczynie wyrazy $6ab$ i $-6ab$ się znoszą.',
+    D: 'Kolejność ma znaczenie: odejmujemy $(2a)^2$ od $(3b)^2$, bo w drugim nawiasie $3b - 2a$. Wynik $9b^2 - 4a^2$.',
+  },
+  'cke-2019-kwiecien-09': {
+    A: 'Środek $KL$ to $(-1, 1)$: $x$ jest ujemne, więc punkt nie leży w prawej górnej ćwiartce.',
+    C: 'Środek $(-1, 1)$ ma $y = 1 > 0$, więc leży nad osią $x$.',
+    D: 'Środek $(-1, 1)$ ma ujemne $x$ i dodatnie $y$ – to lewa górna ćwiartka, nie prawa dolna.',
+  },
+  'cke-2019-kwiecien-10': {
+    '1': 'Figura ma obwód $5a$, kwadrat $4a$. Różnica to $a$, a nie $1{,}5a$.',
+    '2': 'Dwa prostokąty mają razem obwód $6a$, a na styku chowa się $2 \\cdot \\frac{a}{2} = a$. Zostaje $5a$.',
+  },
+  'cke-2019-kwiecien-11': {
+    A: '$ABC$ ma kąty $45°$, $59°$, $76°$, a $KLM$: $76°$, $55°$, $49°$. Inne kąty – nie przystają.',
+    C: '$PQR$ ma kąty $55°$, $49°$, $76°$, a $ABC$: $45°$, $59°$, $76°$. Nie przystają.',
+    D: '$ABC$ ma inne kąty niż dwa pozostałe, więc nie wszystkie przystają.',
+  },
+  'cke-2019-kwiecien-12': {
+    B: 'Kąt przy $D$ ma $74°$, a w trójkącie $AED$ kąty przy $D$ i $A$ są równe. Kąt $AED = 32°$, więc $AEC = 148°$.',
+    C: '$74°$ to kąt przy $D$. Kąt $AEC$ jest przyległy do kąta $AED = 32°$: $148°$.',
+    D: 'Kąty przy podstawie $DA$ trójkąta $AED$ mają po $74°$, więc kąt przy $E$ to $32°$, a $AEC = 148°$.',
+  },
+  'cke-2019-kwiecien-13': {
+    A: '$\\sqrt{3}$ to długość $BD$. Bok $CD$ jest przeciwprostokątną drugiego trójkąta: $\\sqrt{3 + 1} = 2$.',
+    C: '$3$ to $|BD|^2$, a nie długość. $|CD|^2 = 3 + 1 = 4$, więc $|CD| = 2$.',
+    D: '$2\\sqrt{2} = \\sqrt{8}$. Tymczasem $|CD|^2 = |BD|^2 + |BC|^2 = 3 + 1 = 4$.',
+  },
+  'cke-2019-kwiecien-14': {
+    A: '$150$ wyszłoby po zbudowaniu sześcianu z $53$ klocków, a takiego nie ma. Największy to $5^3 = 125$.',
+    B: '$125$ to klocki w sześcianie. Odłożono resztę: $203 - 125 = 78$.',
+    D: '$53$ to za mało: wtedy sześcian miałby $150$ klocków, a $150$ nie jest sześcianem liczby.',
+  },
+  'cke-2019-kwiecien-15': {
+    A: 'Ostrosłup czworokątny ma $8$ krawędzi, nie więcej: $4$ po $40$ cm i $4$ po $50$ cm, razem $360$ cm.',
+    C: 'Krawędzi bocznych jest $4$, nie $2$: $4 \\cdot 40 + 4 \\cdot 50 = 360$ cm.',
+    D: 'Policz wszystkie krawędzie: $4$ krawędzie podstawy po $40$ cm i $4$ boczne po $50$ cm. Razem $360$ cm.',
+  },
   // ===== czerwiec 2019 =====
   'cke-2019-czerwiec-01': {
     A: 'Klasy czwarte to $30$ osób ze $125$, czyli $24\\%$. $28\\%$ ze $125$ to $35$ osób – klasy szóste.',
