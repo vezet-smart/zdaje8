@@ -455,3 +455,22 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .linki a:hover { color: var(--red-dark); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .czekajace > section:last-child { margin-bottom: 0 !important; }
+
+/* Postępy (B-29): wynik, jeden dział, reszta w zwiniętych wierszach. */
+.postepy { display: grid; gap: 14px; align-content: start; }
+.postepy > * { margin: 0; }
+.postepy .card h2 { font-size: 22px; }
+.postepy .card > p { margin: 8px 0 0; line-height: 1.5; }
+.postepy .card > .btn { margin-top: 16px; }
+.postepy .trend { margin-top: 12px; }
+.zwin { padding: 4px 18px; }
+.zwin > details + details { border-top: 1px solid var(--line); }
+.zwin > details > summary { min-height: 52px; padding: 14px 0; font-size: 17px; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.zwin > details > summary::-webkit-details-marker { display: none; }
+.zwin > details > summary::after { content: ''; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.zwin > details[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.zwin > details > .tresc { padding-bottom: 18px; }
+.zwin .tresc > .card { padding: 0; margin: 0; border-radius: 0; }
+.nastepne { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.nastepne p { margin: 4px 0; line-height: 1.5; }
+.nastepne a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }

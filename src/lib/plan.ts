@@ -18,7 +18,7 @@ export type Faza = 'diagnoza' | 'podstawy' | 'mieszanie' | 'finisz' | 'po-egzami
 export const FAZY: Record<Faza, { nazwa: string; uczen: string; rodzic: string }> = {
   diagnoza: {
     nazwa: 'Diagnoza',
-    uczen: 'Na start rozwiąż jeden pełny arkusz z zegarem. Po nim plan dobierze działy do ćwiczenia.',
+    uczen: 'Codziennie 20 minut, a w weekend jeden pełny arkusz z zegarem. Po nim plan dobierze działy do ćwiczenia.',
     rodzic: 'Dziecko zaczyna od jednego pełnego arkusza (125 minut, najlepiej w weekend). Wynik pokaże, od których działów zacząć.',
   },
   podstawy: {

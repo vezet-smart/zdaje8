@@ -53,6 +53,55 @@ function IssueRow({ i, sheetId, who, onJump }: { i: TaskIssue; sheetId: string; 
   );
 }
 
+const zBledem = (report: SheetReport) => report.issues.filter((i) => i.kind !== 'do-oceny');
+
+/** Lista zadań, w których uciekły punkty: opis błędu i „Rozwiąż jeszcze raz”. */
+export function SzczegolyZadan({ report, sheetId, who, onJump }: { report: SheetReport; sheetId: string; who: Audience; onJump?: (n: number) => void }) {
+  const issues = zBledem(report).filter((i) => i.kind !== 'brak');
+  const blank = report.issues.filter((i) => i.kind === 'brak');
+  return (
+    <>
+      {issues.length > 0 && (
+        <ul className="issues">
+          {issues.map((i) => <IssueRow key={i.task.number} i={i} sheetId={sheetId} who={who} onJump={onJump} />)}
+        </ul>
+      )}
+      {blank.length > 0 && (
+        <p style={{ fontSize: 15 }}>
+          <strong>Bez odpowiedzi ({blank.reduce((s, i) => s + i.max, 0)} pkt): </strong>
+          {blank.map((i, k) => (
+            <span key={i.task.number}>
+              {k > 0 && ', '}
+              {onJump ? (
+                <button className="link-btn" style={{ fontWeight: 600 }} onClick={() => onJump(i.task.number)}>zad. {i.task.number}</button>
+              ) : (
+                <Link to={`/cwicz/${sheetId}/${i.task.number}`}>zad. {i.task.number}</Link>
+              )}
+            </span>
+          ))}
+          {report.unansweredTail && <span className="muted"> · {who === 'uczen' ? 'zostaw na zamknięte zadania najwyżej 45 minut' : 'prawdopodobnie zabrakło czasu'}</span>}
+        </p>
+      )}
+      {report.perfect.length > 0 && (
+        <p className="muted" style={{ fontSize: 14 }}>Bez błędów: zad. {report.perfect.map((t) => t.number).join(', ')}.</p>
+      )}
+    </>
+  );
+}
+
+/** „7 zadań z błędem wróci w Dzisiejszych 20 minutach od czwartku”: dziecko nie musi niczego planować. */
+export function KiedyWroca({ report, sheetId }: { report: SheetReport; sheetId: string }) {
+  const wrong = zBledem(report);
+  const log = store.getTaskLog();
+  const kiedy = kiedyPowtorki(wrong.map((i) => log[keyOf(sheetId, i.task.number)]?.due).filter((x): x is string => !!x));
+  if (!wrong.length || !kiedy) return null;
+  return (
+    <p className="feedback info" style={{ margin: '14px 0 0' }}>
+      {ileZadanWroci(wrong.length)} w „Dzisiejszych 20 minutach” {kiedy}. Nic nie musisz dodawać.
+    </p>
+  );
+}
+
 export function SheetReportView({
   report,
   sheetId,
@@ -74,11 +123,8 @@ export function SheetReportView({
   const blank = report.issues.filter((i) => i.kind === 'brak');
   const pending = report.issues.filter((i) => i.kind === 'do-oceny');
   const wrong = [...issues, ...blank];
-  const wrongCount = wrong.length;
   // Zadanie do rozmowy: z działu, w którym uciekło najwięcej punktów (tak samo jak na stronie głównej panelu).
   const doRozmowy = wrong.find((i) => i.task.dzialy[0] === report.focus[0]?.dzial) ?? wrong[0];
-  const log = who === 'uczen' ? store.getTaskLog() : {};
-  const kiedy = who === 'uczen' ? kiedyPowtorki(wrong.map((i) => log[keyOf(sheetId, i.task.number)]?.due).filter((x): x is string => !!x)) : undefined;
   return (
     <section className="card report" aria-labelledby="report-h">
       <h2 id="report-h" style={{ fontSize: 22, margin: 0 }}>{who === 'uczen' ? 'Co poprawić' : 'Co poszło źle i jak pomóc'}</h2>
@@ -125,40 +171,13 @@ export function SheetReportView({
         </>
       )}
 
-      {who === 'uczen' && wrongCount > 0 && kiedy && (
-        <p className="feedback info" style={{ margin: '14px 0 0' }}>
-          {ileZadanWroci(wrongCount)} w „Dzisiejszych 20 minutach” {kiedy}. Nic nie musisz dodawać.
-        </p>
-      )}
+      {who === 'uczen' && <KiedyWroca report={report} sheetId={sheetId} />}
 
       {/* Zasada: najpierw tylko to, co trzeba zrobić. Szczegóły zadań na żądanie. */}
       {(issues.length > 0 || blank.length > 0) && (
         <details className="details-more">
           <summary>Szczegóły zadań ↓ ({issues.length + blank.length})</summary>
-          {issues.length > 0 && (
-            <ul className="issues">
-              {issues.map((i) => <IssueRow key={i.task.number} i={i} sheetId={sheetId} who={who} onJump={onJump} />)}
-            </ul>
-          )}
-      {blank.length > 0 && (
-        <p style={{ fontSize: 15 }}>
-          <strong>Bez odpowiedzi ({blank.reduce((s, i) => s + i.max, 0)} pkt): </strong>
-          {blank.map((i, k) => (
-            <span key={i.task.number}>
-              {k > 0 && ', '}
-              {onJump ? (
-                <button className="link-btn" style={{ fontWeight: 600 }} onClick={() => onJump(i.task.number)}>zad. {i.task.number}</button>
-              ) : (
-                <Link to={`/cwicz/${sheetId}/${i.task.number}`}>zad. {i.task.number}</Link>
-              )}
-            </span>
-          ))}
-          {report.unansweredTail && <span className="muted"> · {who === 'uczen' ? 'zostaw na zamknięte zadania najwyżej 45 minut' : 'prawdopodobnie zabrakło czasu'}</span>}
-        </p>
-      )}
-          {report.perfect.length > 0 && (
-            <p className="muted" style={{ fontSize: 14 }}>Bez błędów: zad. {report.perfect.map((t) => t.number).join(', ')}.</p>
-          )}
+          <SzczegolyZadan report={report} sheetId={sheetId} who={who} onJump={onJump} />
         </details>
       )}
       {pending.length > 0 && (

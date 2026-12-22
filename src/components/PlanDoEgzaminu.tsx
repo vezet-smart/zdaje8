@@ -26,7 +26,7 @@ export function PlanDoEgzaminu({ plan, who, childName }: Props) {
     <section className="card plan" aria-labelledby="plan-h">
       <div className="plan-head">
         <div>
-          <div className="label plan-label">Plan do egzaminu</div>
+          {who === 'rodzic' && <div className="label plan-label">Plan do egzaminu</div>}
           <h2 id="plan-h">
             {plan.faza === 'po-egzaminie' ? f.nazwa : `Tydzień ${plan.week} z ${plan.weeksTotal} · ${f.nazwa}`}
           </h2>
@@ -48,7 +48,7 @@ export function PlanDoEgzaminu({ plan, who, childName }: Props) {
           ))}
           {plan.probne.map((p) => (
             <span key={p.sheet.id} className={`plan-mock${p.status === 'zrobiony' ? ' done' : ''}`} style={{ left: pos(p.date) }}>
-              {/* Daty napisanych są na liście niżej, na osi nachodziłyby na siebie. */}
+              {/* Tylko daty nienapisanych, wszystkie naraz nachodziłyby na siebie. */}
               {p.status !== 'zrobiony' && <em>{dataKrotka(p.date)}</em>}
             </span>
           ))}
@@ -88,19 +88,26 @@ export function PlanDoEgzaminu({ plan, who, childName }: Props) {
         </div>
       )}
 
-      {plan.polecanyArkusz && plan.polecanyArkusz.powod !== 'trening' && (
+      {/* Co zrobić dziś, mówi Start. Tu uczeń widzi tylko najbliższy termin (B-29). */}
+      {who === 'uczen' && np && plan.faza !== 'po-egzaminie' && (
+        <p className="plan-next">
+          {np.status === 'dzis' ? <>Dziś egzamin próbny. Zaczniesz go na stronie Start.</> : <>Najbliższy egzamin próbny: <strong>{dataPl(np.date)}</strong>, 125 minut.</>}
+        </p>
+      )}
+
+      {who === 'rodzic' && plan.polecanyArkusz && plan.polecanyArkusz.powod !== 'trening' && (
         <Link className="btn btn-primary plan-cta" to={`/arkusze/${plan.polecanyArkusz.sheet.id}`}>
           {plan.polecanyArkusz.powod === 'diagnoza' ? 'Arkusz na start' : 'Egzamin próbny'}: {shortName(plan.polecanyArkusz.sheet)}
         </Link>
       )}
 
-      {plan.probne.length > 0 && (
+      {who === 'rodzic' && plan.probne.length > 0 && (
         <div className="plan-mocks">
           <h3>Egzaminy próbne</h3>
           {np && np.status !== 'dzis' && (
             <p className="muted plan-next">
               Najbliższy: <strong>{dataPl(np.date)}</strong>, 125 minut.{' '}
-              {who === 'rodzic' ? 'Najlepiej rano, w ciszy, bez telefonu, jak na prawdziwym egzaminie.' : 'Zarezerwuj sobie przedpołudnie.'}
+              Najlepiej rano, w ciszy, bez telefonu, jak na prawdziwym egzaminie.
             </p>
           )}
           <ol className="plan-mock-list">
@@ -119,11 +126,9 @@ export function PlanDoEgzaminu({ plan, who, childName }: Props) {
               </li>
             ))}
           </ol>
-          {who === 'rodzic' && (
-            <p className="muted plan-note">
-              Tych arkuszy nie ma w codziennych zadaniach, więc {childName ? `${childName} zobaczy` : 'dziecko zobaczy'} je pierwszy raz na egzaminie próbnym. Termin, który minął, przesuwa się na najbliższą sobotę.
-            </p>
-          )}
+          <p className="muted plan-note">
+            Tych arkuszy nie ma w codziennych zadaniach, więc {childName ? `${childName} zobaczy` : 'dziecko zobaczy'} je pierwszy raz na egzaminie próbnym. Termin, który minął, przesuwa się na najbliższą sobotę.
+          </p>
         </div>
       )}
     </section>

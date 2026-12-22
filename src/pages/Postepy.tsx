@@ -1,41 +1,114 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { MapaDzialow } from '../components/MapaDzialow';
 import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
-import { SheetReportView } from '../components/SheetReportView';
+import { KiedyWroca, SzczegolyZadan } from '../components/SheetReportView';
 import { TrendChart } from '../components/TrendChart';
 import { SHEETS, getSheet } from '../data/sheets';
+import { keyOf } from '../lib/daily';
 import { buildMapa } from '../lib/mapa';
-import { currentPlan } from '../lib/practice';
-import { buildReport, shortName } from '../lib/report';
+import { slabeDzialy, type NajslabszyDzial } from '../lib/najslabszy';
+import { currentPlan, zestawUrl } from '../lib/practice';
+import { DZIAL_TIPS, buildReport, podobne, shortName } from '../lib/report';
 import { store } from '../lib/store';
+import { opisWynikow } from '../lib/wynikiOpis';
 
-/** Postępy ucznia: ostatni arkusz, wykres, mapa działów i plan. Strona Start zostaje na jedną rzecz do zrobienia. */
+/** Pierwsze zdanie rady do działu: jedna rzecz do zapamiętania. */
+const krotkaRada = (d: NajslabszyDzial) => DZIAL_TIPS[d.dzial].split(/(?<=[.?!])\s/)[0];
+
+function Wiersz({ tytul, children }: { tytul: string; children: ReactNode }) {
+  return (
+    <details>
+      <summary>{tytul}</summary>
+      <div className="tresc">{children}</div>
+    </details>
+  );
+}
+
+/**
+ * Postępy ucznia odpowiadają na pytanie „czy idzie mi lepiej” (B-29): wynik i zmiana, potem jeden dział do odzyskania.
+ * Co zrobić dziś, mówi Start, więc przy danych nie ma tu czerwonego przycisku. Reszta jest zwinięta.
+ */
 export default function Postepy() {
   const wyniki = store.getWyniki();
   const plan = currentPlan();
+  const log = store.getTaskLog();
   const last = wyniki[0];
   const sheet = last && getSheet(last.sheetId);
+  const nazwa = last && (sheet ? shortName(sheet) : last.sheetName);
+  const opis = opisWynikow(wyniki);
+  const report = sheet && last.answers ? buildReport(sheet, last.answers, SHEETS) : undefined;
+  // Ta sama lista, z której korzysta plan, zestaw dzienny i panel rodzica.
+  const [slaby, ...kolejne] = slabeDzialy(wyniki, log);
+  const nastepne = kolejne.slice(0, 2);
+  const cwicz = (d: NajslabszyDzial) => podobne(SHEETS, last.sheetId, d.dzial, d.skills);
+  const adres = (d: NajslabszyDzial) => zestawUrl(cwicz(d).map((p) => keyOf(p.sheetId, p.number)));
+
   return (
     <>
       <Topbar links={STUDENT_LINKS} />
-      <main className="narrow" style={{ padding: '24px 16px 60px' }}>
-        <h1 style={{ fontSize: 30, marginBottom: 14 }}>Postępy</h1>
-        {last && (
-          <>
-            <p style={{ fontSize: 18, margin: '0 0 12px' }}>
-              Ostatni arkusz, {sheet ? shortName(sheet) : last.sheetName}: <strong>{last.total} z {last.max} pkt</strong>
-            </p>
-            {sheet && last.answers && (
-              <SheetReportView report={buildReport(sheet, last.answers, SHEETS)} sheetId={last.sheetId} who="uczen" />
+      <main className="narrow postepy" style={{ padding: '24px 16px 60px' }}>
+        <h1 style={{ fontSize: 30 }}>Postępy</h1>
+
+        {opis ? (
+          <section className="card">
+            <h2>{opis.tytul}</h2>
+            {wyniki.length === 1 ? (
+              <p>To Twój punkt startu: {nazwa}. Po kolejnym arkuszu zobaczysz tu zmianę.</p>
+            ) : (
+              <>
+                <p>Ostatni arkusz, {nazwa}: <strong>{last.total} z {last.max} pkt</strong></p>
+                <div className="trend">
+                  <TrendChart attempts={wyniki} examDate={store.getProfile().examDate} nameOf={(id, fb) => { const s = getSheet(id); return s ? shortName(s) : fb; }} />
+                </div>
+              </>
             )}
-            <section className="card" style={{ marginTop: 14 }}>
-              <h2 style={{ fontSize: 20, marginTop: 0 }}>Twoje wyniki do egzaminu</h2>
-              <TrendChart attempts={wyniki} examDate={store.getProfile().examDate} nameOf={(id, fb) => { const s = getSheet(id); return s ? shortName(s) : fb; }} />
-            </section>
-          </>
+          </section>
+        ) : (
+          <section className="card">
+            <h2>Tu zobaczysz, jak rosną Twoje wyniki</h2>
+            <p>Zacznij od krótkiego zestawu zadań. Wynik pojawi się tu po pierwszym ocenionym arkuszu.</p>
+            <Link className="btn btn-primary" to="/dzis">Dzisiejsze 20 minut</Link>
+          </section>
         )}
-        <MapaDzialow mapa={buildMapa(store.getTaskLog())} who="uczen" focus={plan.focus} />
-        <PlanDoEgzaminu plan={plan} who="uczen" />
+
+        {slaby && (
+          <section className="card" data-dzial={slaby.dzial}>
+            <h2>Najwięcej odzyskasz tutaj: {slaby.label.toLowerCase()}</h2>
+            <p><strong>{slaby.stracone} pkt do odzyskania</strong> {slaby.arkusze === 1 ? 'z ostatniego arkusza' : `z ${slaby.arkusze} ostatnich arkuszy`}</p>
+            <p>{krotkaRada(slaby)}</p>
+            <Link className="btn btn-ghost" to={adres(slaby)}>Ćwicz teraz: {cwicz(slaby).length} podobnych zadań</Link>
+          </section>
+        )}
+
+        <div className="card zwin">
+          {nastepne.length > 0 && (
+            <Wiersz tytul="Następne działy">
+              <ul className="nastepne">
+                {nastepne.map((d) => (
+                  <li key={d.dzial}>
+                    <strong>{d.label}</strong> <span className="muted">· {d.stracone} pkt do odzyskania</span>
+                    <p>{krotkaRada(d)}</p>
+                    <Link to={adres(d)} aria-label={`Ćwicz: ${d.label}`}>Ćwicz →</Link>
+                  </li>
+                ))}
+              </ul>
+            </Wiersz>
+          )}
+          {report && report.issues.length > 0 && (
+            <Wiersz tytul="Szczegóły ostatniego arkusza">
+              <SzczegolyZadan report={report} sheetId={last.sheetId} who="uczen" />
+              <KiedyWroca report={report} sheetId={last.sheetId} />
+            </Wiersz>
+          )}
+          <Wiersz tytul="Wszystkie działy">
+            <MapaDzialow mapa={buildMapa(log)} who="uczen" focus={plan.focus} />
+          </Wiersz>
+          <Wiersz tytul="Plan do egzaminu">
+            <PlanDoEgzaminu plan={plan} who="uczen" />
+          </Wiersz>
+        </div>
       </main>
     </>
   );

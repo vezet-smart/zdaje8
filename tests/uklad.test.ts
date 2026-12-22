@@ -93,11 +93,38 @@ describe('uczeń', () => {
     otworz('/uczen');
     expect(linki()).toEqual(['Start', 'Arkusze', 'Postępy']);
   });
-  it('Postępy otwierają się bez danych i z danymi', () => {
-    expect(otworz('/postepy')).toContain('Mapa działów');
-    act(() => root.unmount());
-    root = createRoot(box);
-    loadDemo('ola');
-    expect(otworz('/postepy')).toContain('Co poprawić');
+  it('Postępy bez danych: jeden krok do „Dzisiejszych 20 minut”, bez arkusza na start', () => {
+    const t = otworz('/postepy');
+    expect([...box.querySelectorAll('.btn-primary')].map((x) => x.getAttribute('href'))).toEqual(['/dzis']);
+    expect(t).not.toContain('Arkusz na start');
+    expect(t).not.toContain('Pojawi się po pierwszych');
+    expect(t).toContain('Jeszcze bez wyników');
+  });
+  it.each(['ola', 'tomek'] as const)('Postępy z danymi (%s): bez czerwonego przycisku, szczegóły zwinięte', (kto) => {
+    loadDemo(kto);
+    const t = otworz('/postepy');
+    expect(t).toContain('Wyniki rosną');
+    expect(box.querySelectorAll('.btn-primary')).toHaveLength(0);
+    expect(box.querySelectorAll('.postepy details[open]')).toHaveLength(0);
+    expect(t).toContain('Szczegóły ostatniego arkusza');
+    expect(t).not.toContain('Uciekło');
+  });
+  it('Postępy wskazują ten sam dział co plan i panel rodzica', () => {
+    loadDemo('tomek');
+    const slaby = najslabszyDzial(store.getWyniki(), store.getTaskLog())!;
+    otworz('/postepy');
+    expect(box.querySelector('[data-dzial]')?.getAttribute('data-dzial')).toBe(slaby.dzial);
+    expect(currentPlan().focus).toBe(slaby.dzial);
+  });
+  it('Postępy po pierwszym arkuszu: punkt startu, bez wykresu', () => {
+    loadDemo('tomek');
+    const pierwszy = store.getWyniki().slice(-1);
+    localStorage.setItem('zdaje8:attempts', JSON.stringify(pierwszy));
+    expect(otworz('/postepy')).toContain('To Twój punkt startu');
+    expect(box.querySelector('.trend')).toBeNull();
+  });
+  it('plan u rodzica nadal ma listę egzaminów próbnych', () => {
+    loadDemo('tomek');
+    expect(otworz('/rodzic/arkusze') + otworz('/rodzic/dzialy') + otworz('/rodzic/historia')).toContain('Egzaminy próbne');
   });
 });

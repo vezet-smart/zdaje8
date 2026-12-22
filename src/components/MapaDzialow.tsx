@@ -20,8 +20,8 @@ export function MapaDzialow({ mapa, who, childName, focus }: Props) {
   return (
     <section className="card mapa" aria-labelledby="mapa-h">
       <div className="mapa-head">
-        <h2 id="mapa-h">Mapa działów</h2>
-        <span className="muted">{tried ? `Opanowane: ${done} z ${all.length}` : 'Pojawi się po pierwszych zadaniach'}</span>
+        <h2 id="mapa-h" className={who === 'uczen' ? 'sr-only' : undefined}>Mapa działów</h2>
+        <span className="muted">{tried ? `Opanowane: ${done} z ${all.length}` : 'Jeszcze bez wyników'}</span>
       </div>
       {who === 'rodzic' && (
         <p className="muted mapa-note">
