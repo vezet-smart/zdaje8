@@ -1,4 +1,4 @@
-// Moduł testowy oceny AI (B-23). Tylko lokalnie i na podglądzie Vercel, patrz TEST_AI w App.tsx.
+// Moduł testowy oceny AI (B-23). Domyślnie wyłączony poza komputerem programisty, patrz TEST_AI w App.tsx.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Topbar } from '../components/Brand';
 import { FigureView } from '../components/TaskView';

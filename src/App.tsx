@@ -18,11 +18,11 @@ import { trasaRodzica } from './lib/konto';
 
 const DEMO = import.meta.env.VITE_DEMO === '1';
 
-/** Moduł testowy oceny AI (B-23): lokalnie i na podglądach Vercel, nigdy na produkcji ani w demo. */
+/** Moduł testowy oceny AI (B-23): tylko lokalnie albo gdy ktoś świadomie ustawi VITE_TEST_AI=1. Nigdy na produkcji ani w demo. */
 const TEST_AI =
   import.meta.env.VITE_DEMO !== '1' &&
   import.meta.env.VITE_VERCEL_ENV !== 'production' &&
-  (import.meta.env.DEV || import.meta.env.VITE_VERCEL_ENV === 'preview' || import.meta.env.VITE_TEST_AI === '1');
+  (import.meta.env.DEV || import.meta.env.VITE_TEST_AI === '1');
 const TestAI = TEST_AI ? lazy(() => import('./pages/TestAI')) : null;
 
 /** /rodzic: niezalogowany idzie na logowanie, dziecko na stronę ucznia, rodzic widzi panel. */
