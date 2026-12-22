@@ -4,7 +4,7 @@ import type { AnswerMap, OpenAnswer, OpenTask, Sheet } from '../data/types';
 import { compressImage, gradeOpen, GradeError, type GradeResult } from '../lib/aiClient';
 import { doZapisu, gotoweDoWyniku, bezOceny } from '../lib/autoOcena';
 import { GradeView, OpenTextInput } from './questions/Open';
-import { FigureView } from './TaskView';
+import { FigureView, TableView } from './TaskView';
 import { Tex } from './Tex';
 
 /** Stan automatycznej oceny wpisanego rozwiązania. */
@@ -29,7 +29,8 @@ function RecznePunkty({ task, onPick }: { task: OpenTask; onPick: (p: number) =>
   );
 }
 
-function OcenaZadania({
+/** Zdjęcie i ocena jednego zadania otwartego, bez wzorca i punktów. Używane po oddaniu arkusza i w ćwiczeniu (B-21). */
+export function OcenaZadania({
   task,
   sheetId,
   value,
@@ -93,6 +94,7 @@ function OcenaZadania({
         <Tex key={i} as="p">{p}</Tex>
       ))}
       {task.figure && <FigureView f={task.figure} />}
+      {task.table && <TableView table={task.table} />}
       <Tex as="p">{task.instruction}</Tex>
 
       {typed && <OpenTextInput value={value.text ?? ''} onChange={() => undefined} disabled />}

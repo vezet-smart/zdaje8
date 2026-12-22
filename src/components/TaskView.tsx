@@ -21,6 +21,26 @@ export function FigureView({ f }: { f: Figure }) {
   );
 }
 
+/** Tabela danych z treści zadania. */
+export function TableView({ table }: { table: NonNullable<Task['table']> }) {
+  return (
+    <div className="table-wrap">
+      <table className="data-table">
+        <thead>
+          <tr>{table.head.map((h, i) => <th key={i} scope="col"><Tex>{h}</Tex></th>)}</tr>
+        </thead>
+        <tbody>
+          {table.rows.map((r, i) => (
+            <tr key={i}>
+              {r.map((c, j) => (j === 0 ? <th key={j} scope="row"><Tex>{c}</Tex></th> : <td key={j}><Tex>{c}</Tex></td>))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function TaskView({
   task,
   sheetId,
@@ -59,22 +79,7 @@ export function TaskView({
         <Tex key={i} as="p">{p}</Tex>
       ))}
       {task.figure && <FigureView f={task.figure} />}
-      {task.table && (
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>{task.table.head.map((h, i) => <th key={i} scope="col"><Tex>{h}</Tex></th>)}</tr>
-            </thead>
-            <tbody>
-              {task.table.rows.map((r, i) => (
-                <tr key={i}>
-                  {r.map((c, j) => (j === 0 ? <th key={j} scope="row"><Tex>{c}</Tex></th> : <td key={j}><Tex>{c}</Tex></td>))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {task.table && <TableView table={task.table} />}
       <Tex as="p">{task.instruction}</Tex>
       <div className="instr-spacer" />
 
