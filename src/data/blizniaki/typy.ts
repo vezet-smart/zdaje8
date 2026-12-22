@@ -1,5 +1,5 @@
 import type { Los } from '../../lib/los';
-import type { Dzial } from '../types';
+import type { Dzial, Figure } from '../types';
 
 /** Odpowiedź do wyboru: tekst i wartość liczbowa (po niej odrzucamy powtórzone opcje). */
 export interface Opcja {
@@ -14,6 +14,7 @@ export interface ZlaOpcja extends Opcja {
 /** Wylosowane zadanie, jeszcze bez liter A–D. */
 export interface Losowanie {
   intro?: string[];
+  figure?: Figure;
   stem: string;
   dobra: Opcja;
   /** Co najmniej 3 różne. Nadmiarowe i powtórzone odpadają. */

@@ -2,13 +2,14 @@
 //
 // Klucz `szablon-<id>#<ziarno>` wystarcza, żeby odtworzyć zadanie, więc nic poza kluczem nie zapisujemy.
 // W powtórkach cały szablon ma jeden wpis, `szablon-<id>#0`: liczy się umiejętność, a nie konkretne liczby.
+import { KOLO } from '../data/blizniaki/kolo';
 import { POTEGI } from '../data/blizniaki/potegi';
 import type { Szablon } from '../data/blizniaki/typy';
 import type { ChoiceTask, Sheet } from '../data/types';
 import type { Pool, TaskKey, TaskLog } from './daily';
 import { potasuj, seeded } from './los';
 
-export const SZABLONY: Szablon[] = [...POTEGI];
+export const SZABLONY: Szablon[] = [...POTEGI, ...KOLO];
 
 const PREFIKS = 'szablon-';
 const szablonZKlucza = (key: TaskKey) => (key.startsWith(PREFIKS) ? SZABLONY.find((s) => s.id === key.slice(PREFIKS.length).split('#')[0]) : undefined);
@@ -30,7 +31,7 @@ export function zSzablonu(s: Szablon, ziarno: string): ChoiceTask {
     const opcje = potasuj(los, [{ ...z.dobra, why: undefined }, ...zle]);
     return {
       id: `${PREFIKS}${s.id}-${ziarno}`, number: 1, points: 1, kind: 'choice', dzialy: [s.dzial], skill: s.skill,
-      intro: z.intro ?? [], instruction: 'Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.', stem: z.stem,
+      intro: z.intro ?? [], figure: z.figure, instruction: 'Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.', stem: z.stem,
       options: opcje.map((o, i) => ({ label: LITERY[i], text: o.text })),
       answer: LITERY[opcje.findIndex((o) => !o.why)],
       bledy: Object.fromEntries(opcje.flatMap((o, i) => (o.why ? [[LITERY[i], o.why]] : []))),

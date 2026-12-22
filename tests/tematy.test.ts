@@ -8,6 +8,7 @@ import { isProbny } from '../src/data/sheets';
 import { TEMATY, tematZadania } from '../src/data/tematy';
 import { DZIALY, type Dzial } from '../src/data/types';
 import { allTasks, findTask, record, type TaskLog } from '../src/lib/daily';
+import { SZABLONY } from '../src/lib/blizniaki';
 import { loadDemo } from '../src/lib/demoData';
 import { stanTematow, zestawZTematu } from '../src/lib/tematy';
 import DzialPage from '../src/pages/Dzial';
@@ -24,11 +25,11 @@ describe('tematy: dane', () => {
     const zle = pool.filter((p) => TEMATY[p.task.dzialy[0]].filter((t) => t.skills.includes(p.task.skill ?? '')).length !== 1);
     expect(zle.map((p) => `${p.key}: ${p.task.skill}`)).toEqual([]);
   });
-  it('dział ma 3–5 tematów, a na listach nie ma umiejętności bez zadań', () => {
+  it('dział ma 3–6 tematów, a na listach nie ma umiejętności bez zadań', () => {
     for (const d of dzialy) {
       expect(TEMATY[d].length).toBeGreaterThanOrEqual(3);
-      expect(TEMATY[d].length).toBeLessThanOrEqual(5);
-      const uzyte = new Set(pool.filter((p) => p.task.dzialy[0] === d).map((p) => p.task.skill));
+      expect(TEMATY[d].length).toBeLessThanOrEqual(6);
+      const uzyte = new Set([...pool.map((p) => p.task), ...SZABLONY.map((s) => ({ dzialy: [s.dzial], skill: s.skill }))].filter((t) => t.dzialy[0] === d).map((t) => t.skill));
       expect(TEMATY[d].flatMap((t) => t.skills).filter((s) => !uzyte.has(s))).toEqual([]);
     }
   });

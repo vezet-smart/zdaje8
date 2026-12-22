@@ -339,7 +339,6 @@ export const TEMATY: Record<Dzial, Temat[]> = {
         'Pola figur o tej samej podstawie i wysokościach',
         'Pole części kwadratu: trójkąty prostokątne równoramienne',
         'Pole czworokąta przez trójkąty',
-        'Pole figury złożonej z prostokąta i półkola',
         'Pole i obwód prostokąta z danych o figurach',
         'Pole i obwód trapezu',
         'Pole i układanie figur',
@@ -367,6 +366,20 @@ export const TEMATY: Record<Dzial, Temat[]> = {
         'Wymiary i pole prostokąta',
         'Wysokość i pole równoległoboku',
         'Wysokość trójkąta z dwóch wzorów na pole',
+      ],
+    },
+    {
+      // W ćwiczeniach same szablony: jedyne zadanie CKE jest w arkuszu próbnym.
+      id: 'kolo', nazwa: 'Koło i okrąg',
+      skills: [
+        'Długość okręgu',
+        'Koło w praktyce, π ≈ 3,14',
+        'Obwód figury z półokręgiem',
+        'Pole figury z kołem lub półkolem',
+        'Pole figury złożonej z prostokąta i półkola',
+        'Pole koła',
+        'Promień i średnica z długości okręgu',
+        'Promień i średnica z pola koła',
       ],
     },
     {

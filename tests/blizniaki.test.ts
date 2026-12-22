@@ -30,6 +30,7 @@ function licz(tex: string): number {
   function atom(): number {
     if (jest('(')) { const v = suma(); if (!jest(')')) throw new Error(`) w ${tex}`); return v; }
     if (jest('\\frac')) return ulamek();
+    if (jest('\\pi')) return Math.PI;
     if (jest('\\sqrt[3]')) return Math.cbrt(grupa());
     if (jest('\\sqrt')) return Math.sqrt(grupa());
     const m = /^\d+(\.\d+)?/.exec(s.slice(i));
@@ -44,7 +45,7 @@ function licz(tex: string): number {
     for (;;) {
       if (jest('\\cdot')) v *= potega();
       else if (jest(':')) v /= potega();
-      else if (s.startsWith('\\sqrt', i)) v *= potega();
+      else if (s.startsWith('\\sqrt', i) || s.startsWith('\\pi', i)) v *= potega();
       else return v;
     }
   }
@@ -59,8 +60,30 @@ function licz(tex: string): number {
 const bliskie = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b), 1e-9);
 const wzory = (t: string) => [...t.matchAll(/\$([^$]+)\$/g)].map((x) => x[1]);
 
+const KOLA = new Set(['dlugosc-okregu', 'pole-kola', 'promien-z-dlugosci', 'promien-z-pola', 'pole-figury-z-kolem', 'obwod-figury-z-polokregiem', 'kolo-w-praktyce']);
+
+/** Zadania o kole: wynik policzony od nowa z liczb w treści. */
+function wynikKola(t: ChoiceTask): number {
+  const tresc = t.intro.join(' ');
+  const q = t.stem!;
+  const n = wzory(tresc).filter((w) => /^\d+(\\pi)?$/.test(w)).map((w) => parseInt(w, 10));
+  const kolo = (r: number) => Math.PI * r ** 2;
+  if (/obrotów/.test(q)) return (3.14 * n[0] * 100) / 100; // 100 obrotów, z cm na m
+  if (/^Trawnik/.test(tresc)) return 3.14 * n[0] ** 2;
+  if (/rozcięto wzdłuż średnicy/.test(tresc)) return Math.PI * n[0] + 2 * n[0];
+  if (/wspólny środek/.test(tresc)) return kolo(n[0]) - kolo(n[1]);
+  if (/^Z kwadratu/.test(tresc)) return n[0] ** 2 - kolo(n[0] / 2);
+  if (/dwóch półkoli/.test(tresc)) return 2 * n[0] + Math.PI * n[2];
+  if (/z półkola/.test(tresc)) return /^Obwód/.test(q) ? n[0] + 2 * n[1] + (Math.PI * n[2]) / 2 : n[0] * n[1] + kolo(n[2] / 2) / 2;
+  if (/^Długość okręgu/.test(tresc)) return /^Promień/.test(q) ? n[0] / 2 : n[0];
+  if (/^Pole koła/.test(tresc)) return (/^Promień/.test(q) ? 1 : 2) * Math.sqrt(n[0]);
+  const r = /^Średnica/.test(tresc) ? n[0] / 2 : n[0];
+  return /^Pole/.test(q) ? kolo(r) : 2 * Math.PI * r;
+}
+
 /** Czy opcja jest prawdziwa, policzone tylko z treści zadania. */
 function prawdziwa(id: string, t: ChoiceTask, text: string): boolean {
+  if (KOLA.has(id)) return bliskie(licz(wzory(text)[0]), wynikKola(t));
   if (id === 'najwiekszy-szescian') {
     let zostalo = licz(wzory(t.intro[0])[0]);
     let k = 1;
@@ -90,6 +113,7 @@ describe('kalkulator w teście', () => {
     expect(licz('3\\sqrt{16} - \\sqrt[3]{27}')).toBeCloseTo(9);
     expect(licz('\\frac{2^{3} \\cdot 2^{4}}{2^{5}}')).toBe(4);
     expect(licz('12{,}5')).toBe(12.5);
+    expect(licz('70 + \\frac{1}{2} \\cdot \\pi \\cdot 5^{2} - 2\\pi')).toBeCloseTo(70 + 10.5 * Math.PI);
   });
 });
 
@@ -105,8 +129,9 @@ describe.each(SZABLONY.map((s) => [s.id, s] as const))('szablon %s', (id, s) => 
   it('równości w wyjaśnieniach i opisach błędów są prawdziwe', () => {
     for (const t of zadania) for (const tekst of [...t.explanation, ...Object.values(t.bledy!)]) for (const w of wzory(tekst)) {
       if (/\\ldots|\bn\b/.test(w)) continue;
-      const czesci = w.split(/(=|<|>)/);
+      const czesci = w.split(/(=|<|>|\\approx)/);
       for (let i = 1; i < czesci.length; i += 2) {
+        if (czesci[i] === '\\approx' || [czesci[i - 1], czesci[i + 1]].some((x) => /(?<![\\a-zA-Z])[a-zA-Z](?![a-zA-Z])/.test(x))) continue; // przybliżenie albo wzór z literą
         const [a, b] = [licz(czesci[i - 1]), licz(czesci[i + 1])];
         expect(czesci[i] === '=' ? bliskie(a, b) : czesci[i] === '<' ? a < b : a > b, `${w} (${t.stem})`).toBe(true);
       }
@@ -179,6 +204,14 @@ describe('szablony w aplikacji', () => {
     const now = new Date('2026-12-22T12:00:00Z');
     const w = buildRaport([{ k: 'odp', at: '2026-12-22T10:00:00Z', key: kluczSzablonu(s, 55), score: 1 }], [], now);
     expect(w.find((x) => x.dzial === D)!.tydzien.odp).toBe(1);
+  });
+  it('koło: temat bez zadań CKE w ćwiczeniach daje pełny zestaw, a rysunek ma opis ze wszystkimi wymiarami', () => {
+    const keys = zestawZTematu('figury-plaskie', 'kolo', {}, '2026-12-22');
+    expect(keys).toHaveLength(5);
+    expect(keys.every((k) => k.startsWith('szablon-'))).toBe(true);
+    const zRysunkiem = SZABLONY.filter((s) => KOLA.has(s.id)).flatMap((s) => Array.from({ length: 100 }, (_, i) => zSzablonu(s, String(i)))).filter((t) => t.figure);
+    expect(zRysunkiem.length).toBeGreaterThan(100);
+    for (const t of zRysunkiem) for (const w of wzory(t.intro[0])) expect(t.figure!.alt).toContain(w);
   });
   it('dobra odpowiedź po podpowiedzi wraca po 7 dniach, bez podpowiedzi po 21', () => {
     expect(record({}, 'a#1', 1, '2026-12-01', true)['a#1']).toMatchObject({ box: 2, due: '2026-12-08', correct: 1 });
