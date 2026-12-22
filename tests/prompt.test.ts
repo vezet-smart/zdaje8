@@ -13,6 +13,15 @@ describe('parseModelJson', () => {
     const g = parseModelJson('{"points": 2, "unreadable": true}', 3);
     expect(g).toMatchObject({ points: 0, unreadable: true });
   });
+  it('inne zadanie na zdjęciu: bez oceny, prośba o nowe zdjęcie', () => {
+    expect(parseModelJson('{"points": 2, "wrong_task": true, "cropped": true}', 3)).toMatchObject({ points: 0, unreadable: true, wrongTask: true, cropped: false });
+  });
+  it('ucięty kadr zostawia punkty', () => {
+    expect(parseModelJson('{"points": 1, "cropped": true}', 3)).toMatchObject({ points: 1, unreadable: false, cropped: true });
+  });
+  it('wpisane rozwiązanie zawsze dostaje ocenę', () => {
+    expect(parseModelJson('{"points": 1, "unreadable": true, "wrong_task": true, "cropped": true}', 3, false)).toMatchObject({ points: 1, unreadable: false, wrongTask: false, cropped: false });
+  });
   it('rzuca błąd bez JSON', () => {
     expect(() => parseModelJson('nie wiem', 3)).toThrow();
   });

@@ -46,7 +46,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const raw = await provider.call({ system: systemPrompt(), user: userPrompt(task as OpenTask, studentText || undefined), image: img || undefined });
-    const g = parseModelJson(raw, task.points);
+    const g = parseModelJson(raw, task.points, Boolean(img));
     return res.status(200).json({ ...g, maxPoints: task.points, provider: provider.name, demo: false });
   } catch (e) {
     console.error('ocena error', provider.name, (e as Error).message);

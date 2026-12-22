@@ -69,9 +69,9 @@ function OcenaZadania({
     setError(null);
     try {
       const r = await gradeOpen({ sheetId, taskNumber: task.number, image });
-      setLast(r);
+      setLast(r); // przy uciętym kadrze uczeń najpierw decyduje, czy to cała kartka
       if (r.unreadable) setImage(null); // nieczytelne albo inne zadanie: nowe zdjęcie, bez straty oceny
-      else if (!r.demo) onChange({ ...value, awarded: r.points, source: 'ai', grade: doZapisu(r) });
+      else if (!r.demo && !r.cropped) onChange({ ...value, awarded: r.points, source: 'ai', grade: doZapisu(r) });
     } catch (e) {
       setError(e instanceof GradeError ? e.message : 'Ocena nie powiodła się. Spróbuj ponownie.');
     } finally {
@@ -140,7 +140,20 @@ function OcenaZadania({
             <img src={image} alt={`Zdjęcie rozwiązania zadania ${task.number}`} style={{ maxHeight: 240, borderRadius: 12, border: '1px solid var(--line)', marginBottom: 10 }} />
           )}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            {image ? (
+            {last?.cropped ? (
+              <>
+                <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()}>
+                  Zrób nowe zdjęcie
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => onChange({ ...value, awarded: last.points, source: 'ai', grade: doZapisu(last) })}
+                >
+                  To cała kartka
+                </button>
+              </>
+            ) : image ? (
               <>
                 <button type="button" className="btn btn-primary" onClick={send} disabled={busy}>
                   {busy ? 'Sprawdzam…' : 'Wyślij do oceny'}
@@ -169,6 +182,11 @@ function OcenaZadania({
             </p>
           )}
           {error && <div className="feedback bad" role="alert">{error}</div>}
+          {last?.cropped && (
+            <div className="feedback info" role="status">
+              <strong>Sprawdź, czy widać całą kartkę.</strong> Rozwiązanie wygląda na ucięte na brzegu zdjęcia.
+            </div>
+          )}
           {last?.unreadable && <GradeView result={last} task={task} />}
           {last?.demo && (
             <RecznePunkty task={task} onPick={(p) => onChange({ ...value, awarded: p, source: 'reczne' })} />

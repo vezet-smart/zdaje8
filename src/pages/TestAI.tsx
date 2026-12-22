@@ -60,7 +60,7 @@ function Wynik({ w, p, onOdczyt }: { w: WynikAI; p: Probka; onOdczyt: () => void
   return (
     <div className="feedback info">
       <div className="kafel-top">
-        <strong>AI: {w.unreadable ? 'nieczytelne' : `${w.points}/${p.maxPoints} pkt`}</strong>
+        <strong>AI: {w.wrongTask ? 'inne zadanie' : w.unreadable ? 'nieczytelne' : `${w.points}/${p.maxPoints} pkt`}{w.cropped ? ' (kadr może być ucięty)' : ''}</strong>
         {por && <span className={`pill ${por.klasa}`}>{por.tekst}</span>}
       </div>
       <div style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{w.provider} · {(w.ms / 1000).toFixed(1).replace('.', ',')} s</div>

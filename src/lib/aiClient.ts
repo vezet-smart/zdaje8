@@ -15,6 +15,10 @@ export interface GradeResult {
   feedback: string;
   /** Gdy zdjęcie jest nieczytelne: AI nie zgaduje, tylko prosi o lepsze. */
   unreadable: boolean;
+  /** Zdjęcie pokazuje inne zadanie (razem z unreadable: trzeba nowego zdjęcia). */
+  wrongTask?: boolean;
+  /** Kartka mogła nie zmieścić się w kadrze. */
+  cropped?: boolean;
   provider: string;
   demo: boolean;
 }

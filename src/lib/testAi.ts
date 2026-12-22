@@ -10,6 +10,8 @@ export interface WynikAI {
   provider: string;
   points: number;
   unreadable: boolean;
+  wrongTask?: boolean;
+  cropped?: boolean;
   transcription: string;
   criteria: { description: string; met: boolean; comment: string }[];
   feedback: string;
@@ -92,7 +94,7 @@ export function podsumuj(probki: Probka[]): Podsumowanie[] {
 
 export function zapiszWynik(r: GradeResult, ms: number, at: string): WynikAI {
   return {
-    at, ms, provider: r.provider, points: r.points, unreadable: r.unreadable,
+    at, ms, provider: r.provider, points: r.points, unreadable: r.unreadable, wrongTask: r.wrongTask, cropped: r.cropped,
     transcription: r.transcription, criteria: r.criteria, feedback: r.feedback,
   };
 }
@@ -113,7 +115,7 @@ export function doCsv(probki: Probka[]): string {
       nr[w.provider] = (nr[w.provider] ?? 0) + 1;
       wiersze.push([
         p.id, p.sheetId, p.taskNumber, p.maxPoints, p.czlowiek ?? '', w.provider, nr[w.provider],
-        w.unreadable ? 'nieczytelne' : w.points, p.czlowiek === undefined ? '' : porownaj(p.czlowiek, w),
+        w.wrongTask ? 'inne zadanie' : w.unreadable ? 'nieczytelne' : w.points, p.czlowiek === undefined ? '' : porownaj(p.czlowiek, w),
         w.zlyOdczyt ? 'tak' : '', w.ms, w.transcription, w.feedback,
       ]);
     }

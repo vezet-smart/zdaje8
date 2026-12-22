@@ -80,12 +80,17 @@ export function GradeView({ result, task }: { result: GradeResult; task: OpenTas
   return (
     <div className={`feedback ${result.unreadable ? 'info' : full ? 'ok' : 'bad'}`} role="status">
       {result.unreadable ? (
-        <strong>Nie udało się odczytać zdjęcia. Zrób zdjęcie z góry, w dobrym świetle, całej kartki.</strong>
+        <strong>
+          {result.wrongTask
+            ? `To zdjęcie wygląda na inne zadanie. Zrób zdjęcie rozwiązania zadania ${task.number}.`
+            : 'Nie udało się odczytać zdjęcia. Zrób zdjęcie z góry, w dobrym świetle, całej kartki.'}
+        </strong>
       ) : (
         <strong>
           {result.demo ? 'Tryb testowy bez AI: poniżej kryteria CKE' : `Ocena AI (orientacyjna): ${result.points}/${task.points} pkt`}
         </strong>
       )}
+      {result.cropped && <p>Rozwiązanie mogło nie zmieścić się na zdjęciu. Oceniliśmy tylko to, co widać.</p>}
       {result.transcription && (
         <details style={{ marginTop: 8 }}>
           <summary>Jak odczytano rozwiązanie</summary>
