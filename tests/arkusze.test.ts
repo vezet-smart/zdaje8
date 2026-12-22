@@ -126,6 +126,7 @@ const KEYS: Record<string, { key: string; open: Record<number, string> }> = {
   'cke-2023-czerwiec': { key: 'PP D C BC FP A C B AD A C PP PP C BC', open: { 16: '90', 17: '40', 18: '28', 19: '75' } },
   'cke-2024-maj': { key: 'PP B PF AC A C PP C D D PF A B PP BC', open: { 16: '600', 17: '650', 18: '2472', 19: '2 cm' } },
   'cke-2021-czerwiec': { key: 'C B BD C BD E PP A2 AC C C PP B A PF', open: { 16: '1,2 kg', 17: '24', 18: '57', 19: '120' } },
+  'cke-2019-czerwiec': { key: 'C PP B B C FP BD C PP C FP FP FP C B', open: { 16: '48 zł', 17: '15', 18: '110°', 19: '10 normalnych', 20: '42', 21: '12√2' } },
   'cke-2020-marzec': { key: 'FP D B FP A D D PP C C PP BD C PF C', open: { 16: '6 km', 17: '15 zł', 18: '25 cm', 19: '12 km/h', 20: '12', 21: '20%' } },
   'cke-2020-czerwiec': { key: 'AD D C PP C B E B C D PP AD A D A', open: { 16: '90°', 17: '7 możliwości', 18: '16', 19: '462', 20: '652', 21: '100' } },
   'cke-2020-lipiec': { key: 'C D C A PP A C AD AC D B BD PP B FP', open: { 16: 'β = 2α', 17: '4', 18: '576', 19: '9', 20: '502', 21: '5%' } },

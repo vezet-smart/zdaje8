@@ -853,6 +853,76 @@ export const WRONG_WHY: Record<string, Record<string, string>> = {
     B: '$18$ wychodzi, gdy $c$ policzone jako $3$ dm. Skoro $1$ dm to $\\frac{2}{5}$ krawędzi $c$, to $c = 1 : \\frac{2}{5} = 2{,}5$ dm.',
     C: 'Policz każdą krawędź osobno: $a = 3$ dm, $b = 2$ dm, $c = 1 : \\frac{2}{5} = 2{,}5$ dm. Objętość: $3 \\cdot 2 \\cdot 2{,}5 = 15$ dm$^3$.',
   },
+  // ===== czerwiec 2019 =====
+  'cke-2019-czerwiec-01': {
+    A: 'Klasy czwarte to $30$ osób ze $125$, czyli $24\\%$. $28\\%$ ze $125$ to $35$ osób – klasy szóste.',
+    B: 'Klasy piąte to $15$ osób, czyli $12\\%$ ze $125$. Szukamy $35$ osób.',
+    D: 'Klasy siódme to $45$ osób, czyli $36\\%$. $28\\%$ ze $125$ to $35$ – tyle jest w klasach szóstych.',
+  },
+  'cke-2019-czerwiec-02': {
+    '1': 'Skoki: $32\\%$ ze $125$ to $40$ osób, rzuty: $28\\%$ to $35$ osób. Skoków jest więcej.',
+    '2': 'Biegi: $40\\%$ ze $125$ to $50$ osób, skoki $40$ osób. Różnica wynosi $10$.',
+  },
+  'cke-2019-czerwiec-03': {
+    A: 'Adam dostał $0{,}8$ – zaokrąglił w dół. Bartek dostał $0{,}85$, więcej.',
+    C: 'Magda dostała $0{,}846$, a Bartek $0{,}85 = 0{,}850$, więcej.',
+    D: 'Zosia dostała $0{,}8463$, mniej niż $0{,}85$ Bartka.',
+  },
+  'cke-2019-czerwiec-04': {
+    A: '$48$ km wyjdzie przy $3$ h $12$ min. Jazda trwała $3$ h $20$ min, czyli $3\\frac{1}{3}$ h: $15 \\cdot 3\\frac{1}{3} = 50$.',
+    C: '$3$ h $20$ min to nie $3{,}4$ h, tylko $3\\frac{1}{3}$ h. $15 \\cdot 3\\frac{1}{3} = 50$ km.',
+    D: 'Sprawdź czas: od $10{:}45$ do $14{:}05$ mija $3$ h $20$ min. $15 \\cdot 3\\frac{1}{3} = 50$ km.',
+  },
+  'cke-2019-czerwiec-05': {
+    A: 'Iloczyn $(x - 2)(4x - 3)$ ma wyraz wolny $+6$ (minus razy minus).',
+    B: 'Przy odejmowaniu $x(1 - x)$ odejmujemy $x$, więc współczynnik przy $x$: $-11 - 1 = -12$.',
+    D: '$-x(1 - x) = -x + x^2$, czyli $x^2$ dodajemy, nie odejmujemy: $4x^2 + x^2 = 5x^2$.',
+  },
+  'cke-2019-czerwiec-06': {
+    '1': 'Obwód I to $16a$, obwód II to $14a$. Różnica $2a = b$, a nie $2b$.',
+    '2': 'Element ma pole $b^2 - a^2 = 4a^2 - a^2 = 3a^2$, a figura II składa się z czterech: $12a^2$.',
+  },
+  'cke-2019-czerwiec-07': {
+    A: '$24\\,000 : 1200 = 20$, nie $200$. Licz zera uważnie.',
+    C: '$15 \\cdot 0{,}931 = 13{,}965$, mniej niż $14$.',
+  },
+  'cke-2019-czerwiec-08': {
+    A: 'Gdyby $k = 0$, kropka przy $6$ byłaby za daleko w prawo. $\\sqrt{41}$ jest między $6$ a $7$, licząc od $m$.',
+    B: 'Licząc od $l$, kropka wypadałaby między $7$ a $8$. Tymczasem $\\sqrt{41} < 7$.',
+    D: 'Licząc od $n$, kropka byłaby między $5$ a $6$. Tymczasem $\\sqrt{41} > 6$.',
+  },
+  'cke-2019-czerwiec-09': {
+    '1': 'Średnia z $x$: $(2 + 4) : 2 = 3$, średnia z $y$: $(1 + 9) : 2 = 5$. Środek to $(3, 5)$.',
+    '2': 'Środek $CD$: $((-2 + 8) : 2, (5 + 5) : 2) = (3, 5)$, ten sam co środek $AB$.',
+  },
+  'cke-2019-czerwiec-10': {
+    A: '$\\sqrt{39}$ wychodzi z odejmowania $8^2 - 5^2$. Przeciwprostokątną liczymy z dodawania: $\\sqrt{25 + 64}$.',
+    B: '$10$ wyszłoby przy przyprostokątnych $6$ i $8$. Tu są $5$ i $8$, więc $\\sqrt{89}$.',
+    D: '$13 = 5 + 8$. Długości nie dodaje się, tylko kwadraty: $\\sqrt{25 + 64} = \\sqrt{89}$.',
+  },
+  'cke-2019-czerwiec-11': {
+    '1': 'Na dolnych ścianach jest razem $84 - 76 = 8$ oczek. Same jedynki dałyby $4$.',
+    '2': 'Na dolnych ścianach jest razem $8$ oczek, a $5 + 1 + 1 + 1 = 8$. To możliwe.',
+  },
+  'cke-2019-czerwiec-12': {
+    '1': 'Kąty obu trójkątów to $80°$, $49°$ i $51°$ – wszystkie różne. Równoramienny ma dwa równe kąty.',
+    '2': 'W obu trójkątach bok $a$ leży między kątami $80°$ i $49°$. Z cechy kąt–bok–kąt są przystające.',
+  },
+  'cke-2019-czerwiec-13': {
+    '1': 'Wysokość dzieli trójkąt równoramienny na dwa przystające trójkąty, więc $BCD$ ma obwód jak $ACD$: $24$ cm.',
+    '2': 'Obwody $ACD$ i $BCD$ razem: $48 = 36 + 2|CD|$, więc $|CD| = 6$ cm.',
+  },
+  'cke-2019-czerwiec-14': {
+    A: '$12 = 5 + 4 + 3$ to tylko po jednej krawędzi każdej długości. Każdej jest po $4$: $48$.',
+    B: 'Sprawdź: prostopadłościan ma $12$ krawędzi, po $4$ każdej długości: $4 \\cdot 12 = 48$.',
+    D: '$74$ to pole powierzchni: $2(20 + 15 + 12)$. Pytanie dotyczy krawędzi: $4(5 + 4 + 3) = 48$.',
+  },
+  'cke-2019-czerwiec-15': {
+    A: 'Usunięcie dwóch sześcianów zabiera więcej: ściany tyłu i przodu zmniejszają się o $2 + 2$. Pole spada z $22$ do $18$.',
+    C: 'Policz bryłę II ścianami: $4 + 4 + 3 + 3 + 2 + 1 + 1 = 18$. Różnica z $22$ to $4$.',
+    D: 'Odsłonięte ściany schodka częściowo równoważą zabrane. Bryła II ma $18$ cm$^2$, różnica $4$.',
+    E: '$12$ cm$^2$ to dwie pełne kostki. Przy sklejonych klockach część ścian była ukryta: $22 - 18 = 4$.',
+  },
   // ===== marzec 2020 =====
   'cke-2020-marzec-01': {
     '1': 'Sok pomidorowy to $12{,}5\\% = \\frac{1}{8}$ całości. $15 \\cdot 8 = 120$ kartonów, nie $125$.',

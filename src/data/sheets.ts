@@ -16,12 +16,13 @@ import mar2021 from './arkusze/cke-2021-marzec.js';
 import lip2020 from './arkusze/cke-2020-lipiec.js';
 import cze2020 from './arkusze/cke-2020-czerwiec.js';
 import mar2020 from './arkusze/cke-2020-marzec.js';
+import cze2019 from './arkusze/cke-2019-czerwiec.js';
 
 import gru2026 from './arkusze/cke-2026-grudzien.js';
 
 // Arkusze ładowane statycznie. Przy kilkunastu arkuszach: import() na żądanie, żeby nie ładować całego banku naraz.
 // Pełną listę sesji (także jeszcze nieprzerobionych) trzyma src/data/katalog.ts.
-export const SHEETS: Sheet[] = [gru2026, cze2026, maj2026, sty2026, cze2025, maj2025, cze2024, maj2024, cze2023, maj2023, cze2022, maj2022, cze2021, maj2021, mar2021, lip2020, cze2020, mar2020];
+export const SHEETS: Sheet[] = [gru2026, cze2026, maj2026, sty2026, cze2025, maj2025, cze2024, maj2024, cze2023, maj2023, cze2022, maj2022, cze2021, maj2021, mar2021, lip2020, cze2020, mar2020, cze2019];
 
 /**
  * Arkusze odłożone na egzaminy próbne: 4 najnowsze, od najstarszego (w tej kolejności idą w planie).
