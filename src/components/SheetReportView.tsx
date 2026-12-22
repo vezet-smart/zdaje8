@@ -75,6 +75,8 @@ export function SheetReportView({
   const pending = report.issues.filter((i) => i.kind === 'do-oceny');
   const wrong = [...issues, ...blank];
   const wrongCount = wrong.length;
+  // Zadanie do rozmowy: z działu, w którym uciekło najwięcej punktów (tak samo jak na stronie głównej panelu).
+  const doRozmowy = wrong.find((i) => i.task.dzialy[0] === report.focus[0]?.dzial) ?? wrong[0];
   const log = who === 'uczen' ? store.getTaskLog() : {};
   const kiedy = who === 'uczen' ? kiedyPowtorki(wrong.map((i) => log[keyOf(sheetId, i.task.number)]?.due).filter((x): x is string => !!x)) : undefined;
   return (
@@ -86,7 +88,7 @@ export function SheetReportView({
         <div className="parent-tips">
           <h3 className="report-h3">Jak pomóc bez tłumaczenia matematyki</h3>
           <ul>
-            <li>Poproś o wytłumaczenie Ci na głos zadania {(issues[0] ?? blank[0]).task.number}. Tłumaczenie komuś pokazuje, gdzie jest luka.</li>
+            <li>Poproś o wytłumaczenie Ci na głos zadania {doRozmowy.task.number}. Tłumaczenie komuś pokazuje, gdzie jest luka.</li>
             {extraTips.map((t) => <li key={t}>{t}</li>)}
             {report.lostOnTraps > 0 && <li>{report.lostOnTraps} pkt poszło na typowe błędy w zadaniach zamkniętych. Nawyk: przed zaznaczeniem odpowiedzi przeczytać polecenie jeszcze raz i sprawdzić wynik.</li>}
             {report.unansweredTail && <li>Ostatnie zadania zostały puste. Na następnym arkuszu: zamknięte zadania maks. 45 minut, potem otwarte.</li>}
@@ -99,7 +101,7 @@ export function SheetReportView({
         <>
           <h3 className="report-h3">{who === 'uczen' ? 'Co ćwiczyć w tym tygodniu' : `Na czym ${name} traci najwięcej punktów`}</h3>
           <ol className="focus">
-            {report.focus.map((f) => (
+            {report.focus.map((f, nr) => (
               <li key={f.dzial}>
                 <div className="focus-head">
                   <strong>{f.label}</strong>
@@ -113,7 +115,7 @@ export function SheetReportView({
                 )}
                 <p style={{ margin: '6px 0' }}>{f.tip}</p>
                 {who === 'uczen' && f.practice.length > 0 && (
-                  <Link className="btn btn-primary" style={{ marginTop: 4 }} to={zestawUrl(f.practice.map((p) => keyOf(p.sheetId, p.number)))}>
+                  <Link className={`btn ${nr === 0 ? 'btn-primary' : 'btn-ghost'}`} style={{ marginTop: 4 }} to={zestawUrl(f.practice.map((p) => keyOf(p.sheetId, p.number)))}>
                     Ćwicz teraz: {f.practice.length} podobnych zadań →
                   </Link>
                 )}

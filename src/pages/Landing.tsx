@@ -90,7 +90,7 @@ export default function Landing() {
           <div className="grid-3">
             <div className="card"><strong>Wynik i trend</strong><p className="muted">Punkty z kolejnych arkuszy na jednym wykresie.</p></div>
             <div className="card"><strong>Słabe działy</strong><p className="muted">Gdzie dziecko traci punkty: procenty, bryły, równania.</p></div>
-            <div className="card"><strong>Regularność</strong><p className="muted">Minuty nauki w tygodniu i seria dni z rzędu.</p></div>
+            <div className="card"><strong>Regularność</strong><p className="muted">Dni z nauką i zrobione zestawy w ostatnim tygodniu.</p></div>
           </div>
           <p style={{ marginTop: 14 }}>Przy każdej ocenie AI widzisz odczyt rozwiązania i kryteria CKE, więc wiesz, skąd wzięły się punkty. Ocena jest orientacyjna, a błędną możesz zgłosić.</p>
           <div className="demo-pick">

@@ -183,18 +183,6 @@ export const store = {
   },
 };
 
-/** Seria dni z rzędu z nauką (dziś albo wczoraj musi być aktywny). */
-export function streak(activity: Record<string, number>, today = new Date()): number {
-  let n = 0;
-  const d = new Date(today);
-  if (!activity[dayKey(d)]) d.setDate(d.getDate() - 1);
-  while (activity[dayKey(d)]) {
-    n++;
-    d.setDate(d.getDate() - 1);
-  }
-  return n;
-}
-
 export function daysUntil(iso: string, today = new Date()): number {
   const t = new Date(iso + 'T09:00:00');
   return Math.max(0, Math.ceil((t.getTime() - today.getTime()) / 86400000));

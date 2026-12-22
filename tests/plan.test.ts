@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { PROBNE_IDS, SHEETS, TRENINGOWE, isProbny } from '../src/data/sheets';
 import { allTasks, buildDaily, keyOf, record, type TaskLog } from '../src/lib/daily';
-import { buildPlan } from '../src/lib/plan';
+import { arkuszNaWeekend, buildPlan } from '../src/lib/plan';
 import type { Attempt } from '../src/lib/store';
 
 const EXAM = '2027-05-11';
 const attempt = (sheetId: string, date: string, total = 20): Attempt =>
   ({ id: sheetId + date, sheetId, sheetName: sheetId, finishedAt: date + 'T10:00:00.000Z', total, max: 30, perTask: {}, perDzial: {} }) as Attempt;
+
+/** Podejście, w którym cały dział poszedł na 0 punktów, a reszta na komplet. */
+const stracone = (sheetId: string, date: string, dzial: string): Attempt => ({
+  ...attempt(sheetId, date),
+  perTask: Object.fromEntries(SHEETS.find((s) => s.id === sheetId)!.tasks.map((t) => [t.number, [t.dzialy[0] === dzial ? 0 : t.points, t.points]])),
+});
 
 describe('arkusze próbne', () => {
   it('4 najnowsze arkusze są odłożone, reszta jest do ćwiczeń', () => {
@@ -77,22 +83,37 @@ describe('buildPlan', () => {
     expect(p.polecanyArkusz).toMatchObject({ powod: 'probny' });
     expect(p.polecanyArkusz!.sheet.id).toBe('cke-2026-maj');
   });
-  it('dział tygodnia: najsłabszy dział z mapy, inaczej po kolei', () => {
+  it('dział tygodnia: najwięcej straconych punktów w arkuszach, inaczej po kolei', () => {
     const a = [attempt('cke-2025-czerwiec', '2026-12-20')];
     const bez = buildPlan({ examDate: EXAM, today: '2026-12-21', attempts: a, log: {} });
     expect(bez.focus).toBe('figury-plaskie');
     expect(bez.focusPowod).toBe('kolejnosc');
-    let log: TaskLog = {};
-    const bryly = TRENINGOWE.flatMap((s) => s.tasks.filter((t) => t.dzialy[0] === 'bryly').map((t) => keyOf(s.id, t.number)));
-    for (const k of bryly) log = record(log, k, 0, '2026-12-20');
-    const slaby = buildPlan({ examDate: EXAM, today: '2026-12-21', attempts: a, log });
+    const slabe = [stracone('cke-2025-czerwiec', '2026-12-20', 'bryly')];
+    const slaby = buildPlan({ examDate: EXAM, today: '2026-12-21', attempts: slabe, log: {} });
     expect(slaby.focus).toBe('bryly');
     expect(slaby.focusPowod).toBe('slaby');
-    expect(buildPlan({ examDate: EXAM, today: '2027-03-10', attempts: a, log }).focus).toBeUndefined();
+    // Podejście czekające na ocenę nie decyduje o słabym dziale.
+    expect(buildPlan({ examDate: EXAM, today: '2026-12-21', attempts: slabe, wyniki: [], log: {} }).focusPowod).toBe('kolejnosc');
+    expect(buildPlan({ examDate: EXAM, today: '2027-03-10', attempts: slabe, log: {} }).focus).toBeUndefined();
   });
   it('pula liczy tylko nowe zadania z arkuszy treningowych', () => {
     const p = buildPlan({ examDate: EXAM, today: '2026-12-20', attempts: [], log: {} });
     expect(p.pula.wszystkie).toBe(TRENINGOWE.reduce((n, s) => n + s.tasks.length, 0));
     expect(p.pula.nowe).toBe(p.pula.wszystkie);
+  });
+});
+
+describe('arkuszNaWeekend', () => {
+  const plan = (today: string, a: Attempt[]) => buildPlan({ examDate: EXAM, today, attempts: a, log: {} });
+  it('na start pierwszy arkusz, potem kolejny po 2 tygodniach', () => {
+    expect(arkuszNaWeekend(plan('2026-12-22', []))?.id).toBe(TRENINGOWE[0].id);
+    const a = [attempt(TRENINGOWE[0].id, '2027-01-02')];
+    expect(arkuszNaWeekend(plan('2027-01-10', a), a[0].finishedAt)).toBeUndefined();
+    expect(arkuszNaWeekend(plan('2027-01-16', a), a[0].finishedAt)?.id).toBe(TRENINGOWE[1].id);
+  });
+  it('nie dokłada arkusza w tygodniu przed egzaminem próbnym ani w jego dniu', () => {
+    const a = [attempt(TRENINGOWE[0].id, '2027-01-02')];
+    expect(arkuszNaWeekend(plan('2027-02-22', a), a[0].finishedAt)).toBeUndefined();
+    expect(arkuszNaWeekend(plan('2027-02-27', a), a[0].finishedAt)).toBeUndefined();
   });
 });

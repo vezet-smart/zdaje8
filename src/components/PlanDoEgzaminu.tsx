@@ -48,7 +48,8 @@ export function PlanDoEgzaminu({ plan, who, childName }: Props) {
           ))}
           {plan.probne.map((p) => (
             <span key={p.sheet.id} className={`plan-mock${p.status === 'zrobiony' ? ' done' : ''}`} style={{ left: pos(p.date) }}>
-              <em>{dataKrotka(p.date)}</em>
+              {/* Daty napisanych są na liście niżej, na osi nachodziłyby na siebie. */}
+              {p.status !== 'zrobiony' && <em>{dataKrotka(p.date)}</em>}
             </span>
           ))}
           <span className="plan-today" style={{ left: pos(plan.today) }} />
@@ -81,7 +82,7 @@ export function PlanDoEgzaminu({ plan, who, childName }: Props) {
           <strong>{DZIALY[plan.focus]}</strong>
           <span className="muted">
             {plan.focusPowod === 'slaby'
-              ? who === 'uczen' ? 'Warto to podszlifować, więc 2 z 6 zadań dziennie będą z tego działu.' : `${kto} ma tu ostatnio najwięcej błędów, więc 2 z 6 zadań dziennie są z tego działu.`
+              ? who === 'uczen' ? 'Warto to podszlifować, więc 2 z 6 zadań dziennie będą z tego działu.' : `${kto} traci tu ostatnio dużo punktów w arkuszach, więc 2 z 6 zadań dziennie są z tego działu.`
               : who === 'uczen' ? '2 z 6 zadań dziennie będą z tego działu. W kolejnym tygodniu następny dział.' : '2 z 6 zadań dziennie są z tego działu. Działy idą po kolei, od tych za najwięcej punktów.'}
           </span>
         </div>
