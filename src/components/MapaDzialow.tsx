@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { DZIAL_OPIS, OBSZARY } from '../data/types';
 import { etykietaStatusu, type DzialStan } from '../lib/mapa';
 import type { Dzial } from '../data/types';
+import { IkonaDzialu } from './IkonaDzialu';
 
 interface Props {
   mapa: Record<Dzial, DzialStan>;
@@ -34,9 +35,12 @@ export function MapaDzialow({ mapa, who, childName }: Props) {
               const s = mapa[d];
               return (
                 <div key={d} className={`kafel st-${s.status}`}>
-                  <div className="kafel-top">
-                    <strong>{s.label}</strong>
-                    <span className="kafel-status">{etykietaStatusu(s.status, s.tried)}</span>
+                  <div className="kafel-naglowek">
+                    <IkonaDzialu dzial={d} />
+                    <div className="kafel-nazwa">
+                      <strong>{s.label}</strong>
+                      <span className="kafel-status">{etykietaStatusu(s.status, s.tried)}</span>
+                    </div>
                   </div>
                   <div className="kafel-opis">{DZIAL_OPIS[d]}</div>
                   {s.tried > 0 && (
