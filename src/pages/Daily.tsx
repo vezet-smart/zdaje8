@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
+import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
 import { TaskView } from '../components/TaskView';
-import { DZIALY, type AnswerMap, type OpenAnswer } from '../data/types';
+import { DZIALY, type AnswerMap } from '../data/types';
 import { findTask, pickExample } from '../lib/daily';
 import { WorkedExample } from '../components/WorkedExample';
 import { isAnswered, scoreClosed } from '../lib/grading';
@@ -53,19 +54,16 @@ export default function Daily() {
   }
 
   const check = () => {
+    if (cur.task.kind === 'open') return;
     setReveal(true);
-    if (cur.task.kind !== 'open') {
-      const score = scoreClosed(cur.task, answer as never) / cur.task.points;
-      markDone(cur.key, score);
-      setSet(todaySet());
-    }
+    markDone(cur.key, scoreClosed(cur.task, answer as never) / cur.task.points);
+    setSet(todaySet());
   };
   // Powtórka zadania z błędem: najpierw przykład rozwiązany krok po kroku (Barbieri i in. 2023)
   const logNow = store.getTaskLog();
   const isReview = !!logNow[cur.key] && logNow[cur.key].box === 1 && set.done[cur.key] === undefined;
   const example = isReview && !exampleSeen[cur.key] ? pickExample(cur, logNow, set.keys) : undefined;
 
-  const openAwarded = cur.task.kind === 'open' ? (answer as OpenAnswer | undefined)?.awarded : undefined;
 
   return (
     <>
@@ -90,21 +88,32 @@ export default function Daily() {
           <WorkedExample task={example.task} onDone={() => { setExampleSeen((x) => ({ ...x, [cur.key]: true })); window.scrollTo({ top: 0 }); }} />
         ) : (
         <>
-        <TaskView task={cur.task} sheetId={cur.sheet.id} answer={answer} onAnswer={setAnswer} reveal={reveal} title={cur.task.skill ?? "Zadanie"} />
+        {cur.task.kind === 'open' && !reveal ? (
+          <OcenaWCwiczeniu
+            key={cur.key}
+            task={cur.task}
+            sheetId={cur.sheet.id}
+            title={cur.task.skill ?? "Zadanie"}
+            onOcena={(a, awarded) => {
+              setAnswer(a);
+              setReveal(true);
+              markDone(cur.key, awarded / cur.task.points);
+              setSet(todaySet());
+            }}
+          />
+        ) : (
+          <TaskView task={cur.task} answer={answer} onAnswer={setAnswer} reveal={reveal} title={cur.task.skill ?? "Zadanie"} />
+        )}
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
-          {!reveal ? (
-            <button className="btn btn-primary" disabled={cur.task.kind !== 'open' && !isAnswered(cur.task, answer)} onClick={check}>
-              {cur.task.kind === 'open' ? 'Pokaż rozwiązanie' : 'Sprawdź'}
+          {!reveal ? cur.task.kind !== 'open' && (
+            <button className="btn btn-primary" disabled={!isAnswered(cur.task, answer)} onClick={check}>
+              Sprawdź
             </button>
-          ) : cur.task.kind === 'open' && openAwarded === undefined ? (
-            <p className="muted" style={{ margin: 0 }}>Porównaj z rozwiązaniem i zaznacz wyżej, ile punktów by było.</p>
           ) : (
             <button
               className="btn btn-dark"
               onClick={() => {
-                if (cur.task.kind === 'open' && openAwarded !== undefined) markDone(cur.key, openAwarded / cur.task.points);
-                setSet(todaySet());
                 next();
               }}
             >

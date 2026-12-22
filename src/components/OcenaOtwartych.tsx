@@ -33,6 +33,7 @@ function RecznePunkty({ task, onPick }: { task: OpenTask; onPick: (p: number) =>
 export function OcenaZadania({
   task,
   sheetId,
+  title,
   value,
   onChange,
   stan,
@@ -40,6 +41,8 @@ export function OcenaZadania({
 }: {
   task: OpenTask;
   sheetId: string;
+  /** Nagłówek zamiast „Zadanie N.” (w zestawach numer z arkusza by mylił). */
+  title?: string;
   value: OpenAnswer;
   onChange: (v: OpenAnswer) => void;
   stan?: StanAuto;
@@ -83,7 +86,7 @@ export function OcenaZadania({
   return (
     <article className="task" id={`zadanie-${task.number}`} aria-labelledby={`oc${task.number}-h`}>
       <div className="task-head">
-        <h3 id={`oc${task.number}-h`} className="task-no">Zadanie {task.number}.</h3>
+        <h3 id={`oc${task.number}-h`} className="task-no">{title ?? `Zadanie ${task.number}.`}</h3>
         {graded ? (
           <span className="pill badge-mid">{value.source === 'brak' ? 'nie rozwiązane' : 'ocenione'}</span>
         ) : (

@@ -43,22 +43,17 @@ export function TableView({ table }: { table: NonNullable<Task['table']> }) {
 
 export function TaskView({
   task,
-  sheetId,
   answer,
   onAnswer,
   reveal,
   title,
-  openReadOnly,
 }: {
   task: Task;
-  sheetId: string;
   answer: AnswerMap[number];
   onAnswer: (a: AnswerMap[number]) => void;
   reveal: boolean;
   /** Nagłówek zamiast „Zadanie N.” (np. w zestawie dziennym, gdzie numer z arkusza by mylił). */
   title?: string;
-  /** Wynik pełnego arkusza: zadania otwarte tylko do odczytu, bez dodawania zdjęć (B-06). */
-  openReadOnly?: boolean;
 }) {
   const got = task.kind === 'open' ? (answer as OpenAnswer | undefined)?.awarded : scoreClosed(task, answer as ClosedAnswer);
   return (
@@ -95,11 +90,9 @@ export function TaskView({
       {task.kind === 'open' && (
         <OpenAnswerBlock
           task={task}
-          sheetId={sheetId}
           value={(answer as OpenAnswer | undefined) ?? {}}
           onChange={onAnswer}
-          gradeMode={reveal}
-          readOnly={reveal && openReadOnly}
+          graded={reveal}
         />
       )}
 

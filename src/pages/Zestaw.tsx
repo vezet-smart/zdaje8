@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
+import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
 import { TaskView } from '../components/TaskView';
-import { DZIALY, type AnswerMap, type OpenAnswer } from '../data/types';
+import { DZIALY, type AnswerMap } from '../data/types';
 import { findTask } from '../lib/daily';
 import { isAnswered, scoreClosed } from '../lib/grading';
 import { recordOne } from '../lib/practice';
@@ -69,8 +70,6 @@ export default function Zestaw() {
     setIdx((i) => i + 1);
     window.scrollTo({ top: 0 });
   };
-  const isOpen = cur.task.kind === 'open';
-  const openAwarded = isOpen ? (answer as OpenAnswer | undefined)?.awarded : undefined;
 
   return (
     <>
@@ -87,27 +86,38 @@ export default function Zestaw() {
           })}
         </div>
 
-        <TaskView task={cur.task} sheetId={cur.sheet.id} answer={answer} onAnswer={setAnswer} reveal={reveal} title={cur.task.skill ?? 'Zadanie'} />
+        {cur.task.kind === 'open' && !reveal ? (
+          <OcenaWCwiczeniu
+            key={cur.key}
+            task={cur.task}
+            sheetId={cur.sheet.id}
+            title={cur.task.skill ?? 'Zadanie'}
+            onOcena={(a, awarded) => {
+              setAnswer(a);
+              setReveal(true);
+              zapisz(awarded / cur.task.points);
+            }}
+          />
+        ) : (
+          <TaskView task={cur.task} answer={answer} onAnswer={setAnswer} reveal={reveal} title={cur.task.skill ?? 'Zadanie'} />
+        )}
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
-          {!reveal ? (
+          {!reveal ? cur.task.kind !== 'open' && (
             <button
               className="btn btn-primary"
-              disabled={!isOpen && !isAnswered(cur.task, answer)}
+              disabled={!isAnswered(cur.task, answer)}
               onClick={() => {
                 setReveal(true);
-                if (!isOpen) zapisz(scoreClosed(cur.task, answer as never) / cur.task.points);
+                if (cur.task.kind !== 'open') zapisz(scoreClosed(cur.task, answer as never) / cur.task.points);
               }}
             >
-              {isOpen ? 'Pokaż rozwiązanie' : 'Sprawdź'}
+              Sprawdź
             </button>
-          ) : isOpen && openAwarded === undefined ? (
-            <p className="muted" style={{ margin: 0 }}>Porównaj z rozwiązaniem i zaznacz wyżej, ile punktów by było.</p>
           ) : (
             <button
               className="btn btn-dark"
               onClick={() => {
-                if (isOpen && openAwarded !== undefined) zapisz(openAwarded / cur.task.points);
                 next();
               }}
             >

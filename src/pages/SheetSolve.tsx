@@ -332,11 +332,9 @@ function Solver({ sheet }: { sheet: Sheet }) {
           <TaskView
             key={t.number}
             task={t}
-            sheetId={sheet.id}
             answer={answers[t.number]}
             onAnswer={setAnswer(t.number)}
             reveal={reveal}
-            openReadOnly
           />
         ))}
         {!reveal && (

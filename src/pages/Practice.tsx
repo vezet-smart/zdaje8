@@ -1,65 +1,14 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
+import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
 import { TaskView } from '../components/TaskView';
-import { OcenaZadania } from '../components/OcenaOtwartych';
-import { OpenTextInput } from '../components/questions/Open';
-import { gradeOpen, GradeError } from '../lib/aiClient';
-import { doZapisu } from '../lib/autoOcena';
-import { normalizeForAI } from '../lib/mathInput';
 import { getSheet } from '../data/sheets';
-import type { AnswerMap, OpenAnswer, OpenTask } from '../data/types';
+import type { AnswerMap } from '../data/types';
 import { DZIALY } from '../data/types';
 import { isAnswered, scoreClosed } from '../lib/grading';
 import { recordOne } from '../lib/practice';
 import { keyOf } from '../lib/daily';
-
-/** Zadanie otwarte: najpierw ocena (zdjęcie, wpisany tekst albo „Nie rozwiązałem”), wzorzec dopiero potem (B-21). */
-function OcenaWCwiczeniu({ task, sheetId, onOcena }: { task: OpenTask; sheetId: string; onOcena: (a: OpenAnswer) => void }) {
-  const [text, setText] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [demo, setDemo] = useState(false);
-
-  const ocenWpisane = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await gradeOpen({ sheetId, taskNumber: task.number, text: normalizeForAI(text) });
-      if (r.demo) setDemo(true);
-      else onOcena({ text, awarded: r.points, source: 'ai', grade: doZapisu(r) });
-    } catch (e) {
-      setError(e instanceof GradeError ? e.message : 'Ocena nie powiodła się. Spróbuj ponownie.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <>
-      <OcenaZadania task={task} sheetId={sheetId} value={{}} onChange={onOcena} onRetry={() => undefined} />
-      <details className="card">
-        <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Wolę wpisać rozwiązanie</summary>
-        <div style={{ marginTop: 12 }}>
-          <OpenTextInput value={text} onChange={setText} disabled={busy} />
-          {demo ? (
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
-              <span className="muted">Tryb testowy bez AI, wpisz punkty:</span>
-              {Array.from({ length: task.points + 1 }, (_, p) => (
-                <button key={p} type="button" className="opt" onClick={() => onOcena({ text, awarded: p, source: 'reczne' })}>{p}</button>
-              ))}
-            </div>
-          ) : (
-            <button type="button" className="btn btn-primary" style={{ marginTop: 10 }} disabled={!text.trim() || busy} onClick={ocenWpisane}>
-              {busy ? 'Sprawdzam…' : 'Oceń wpisane'}
-            </button>
-          )}
-          {error && <div className="feedback bad" role="alert">{error}</div>}
-        </div>
-      </details>
-    </>
-  );
-}
 
 /** Nowe zadanie w adresie = czysty stan, bez odpowiedzi i wzorca z poprzedniego. */
 export default function Practice() {
@@ -94,15 +43,14 @@ function Cwiczenie({ sheetId, num }: { sheetId: string; num: string }) {
           <OcenaWCwiczeniu
             task={task}
             sheetId={sheet.id}
-            onOcena={(a) => {
-              if (a.awarded === undefined) return;
+            onOcena={(a, awarded) => {
               setAnswer(a);
               setReveal(true);
-              recordOne(keyOf(sheet.id, task.number), a.awarded / task.points);
+              recordOne(keyOf(sheet.id, task.number), awarded / task.points);
             }}
           />
         ) : (
-          <TaskView task={task} sheetId={sheet.id} answer={answer} onAnswer={setAnswer} reveal={reveal} openReadOnly />
+          <TaskView task={task} answer={answer} onAnswer={setAnswer} reveal={reveal} />
         )}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
           {!reveal && task.kind !== 'open' ? (

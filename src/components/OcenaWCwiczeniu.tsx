@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import type { OpenAnswer, OpenTask } from '../data/types';
+import { gradeOpen, GradeError } from '../lib/aiClient';
+import { doZapisu } from '../lib/autoOcena';
+import { normalizeForAI } from '../lib/mathInput';
+import { OcenaZadania } from './OcenaOtwartych';
+import { OpenTextInput } from './questions/Open';
+
+/** Zadanie otwarte: najpierw ocena (zdjęcie, wpisany tekst albo „Nie rozwiązałem”), wzorzec dopiero potem (B-21). */
+export function OcenaWCwiczeniu({ task, sheetId, title, onOcena }: {
+  task: OpenTask;
+  sheetId: string;
+  title?: string;
+  /** Wywoływane raz, z gotowymi punktami. */
+  onOcena: (a: OpenAnswer, awarded: number) => void;
+}) {
+  const gotowe = (a: OpenAnswer) => { if (a.awarded !== undefined) onOcena(a, a.awarded); };
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [demo, setDemo] = useState(false);
+
+  const ocenWpisane = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await gradeOpen({ sheetId, taskNumber: task.number, text: normalizeForAI(text) });
+      if (r.demo) setDemo(true);
+      else gotowe({ text, awarded: r.points, source: 'ai', grade: doZapisu(r) });
+    } catch (e) {
+      setError(e instanceof GradeError ? e.message : 'Ocena nie powiodła się. Spróbuj ponownie.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <OcenaZadania task={task} sheetId={sheetId} title={title} value={{}} onChange={gotowe} onRetry={() => undefined} />
+      <details className="card">
+        <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Wolę wpisać rozwiązanie</summary>
+        <div style={{ marginTop: 12 }}>
+          <OpenTextInput value={text} onChange={setText} disabled={busy} />
+          {demo ? (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
+              <span className="muted">Tryb testowy bez AI, wpisz punkty:</span>
+              {Array.from({ length: task.points + 1 }, (_, p) => (
+                <button key={p} type="button" className="opt" onClick={() => gotowe({ text, awarded: p, source: 'reczne' })}>{p}</button>
+              ))}
+            </div>
+          ) : (
+            <button type="button" className="btn btn-primary" style={{ marginTop: 10 }} disabled={!text.trim() || busy} onClick={ocenWpisane}>
+              {busy ? 'Sprawdzam…' : 'Oceń wpisane'}
+            </button>
+          )}
+          {error && <div className="feedback bad" role="alert">{error}</div>}
+        </div>
+      </details>
+    </>
+  );
+}
