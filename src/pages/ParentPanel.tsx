@@ -325,7 +325,7 @@ export function PrzykladowyPanel() {
   const [parametry] = useSearchParams();
   const kto = przykladZAdresu('/przyklad', parametry.toString()) ?? 'ola';
   // Przycisk jest w połowie strony startowej, a panel ma się otworzyć od góry.
-  useLayoutEffect(() => window.scrollTo(0, 0), [kto]);
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [kto]);
   return <PanelTresc key={kto} przyklad={kto} />;
 }
 
