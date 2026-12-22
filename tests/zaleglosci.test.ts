@@ -32,6 +32,7 @@ import { poPowrocieSieci, startSesji, wylogujIWyczysc } from '../src/lib/sesja';
 import { store, type SheetProgress } from '../src/lib/store';
 import { markDone, recordOne, todaySet } from '../src/lib/practice';
 import { scal } from '../src/lib/zaleglosci';
+import { ustawPrzyklad } from '../src/lib/demoData';
 import { buildAttempt } from '../src/lib/attempt';
 import { getSheet } from '../src/data/sheets';
 
@@ -172,6 +173,42 @@ describe('ćwiczenia bez internetu', () => {
     baza.set('rodziny/mama/dzieci/ola/dane/events', { json: '[]' });
     await login('ola');
     expect(store.getEvents()).toEqual([]);
+  });
+});
+
+describe('zgodność z układem i przykładowym panelem', () => {
+  it('sieć wraca, gdy otwarty jest przykładowy panel: dane się nie mieszają', async () => {
+    baza.set('rodziny/mama', { dzieci: ['ola', 'jan'], ustawienia: { ola: { dailyGoalMin: 35, examDate: '2027-05-11' } } });
+    auth.currentUser = { uid: 'ola' };
+    await login('ola');
+    siec.jest = false;
+    await expect(login('ola')).rejects.toThrow();
+    recordOne(A, 1);
+    ustawPrzyklad('tomek');
+    siec.jest = true;
+    await poPowrocieSieci();
+    await chwila();
+    expect(store.getProfile().childName).toBe('Tomek');
+    ustawPrzyklad(null);
+    expect(store.getProfile()).toMatchObject({ childName: 'ola', dailyGoalMin: 35 });
+    expect(odp()).toHaveLength(1);
+    expect(wChmurze('ola', 'events')).toHaveLength(1);
+    expect(wChmurze('ola', 'attempts')).toBeNull();
+  });
+
+  it('aktualizacja ze starszej wersji: niewysłany arkusz zostaje, także gdy pierwszy start jest bez internetu', async () => {
+    localStorage.setItem('zdaje8-uczen', 'ola'); // dawny format, bez cudzysłowu
+    const p = { sheetId: 'cke-2026-maj', answers: { 1: 'B' }, secondsLeft: 5, startedAt: '', updatedAt: '2026-12-22T11:00:00.000Z' };
+    localStorage.setItem('zdaje8:progress:cke-2026-maj', JSON.stringify(p));
+    // Bez internetu profilu nie da się pobrać, dane w przeglądarce mają zostać nietknięte.
+    siec.jest = false;
+    await expect(login('ola')).rejects.toThrow();
+    expect(store.getProgress('cke-2026-maj')?.answers).toEqual({ 1: 'B' });
+    siec.jest = true;
+    await login('ola');
+    expect(store.getProgress('cke-2026-maj')?.answers).toEqual({ 1: 'B' });
+    await chwila();
+    expect(wChmurze('ola', 'progress__cke-2026-maj').answers).toEqual({ 1: 'B' });
   });
 });
 

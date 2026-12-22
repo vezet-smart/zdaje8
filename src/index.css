@@ -237,7 +237,7 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .trend-line .up, .trend-line .down { white-space: nowrap; display: inline-block; }
 .demo-pick { margin-top: 22px; background: var(--white); border-radius: var(--radius-lg); padding: 18px; }
 .demo-kids { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-.demo-kid { display: grid; gap: 4px; text-align: left; font: inherit; background: var(--paper); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer; color: var(--ink); }
+.demo-kid { display: grid; gap: 4px; text-align: left; font: inherit; background: var(--paper); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer; color: var(--ink); text-decoration: none; }
 .demo-kid:hover, .demo-kid:focus-visible { border-color: var(--ink); }
 .demo-name { font-size: 22px; font-weight: 800; }
 .demo-pts { font-size: 18px; font-weight: 700; margin-top: 4px; }
@@ -378,3 +378,42 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .konto-strona .brand, .konto-strona .brand:hover { color: var(--ink); }
 .konto-strona .field input { width: 100%; min-height: 48px; }
 .konto-strona .linklike { min-height: 44px; }
+
+/* Krótkie strony startowe ucznia i rodzica (B-24): jedna rzecz na kartę, szczegóły pod linkami. */
+.start { display: grid; gap: 14px; align-content: start; }
+.start > * { margin: 0; }
+.start .card { padding: 20px; }
+.start .card h2 { font-size: 26px; }
+.start .card h3 { font-size: 18px; }
+.start .card h3::first-letter { text-transform: uppercase; }
+.start .card p { margin: 10px 0 0; line-height: 1.5; color: var(--text-2); }
+.start .card p strong { color: var(--ink); }
+.start .card .daily-dots, .start .card .bar { margin-top: 14px; }
+.start .card .btn { margin-top: 16px; width: 100%; min-height: 54px; font-size: 17px; }
+.start-glowna { border: 2px solid var(--ink); }
+.start-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font-weight: 700; color: var(--ink); text-underline-offset: 3px; }
+.start-plan { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.wiersz { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+.wiersz:hover { color: var(--ink); background: var(--mustard-bg); }
+.wiersz > span:first-child { display: grid; gap: 4px; }
+.wiersz > span:last-child { font-size: 22px; }
+.wiersz strong { font-size: 17px; }
+.wiersz .muted { font-size: 15px; }
+.slupki { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; align-items: end; margin: 14px 0 0; padding: 0; list-style: none; max-width: 420px; }
+.slupki li { display: grid; gap: 6px; font-size: 14px; color: var(--muted-on-dark); }
+.slupki strong { font-size: 20px; line-height: 1; color: var(--white); }
+.slupki i { display: block; border-radius: 8px; background: #6B655E; }
+.slupki li:last-child strong { font-size: 30px; }
+.slupki li:last-child i { background: var(--mustard); }
+.start .card.dark p { color: var(--muted-on-dark); }
+.dni7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; text-align: center; font-size: 14px; color: var(--muted); }
+.dni7 i { display: block; height: 32px; border-radius: 8px; margin-bottom: 6px; background: var(--track); }
+.dni7 .byla i { background: var(--ok); }
+.jak-pomoc { margin-top: 14px; padding: 14px 16px; border-radius: var(--radius); background: var(--mustard-bg); color: var(--mustard-ink); }
+.start .card .jak-pomoc p { margin-top: 4px; color: inherit; }
+.linki { padding: 4px 20px !important; }
+.linki a { display: flex; justify-content: space-between; gap: 12px; padding: 15px 0; font-weight: 700; color: var(--ink); text-decoration: none; }
+.linki a + a { border-top: 1px solid var(--line); }
+.linki a:hover { color: var(--red-dark); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.czekajace > section:last-child { margin-bottom: 0 !important; }

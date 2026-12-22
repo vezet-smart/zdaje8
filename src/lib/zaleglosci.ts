@@ -46,6 +46,17 @@ export function ustawWlasciciela(uid: string | null) {
   else usun(WLASCICIEL);
 }
 
+/**
+ * Wersja z 22.12.2026 zapisywała właściciela jako zwykły tekst i nie miała listy niepotwierdzonych zapisów.
+ * Bez tego przy pierwszym otwarciu po aktualizacji przepadłby arkusz rozpoczęty w starej wersji.
+ */
+export function przejmijStaryFormat() {
+  const raw = localStorage.getItem(WLASCICIEL);
+  if (!raw || raw.startsWith('"')) return;
+  ustawWlasciciela(raw);
+  for (const k of Object.keys({ ...localStorage })) if (k.startsWith(K.progress)) oznacz(k);
+}
+
 /** Zapisy bez potwierdzenia: { klucz: znacznik }. */
 export const niewyslane = () => czytaj<Record<string, string>>(BRUDNE, {});
 

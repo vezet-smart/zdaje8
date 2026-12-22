@@ -12,6 +12,7 @@ export function currentPlan(today = dayKey()): Plan {
     examDate: store.getProfile().examDate,
     today,
     attempts: store.getAttempts(),
+    wyniki: store.getWyniki(),
     log: store.getTaskLog(),
     activity: activityMinutes(),
   });

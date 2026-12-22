@@ -10,7 +10,7 @@
 import { PROBNE_IDS, TRENINGOWE, getSheet } from '../data/sheets';
 import type { Dzial, Sheet } from '../data/types';
 import { allTasks, type TaskLog } from './daily';
-import { buildMapa } from './mapa';
+import { najslabszyDzial } from './najslabszy';
 import { dayKey, type Attempt } from './store';
 
 export type Faza = 'diagnoza' | 'podstawy' | 'mieszanie' | 'finisz' | 'po-egzaminie';
@@ -86,6 +86,8 @@ export interface PlanInput {
   examDate: string;
   today?: string;
   attempts: Attempt[];
+  /** Podejścia z pełnym wynikiem (bez czekających na ocenę). Domyślnie wszystkie. */
+  wyniki?: Attempt[];
   log: TaskLog;
   activity?: Record<string, number>;
 }
@@ -108,7 +110,7 @@ function nextSaturday(d: string): string {
   return addDays(d, (6 - day + 7) % 7);
 }
 
-export function buildPlan({ examDate, today = dayKey(), attempts, log, activity = {} }: PlanInput): Plan {
+export function buildPlan({ examDate, today = dayKey(), attempts, wyniki = attempts, log, activity = {} }: PlanInput): Plan {
   const daysLeft = Math.max(0, diffDays(today, examDate));
   const fin = addDays(examDate, -FINISZ_OD);
   const mix = addDays(examDate, -MIESZANIE_OD);
@@ -151,16 +153,13 @@ export function buildPlan({ examDate, today = dayKey(), attempts, log, activity 
   });
   const nastepnyProbny = probne.find((p) => p.status !== 'zrobiony');
 
-  // Dział tygodnia: najsłabszy dział „do ćwiczenia” z mapy, inaczej po kolei według punktów na egzaminie.
+  // Dział tygodnia: ten, w którym uciekło najwięcej punktów w ostatnich arkuszach, inaczej po kolei według punktów na egzaminie.
   let focus: Dzial | undefined;
   let focusPowod: Plan['focusPowod'];
   if (faza === 'podstawy') {
-    const mapa = buildMapa(log);
-    const slabe = Object.values(mapa)
-      .filter((m) => m.status === 'do-cwiczenia')
-      .sort((a, b) => a.ok / a.tried - b.ok / b.tried);
-    if (slabe[0]) {
-      focus = slabe[0].dzial;
+    const slaby = najslabszyDzial(wyniki, log);
+    if (slaby) {
+      focus = slaby.dzial;
       focusPowod = 'slaby';
     } else {
       focus = KOLEJNOSC_DZIALOW[(week - 1) % KOLEJNOSC_DZIALOW.length];
@@ -196,6 +195,22 @@ export function buildPlan({ examDate, today = dayKey(), attempts, log, activity 
     pula: { nowe, wszystkie: pool.length, tygodnie: Math.floor(nowe / NOWE_NA_TYDZIEN) },
   };
 }
+
+/** Tyle dni po ostatnim arkuszu proponujemy następny. */
+export const PRZERWA_MIEDZY_ARKUSZAMI = 14;
+
+/** Pełny arkusz treningowy do zaproponowania na weekend: pierwszy na start, potem co ok. 2 tygodnie. */
+export function arkuszNaWeekend(plan: Plan, ostatni?: string): Sheet | undefined {
+  const p = plan.polecanyArkusz;
+  if (!p || p.powod === 'probny') return undefined;
+  if (p.powod === 'diagnoza') return p.sheet;
+  // Tuż przed egzaminem próbnym nie dokładamy drugiego arkusza.
+  if (plan.nastepnyProbny && diffDays(plan.today, plan.nastepnyProbny.date) < 7) return undefined;
+  return ostatni && diffDays(ostatni.slice(0, 10), plan.today) >= PRZERWA_MIEDZY_ARKUSZAMI ? p.sheet : undefined;
+}
+
+export const jestWeekend = (d: string) => [0, 6].includes(toDate(d).getDay());
+export const dniDo = (plan: Plan, d: string) => diffDays(plan.today, d);
 
 /** Krótka data do osi próbnych, np. „27 lut”. */
 export function dataKrotka(d: string): string {

@@ -1,138 +1,97 @@
 import { Link } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
-import { PointsGrid } from '../components/PointsGrid';
-import { DZIALY, normalizePerDzial } from '../data/types';
-import { MapaDzialow } from '../components/MapaDzialow';
-import { buildMapa } from '../lib/mapa';
-import { SHEETS, TRENINGOWE, getSheet } from '../data/sheets';
-import { SheetReportView } from '../components/SheetReportView';
-import { buildReport, shortName } from '../lib/report';
-import { loadDemo } from '../lib/demoData';
-import { activityMinutes, currentPlan, todaySet } from '../lib/practice';
-import { daySummary } from '../lib/sesje';
-import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
-import { TrendChart } from '../components/TrendChart';
-import { useState } from 'react';
-import { dayKey, store, streak } from '../lib/store';
+import { SHEETS } from '../data/sheets';
+import { DZIALY } from '../data/types';
+import { arkuszNaWeekend, dataPl, jestWeekend } from '../lib/plan';
+import { currentPlan, todaySet } from '../lib/practice';
+import { shortName } from '../lib/report';
+import { store } from '../lib/store';
 
+/**
+ * Start ucznia: jedna rzecz do zrobienia i jeden czerwony przycisk (B-24).
+ * Zwykle to „Dzisiejsze 20 minut”, w dniu egzaminu próbnego próbny. Reszta jest w „Postępach”.
+ */
 export default function StudentHome() {
-  const [, refresh] = useState(0);
-  const profile = store.getProfile();
-  const attempts = store.getWyniki();
-  const activity = activityMinutes();
-  const dzis = daySummary(store.getEvents());
-  const last = attempts[0];
-  const series = streak(activity);
-  const today = activity[dayKey()] ?? 0;
-  const inProgress = SHEETS.map((s) => ({ s, p: store.getProgress(s.id) })).find((x) => x.p);
+  const imie = store.getProfile().childName;
   const plan = currentPlan();
-  // Kolejny arkusz według planu (diagnoza, próbny na dziś, treningowy). Arkusze próbne nie są podsuwane przed terminem.
-  const next = plan.polecanyArkusz?.sheet ?? TRENINGOWE.find((s) => !store.getAttempts().some((a) => a.sheetId === s.id));
+  const last = store.getWyniki()[0];
+  const zaczety = SHEETS.map((s) => ({ s, p: store.getProgress(s.id) })).find((x) => x.p);
+  const probny = !zaczety && plan.polecanyArkusz?.powod === 'probny' ? plan.polecanyArkusz.sheet : undefined;
+  const weekend = zaczety ? undefined : arkuszNaWeekend(plan, store.getAttempts()[0]?.finishedAt);
+  const np = plan.nastepnyProbny;
 
-  // Najsłabsze działy z ostatniego arkusza
-  const weak = last
-    ? Object.entries(normalizePerDzial(last.perDzial))
-        .filter(([, [, max]]) => max > 0)
-        .map(([d, [got, max]]) => ({ d: d as keyof typeof DZIALY, got, max, pct: got / max }))
-        .sort((a, b) => a.pct - b.pct)
-        .slice(0, 3)
-    : [];
+  const set = todaySet();
+  const total = set.keys.length;
+  const done = Object.keys(set.done).length;
+  const log = store.getTaskLog();
+  const powtorki = set.keys.filter((k) => log[k] && set.done[k] === undefined && log[k].box < 3).length;
+  const gotowe = total > 0 && done >= total;
 
   return (
     <>
       <Topbar links={STUDENT_LINKS} />
-      <main className="narrow" style={{ padding: '24px 16px 60px' }}>
-        <h1 style={{ fontSize: 30, marginBottom: 4 }}>{profile.childName ? `Cześć, ${profile.childName}!` : 'Cześć!'}</h1>
+      <main className="narrow start" style={{ padding: '24px 16px 40px' }}>
+        <h1 style={{ fontSize: 30 }}>{imie ? `Cześć, ${imie}!` : 'Cześć!'}</h1>
 
-        {(() => {
-          const set = todaySet();
-          const done = Object.keys(set.done).length;
-          const total = set.keys.length;
-          const log = store.getTaskLog();
-          const reviews = set.keys.filter((k) => log[k] && set.done[k] === undefined && log[k].box < 3).length;
-          const finished = total > 0 && done >= total;
-          return (
-            <section className={`card daily-card${finished ? ' finished' : ''}`}>
-              <div className="label" style={{ color: finished ? 'var(--ok)' : 'var(--red)' }}>{finished ? 'Na dziś zrobione' : 'Na dziś'}</div>
-              <h2 style={{ fontSize: 26, margin: '4px 0' }}>Dzisiejsze 20 minut</h2>
-              <p className="muted" style={{ margin: '0 0 10px' }}>
-                {finished
-                  ? `${Object.values(set.done).filter((x) => x >= 0.99).length} z ${total} dobrze. Jutro nowy zestaw.`
-                  : `${total} zadań z różnych działów${reviews ? `, w tym ${reviews} ${reviews === 1 ? 'powtórka' : 'powtórki'} błędów sprzed kilku dni` : ''}.`}
-              </p>
-              <div className="daily-dots" aria-label={`Zrobione ${done} z ${total}`}>
-                {set.keys.map((k) => <span key={k} className={set.done[k] === undefined ? '' : set.done[k] >= 0.99 ? 'ok' : 'bad'} />)}
-              </div>
-              {!finished && <Link className="btn btn-primary" style={{ marginTop: 12 }} to="/dzis">{done ? 'Dokończ' : 'Zaczynam'}</Link>}
-            </section>
-          );
-        })()}
-
-        <PlanDoEgzaminu plan={plan} who="uczen" />
-
-        <div className="grid-2" style={{ marginTop: 16 }}>
-          <div className="card">
-            <div className="label muted">Seria</div>
-            <div style={{ fontSize: 34, fontWeight: 800 }}>{series} {series === 1 ? 'dzień' : 'dni'}</div>
-            <div className="muted" style={{ fontSize: 14 }}>z nauką z rzędu</div>
-          </div>
-          <div className="card">
-            <div className="label muted">Dziś</div>
-            <div style={{ fontSize: 34, fontWeight: 800 }}>{Math.round(today)} / {profile.dailyGoalMin} min</div>
-            <div className="bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (today / profile.dailyGoalMin) * 100)}%` }} /></div>
-            <div className="muted" style={{ fontSize: 14, marginTop: 6 }}>{dzis.tasks ? `${dzis.tasks} ${dzis.tasks === 1 ? 'zadanie' : dzis.tasks % 10 >= 2 && dzis.tasks % 10 <= 4 && (dzis.tasks % 100 < 12 || dzis.tasks % 100 > 14) ? 'zadania' : 'zadań'}, ${dzis.correct} dobrze` : 'Jeszcze żadnego zadania'}</div>
-          </div>
-        </div>
-
-        <section className="card dark" style={{ marginTop: 14 }}>
-          {last ? (
-            <>
-              <div className="label" style={{ color: 'var(--muted-on-dark)' }}>Ostatni arkusz · {last.sheetName}</div>
-              <div style={{ fontSize: 44, fontWeight: 800, margin: '4px 0 10px' }}>
-                {last.total}<span style={{ fontSize: 22, color: 'var(--muted-on-dark)' }}> / {last.max} pkt</span>
-              </div>
-              <PointsGrid sure={last.total} near={0} max={last.max} dark />
-            </>
-          ) : (
-            <>
-              <div className="label" style={{ color: 'var(--muted-on-dark)' }}>Zacznij od jednego arkusza</div>
-              <p style={{ fontSize: 18, lineHeight: 1.5 }}>Rozwiąż pełny arkusz z zegarem. Po nim zobaczysz, ile punktów masz pewnych i gdzie uciekają.</p>
-              <button className="link-btn" style={{ color: 'var(--white)', marginBottom: 6 }} onClick={() => { loadDemo('ola'); refresh((x) => x + 1); }}>Albo zobacz przykład po 3 arkuszach</button>
-            </>
-          )}
-          <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
-            {inProgress ? (
-              <Link className="btn btn-primary" to={`/arkusze/${inProgress.s.id}`}>{inProgress.p?.oddane ? 'Dokończ ocenę' : 'Dokończ'}: {inProgress.s.name}</Link>
-            ) : (
-              next && <Link className="btn btn-primary" to={`/arkusze/${next.id}`}>Rozwiąż: {next.name}</Link>
-            )}
-            <Link className="btn btn-ghost-light" to="/arkusze">Wszystkie arkusze</Link>
-          </div>
-        </section>
-
-        <MapaDzialow mapa={buildMapa(store.getTaskLog())} who="uczen" />
-
-        <section className="card" style={{ marginTop: 14 }}>
-          <h2 style={{ fontSize: 20, marginTop: 0 }}>Twoje wyniki do egzaminu</h2>
-          <TrendChart attempts={attempts} examDate={profile.examDate} nameOf={(id, fb) => { const sh = getSheet(id); return sh ? shortName(sh) : fb; }} />
-        </section>
-
-        {last?.answers && getSheet(last.sheetId) ? (
-          <div style={{ marginTop: 14 }}>
-            <SheetReportView report={buildReport(getSheet(last.sheetId)!, last.answers, SHEETS)} sheetId={last.sheetId} who="uczen" />
-          </div>
-        ) : weak.length > 0 && (
-          <section className="card" style={{ marginTop: 14 }}>
-            <h2 style={{ fontSize: 20, marginTop: 0 }}>Tu uciekają punkty</h2>
-            {weak.map((w) => (
-              <div key={w.d} style={{ marginBottom: 12 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}>
-                  <span>{DZIALY[w.d]}</span><span>{w.got}/{w.max} pkt</span>
-                </div>
-                <div className="bar" aria-hidden="true"><span style={{ width: `${w.pct * 100}%` }} /></div>
-              </div>
-            ))}
+        {probny && (
+          <section className="card start-glowna">
+            <h2>Dziś egzamin próbny</h2>
+            <p>{shortName(probny)}, 125 minut. Najlepiej rano, w ciszy, na kartce, jak na prawdziwym egzaminie.</p>
+            <Link className="btn btn-primary" to={`/arkusze/${probny.id}`}>Zaczynam egzamin próbny</Link>
           </section>
+        )}
+
+        <section className={`card${probny || gotowe ? '' : ' start-glowna'}`}>
+          <h2>{gotowe ? 'Na dziś zrobione' : 'Dzisiejsze 20 minut'}</h2>
+          <p>
+            {gotowe
+              ? `${Object.values(set.done).filter((x) => x >= 0.99).length} z ${total} dobrze. Jutro nowy zestaw.`
+              : `${total} zadań${powtorki ? `, w tym ${powtorki} ${powtorki === 1 ? 'powtórka' : 'powtórki'}` : ' z różnych działów'}. ${
+                  plan.focus ? `Dział tygodnia: ${DZIALY[plan.focus].toLowerCase()}.` : 'Po każdym zobaczysz wyjaśnienie.'}`}
+          </p>
+          <div className="daily-dots" role="img" aria-label={`Zrobione ${done} z ${total}`}>
+            {set.keys.map((k) => <span key={k} className={set.done[k] === undefined ? '' : set.done[k] >= 0.99 ? 'ok' : 'bad'} />)}
+          </div>
+          {!gotowe && <Link className={`btn ${probny ? 'btn-ghost' : 'btn-primary'}`} to="/dzis">{done ? 'Dokończ' : 'Zaczynam'}</Link>}
+        </section>
+
+        {zaczety && (
+          <Link className="card wiersz" to={`/arkusze/${zaczety.s.id}`}>
+            <span>
+              <strong>{zaczety.p?.oddane ? 'Dokończ ocenę arkusza' : 'Dokończ arkusz'}</strong>
+              <span className="muted">{shortName(zaczety.s)}{zaczety.p?.oddane ? ': zadania otwarte czekają na zdjęcia' : ''}</span>
+            </span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        )}
+
+        {weekend && (
+          <section className="card">
+            <h3>{jestWeekend(plan.today) ? '' : 'W weekend: '}{plan.faza === 'diagnoza' ? 'arkusz na start' : 'kolejny arkusz'}</h3>
+            <p>Pełny arkusz z zegarem, {weekend.durationMin} minut. {plan.faza === 'diagnoza' ? 'Po nim plan dobierze działy do ćwiczenia.' : 'Pokaże, co już wychodzi, a co jeszcze poćwiczyć.'}</p>
+            <Link className="start-link" to={`/arkusze/${weekend.id}`}>{jestWeekend(plan.today) ? 'Rozpocznij arkusz' : 'Mam czas teraz'}</Link>
+          </section>
+        )}
+
+        {plan.faza !== 'po-egzaminie' && plan.faza !== 'diagnoza' && (
+          <section className="card">
+            <div className="start-plan">
+              <h3>Tydzień {plan.week} z {plan.weeksTotal}</h3>
+              <span className="muted">{plan.daysLeft} dni do egzaminu</span>
+            </div>
+            <div className="bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (plan.week / plan.weeksTotal) * 100)}%`, background: 'var(--mustard)' }} /></div>
+            {np && np.status !== 'dzis' && <p>Najbliższy egzamin próbny: <strong>{dataPl(np.date)}</strong></p>}
+          </section>
+        )}
+
+        {last && (
+          <Link className="card wiersz" to="/postepy">
+            <span>
+              <strong>Ostatni arkusz: {last.total} z {last.max} pkt</strong>
+              <span className="muted">Zobacz, co poprawić</span>
+            </span>
+            <span aria-hidden="true">→</span>
+          </Link>
         )}
       </main>
     </>

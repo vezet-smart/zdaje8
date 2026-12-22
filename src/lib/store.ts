@@ -75,9 +75,35 @@ export type Zdarzenie =
 const SEEN_JOIN_MS = 2 * 60000;
 const MAX_EVENTS = 3000;
 
+/**
+ * Piaskownica przykładowego panelu (B-27): gdy jest otwarta, store czyta i pisze tylko w pamięci.
+ * Dane Oli i Tomka nie trafiają wtedy ani do przeglądarki, ani na konto.
+ */
+let piaskownica: Map<string, string> | null = null;
+
+export function otworzPiaskownice() {
+  piaskownica = new Map();
+}
+export function zamknijPiaskownice() {
+  piaskownica = null;
+}
+/** Zapis prawdziwych danych, gdy na ekranie jest przykładowy panel (np. sieć wróciła i kończy się start sesji). Bez `await` w środku. */
+export function pozaPiaskownica(f: () => void) {
+  const p = piaskownica;
+  piaskownica = null;
+  try {
+    f();
+  } finally {
+    piaskownica = p;
+  }
+}
+export function wPiaskownicy(): boolean {
+  return piaskownica !== null;
+}
+
 function read<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = piaskownica ? piaskownica.get(key) : localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
@@ -85,6 +111,10 @@ function read<T>(key: string, fallback: T): T {
 }
 
 function write(key: string, value: unknown) {
+  if (piaskownica) {
+    piaskownica.set(key, JSON.stringify(value));
+    return;
+  }
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -109,6 +139,10 @@ export const store = {
     write(K.progress(p.sheetId), { ...p, updatedAt: new Date().toISOString() });
   },
   clearProgress(sheetId: string) {
+    if (piaskownica) {
+      piaskownica.delete(K.progress(sheetId));
+      return;
+    }
     try {
       localStorage.removeItem(K.progress(sheetId));
     } catch {
@@ -182,18 +216,6 @@ export const store = {
     write(K.daily, Object.fromEntries(keep.map((k) => [k, all[k]])));
   },
 };
-
-/** Seria dni z rzędu z nauką (dziś albo wczoraj musi być aktywny). */
-export function streak(activity: Record<string, number>, today = new Date()): number {
-  let n = 0;
-  const d = new Date(today);
-  if (!activity[dayKey(d)]) d.setDate(d.getDate() - 1);
-  while (activity[dayKey(d)]) {
-    n++;
-    d.setDate(d.getDate() - 1);
-  }
-  return n;
-}
 
 export function daysUntil(iso: string, today = new Date()): number {
   const t = new Date(iso + 'T09:00:00');

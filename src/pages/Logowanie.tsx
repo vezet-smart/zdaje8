@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { zalogujSie, zarejestrujRodzica } from '../lib/auth';
 import { startSesji } from '../lib/sesja';
 import { Brand } from '../components/Brand';
@@ -14,7 +14,8 @@ const BLAD: Record<string, string> = {
 
 export default function Logowanie() {
   const nav = useNavigate();
-  const [tryb, setTryb] = useState<'logowanie' | 'rejestracja'>('logowanie');
+  const [parametry] = useSearchParams();
+  const [tryb, setTryb] = useState<'logowanie' | 'rejestracja'>(parametry.has('nowe') ? 'rejestracja' : 'logowanie');
   const [imie, setImie] = useState('');
   const [email, setEmail] = useState('');
   const [haslo, setHaslo] = useState('');

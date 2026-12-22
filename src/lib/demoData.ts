@@ -6,7 +6,7 @@ import { wlasciciel } from './zaleglosci';
 import { getSheet } from '../data/sheets';
 import type { AnswerMap, OpenAnswer, Task } from '../data/types';
 import { buildAttempt } from './attempt';
-import { dayKey, store } from './store';
+import { dayKey, otworzPiaskownice, store, wPiaskownicy, zamknijPiaskownice } from './store';
 import { buildDaily, record } from './daily';
 import { recordSheet } from './practice';
 
@@ -86,8 +86,11 @@ export function demoKid(): DemoKid | null {
 }
 
 export function loadDemo(kid: DemoKid = 'ola') {
-  if (kontekstAktywny() || wlasciciel()) return; // dane przykładowe nie trafiają na konto prawdziwego dziecka
-  if (hasDemo()) clearDemo();
+  // W piaskownicy (B-27) dane są tylko w pamięci, więc można je pokazać także zalogowanemu.
+  if (!wPiaskownicy()) {
+    if (kontekstAktywny() || wlasciciel()) return; // dane przykładowe nie trafiają na konto prawdziwego dziecka
+    if (hasDemo()) clearDemo();
+  }
   const cfg = DEMO_KIDS[kid];
   const now = new Date();
   const sheetDays = new Map<number, { sheetId: string; answers: AnswerMap }>();
@@ -149,11 +152,32 @@ export function loadDemo(kid: DemoKid = 'ola') {
   store.addEvent({ k: 'widok', at: idle.toISOString(), until: new Date(idle.getTime() + 20 * 60000).toISOString() });
   const prof = store.getProfile();
   if (!prof.childName) store.setProfile({ ...prof, childName: cfg.name });
+  if (wPiaskownicy()) return;
   try {
     localStorage.setItem(FLAG, kid);
   } catch {
     /* ignoruj */
   }
+}
+
+let przyklad: DemoKid | null = null;
+
+/** Uczeń z adresu /przyklad?u=… (domyślnie Ola). Poza tą stroną: null. */
+export function przykladZAdresu(pathname: string, search: string): DemoKid | null {
+  if (!/^\/przyklad(\/|$)/.test(pathname)) return null; // także podstrony, np. /przyklad/arkusze
+  return new URLSearchParams(search).get('u') === 'tomek' ? 'tomek' : 'ola';
+}
+
+/**
+ * Przykładowy panel rodzica (B-27). `null` zamyka piaskownicę i wracają prawdziwe dane.
+ * Wołane przed narysowaniem strony, żeby żadna inna strona nie zobaczyła danych przykładowych.
+ */
+export function ustawPrzyklad(kid: DemoKid | null) {
+  if (kid === przyklad) return;
+  przyklad = kid;
+  if (!kid) return zamknijPiaskownice();
+  otworzPiaskownice();
+  loadDemo(kid);
 }
 
 export function clearDemo() {

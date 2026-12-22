@@ -1,15 +1,15 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { kontekstAktywny } from '../lib/sync';
 import { aktywneDziecko, dzieciRodziny, kontoAktywne, wybierzDziecko, zapiszUstawienia } from '../lib/sesja';
 import { CEL_MAX, CEL_MIN, bladUstawien } from '../lib/ustawienia';
 import { ArkuszeCzekajace } from '../components/ArkuszeCzekajace';
-import { Link } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Topbar } from '../components/Brand';
 import { MapaDzialow } from '../components/MapaDzialow';
 import { buildMapa } from '../lib/mapa';
 import { buildRaport } from '../lib/raportDzialow';
 import { RaportDzialow } from '../components/RaportDzialow';
-import { dayKey, daysUntil, store, streak, type Profile } from '../lib/store';
+import { dayKey, store, type Profile } from '../lib/store';
 import { SheetReportView } from '../components/SheetReportView';
 import { SHEETS, getSheet } from '../data/sheets';
 import { buildReport, shortName } from '../lib/report';
@@ -20,13 +20,17 @@ import { Heatmapa } from '../components/Heatmapa';
 import { ostatnieDni } from '../lib/heatmapa';
 import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
 import { TrendChart } from '../components/TrendChart';
-import { DEMO_KIDS, clearDemo, demoKid, loadDemo, type DemoKid } from '../lib/demoData';
-import { DZIALY as DZ } from '../data/types';
+import { DEMO_KIDS, clearDemo, demoKid, loadDemo, przykladZAdresu, type DemoKid } from '../lib/demoData';
+import { najslabszyDzial } from '../lib/najslabszy';
+import { dataPl, dniDo } from '../lib/plan';
+import { opisWynikow } from '../lib/wynikiOpis';
 
 const PARENT_LINKS = [
   { to: '/rodzic', label: 'Panel rodzica' },
   { to: '/uczen', label: 'Widok ucznia' },
 ];
+
+const DEMO = import.meta.env.VITE_DEMO === '1';
 
 const nameOf = (id: string, fallback: string) => {
   const sh = getSheet(id);
@@ -43,7 +47,6 @@ function Settings({ profile, onSave }: { profile: Profile; onSave: (p: Profile) 
   if (!zKonta && kontoAktywne()?.rola === 'rodzic') {
     return (
       <section className="card">
-        <h2 style={{ fontSize: 20, marginTop: 0 }}>Ustawienia</h2>
         <p style={{ marginBottom: 0 }}><Link to="/konto-dziecka">Załóż konto dziecka</Link>, żeby ustawić cel dzienny i datę egzaminu.</p>
       </section>
     );
@@ -67,7 +70,6 @@ function Settings({ profile, onSave }: { profile: Profile; onSave: (p: Profile) 
       onSubmit={(e) => { e.preventDefault(); void zapisz(); }}
       style={{ display: 'grid', gap: 12 }}
     >
-      <h2 style={{ fontSize: 20, margin: 0 }}>Ustawienia</h2>
       <label className="field">Imię dziecka
         <input
           value={p.childName}
@@ -90,208 +92,293 @@ function Settings({ profile, onSave }: { profile: Profile; onSave: (p: Profile) 
   );
 }
 
-function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
+const zestawow = (n: number) => `${n} ${n === 1 ? 'zestaw' : n > 1 && n < 5 ? 'zestawy' : 'zestawów'}`;
+const arkuszy = (n: number) => `${n} ${n === 1 ? 'arkusz' : n > 1 && n < 5 ? 'arkusze' : 'arkuszy'}`;
+/** Plan zakłada 5 zestawów w tygodniu (poniedziałek–piątek). */
+const ZESTAWY_W_TYGODNIU = 5;
+
+const WIDOKI = [
+  { id: 'dzialy', label: 'Wszystkie działy' },
+  { id: 'arkusze', label: 'Arkusze i egzaminy próbne' },
+  { id: 'historia', label: 'Historia nauki' },
+  { id: 'ustawienia', label: 'Ustawienia' },
+] as const;
+
+/** Przykładowy panel (B-27) ma te same podstrony, ale bez ustawień. */
+const widokiDla = (przyklad?: DemoKid) => WIDOKI.filter((w) => !przyklad || w.id !== 'ustawienia');
+const adresPanelu = (przyklad?: DemoKid, widok?: string) =>
+  `/${przyklad ? 'przyklad' : 'rodzic'}${widok ? `/${widok}` : ''}${przyklad ? `?u=${przyklad}` : ''}`;
+
+/** Strona główna panelu: czy wyniki rosną, gdzie uciekają punkty i jak pomóc, ile było nauki. Reszta pod linkami. */
+function Skrot({ name, przyklad, onDemo }: { name: string; przyklad?: DemoKid; onDemo: () => void }) {
+  const wyniki = store.getWyniki();
+  const czekajace = store.getCzekajace();
+  const plan = currentPlan();
+  const slaby = najslabszyDzial(wyniki, store.getTaskLog());
+  const opis = opisWynikow(wyniki);
+  const np = plan.nastepnyProbny;
+  const activity = activityMinutes();
+  const stats = dailyStats();
+  const arkusze7 = wyniki.filter((a) => stats.list.some((d) => d.date === dayKey(new Date(a.finishedAt)))).length;
+
+  // Zadanie do rozmowy: z ostatniego arkusza, ze słabego działu, najlepiej takie, które dziecko próbowało rozwiązać.
+  const last = wyniki[0];
+  const lastSheet = last && getSheet(last.sheetId);
+  const issues = slaby && lastSheet && last.answers
+    ? buildReport(lastSheet, last.answers, SHEETS).issues.filter((i) => i.kind !== 'do-oceny' && i.task.dzialy[0] === slaby.dzial)
+    : [];
+  const zadanie = (issues.find((i) => i.kind !== 'brak') ?? issues[0])?.task.number;
+  const bezDziecka = !przyklad && kontoAktywne()?.rola === 'rodzic' && !kontekstAktywny();
+
+  return (
+    <div className="start">
+      <div>
+        <h1 style={{ fontSize: 30, marginBottom: 6 }}>{name}</h1>
+        <p className="muted" style={{ margin: 0 }}>
+          {plan.faza === 'po-egzaminie' ? 'Egzamin już się odbył' : `Tydzień ${plan.week} z ${plan.weeksTotal}, ${plan.daysLeft} dni do egzaminu`}
+        </p>
+      </div>
+
+      {bezDziecka && (
+        <section className="card start-glowna">
+          <h2>Załóż konto dziecka</h2>
+          <p>Dziecko loguje się na swoim urządzeniu, a tutaj zobaczysz jego wyniki.</p>
+          <Link className="btn btn-primary" to="/konto-dziecka">Załóż konto dziecka</Link>
+        </section>
+      )}
+
+      {czekajace.length > 0 && <div className="czekajace"><ArkuszeCzekajace attempts={czekajace} /></div>}
+
+      {np && np.status !== 'zrobiony' && dniDo(plan, np.date) <= 7 && (
+        <p className="feedback info">
+          <strong>{np.status === 'dzis' ? 'Dziś egzamin próbny' : `Egzamin próbny: ${dataPl(np.date)}`}</strong>, 125 minut. Najlepiej rano, w ciszy, bez telefonu.
+        </p>
+      )}
+
+      {opis && (
+        <section className="card dark">
+          <h3>{opis.tytul}</h3>
+          <ul className="slupki">
+            {opis.slupki.map((x) => (
+              <li key={x.id}><strong>{x.label}</strong><i aria-hidden="true" style={{ height: 8 + x.pct * 0.9 }} />{x.data}</li>
+            ))}
+          </ul>
+          <p>{opis.opis}</p>
+        </section>
+      )}
+
+      {slaby ? (
+        <section className="card">
+          <h2 style={{ fontSize: 22 }}>Najwięcej do odzyskania: {slaby.label.toLowerCase()}</h2>
+          <p>
+            {slaby.arkusze === 1 ? 'W ostatnim arkuszu' : `W ${slaby.arkusze} ostatnich arkuszach`} uciekło tu {slaby.stracone} pkt.
+            {plan.focus === slaby.dzial && ' Codzienny zestaw ma teraz więcej takich zadań.'}
+          </p>
+          <div className="jak-pomoc">
+            <strong>Jak pomóc</strong>
+            <p>
+              Poproś o wytłumaczenie Ci na głos {zadanie && lastSheet ? `zadania ${zadanie} z arkusza ${shortName(lastSheet)}` : 'jednego zadania z tego działu'}. Nie musisz znać rozwiązania.
+            </p>
+          </div>
+        </section>
+      ) : last ? (
+        <section className="card">
+          <h3>Żaden dział teraz nie odstaje</h3>
+          <p>Wystarczy codzienny zestaw. Błędy same wracają w powtórkach.</p>
+        </section>
+      ) : !bezDziecka && czekajace.length === 0 && (
+        <section className="card">
+          <h3>Zacznijcie od jednego arkusza</h3>
+          <p>Pełny arkusz, 125 minut, najlepiej w weekend. Po nim zobaczysz tu wynik i dział, od którego warto zacząć.</p>
+          {!przyklad && (
+            <div style={{ display: 'grid', marginTop: 6 }}>
+              {(Object.keys(DEMO_KIDS) as DemoKid[]).map((k) => !DEMO ? (
+                <Link key={k} className="btn btn-ghost" to={`/przyklad?u=${k}`}>Przykład: {DEMO_KIDS[k].name}, {DEMO_KIDS[k].label}</Link>
+              ) : (
+                <button key={k} className="btn btn-ghost" onClick={() => { loadDemo(k); onDemo(); }}>
+                  Przykład: {DEMO_KIDS[k].name}, {DEMO_KIDS[k].label}
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {!bezDziecka && (
+        <section className="card">
+          <h3>Ostatnie 7 dni: {zestawow(stats.completeDays)}{arkusze7 > 0 && ` i ${arkuszy(arkusze7)}`}</h3>
+          <ul className="dni7">
+            {stats.list.map((d) => {
+              const min = Math.round(activity[d.date] ?? 0);
+              const dzien = new Date(d.date + 'T12:00:00');
+              return (
+                <li key={d.date} className={min > 0 ? 'byla' : ''} title={`${dzien.toLocaleDateString('pl-PL')}: ${min} min`}>
+                  <i aria-hidden="true" />
+                  <span aria-hidden="true">{dzien.toLocaleDateString('pl-PL', { weekday: 'short' }).replace('.', '')}</span>
+                  <span className="sr-only">{dzien.toLocaleDateString('pl-PL', { weekday: 'long' })}: {min} min nauki</span>
+                </li>
+              );
+            })}
+          </ul>
+          <p>
+            {stats.completeDays >= ZESTAWY_W_TYGODNIU
+              ? 'Plan na tydzień wykonany.'
+              : `Plan to ${ZESTAWY_W_TYGODNIU} zestawów w tygodniu, weekend może być wolny. Pomaga stała pora, np. po kolacji.`}
+          </p>
+        </section>
+      )}
+
+      <nav className="card linki" aria-label="Szczegóły">
+        {widokiDla(przyklad).map((w) => (
+          <Link key={w.id} to={adresPanelu(przyklad, w.id)}>{w.label}<span aria-hidden="true">→</span></Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function Arkusze({ profile }: { profile: Profile }) {
+  const wyniki = store.getWyniki();
+  const [pick, setPick] = useState<string | undefined>(undefined);
+  const chosen = wyniki.find((a) => a.id === pick) ?? wyniki[0];
+  const sheet = chosen && getSheet(chosen.sheetId);
+  const zrobione = dailyStats().completeDays;
+  return (
+    <>
+      <ArkuszeCzekajace attempts={store.getCzekajace()} />
+      {wyniki.length > 0 && (
+        <section className="card" style={{ marginBottom: 14 }}>
+          <h2 style={{ fontSize: 20, marginTop: 0 }}>Wyniki arkuszy</h2>
+          <TrendChart attempts={wyniki} examDate={profile.examDate} nameOf={nameOf} />
+        </section>
+      )}
+      {wyniki.length > 1 && (
+        <label className="field" style={{ maxWidth: 420, marginBottom: 10 }}>Raport dla arkusza
+          <select value={chosen.id} onChange={(e) => setPick(e.target.value)}>
+            {wyniki.map((a) => (
+              <option key={a.id} value={a.id}>{new Date(a.finishedAt).toLocaleDateString('pl-PL')} · {nameOf(a.sheetId, a.sheetName)} · {a.total}/{a.max}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {chosen && (sheet && chosen.answers ? (
+        <>
+          <SheetReportView
+            report={buildReport(sheet, chosen.answers, SHEETS)}
+            sheetId={sheet.id}
+            who="rodzic"
+            childName={profile.childName}
+            extraTips={zrobione < 4
+              ? [`W ostatnich 7 dniach: ${zestawow(zrobione)} „20 minut” z ${ZESTAWY_W_TYGODNIU} zaplanowanych. Krótko, ale często działa lepiej niż długo raz w tygodniu: ustalcie stałą porę.`]
+              : []}
+          />
+          <p className="muted" style={{ fontSize: 14 }}>Punkty za zadania otwarte przyznaje AI według kryteriów CKE. To ocena orientacyjna, a błędną dziecko może zgłosić przy zadaniu w wyniku arkusza.</p>
+        </>
+      ) : (
+        <p className="muted">Ten arkusz rozwiązano w starszej wersji aplikacji, więc nie ma szczegółów błędów.</p>
+      ))}
+      <PlanDoEgzaminu plan={currentPlan()} who="rodzic" childName={profile.childName} />
+    </>
+  );
+}
+
+function Dzialy({ profile }: { profile: Profile }) {
+  const mapa = buildMapa(store.getTaskLog());
+  const umiejetnosci = Object.fromEntries(Object.entries(mapa).map(([d, s]) => [d, s.weakSkills]));
+  return (
+    <>
+      <MapaDzialow mapa={mapa} who="rodzic" childName={profile.childName} />
+      <RaportDzialow rows={buildRaport(store.getEvents(), store.getWyniki())} skills={umiejetnosci} />
+    </>
+  );
+}
+
+function Historia() {
+  const sessions = buildSessions(store.getEvents());
+  return (
+    <section className="card">
+      {sessions.length > 0 ? (
+        <>
+          <Heatmapa dni={ostatnieDni(activityMinutes())} />
+          <HistoriaSesji sessions={sessions} nameOf={nameOf} />
+          <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>Czas aktywny to czas od odpowiedzi do odpowiedzi (przerwa dłuższa niż 5 min się nie liczy) plus czas arkuszy pod zegarem. Samo otwarcie aplikacji to 0 min.</p>
+        </>
+      ) : (
+        <p className="muted" style={{ margin: 0 }}>Pojawi się po pierwszych zadaniach. Zobaczysz tu, kiedy i co dziecko ćwiczyło.</p>
+      )}
+    </section>
+  );
+}
+
+/** `przyklad`: panel z danymi Oli albo Tomka, dostępny bez konta (B-27). Bez ustawień i linków do prawdziwych danych. */
+function PanelTresc({ zakladki, przyklad }: { zakladki?: React.ReactNode; przyklad?: DemoKid }) {
+  const { widok } = useParams();
   const [, refresh] = useState(0);
   const [profile, setProfile] = useState(store.getProfile());
-  // Arkusz bez ocen zadań otwartych ma zaniżone punkty, więc nie wchodzi do wyników (B-25).
-  const attempts = store.getWyniki();
-  const czekajace = store.getCzekajace();
-  const activity = activityMinutes();
-  const sessions = buildSessions(store.getEvents());
-  const name = profile.childName || 'Dziecko';
-
-  // Ostatnie 7 dni nauki
-  const week = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - (6 - i));
-    const key = dayKey(d);
-    return { key, label: d.toLocaleDateString('pl-PL', { weekday: 'short' }), min: activity[key] ?? 0 };
-  });
-  const weekMin = week.reduce((s, d) => s + d.min, 0);
-
-  const last = attempts[0];
-  const [pick, setPick] = useState<string | undefined>(undefined);
-  const chosen = attempts.find((a) => a.id === pick) ?? last;
-  const chosenSheet = chosen && getSheet(chosen.sheetId);
-  const mapa = buildMapa(store.getTaskLog());
-  const raport = buildRaport(store.getEvents(), attempts);
-  const umiejetnosci = Object.fromEntries(Object.entries(mapa).map(([d, s]) => [d, s.weakSkills]));
+  const name = profile.childName || 'Panel rodzica';
+  const otwarty = widokiDla(przyklad).find((w) => w.id === widok);
+  const odswiez = () => { setProfile(store.getProfile()); refresh((x) => x + 1); };
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [widok]); // klamry: w nowym Chrome scrollTo zwraca obietnicę
+  const cur = przyklad ? null : demoKid();
+  const other: DemoKid = (przyklad ?? cur) === 'ola' ? 'tomek' : 'ola';
 
   return (
     <>
-      <Topbar links={PARENT_LINKS} />
-      <main className="wrap" style={{ padding: '24px 20px 60px' }}>
+      {przyklad ? <NaglowekPrzykladu /> : <Topbar links={PARENT_LINKS} />}
+      <main className="narrow" style={{ padding: '24px 16px 60px' }}>
         {zakladki}
-        <h1 style={{ fontSize: 30, marginBottom: 4 }}>Panel rodzica</h1>
-        <p className="muted" style={{ marginTop: 0 }}>{name}: {daysUntil(profile.examDate)} dni do egzaminu, seria {streak(activity)} {streak(activity) === 1 ? 'dzień' : 'dni'}.</p>
-
-        <ArkuszeCzekajace attempts={czekajace} />
-
-        {attempts.length === 0 && czekajace.length === 0 && (
-          <section className="card demo-cta">
-            <strong>Jeszcze nie ma rozwiązanych arkuszy.</strong>
-            <p className="muted" style={{ margin: '6px 0 12px' }}>Zobacz, jak wygląda panel po 3 arkuszach, na przykładzie dwojga uczniów.</p>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              {(Object.keys(DEMO_KIDS) as DemoKid[]).map((k) => (
-                <button key={k} className="btn btn-dark" onClick={() => { loadDemo(k); setProfile(store.getProfile()); refresh((x) => x + 1); }}>
-                  {DEMO_KIDS[k].name}: {DEMO_KIDS[k].label}
-                </button>
-              ))}
-              <Link className="btn btn-ghost" to="/arkusze">Wybierz arkusz</Link>
-            </div>
-          </section>
+        {przyklad && (
+          <p className="demo-note" style={{ margin: '0 0 14px' }}>
+            Dane przykładowe: {DEMO_KIDS[przyklad].name} ({DEMO_KIDS[przyklad].label}).{' '}
+            <Link className="link-btn" to={adresPanelu(other)}>Pokaż: {DEMO_KIDS[other].name}</Link>
+          </p>
         )}
-        {demoKid() && (() => {
-          const cur = demoKid()!;
-          const other: DemoKid = cur === 'ola' ? 'tomek' : 'ola';
-          return (
-            <p className="demo-note">
-              Dane przykładowe: {DEMO_KIDS[cur].name} ({DEMO_KIDS[cur].label}).{' '}
-              <button className="link-btn" onClick={() => { loadDemo(other); setProfile(store.getProfile()); refresh((x) => x + 1); }}>Pokaż: {DEMO_KIDS[other].name}</button>
-              {' · '}
-              <button className="link-btn" onClick={() => { clearDemo(); setProfile(store.getProfile()); refresh((x) => x + 1); }}>Usuń dane przykładowe</button>
-            </p>
-          );
-        })()}
-        <PlanDoEgzaminu plan={currentPlan()} who="rodzic" childName={profile.childName} />
-
-        {attempts.length >= 2 && (() => {
-          const seq = [...attempts].reverse();
-          const weakCount = new Map<string, number>();
-          for (const a of seq) {
-            const sh = getSheet(a.sheetId);
-            if (!sh || !a.answers) continue;
-            const f = buildReport(sh, a.answers, SHEETS).focus[0];
-            if (f) weakCount.set(f.dzial, (weakCount.get(f.dzial) ?? 0) + 1);
-          }
-          const top = [...weakCount.entries()].sort((x, y) => y[1] - x[1])[0];
-          const first = seq[0], lastA = seq[seq.length - 1];
-          const diff = lastA.total - first.total;
-          return (
-            <section className="card trend-card">
-              <div className="label muted">W skrócie</div>
-              <p className="trend-line">
-                {seq.map((a) => a.total).join(' → ')} pkt
-                <span className={diff >= 0 ? 'up' : 'down'}> {diff >= 0 ? '+' : ''}{diff} pkt od pierwszego arkusza</span>
-              </p>
-              {(() => {
-                const goal = [15, 20, 25, 30].find((g) => g > lastA.total);
-                return goal ? <p style={{ margin: '0 0 8px' }}>Następny cel: <strong>{goal} pkt</strong> ({Math.round((goal / lastA.max) * 100)}%). Brakuje {goal - lastA.total} pkt.</p> : null;
-              })()}
-              {top && top[1] >= 2 && (
-                <p style={{ margin: 0 }}>Powtarzający się słaby punkt: <strong>{DZ[top[0] as keyof typeof DZ].toLowerCase()}</strong> (w {top[1]} z {seq.length} arkuszy). Na tym warto skupić najbliższe ćwiczenia.</p>
-              )}
-            </section>
-          );
-        })()}
-
-        {chosen && chosenSheet && (
-          <div style={{ marginTop: 14 }}>
-            {attempts.length > 1 && (
-              <label className="field" style={{ maxWidth: 420, marginBottom: 10 }}>Raport dla arkusza
-                <select value={chosen.id} onChange={(e) => setPick(e.target.value)}>
-                  {attempts.map((a) => (
-                    <option key={a.id} value={a.id}>{new Date(a.finishedAt).toLocaleDateString('pl-PL')} · {nameOf(a.sheetId, a.sheetName)} · {a.total}/{a.max}</option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {chosen.answers ? (
-              <SheetReportView
-                report={buildReport(chosenSheet, chosen.answers, SHEETS)}
-                sheetId={chosenSheet.id}
-                who="rodzic"
-                childName={profile.childName}
-                extraTips={
-                  dailyStats().completeDays < 4
-                    ? [`Codzienny zestaw „20 minut” zrobiony tylko w ${dailyStats().completeDays} z 7 dni. Krótko, ale codziennie działa lepiej niż długo raz w tygodniu: ustalcie stałą porę.`]
-                    : []
-                }
-              />
-            ) : (
-              <p className="muted">Ten arkusz rozwiązano w starszej wersji aplikacji, więc nie ma szczegółów błędów.</p>
-            )}
-          </div>
+        {cur && (
+          <p className="demo-note" style={{ margin: '0 0 14px' }}>
+            Dane przykładowe: {DEMO_KIDS[cur].name} ({DEMO_KIDS[cur].label}).{' '}
+            <button className="link-btn" onClick={() => { loadDemo(other); odswiez(); }}>Pokaż: {DEMO_KIDS[other].name}</button>
+            {' · '}
+            <button className="link-btn" onClick={() => { clearDemo(); odswiez(); }}>Usuń dane przykładowe</button>
+          </p>
         )}
-
-        <div className="grid-3" style={{ marginTop: 16 }}>
-          <div className="card">
-            <div className="label muted">Ostatni arkusz</div>
-            <div style={{ fontSize: 34, fontWeight: 800 }}>{last ? `${last.total}/${last.max}` : '—'}</div>
-            <div className="muted" style={{ fontSize: 14 }}>{last ? `${nameOf(last.sheetId, last.sheetName)}, ${Math.round(last.timeSpentSec / 60)} min` : 'jeszcze żaden'}</div>
-          </div>
-          <div className="card">
-            <div className="label muted">Rozwiązane arkusze</div>
-            <div style={{ fontSize: 34, fontWeight: 800 }}>{attempts.length}</div>
-            <div className="muted" style={{ fontSize: 14 }}>{attempts.length ? `najlepszy: ${Math.max(...attempts.map((a) => a.total))} pkt` : 'zacznijcie od jednego'}</div>
-          </div>
-          <div className="card">
-            <div className="label muted">Aktywna nauka w tym tygodniu</div>
-            <div style={{ fontSize: 34, fontWeight: 800 }}>{Math.round(weekMin)} min</div>
-            <div className="muted" style={{ fontSize: 14 }}>Zestaw „20 minut” zrobiony w {dailyStats().completeDays} z 7 dni</div>
-            <div className="week" aria-label="Minuty nauki w ostatnich 7 dniach">
-              {week.map((d) => (
-                <div key={d.key} title={`${d.label}: ${Math.round(d.min)} min`}>
-                  <span style={{ height: `${Math.min(100, (d.min / Math.max(profile.dailyGoalMin, 1)) * 100)}%` }} className={d.min >= profile.dailyGoalMin ? 'full' : d.min > 0 ? 'part' : ''} />
-                  <small>{d.label}</small>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <MapaDzialow mapa={mapa} who="rodzic" childName={profile.childName} />
-
-        <RaportDzialow rows={raport} skills={umiejetnosci} />
-
-        <section className="card" style={{ marginTop: 14 }}>
-          <h2 style={{ fontSize: 20, marginTop: 0 }}>Wyniki arkuszy</h2>
-          <TrendChart attempts={attempts} examDate={profile.examDate} nameOf={nameOf} />
-        </section>
-
-        {last && (
-          <section className="card" style={{ marginTop: 14 }}>
-            <h2 style={{ fontSize: 20, marginTop: 0 }}>Typy zadań w ostatnim arkuszu</h2>
-            <table className="data-table">
-              <thead><tr><th>Typ</th><th>Punkty</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Zamknięte</th><td>{last.perType.zamkniete[0]}/{last.perType.zamkniete[1]}</td></tr>
-                <tr><th scope="row">Otwarte krótkie (do 2 pkt)</th><td>{last.perType.otwarteKrotkie[0]}/{last.perType.otwarteKrotkie[1]}</td></tr>
-                <tr><th scope="row">Otwarte długie (3 pkt)</th><td>{last.perType.otwarteDlugie[0]}/{last.perType.otwarteDlugie[1]}</td></tr>
-              </tbody>
-            </table>
-            <p className="muted" style={{ fontSize: 14 }}>Punkty za zadania otwarte przyznaje AI według kryteriów CKE. To ocena orientacyjna: przy każdym zadaniu widać odczyt rozwiązania i spełnione kryteria, a jeśli się nie zgadzasz, możesz zgłosić ocenę.</p>
-          </section>
-        )}
-
-        <div className="grid-2" style={{ marginTop: 14, alignItems: 'start' }}>
-          <Settings key={profile.childName} profile={profile} onSave={async (p) => { if (kontekstAktywny()) await zapiszUstawienia(p); store.setProfile(p); setProfile(p); }} />
-          <section className="card">
-            <h2 style={{ fontSize: 20, marginTop: 0 }}>Historia nauki</h2>
-            {sessions.length > 0 ? (
-              <>
-                <Heatmapa dni={ostatnieDni(activity)} />
-                <HistoriaSesji sessions={sessions} nameOf={nameOf} />
-                <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>Czas aktywny to czas od odpowiedzi do odpowiedzi (przerwa dłuższa niż 5 min się nie liczy) plus czas arkuszy pod zegarem. Samo otwarcie aplikacji to 0 min.</p>
-              </>
-            ) : (
-              <>
-                {attempts.length === 0 && <p className="muted">Brak rozwiązanych arkuszy. <Link to="/arkusze">Wybierz arkusz</Link>.</p>}
-                <ul className="history">
-                  {attempts.slice(0, 10).map((a) => (
-                    <li key={a.id}>
-                      <span>{new Date(a.finishedAt).toLocaleDateString('pl-PL')} · {nameOf(a.sheetId, a.sheetName)}</span>
-                      <strong>{a.total}/{a.max}</strong>
-                    </li>
-                  ))}
-                </ul>
-              </>
+        {otwarty ? (
+          <>
+            <Link className="start-link" to={adresPanelu(przyklad)}>← {name}</Link>
+            <h1 style={{ fontSize: 28, margin: '4px 0 14px' }}>{otwarty.label}</h1>
+            {otwarty.id === 'dzialy' && <Dzialy profile={profile} />}
+            {otwarty.id === 'arkusze' && <Arkusze profile={profile} />}
+            {otwarty.id === 'historia' && <Historia />}
+            {otwarty.id === 'ustawienia' && (
+              <Settings key={profile.childName} profile={profile} onSave={async (p) => { if (kontekstAktywny()) await zapiszUstawienia(p); store.setProfile(p); setProfile(p); }} />
             )}
-          </section>
-        </div>
+          </>
+        ) : (
+          <Skrot name={name} przyklad={przyklad} onDemo={odswiez} />
+        )}
       </main>
     </>
   );
+}
+
+/** W przykładzie: logo prowadzi na stronę startową, a po prawej założenie konta albo powrót na swoje. */
+function NaglowekPrzykladu() {
+  const konto = kontoAktywne();
+  return (
+    <Topbar
+      links={[]}
+      brandTo="/"
+      right={konto
+        ? <Link className="btn btn-ghost-light" to={konto.rola === 'uczen' ? '/uczen' : '/rodzic'}>Moje konto</Link>
+        : <Link className="btn btn-primary" to="/logowanie?nowe=1">Załóż konto</Link>}
+    />
+  );
+}
+
+/** /przyklad?u=ola|tomek. Dane przykładowe wczytuje App (`ustawPrzyklad`) przed narysowaniem strony. */
+export function PrzykladowyPanel() {
+  const [parametry] = useSearchParams();
+  const kto = przykladZAdresu('/przyklad', parametry.toString()) ?? 'ola';
+  return <PanelTresc key={kto} przyklad={kto} />;
 }
 
 /** Zakładki z imionami dzieci, gdy w rodzinie jest więcej niż jedno dziecko. */
@@ -346,7 +433,7 @@ export default function ParentPanel() {
     return (
       <>
         <Topbar links={PARENT_LINKS} />
-        <main className="wrap" style={{ padding: '24px 20px 60px' }}>
+        <main className="narrow" style={{ padding: '24px 16px 60px' }}>
           {zakladki}
           <p>Wczytuję…</p>
         </main>

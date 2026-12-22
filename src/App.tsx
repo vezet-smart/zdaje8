@@ -1,6 +1,7 @@
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Landing from './pages/Landing';
 import StudentHome from './pages/StudentHome';
+import Postepy from './pages/Postepy';
 import SheetList from './pages/SheetList';
 import SheetSolve from './pages/SheetSolve';
 import ParentPanel from './pages/ParentPanel';
@@ -15,6 +16,9 @@ import { obserwujLogowanie } from './lib/auth';
 import { poPowrocieSieci, startSesji } from './lib/sesja';
 import { kontoAktywne } from './lib/sesja';
 import { trasaRodzica } from './lib/konto';
+import { kontekstAktywny } from './lib/sync';
+import { clearDemo, hasDemo, przykladZAdresu, ustawPrzyklad } from './lib/demoData';
+import { PrzykladowyPanel } from './pages/ParentPanel';
 
 const DEMO = import.meta.env.VITE_DEMO === '1';
 
@@ -37,7 +41,7 @@ function StronaRodzica() {
  * Co minutę, gdy karta jest widoczna, zapisuje „aplikacja otwarta” (do sesji nauki w panelu rodzica).
  * Tylko na stronach ucznia: wizyta rodzica w panelu nie może wyglądać jak pusta sesja dziecka.
  */
-const STUDENT_PATHS = ['/uczen', '/dzis', '/cwicz', '/arkusze'];
+const STUDENT_PATHS = ['/uczen', '/dzis', '/cwicz', '/arkusze', '/postepy', '/zestaw'];
 function useSeen() {
   const { pathname } = useLocation();
   const student = STUDENT_PATHS.some((p) => pathname.startsWith(p));
@@ -53,6 +57,7 @@ function useSeen() {
 
 export default function App() {
   useSeen();
+  const { pathname, search } = useLocation();
   // Strony czytają dane synchronicznie, więc pokazujemy je dopiero po ściągnięciu danych konta.
   const [gotowe, setGotowe] = useState(false);
   useEffect(() => {
@@ -62,6 +67,8 @@ export default function App() {
       } catch (err) {
         console.warn('Nie udało się wczytać konta:', err);
       }
+      // Dawny przycisk na stronie startowej zostawiał dane Oli albo Tomka na stronie ucznia (B-27).
+      if (!DEMO && !kontekstAktywny() && hasDemo()) clearDemo();
       setGotowe(true);
     });
   }, []);
@@ -74,16 +81,19 @@ export default function App() {
   if (!gotowe) {
     return <main className="narrow" style={{ padding: '60px 16px' }}><p>Ładowanie…</p></main>;
   }
+  ustawPrzyklad(przykladZAdresu(pathname, search));
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/uczen" element={<StudentHome />} />
+      <Route path="/postepy" element={<Postepy />} />
       <Route path="/arkusze" element={<SheetList />} />
       <Route path="/arkusze/:id" element={<SheetSolve />} />
       <Route path="/logowanie" element={<Logowanie />} />
       <Route path="/konto-dziecka" element={<ZalozDziecko />} />
       {/* Konto dziecka nie widzi panelu rodzica, a bez logowania panel się nie otwiera (poza wersją demo). */}
-      <Route path="/rodzic" element={<StronaRodzica />} />
+      <Route path="/rodzic/:widok?" element={<StronaRodzica />} />
+      <Route path="/przyklad/:widok?" element={<PrzykladowyPanel />} />
       <Route path="/cwicz/:sheetId/:num" element={<Practice />} />
       <Route path="/dzis" element={<Daily />} />
       <Route path="/zestaw" element={<Zestaw />} />

@@ -4,9 +4,9 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { pobierzProfil, wylogujSie, type Profil } from './auth';
 import { kontekstAktywny, pobierzZdalnie, ustawKontekst, wyslijZaleglosci, zapiszZdalnie, type Kontekst } from './sync';
-import { odlozZaleglosci, scal, ustawWlasciciela, wlasciciel, wyczyscZaleglosci, zaleglosci } from './zaleglosci';
+import { odlozZaleglosci, przejmijStaryFormat, scal, ustawWlasciciela, wlasciciel, wyczyscZaleglosci, zaleglosci } from './zaleglosci';
 import { imieDziecka, ktoreDziecko, type KontoAktywne } from './konto';
-import { store } from './store';
+import { pozaPiaskownica, store } from './store';
 import { ustawieniaDziecka, type Ustawienia } from './ustawienia';
 
 let konto: KontoAktywne | null = null;
@@ -110,6 +110,7 @@ async function uruchomSesje(user: User | null): Promise<Profil | null> {
  */
 async function wczytajDziecko(k: Kontekst, imie: string | null) {
   ustawKontekst(null);
+  przejmijStaryFormat();
   const uid = k.dzieckoUid;
   let zdalne: Record<string, string>;
   try {
@@ -131,8 +132,10 @@ async function wczytajDziecko(k: Kontekst, imie: string | null) {
       /* brak miejsca: zostanie to, co już jest */
     }
   }
-  store.setProfile({ ...store.getProfile(), ...ustawieniaDziecka(rodzina, uid) });
-  ustawImieDziecka(imie);
+  pozaPiaskownica(() => {
+    store.setProfile({ ...store.getProfile(), ...ustawieniaDziecka(rodzina, uid) });
+    ustawImieDziecka(imie);
+  });
   if (k.mozeZapisywac) ustawWlasciciela(uid);
   ustawKontekst(k);
   for (const key of Object.keys(polaczone)) zapiszZdalnie(key);
