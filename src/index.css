@@ -278,6 +278,16 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .kafel { border: 2px solid var(--line); border-left-width: 6px; border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 6px; align-content: start; background: var(--white); }
 .kafel-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .kafel-top strong { font-size: 17px; }
+.kafel-naglowek { display: flex; align-items: flex-start; gap: 12px; }
+.kafel-nazwa { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.kafel-nazwa strong { font-size: 17px; line-height: 1.2; }
+.ikona-dzialu { flex: none; width: 40px; height: 40px; }
+.ikona-dzialu .tlo { fill: var(--ink); }
+.ikona-dzialu .kreska { fill: none; stroke: var(--white); stroke-linecap: round; stroke-linejoin: round; }
+.ikona-dzialu .kreska.akcent { stroke: var(--mustard); }
+.ikona-dzialu .pole { fill: var(--white); }
+.ikona-dzialu .pole.akcent { fill: var(--mustard); }
+.ikona-dzialu .odstep { fill: var(--ink); stroke: var(--ink); stroke-width: 10; stroke-linejoin: round; }
 .kafel-status { font-size: 12px; font-weight: 700; white-space: nowrap; border-radius: 999px; padding: 3px 9px; background: var(--track); color: var(--text-2); }
 .kafel-opis { font-size: 13px; color: var(--muted); line-height: 1.4; }
 .kafel-bar { margin: 2px 0 0; }
