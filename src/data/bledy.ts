@@ -853,6 +853,77 @@ export const WRONG_WHY: Record<string, Record<string, string>> = {
     B: '$18$ wychodzi, gdy $c$ policzone jako $3$ dm. Skoro $1$ dm to $\\frac{2}{5}$ krawędzi $c$, to $c = 1 : \\frac{2}{5} = 2{,}5$ dm.',
     C: 'Policz każdą krawędź osobno: $a = 3$ dm, $b = 2$ dm, $c = 1 : \\frac{2}{5} = 2{,}5$ dm. Objętość: $3 \\cdot 2 \\cdot 2{,}5 = 15$ dm$^3$.',
   },
+  // ===== marzec 2020 =====
+  'cke-2020-marzec-01': {
+    '1': 'Sok pomidorowy to $12{,}5\\% = \\frac{1}{8}$ całości. $15 \\cdot 8 = 120$ kartonów, nie $125$.',
+    '2': 'Jabłkowy: $37{,}5\\%$ ze $120$ to $45$. Różnica z pomidorowym: $45 - 15 = 30$.',
+  },
+  'cke-2020-marzec-02': {
+    A: 'Dla $\\# = 0$: $04$ dzieli się przez $4$, a suma cyfr $19$ nie dzieli się przez $3$. Cyfra $0$ jest możliwa.',
+    B: 'Dla $\\# = 4$: $44$ dzieli się przez $4$, a suma cyfr $23$ nie dzieli się przez $3$. Cyfra $4$ jest możliwa.',
+    C: 'Dla $\\# = 6$: $64$ dzieli się przez $4$, a suma cyfr $25$ nie dzieli się przez $3$. Cyfra $6$ jest możliwa.',
+  },
+  'cke-2020-marzec-03': {
+    A: 'Najpierw mnożenie: $\\frac{4}{3} \\cdot 3 = 4$. Potem $4 - 8 = -4$.',
+    C: '$-7$ wychodzi, gdy od $1$ odjąć $8$, np. po skróceniu $\\frac{4}{3} \\cdot 3$ do $1$. Tymczasem $\\frac{4}{3} \\cdot 3 = 4$, a $4 - 8 = -4$.',
+    D: 'Mnożenie przez $3$ dotyczy ułamka $\\frac{4}{3}$, a nie całej różnicy. $4 - 8 = -4$.',
+    E: '$2^3$ to $2 \\cdot 2 \\cdot 2 = 8$, nie $6$. Wynik: $4 - 8 = -4$.',
+  },
+  'cke-2020-marzec-04': {
+    '1': 'Karol jechał szybciej, ale dłuższą drogą: $10 : 20 = 30$ min. Matylda: $6 : 15 = 24$ min. Matylda była pierwsza.',
+    '2': '$6$ km z prędkością $15$ km/h to $0{,}4$ h, czyli $24$ min. $10{:}00 + 24$ min $= 10{:}24$.',
+  },
+  'cke-2020-marzec-05': {
+    B: 'Od $2$. do $38$. minuty mija $36$ minut. Trzy cykle to $45$ min, a koniec był $7$ min przed końcem.',
+    C: '$24$ min to dwa cykle bez $6$ min. Ola ćwiczyła w trzech cyklach: od $2$. do $38$. minuty, czyli $36$ min.',
+    D: 'Policz koniec: $45 - 7 = 38$. minuta. Od $2$. do $38$. minuty: $36$ min.',
+  },
+  'cke-2020-marzec-06': {
+    A: '$18$ lat ma Oskar. Bliźniaki są o $6$ lat młodsze: $12$.',
+    B: 'Sprawdź: $16 + 16 + 22 = 54$, nie $42$.',
+    C: 'Sprawdź: $14 + 14 + 20 = 48$, nie $42$.',
+  },
+  'cke-2020-marzec-07': {
+    A: '$-5^2$ to $-25$, więc druga strona to $25$. A $(-2)^3 = -8$, więc druga strona to $8$.',
+    B: 'Druga strona żetonu 1 ma dać razem $0$: $-25 + 25 = 0$, więc tam jest $25$, nie $-25$.',
+    C: '$(-2)^3 = -8$, więc na drugiej stronie musi być $8$, żeby suma wyniosła $0$.',
+  },
+  'cke-2020-marzec-08': {
+    '1': '$P$ to środek $BC$. Trójkąty $PAB$ i $PAC$ mają wspólną podstawę $PA$ i wysokości po $3$ kratki, więc równe pola.',
+    '2': 'Podstawa $PA = 7$, wysokości $3$ i $3$: $\\frac{7 \\cdot 3}{2} + \\frac{7 \\cdot 3}{2} = 21$.',
+  },
+  'cke-2020-marzec-09': {
+    A: '$6 : 8 : 10$ to $3 : 4 : 5$ pomnożone przez $2$, więc z tych odcinków trójkąt egipski powstanie.',
+    B: '$9 : 12 : 15$ to $3 : 4 : 5$ pomnożone przez $3$. Ten zestaw pasuje.',
+    D: '$21 : 28 : 35$ to $3 : 4 : 5$ pomnożone przez $7$. Ten zestaw pasuje.',
+  },
+  'cke-2020-marzec-10': {
+    A: 'Róż jest o $50$ mniej niż tulipanów, więc róż jest $t - 50$, a nie tulipanów $t + 50$.',
+    B: '$t$ to już liczba tulipanów. O $50$ mniej ma być róż: $4(t - 50)$.',
+    D: 'Róż jest mniej niż tulipanów: $t - 50$, a nie $t + 50$.',
+  },
+  'cke-2020-marzec-11': {
+    '1': '$\\alpha = 180° - 135° = 45°$, a $\\beta$ jest kątem przy tym samym boku równoległoboku: $135°$. Suma $180°$.',
+    '2': '$\\beta = 135°$ i $\\alpha = 45°$: $135 : 45 = 3$.',
+  },
+  'cke-2020-marzec-12': {
+    A: 'Kąty: $x$, $x$ i $2x$, więc $4x = 180°$ i $x = 45°$, nie $40°$.',
+    C: 'Kąt przy $M$ ma $2 \\cdot 45° = 90°$, więc trójkąt jest prostokątny, nie rozwartokątny.',
+  },
+  'cke-2020-marzec-13': {
+    A: '$9$ trójkątów to trójkąt o podstawie $3$. Dla podstawy $5$: $5^2 = 25$.',
+    B: '$16$ to podstawa $4$. Dla podstawy $5$ dochodzi jeszcze rząd $9$ trójkątów: $25$.',
+    D: '$50 = 2 \\cdot 25$. Liczba trójkątów to kwadrat podstawy: $5^2 = 25$.',
+  },
+  'cke-2020-marzec-14': {
+    '1': 'Prostopadła z $S$ dzieli cięciwę na pół. Z Pitagorasa: $\\sqrt{5^2 - 4^2} = 3$ cm.',
+    '2': '$SA$ i $SB$ to promienie po $5$ cm, a $AB = 8$ cm. Obwód: $5 + 5 + 8 = 18$ cm.',
+  },
+  'cke-2020-marzec-15': {
+    A: 'Suma trzech ocen musi wynosić $3 \\cdot 4 = 12$. Dwie dają $7$, więc brakuje $5$.',
+    B: 'Sprawdź: $(7 + 4) : 3 \\approx 3{,}67$. Do średniej $4$ potrzeba sumy $12$, czyli oceny $5$.',
+    D: 'Sprawdź: $(7 + 6) : 3 \\approx 4{,}33$, więcej niż $4$. Wystarczy $5$.',
+  },
   // ===== maj 2025 =====
   'cke-2025-maj-01': {
     A: '$45\\%$ z $180$ zł to $81$ zł, a w styczniu i lutym Aldona odłożyła $50 + 40 = 90$ zł, czyli połowę, $50\\%$.',
