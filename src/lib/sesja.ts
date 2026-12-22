@@ -3,7 +3,8 @@ import type { User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { pobierzProfil, wylogujSie, type Profil } from './auth';
-import { kontekstAktywny, pobierzZdalnie, ustawKontekst, type Kontekst } from './sync';
+import { kontekstAktywny, pobierzZdalnie, ustawKontekst, zapiszZdalnie, type Kontekst } from './sync';
+import { odlozPostep, przywrocPostep } from './lokalnyPostep';
 import { imieDziecka, ktoreDziecko, type KontoAktywne } from './konto';
 import { store } from './store';
 
@@ -100,10 +101,18 @@ async function uruchomSesje(user: User | null): Promise<Profil | null> {
 /** Czyści przeglądarkę i ściąga dane jednego dziecka. Kontekst ustawiany na końcu, gdy dane już są. */
 async function wczytajDziecko(k: Kontekst, imie: string | null) {
   ustawKontekst(null);
+  const odlozone = k.mozeZapisywac ? odlozPostep(k.dzieckoUid) : {};
   wyczyscLokalne();
-  await pobierzZdalnie(k);
+  let doWyslania: string[] = [];
+  try {
+    await pobierzZdalnie(k);
+  } finally {
+    // Także gdy pobieranie się nie uda: rozpoczęty arkusz zostaje w przeglądarce.
+    if (k.mozeZapisywac) doWyslania = przywrocPostep(k.dzieckoUid, odlozone);
+  }
   ustawImieDziecka(imie);
   ustawKontekst(k);
+  for (const key of doWyslania) zapiszZdalnie(key, JSON.parse(localStorage.getItem(key) ?? 'null'));
 }
 
 /** Dzieci rodziny zalogowanego rodzica (pusta lista dla konta dziecka). */
