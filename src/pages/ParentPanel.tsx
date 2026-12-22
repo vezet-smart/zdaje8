@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { kontekstAktywny } from '../lib/sync';
 import { aktywneDziecko, dzieciRodziny, kontoAktywne, wybierzDziecko, zapiszUstawienia } from '../lib/sesja';
 import { CEL_MAX, CEL_MIN, bladUstawien } from '../lib/ustawienia';
@@ -324,6 +324,8 @@ function NaglowekPrzykladu() {
 export function PrzykladowyPanel() {
   const [parametry] = useSearchParams();
   const kto = przykladZAdresu('/przyklad', parametry.toString()) ?? 'ola';
+  // Przycisk jest w połowie strony startowej, a panel ma się otworzyć od góry.
+  useLayoutEffect(() => window.scrollTo(0, 0), [kto]);
   return <PanelTresc key={kto} przyklad={kto} />;
 }
 
