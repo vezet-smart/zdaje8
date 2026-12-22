@@ -20,6 +20,8 @@ function splitDataUrl(url: string): { mediaType: string; data: string } {
 }
 
 const TIMEOUT_MS = 45_000;
+/** Zapas na „myślenie” modelu: liczy się do limitu, a przy nabazgranej kartce 1500 nie starczało i ocena kończyła się błędem. */
+const MAX_TOKENS = 6000;
 
 async function post(url: string, headers: Record<string, string>, body: unknown): Promise<unknown> {
   const ctrl = new AbortController();
@@ -50,7 +52,7 @@ export function anthropic(apiKey: string, model: string): Provider {
       const json = (await post(
         'https://api.anthropic.com/v1/messages',
         { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-        { model, max_tokens: 1500, temperature: 0, system, messages: [{ role: 'user', content }] },
+        { model, max_tokens: MAX_TOKENS, temperature: 0, system, messages: [{ role: 'user', content }] },
       )) as { content?: { type: string; text?: string }[] };
       return (json.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('');
     },
@@ -74,13 +76,14 @@ function chatCompletions(opts: {
       const json = (await post(opts.url, opts.headers, {
         model: opts.model,
         temperature: 0,
-        max_tokens: 1500,
+        max_tokens: MAX_TOKENS,
         ...(opts.jsonMode ? { response_format: { type: 'json_object' } } : {}),
         messages: [
           { role: 'system', content: system },
           { role: 'user', content },
         ],
-      })) as { choices?: { message?: { content?: string } }[] };
+      })) as { choices?: { finish_reason?: string; message?: { content?: string } }[] };
+      if (json.choices?.[0]?.finish_reason === 'length') throw new Error('odpowiedź ucięta limitem max_tokens');
       return json.choices?.[0]?.message?.content ?? '';
     },
   };
