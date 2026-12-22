@@ -38,7 +38,9 @@ export function userPrompt(task: OpenTask, studentText?: string): string {
   return [
     `ZADANIE ${task.number} (0–${task.points} pkt)`,
     task.intro.map(plain).join('\n'),
-    task.table ? task.table.rows.map((r) => r.map(plain).join(' | ')).join('\n') : '',
+    // Model nie dostaje rysunku do zadania, a część danych bywa tylko na nim, więc wysyłamy jego opis.
+    task.figure ? `RYSUNEK DO ZADANIA (opis): ${plain(task.figure.alt)}` : '',
+    task.table ? [task.table.head, ...task.table.rows].map((r) => r.map(plain).join(' | ')).join('\n') : '',
     plain(task.instruction),
     '',
     'KRYTERIA OCENIANIA CKE:',
