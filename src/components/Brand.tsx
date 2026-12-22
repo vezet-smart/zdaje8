@@ -16,11 +16,11 @@ export function Brand({ withPl = true, to = '/' }: { withPl?: boolean; to?: stri
   );
 }
 
-export function Topbar({ links, right }: { links: { to: string; label: string }[]; right?: React.ReactNode }) {
+export function Topbar({ links, right, brandTo = '/uczen' }: { links: { to: string; label: string }[]; right?: React.ReactNode; brandTo?: string }) {
   return (
     <header className="topbar">
       <div className="wrap">
-        <Brand withPl={false} to="/uczen" />
+        <Brand withPl={false} to={brandTo} />
         <nav className="nav" aria-label="Główne">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} end>

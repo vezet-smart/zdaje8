@@ -3,7 +3,7 @@ import { kontekstAktywny } from '../lib/sync';
 import { aktywneDziecko, dzieciRodziny, kontoAktywne, wybierzDziecko, zapiszUstawienia } from '../lib/sesja';
 import { CEL_MAX, CEL_MIN, bladUstawien } from '../lib/ustawienia';
 import { ArkuszeCzekajace } from '../components/ArkuszeCzekajace';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Topbar } from '../components/Brand';
 import { MapaDzialow } from '../components/MapaDzialow';
 import { buildMapa } from '../lib/mapa';
@@ -20,13 +20,15 @@ import { Heatmapa } from '../components/Heatmapa';
 import { ostatnieDni } from '../lib/heatmapa';
 import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
 import { TrendChart } from '../components/TrendChart';
-import { DEMO_KIDS, clearDemo, demoKid, loadDemo, type DemoKid } from '../lib/demoData';
+import { DEMO_KIDS, clearDemo, demoKid, loadDemo, przykladZAdresu, type DemoKid } from '../lib/demoData';
 import { DZIALY as DZ } from '../data/types';
 
 const PARENT_LINKS = [
   { to: '/rodzic', label: 'Panel rodzica' },
   { to: '/uczen', label: 'Widok ucznia' },
 ];
+
+const DEMO = import.meta.env.VITE_DEMO === '1';
 
 const nameOf = (id: string, fallback: string) => {
   const sh = getSheet(id);
@@ -90,7 +92,8 @@ function Settings({ profile, onSave }: { profile: Profile; onSave: (p: Profile) 
   );
 }
 
-function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
+/** `przyklad`: panel z danymi Oli albo Tomka, dostępny bez konta (B-27). Bez ustawień i linków do prawdziwych danych. */
+function PanelTresc({ zakladki, przyklad }: { zakladki?: React.ReactNode; przyklad?: DemoKid }) {
   const [, refresh] = useState(0);
   const [profile, setProfile] = useState(store.getProfile());
   // Arkusz bez ocen zadań otwartych ma zaniżone punkty, więc nie wchodzi do wyników (B-25).
@@ -119,11 +122,18 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
 
   return (
     <>
-      <Topbar links={PARENT_LINKS} />
+      {przyklad ? <NaglowekPrzykladu /> : <Topbar links={PARENT_LINKS} />}
       <main className="wrap" style={{ padding: '24px 20px 60px' }}>
         {zakladki}
         <h1 style={{ fontSize: 30, marginBottom: 4 }}>Panel rodzica</h1>
         <p className="muted" style={{ marginTop: 0 }}>{name}: {daysUntil(profile.examDate)} dni do egzaminu, seria {streak(activity)} {streak(activity) === 1 ? 'dzień' : 'dni'}.</p>
+
+        {przyklad && (
+          <p className="demo-note">
+            Dane przykładowe: {DEMO_KIDS[przyklad].name} ({DEMO_KIDS[przyklad].label}).{' '}
+            <Link className="link-btn" to={`/przyklad?u=${przyklad === 'ola' ? 'tomek' : 'ola'}`}>Pokaż: {DEMO_KIDS[przyklad === 'ola' ? 'tomek' : 'ola'].name}</Link>
+          </p>
+        )}
 
         <ArkuszeCzekajace attempts={czekajace} />
 
@@ -132,7 +142,9 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
             <strong>Jeszcze nie ma rozwiązanych arkuszy.</strong>
             <p className="muted" style={{ margin: '6px 0 12px' }}>Zobacz, jak wygląda panel po 3 arkuszach, na przykładzie dwojga uczniów.</p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              {(Object.keys(DEMO_KIDS) as DemoKid[]).map((k) => (
+              {(Object.keys(DEMO_KIDS) as DemoKid[]).map((k) => !DEMO ? (
+                <Link key={k} className="btn btn-dark" to={`/przyklad?u=${k}`}>{DEMO_KIDS[k].name}: {DEMO_KIDS[k].label}</Link>
+              ) : (
                 <button key={k} className="btn btn-dark" onClick={() => { loadDemo(k); setProfile(store.getProfile()); refresh((x) => x + 1); }}>
                   {DEMO_KIDS[k].name}: {DEMO_KIDS[k].label}
                 </button>
@@ -141,7 +153,7 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
             </div>
           </section>
         )}
-        {demoKid() && (() => {
+        {!przyklad && demoKid() && (() => {
           const cur = demoKid()!;
           const other: DemoKid = cur === 'ola' ? 'tomek' : 'ola';
           return (
@@ -265,7 +277,7 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
         )}
 
         <div className="grid-2" style={{ marginTop: 14, alignItems: 'start' }}>
-          <Settings key={profile.childName} profile={profile} onSave={async (p) => { if (kontekstAktywny()) await zapiszUstawienia(p); store.setProfile(p); setProfile(p); }} />
+          {!przyklad && <Settings key={profile.childName} profile={profile} onSave={async (p) => { if (kontekstAktywny()) await zapiszUstawienia(p); store.setProfile(p); setProfile(p); }} />}
           <section className="card">
             <h2 style={{ fontSize: 20, marginTop: 0 }}>Historia nauki</h2>
             {sessions.length > 0 ? (
@@ -292,6 +304,27 @@ function PanelTresc({ zakladki }: { zakladki: React.ReactNode }) {
       </main>
     </>
   );
+}
+
+/** W przykładzie: logo prowadzi na stronę startową, a po prawej założenie konta albo powrót na swoje. */
+function NaglowekPrzykladu() {
+  const konto = kontoAktywne();
+  return (
+    <Topbar
+      links={[]}
+      brandTo="/"
+      right={konto
+        ? <Link className="btn btn-ghost-light" to={konto.rola === 'uczen' ? '/uczen' : '/rodzic'}>Moje konto</Link>
+        : <Link className="btn btn-primary" to="/logowanie?nowe=1">Załóż konto</Link>}
+    />
+  );
+}
+
+/** /przyklad?u=ola|tomek. Dane przykładowe wczytuje App (`ustawPrzyklad`) przed narysowaniem strony. */
+export function PrzykladowyPanel() {
+  const [parametry] = useSearchParams();
+  const kto = przykladZAdresu('/przyklad', parametry.toString()) ?? 'ola';
+  return <PanelTresc key={kto} przyklad={kto} />;
 }
 
 /** Zakładki z imionami dzieci, gdy w rodzinie jest więcej niż jedno dziecko. */

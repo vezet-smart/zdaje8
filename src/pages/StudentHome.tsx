@@ -15,6 +15,8 @@ import { TrendChart } from '../components/TrendChart';
 import { useState } from 'react';
 import { dayKey, store, streak } from '../lib/store';
 
+const DEMO = import.meta.env.VITE_DEMO === '1';
+
 export default function StudentHome() {
   const [, refresh] = useState(0);
   const profile = store.getProfile();
@@ -97,7 +99,8 @@ export default function StudentHome() {
             <>
               <div className="label" style={{ color: 'var(--muted-on-dark)' }}>Zacznij od jednego arkusza</div>
               <p style={{ fontSize: 18, lineHeight: 1.5 }}>Rozwiąż pełny arkusz z zegarem. Po nim zobaczysz, ile punktów masz pewnych i gdzie uciekają.</p>
-              <button className="link-btn" style={{ color: 'var(--white)', marginBottom: 6 }} onClick={() => { loadDemo('ola'); refresh((x) => x + 1); }}>Albo zobacz przykład po 3 arkuszach</button>
+              {/* Tylko w wersji demo: na koncie przycisk nic nie robił, a bez konta mieszał dane Oli z własnymi (B-27). */}
+              {DEMO && <button className="link-btn" style={{ color: 'var(--white)', marginBottom: 6 }} onClick={() => { loadDemo('ola'); refresh((x) => x + 1); }}>Albo zobacz przykład po 3 arkuszach</button>}
             </>
           )}
           <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
