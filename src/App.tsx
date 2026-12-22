@@ -9,7 +9,7 @@ import Daily from './pages/Daily';
 import Zestaw from './pages/Zestaw';
 import Logowanie from './pages/Logowanie';
 import ZalozDziecko from './pages/ZalozDziecko';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { store } from './lib/store';
 import { obserwujLogowanie } from './lib/auth';
 import { startSesji } from './lib/sesja';
@@ -17,6 +17,13 @@ import { kontoAktywne } from './lib/sesja';
 import { trasaRodzica } from './lib/konto';
 
 const DEMO = import.meta.env.VITE_DEMO === '1';
+
+/** Moduł testowy oceny AI (B-23): lokalnie i na podglądach Vercel, nigdy na produkcji ani w demo. */
+const TEST_AI =
+  import.meta.env.VITE_DEMO !== '1' &&
+  import.meta.env.VITE_VERCEL_ENV !== 'production' &&
+  (import.meta.env.DEV || import.meta.env.VITE_VERCEL_ENV === 'preview' || import.meta.env.VITE_TEST_AI === '1');
+const TestAI = TEST_AI ? lazy(() => import('./pages/TestAI')) : null;
 
 /** /rodzic: niezalogowany idzie na logowanie, dziecko na stronę ucznia, rodzic widzi panel. */
 function StronaRodzica() {
@@ -74,6 +81,7 @@ export default function App() {
       <Route path="/cwicz/:sheetId/:num" element={<Practice />} />
       <Route path="/dzis" element={<Daily />} />
       <Route path="/zestaw" element={<Zestaw />} />
+      {TestAI && <Route path="/test-ai" element={<Suspense fallback={null}><TestAI /></Suspense>} />}
       <Route
         path="*"
         element={

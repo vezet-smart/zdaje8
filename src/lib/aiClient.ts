@@ -35,10 +35,11 @@ export class GradeError extends Error {
   }
 }
 
-export async function gradeOpen(req: GradeRequest): Promise<GradeResult> {
+/** `provider` działa tylko przy AI_COMPARE=1 na serwerze (moduł testowy B-23). */
+export async function gradeOpen(req: GradeRequest, provider?: string): Promise<GradeResult> {
   let res: Response;
   try {
-    res = await fetch('/api/ocena', {
+    res = await fetch(provider ? `/api/ocena?provider=${encodeURIComponent(provider)}` : '/api/ocena', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(req),
