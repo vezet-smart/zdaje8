@@ -1,0 +1,151 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { baza, siec } = vi.hoisted(() => ({ baza: new Map<string, Record<string, unknown>>(), siec: { jest: true, zapis: true } }));
+vi.mock('../src/lib/firebase', () => ({ auth: {}, db: {}, app: {}, firebaseConfig: {} }));
+vi.mock('firebase/auth', () => ({ signOut: async () => undefined }));
+vi.mock('firebase/firestore', () => {
+  const snap = (p: string) => ({ id: p.split('/').pop()!, exists: () => baza.has(p), data: () => baza.get(p) });
+  const online = () => { if (!siec.jest) throw new Error('offline'); };
+  return {
+    doc: (a: unknown, ...s: string[]) => [...(typeof a === 'string' ? [a] : []), ...s].join('/'),
+    collection: (_: unknown, ...s: string[]) => s.join('/'),
+    getDoc: async (p: string) => { online(); return snap(p); },
+    getDocsFromServer: async (c: string) => { online(); return [...baza.keys()].filter((k) => k.startsWith(c + '/')).map(snap); },
+    // Jak w Firestore: bez internetu obietnica zapisu nigdy się nie kończy.
+    setDoc: (p: string, d: Record<string, unknown>) => (siec.jest && siec.zapis ? (baza.set(p, d), Promise.resolve()) : new Promise(() => undefined)),
+    arrayUnion: (x: unknown) => [x],
+  };
+});
+
+import type { User } from 'firebase/auth';
+import { startSesji, wylogujIWyczysc } from '../src/lib/sesja';
+import { store, type SheetProgress } from '../src/lib/store';
+import { markDone, recordOne, todaySet } from '../src/lib/practice';
+import { scal } from '../src/lib/zaleglosci';
+import { buildAttempt } from '../src/lib/attempt';
+import { getSheet } from '../src/data/sheets';
+
+const login = (uid: string) => startSesji({ uid } as User);
+const chwila = () => new Promise((r) => setTimeout(r, 0));
+const wChmurze = (uid: string, d: string) => JSON.parse((baza.get(`rodziny/mama/dzieci/${uid}/dane/${d}`)?.json as string) ?? 'null');
+const odp = () => store.getEvents().filter((e) => e.k === 'odp');
+const A = 'cke-2025-maj#1', B = 'cke-2025-maj#2', C = 'cke-2025-maj#3';
+
+beforeEach(() => {
+  localStorage.clear();
+  baza.clear();
+  siec.jest = true;
+  siec.zapis = true;
+  baza.set('users/mama', { uid: 'mama', rola: 'rodzic', rodzinaId: 'mama', imie: 'Anna' });
+  for (const u of ['ola', 'jan']) baza.set(`users/${u}`, { uid: u, rola: 'uczen', rodzinaId: 'mama', imie: u });
+  baza.set('rodziny/mama', { dzieci: ['ola', 'jan'] });
+});
+
+describe('ćwiczenia bez internetu', () => {
+  it('internet znika w trakcie: wyniki przetrwają odświeżenie i trafiają do rodzica', async () => {
+    await login('ola');
+    recordOne(A, 1);
+    const zad = todaySet().keys[0];
+    await chwila();
+    siec.zapis = false;
+    recordOne(B, 0);
+    markDone(zad, 1);
+    siec.zapis = true;
+    await login('ola');
+    expect(odp()).toHaveLength(3);
+    expect(todaySet().done[zad]).toBe(1);
+    expect(store.getTaskLog()[B as never]).toMatchObject({ box: 1 });
+    await chwila();
+    expect(wChmurze('ola', 'events').filter((e: { k: string }) => e.k === 'odp')).toHaveLength(3);
+    await login('mama');
+    expect(odp()).toHaveLength(3);
+  });
+
+  it('start bez internetu: dziecko widzi swoje dane, a nowe wyniki wysyłają się później', async () => {
+    await login('ola');
+    recordOne(A, 1);
+    await chwila();
+    siec.jest = false;
+    await expect(login('ola')).rejects.toThrow();
+    expect(odp()).toHaveLength(1);
+    recordOne(B, 1);
+    siec.jest = true;
+    await login('ola');
+    expect(odp()).toHaveLength(2);
+    await chwila();
+    expect(wChmurze('ola', 'events')).toHaveLength(2);
+  });
+
+  it('wyniki z drugiego urządzenia i z telefonu bez internetu zostają obie', async () => {
+    await login('ola');
+    recordOne(A, 1);
+    await chwila();
+    siec.zapis = false;
+    recordOne(B, 1);
+    // Drugie urządzenie dopisało w tym czasie C.
+    const ev = wChmurze('ola', 'events');
+    baza.set('rodziny/mama/dzieci/ola/dane/events', { json: JSON.stringify([...ev, { k: 'odp', at: new Date().toISOString(), key: C, score: 0 }]) });
+    siec.zapis = true;
+    await login('ola');
+    expect(odp().map((e) => (e as { key: string }).key).sort()).toEqual([A, B, C]);
+  });
+
+  it('zmiana konta bez internetu: nic nie ginie i nic nie trafia do innego dziecka', async () => {
+    await login('ola');
+    siec.zapis = false;
+    recordOne(A, 1);
+    await wylogujIWyczysc();
+    siec.zapis = true;
+    await login('jan');
+    expect(odp()).toHaveLength(0);
+    await login('mama');
+    recordOne(B, 1); // rodzic w „Widoku ucznia”
+    await login('ola');
+    expect(odp().map((e) => (e as { key: string }).key)).toEqual([A]);
+    await chwila();
+    expect(wChmurze('jan', 'events')).toBeNull();
+    expect(Object.keys(localStorage).filter((k) => k.startsWith('zdaje8-zalegle'))).toEqual([]);
+  });
+
+  it('gdy wszystko dotarło, chmura jest jedynym źródłem', async () => {
+    await login('ola');
+    recordOne(A, 1);
+    await chwila();
+    expect(localStorage.getItem('zdaje8-niewyslane')).toBe('{}');
+    baza.set('rodziny/mama/dzieci/ola/dane/events', { json: '[]' });
+    await login('ola');
+    expect(store.getEvents()).toEqual([]);
+  });
+});
+
+describe('scalanie arkusza', () => {
+  const K = 'zdaje8:progress:cke-2026-maj', P = 'zdaje8:attempts';
+  const pr = (updatedAt: string, o: Partial<SheetProgress> = {}) => JSON.stringify({ sheetId: 'cke-2026-maj', answers: {}, secondsLeft: 1, startedAt: '', updatedAt, ...o });
+  const a = (id: string, total: number) => ({ ...buildAttempt(getSheet('cke-2026-maj')!, {}, 1, false), id, total });
+
+  it('wygrywa nowszy zapis', () => {
+    expect(scal({ [K]: pr('1') }, { [K]: pr('2') })[K]).toBe(pr('2'));
+    expect(scal({ [K]: pr('3') }, { [K]: pr('2') })).toEqual({});
+  });
+  it('kolejne podejście rozpoczęte bez internetu zostaje, choć w chmurze jest null po poprzednim', () => {
+    expect(scal({ [K]: 'null' }, { [K]: pr('2') })[K]).toBe(pr('2'));
+  });
+  it('ocena dokończona na innym urządzeniu nie wraca do „czeka”, a wynik zostaje pełny', () => {
+    const w = scal({ [K]: 'null', [P]: JSON.stringify([a('x', 20)]) }, { [K]: pr('2', { oddane: true, attemptId: 'x' }), [P]: JSON.stringify([a('x', 9)]) });
+    expect(K in w).toBe(false);
+    expect(JSON.parse(w[P]!)[0].total).toBe(20);
+  });
+  it('arkusz zakończony bez internetu znika też z chmury', () => {
+    expect(scal({ [K]: pr('1', { oddane: true, attemptId: 'x' }) }, { [K]: null, [P]: JSON.stringify([a('x', 9)]) })[K]).toBeNull();
+  });
+  it('dwa urządzenia: nowsza powtórka i dłuższa sesja', () => {
+    const L = 'zdaje8:tasklog', E = 'zdaje8:events', t = (last: string, box: number) => ({ box, due: '', last, seen: 1, correct: 1 });
+    const w = scal(
+      { [L]: JSON.stringify({ [A]: t('2026-12-23', 2), [B]: t('2026-12-20', 1) }), [E]: JSON.stringify([{ k: 'widok', at: '1', until: '5' }]) },
+      { [L]: JSON.stringify({ [A]: t('2026-12-22', 1), [B]: t('2026-12-22', 3) }), [E]: JSON.stringify([{ k: 'widok', at: '1', until: '3' }]) },
+    );
+    expect(JSON.parse(w[L]!)).toMatchObject({ [A]: { box: 2 }, [B]: { box: 3 } });
+    expect(JSON.parse(w[E]!)).toEqual([{ k: 'widok', at: '1', until: '5' }]);
+  });
+});

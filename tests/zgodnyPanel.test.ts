@@ -16,7 +16,7 @@ vi.mock('firebase/firestore', () => {
     doc: (a: unknown, ...s: string[]) => [...(typeof a === 'string' ? [a] : []), ...s].join('/'),
     collection: (_: unknown, ...s: string[]) => s.join('/'),
     getDoc: async (p: string) => snap(p),
-    getDocs: async (c: string) => [...baza.keys()].filter((k) => k.startsWith(c + '/')).map(snap),
+    getDocsFromServer: async (c: string) => [...baza.keys()].filter((k) => k.startsWith(c + '/')).map(snap),
     setDoc: async (p: string, d: Ob, o?: { merge?: boolean }) => {
       if (awaria.zapis) throw new Error('offline');
       baza.set(p, o?.merge ? scal(baza.get(p) ?? {}, d) : d);

@@ -4,7 +4,7 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { pobierzProfil, wylogujSie, type Profil } from './auth';
 import { kontekstAktywny, pobierzZdalnie, ustawKontekst, zapiszZdalnie, type Kontekst } from './sync';
-import { odlozPostep, przywrocPostep } from './lokalnyPostep';
+import { odlozZaleglosci, scal, ustawWlasciciela, wlasciciel, wyczyscZaleglosci, zaleglosci } from './zaleglosci';
 import { imieDziecka, ktoreDziecko, type KontoAktywne } from './konto';
 import { store } from './store';
 import { ustawieniaDziecka, type Ustawienia } from './ustawienia';
@@ -23,8 +23,13 @@ export function kontoAktywne(): KontoAktywne | null {
   return konto;
 }
 
-/** Czyści dane z tej przeglądarki (w tym dane przykładowe), żeby nie mieszać ich z kontem. */
+/**
+ * Czyści dane z tej przeglądarki (w tym dane przykładowe), żeby nie mieszać ich z kontem.
+ * Niepotwierdzone zapisy ucznia idą wcześniej do schowka i wrócą przy jego następnym logowaniu tutaj.
+ */
 function wyczyscLokalne() {
+  odlozZaleglosci();
+  ustawWlasciciela(null);
   try {
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i);
@@ -99,22 +104,38 @@ async function uruchomSesje(user: User | null): Promise<Profil | null> {
   return profil;
 }
 
-/** Czyści przeglądarkę i ściąga dane jednego dziecka. Kontekst ustawiany na końcu, gdy dane już są. */
+/**
+ * Ściąga dane jednego dziecka i zastępuje nimi dane w przeglądarce. Kontekst ustawiany na końcu, gdy dane już są.
+ * Niepotwierdzone zapisy ucznia łączymy z tym, co jest w chmurze, i wysyłamy ponownie (B-26).
+ */
 async function wczytajDziecko(k: Kontekst, imie: string | null) {
   ustawKontekst(null);
-  const odlozone = k.mozeZapisywac ? odlozPostep(k.dzieckoUid) : {};
-  wyczyscLokalne();
-  let doWyslania: string[] = [];
+  const uid = k.dzieckoUid;
+  let zdalne: Record<string, string>;
   try {
-    await pobierzZdalnie(k);
-  } finally {
-    // Także gdy pobieranie się nie uda: rozpoczęty arkusz zostaje w przeglądarce.
-    if (k.mozeZapisywac) doWyslania = przywrocPostep(k.dzieckoUid, odlozone);
+    zdalne = await pobierzZdalnie(k);
+  } catch (err) {
+    // Bez internetu uczeń ćwiczy dalej na swoich danych z tej przeglądarki. Cudzych nie pokazujemy.
+    if (!k.mozeZapisywac || wlasciciel() !== uid) wyczyscLokalne();
+    throw err;
+  }
+  wyczyscLokalne();
+  const polaczone = k.mozeZapisywac ? scal(zdalne, zaleglosci(uid)) : {};
+  for (const [key, json] of Object.entries({ ...zdalne, ...polaczone })) {
+    try {
+      if (json === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, json);
+    } catch {
+      /* brak miejsca: zostanie to, co już jest */
+    }
   }
   await wczytajUstawienia(k);
   ustawImieDziecka(imie);
+  if (k.mozeZapisywac) ustawWlasciciela(uid);
   ustawKontekst(k);
-  for (const key of doWyslania) zapiszZdalnie(key, JSON.parse(localStorage.getItem(key) ?? 'null'));
+  for (const [key, json] of Object.entries(polaczone)) zapiszZdalnie(key, json === null ? null : JSON.parse(json));
+  // Dopiero teraz: zapisy są znowu na liście niepotwierdzonych.
+  if (k.mozeZapisywac) wyczyscZaleglosci(uid);
 }
 
 /** Cel dzienny i data egzaminu wybrane przez rodzica. Bez nich aplikacja działa na wartościach domyślnych. */
