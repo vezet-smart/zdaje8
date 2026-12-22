@@ -3,6 +3,9 @@ import type { AnswerMap, ClosedAnswer, Dzial, OpenAnswer, OpenTask, Sheet, Task 
 import { DZIALY } from '../data/types';
 import { WRONG_WHY } from '../data/bledy';
 import { isProbny } from '../data/sheets';
+import { TEMATY } from '../data/tematy';
+import { SZABLONY_Z_LUK, kluczSzablonu } from './blizniaki';
+import { dayKey } from './store';
 import { isAnswered, scoreClosed } from './grading';
 
 export type IssueKind = 'brak' | 'pulapka' | 'zly-wybor' | 'otwarte-czesc' | 'otwarte-zero' | 'do-oceny';
@@ -117,6 +120,7 @@ export const ZESTAW_SIZE = 5;
 
 /**
  * Podobne zadania do zestawu „Ćwicz teraz”: ten sam dział, bez arkusza, który był pisany, i bez egzaminów próbnych.
+ * Gdy błąd był w temacie, którego nie ma w arkuszach (np. koło), zaczynamy od naszych szablonów z tego tematu.
  * Najpierw zadania o podobnej umiejętności, zamknięte (sprawdza je kod), a arkusze na zmianę, żeby nie było 5 zadań z jednego.
  */
 export function podobne(all: Sheet[], sheetId: string, d: Dzial, skills: string[], n = ZESTAW_SIZE): FocusArea['practice'] {
@@ -130,18 +134,27 @@ export function podobne(all: Sheet[], sheetId: string, d: Dzial, skills: string[
       return { s, t, score };
     })
     .sort((a, b) => b.score - a.score || a.s.id.localeCompare(b.s.id) || a.t.number - b.t.number);
+  const tematLuki = TEMATY[d].filter((t) => SZABLONY_Z_LUK.some((s) => s.dzial === d && t.skills.includes(s.skill)) && t.skills.some((s) => skills.includes(s)));
+  const reszta = skills.some((s) => !tematLuki.some((t) => t.skills.includes(s)));
+  const podobienstwo = (skill: string) => words.filter((w) => skill.toLowerCase().includes(w)).length;
+  const ziarno = Number(dayKey().replace(/-/g, ''));
+  const zLuk = SZABLONY_Z_LUK
+    .filter((s) => s.dzial === d && tematLuki.some((t) => t.skills.includes(s.skill)))
+    .sort((a, b) => podobienstwo(b.skill) - podobienstwo(a.skill))
+    .slice(0, reszta ? 2 : n)
+    .map((s) => ({ sheetId: kluczSzablonu(s).split('#')[0], sheetName: 'Ćwiczenie', number: ziarno, skill: s.skill }));
   const out: typeof cands = [];
   const used = new Map<string, number>();
   // Najwyżej 2 zadania z jednego arkusza, dopóki są inne.
   for (const limit of [2, Infinity]) {
     for (const c of cands) {
-      if (out.length >= n) break;
+      if (out.length >= n - zLuk.length) break;
       if (out.includes(c) || (used.get(c.s.id) ?? 0) >= limit) continue;
       out.push(c);
       used.set(c.s.id, (used.get(c.s.id) ?? 0) + 1);
     }
   }
-  return out.map(({ s, t }) => ({ sheetId: s.id, sheetName: shortName(s), number: t.number, skill: t.skill }));
+  return [...zLuk, ...out.map(({ s, t }) => ({ sheetId: s.id, sheetName: shortName(s), number: t.number, skill: t.skill }))];
 }
 
 export function buildReport(sheet: Sheet, answers: AnswerMap, all: Sheet[] = [sheet]): SheetReport {

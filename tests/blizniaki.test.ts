@@ -6,15 +6,15 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import katex from 'katex';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { isProbny } from '../src/data/sheets';
+import { SHEETS, getSheet, isProbny } from '../src/data/sheets';
 import { TEMATY, tematZadania } from '../src/data/tematy';
 import type { ChoiceTask } from '../src/data/types';
-import { blizniak, cwiczoneSzablony, kluczPowtorki, kluczSzablonu, SZABLONY, zSzablonu } from '../src/lib/blizniaki';
+import { blizniak, cwiczoneSzablony, kluczPowtorki, kluczSzablonu, SZABLONY, SZABLONY_Z_LUK, zSzablonu } from '../src/lib/blizniaki';
 import { buildDaily, findTask, record, type TaskLog } from '../src/lib/daily';
 import { buildMapa } from '../src/lib/mapa';
-import { recordOne, zestawUrl } from '../src/lib/practice';
+import { recordOne, todaySet, zestawUrl } from '../src/lib/practice';
 import { buildRaport } from '../src/lib/raportDzialow';
-import { trapFor } from '../src/lib/report';
+import { buildReport, trapFor } from '../src/lib/report';
 import { dayKey, store } from '../src/lib/store';
 import { stanTematow, zestawZTematu } from '../src/lib/tematy';
 import Daily from '../src/pages/Daily';
@@ -220,6 +220,55 @@ describe('szablony w aplikacji', () => {
   });
 });
 
+describe('tematy bez zadań CKE w ćwiczeniach', () => {
+  const dzien = (i: number) => dayKey(new Date(2026, 11, 23 + i, 12));
+  const nowe = (keys: string[], log: TaskLog) => keys.filter((k) => k.startsWith('szablon-') && !log[k]);
+  it('to dziś dokładnie szablony koła', () => {
+    expect(new Set(SZABLONY_Z_LUK.map((s) => s.id))).toEqual(KOLA);
+  });
+  it.each([['wszystko dobrze', 1], ['wszystko źle', 0]])('całe koło wchodzi do zestawów przed pierwszym próbnym, najwyżej jedno nowe na raz: %s', (_n, score) => {
+    let log: TaskLog = {};
+    const kiedy: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      const set = buildDaily(log, dzien(i), undefined, { zLuk: true, focus: 'figury-plaskie' });
+      expect(set.keys).toHaveLength(6);
+      const n = nowe(set.keys, log);
+      expect(n.length).toBeLessThanOrEqual(1);
+      if (n.length) kiedy.push(i);
+      for (const k of set.keys) log = record(log, k, score, dzien(i));
+    }
+    expect(SZABLONY_Z_LUK.every((s) => log[kluczSzablonu(s)])).toBe(true);
+    expect(kiedy).toHaveLength(SZABLONY_Z_LUK.length);
+    kiedy.slice(1).forEach((d, i) => expect(d - kiedy[i]).toBeGreaterThanOrEqual(3));
+  });
+  it('zestaw dnia ma koło, ale nie w finiszu', () => {
+    localStorage.clear();
+    expect(nowe(todaySet('2027-01-04').keys, {})).toHaveLength(1);
+    localStorage.clear();
+    expect(nowe(todaySet('2027-04-28').keys, {})).toHaveLength(0);
+  });
+  it('bliźniak nigdy nie ma tych samych liczb co przykład przed nim', () => {
+    const t = (k: string, d?: string) => { const x = (d ? blizniak(k, d)! : findTask(k)!).task as ChoiceTask; return x.intro.join() + x.stem; };
+    for (const s of SZABLONY) for (let i = 0; i < 60; i++) expect(t(kluczSzablonu(s), dzien(i))).not.toBe(t(kluczSzablonu(s)));
+  });
+  it('po błędzie z półkolem w próbnym „Ćwicz teraz” zaczyna od koła', () => {
+    const s = getSheet('cke-2026-grudzien')!;
+    const odp = (zle: number[]) => Object.fromEntries(s.tasks.map((t) => [t.number,
+      t.kind === 'open' ? { awarded: zle.includes(t.number) ? 0 : t.points, source: 'ai' as const }
+        : t.kind === 'choice' ? (zle.includes(t.number) ? t.options.find((o) => o.label !== t.answer)!.label : t.answer)
+          : t.kind === 'pair' ? t.pairs.map((p) => p.answer) : t.statements.map((x) => x.answer)]));
+    const klucze = (zle: number[]) => buildReport(s, odp(zle), SHEETS).focus[0].practice.map((p) => `${p.sheetId}#${p.number}`);
+    const samo = klucze([14]);
+    expect(samo).toHaveLength(5);
+    expect(samo.every((k) => k.startsWith('szablon-') && findTask(k))).toBe(true);
+    expect(samo[0]).toContain('pole-figury-z-kolem');
+    const razem = klucze([14, 10]);
+    expect(razem).toHaveLength(5);
+    expect(razem.filter((k) => k.startsWith('szablon-'))).toHaveLength(2);
+    expect(klucze([10]).some((k) => k.startsWith('szablon-'))).toBe(false);
+  });
+});
+
 describe('ekrany', () => {
   let root: Root;
   let box: HTMLElement;
@@ -245,6 +294,20 @@ describe('ekrany', () => {
     klik('Sprawdź');
     expect(store.getTaskLog()).toEqual({ [kluczSzablonu(SZABLONY[0])]: expect.objectContaining({ box: 2, correct: 1 }) });
     expect(store.getEvents().filter((e) => e.k === 'odp')).toMatchObject([{ key: k, score: 1 }]);
+  });
+  it('nowy temat w zestawie dziennym: przykład, potem zadanie z innymi liczbami, powrót po 7 dniach', () => {
+    const k = kluczSzablonu(SZABLONY_Z_LUK[0]);
+    const dzis = dayKey();
+    store.saveDaily({ date: dzis, keys: [k], done: {} });
+    pokaz(Daily);
+    expect(box.textContent).toContain('nowy temat');
+    expect(box.textContent).toContain('Najpierw przykład');
+    klik('Teraz Twoje zadanie');
+    klik((blizniak(k, dzis)!.task as ChoiceTask).answer);
+    klik('Sprawdź');
+    expect(box.textContent).toContain('1/1 pkt');
+    expect(box.textContent).not.toContain('powtórka');
+    expect(store.getTaskLog()[k]).toMatchObject({ box: 2, seen: 1 });
   });
   it('powtórka: najpierw oryginał z rozwiązaniem, potem nowe liczby, wynik pod kluczem oryginału', () => {
     const c = SZABLONY[0].dla[0];

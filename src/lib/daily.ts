@@ -4,7 +4,7 @@
 //  - poziom trudności tak, żeby trafiać ok. 80% (Rosenshine 2012): słabszy uczeń dostaje łatwiejsze zadania.
 import { SHEETS, isProbny } from '../data/sheets';
 import type { Dzial, Sheet, Task } from '../data/types';
-import { cwiczoneSzablony, zKlucza } from './blizniaki';
+import { cwiczoneSzablony, nowyZLuk, zKlucza } from './blizniaki';
 import { seeded } from './los';
 
 export type TaskKey = string; // "<sheetId>#<numer>"
@@ -108,6 +108,8 @@ function chance(p: Pool, acc: ReturnType<typeof accuracy>): number {
 export interface DailyOptions {
   /** Dział tygodnia z planu: do 2 nowych zadań z tego działu zamiast jednego z najsłabszego. */
   focus?: Dzial;
+  /** Dołóż nowe zadanie z tematu, którego nie ma w arkuszach do ćwiczeń (co kilka dni jedno). */
+  zLuk?: boolean;
 }
 
 export function buildDaily(log: TaskLog, date: string, pool: Pool[] = [...allTasks(), ...cwiczoneSzablony(log)], opts: DailyOptions = {}): DailySet {
@@ -123,6 +125,10 @@ export function buildDaily(log: TaskLog, date: string, pool: Pool[] = [...allTas
     .sort((a, b) => log[a.key].due.localeCompare(log[b.key].due))
     .slice(0, 2)
     .forEach(take);
+
+  // 1a. Temat bez zadań CKE w ćwiczeniach, np. koło: sam by tu nie trafił.
+  const luka = opts.zLuk ? nowyZLuk(log, date) : undefined;
+  if (luka) take(luka);
 
   // 2. Nowe zadania (jeszcze nierozwiązane), potem dawno opanowane. Bez arkuszy próbnych:
   //    te uczeń ma zobaczyć pierwszy raz na egzaminie próbnym (powtórki błędów z nich zostają).

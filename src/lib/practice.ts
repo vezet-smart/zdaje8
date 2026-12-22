@@ -24,7 +24,9 @@ export function todaySet(date = dayKey()): DailySet {
   const existing = store.getDailyAll()[date];
   if (existing) return existing;
   // Dział tygodnia z planu dostaje 2 zadania w zestawie (tylko w fazie podstaw).
-  const set = buildDaily(store.getTaskLog(), date, undefined, { focus: currentPlan(date).focus });
+  // W finiszu nie ma nowych tematów.
+  const plan = currentPlan(date);
+  const set = buildDaily(store.getTaskLog(), date, undefined, { focus: plan.focus, zLuk: plan.faza !== 'finisz' && plan.faza !== 'po-egzaminie' });
   store.saveDaily(set);
   return set;
 }

@@ -5,6 +5,8 @@
 import { KOLO } from '../data/blizniaki/kolo';
 import { POTEGI } from '../data/blizniaki/potegi';
 import type { Szablon } from '../data/blizniaki/typy';
+import { TRENINGOWE } from '../data/sheets';
+import { TEMATY, tematZadania } from '../data/tematy';
 import type { ChoiceTask, Sheet } from '../data/types';
 import type { Pool, TaskKey, TaskLog } from './daily';
 import { potasuj, seeded } from './los';
@@ -60,5 +62,34 @@ export const cwiczoneSzablony = (log: TaskLog): Pool[] =>
 /** Bliźniak zadania do powtórki: ten sam przez cały dzień, przy następnej powtórce inne liczby. */
 export function blizniak(key: TaskKey, date: string): Pool | undefined {
   const s = szablonZKlucza(key) ?? SZABLONY.find((x) => x.dla.includes(key));
-  return s && pool(s, key, `${key}|${date}`);
+  if (!s) return undefined;
+  // Zadanie #0 bywa przykładem przed bliźniakiem, więc bliźniak nie może mieć tych samych liczb.
+  const wzor = tresc(zSzablonu(s, '0'));
+  for (let i = 0; ; i++) {
+    const p = pool(s, key, `${key}|${date}${i ? `|${i}` : ''}`);
+    if (tresc(p.task as ChoiceTask) !== wzor) return p;
+  }
+}
+const tresc = (t: ChoiceTask) => [...t.intro, t.stem].join('|');
+
+/**
+ * Szablony z tematów, do których nie mamy w ćwiczeniach żadnego zadania CKE (dziś „Koło i okrąg”).
+ * Bez nich uczeń zobaczyłby taki temat pierwszy raz dopiero na egzaminie próbnym.
+ */
+export const SZABLONY_Z_LUK: Szablon[] = SZABLONY.filter((s) => {
+  const temat = TEMATY[s.dzial].find((t) => t.skills.includes(s.skill));
+  return !TRENINGOWE.some((a) => a.tasks.some((t) => t.dzialy[0] === s.dzial && tematZadania(t) === temat));
+});
+
+/** Tyle dni przerwy między nowymi szablonami z luk, żeby nowy temat wchodził po trochu. */
+const PRZERWA_LUK = 3;
+
+/** Następny nowy szablon z luk do zestawu dziennego, o ile poprzedni nie był przed chwilą. */
+export function nowyZLuk(log: TaskLog, date: string): Pool | undefined {
+  const dni = (od: string) => Math.round((Date.parse(date) - Date.parse(od)) / 86400000);
+  const stany = SZABLONY_Z_LUK.map((s) => log[kluczSzablonu(s)]);
+  // Liczy się tylko pierwsza próba (seen = 1). Powtórki nie wstrzymują kolejnych.
+  if (stany.some((x) => x?.seen === 1 && dni(x.last) < PRZERWA_LUK)) return undefined;
+  const s = SZABLONY_Z_LUK.find((_, i) => !stany[i]);
+  return s && zKlucza(kluczSzablonu(s));
 }

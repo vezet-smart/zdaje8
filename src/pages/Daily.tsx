@@ -26,9 +26,10 @@ export default function Daily() {
   const [blizniaki] = useState(() => {
     const log = store.getTaskLog();
     return Object.fromEntries(set.keys
-      .filter((k) => log[k] && set.done[k] === undefined && (log[k].box < 3 || jestSzablonem(k)))
+      .filter((k) => set.done[k] === undefined && (jestSzablonem(k) || (log[k] && log[k].box < 3)))
       .map((k) => [k, blizniak(k, set.date)]));
   });
+  const [naWejsciu] = useState(() => store.getTaskLog()); // podpis „powtórka” nie może się pojawić dopiero po odpowiedzi
   const [exampleSeen, setExampleSeen] = useState<Record<string, boolean>>({});
 
   const doneCount = Object.keys(set.done).length;
@@ -67,18 +68,20 @@ export default function Daily() {
     );
   }
 
-  const check = () => {
-    if (cur.task.kind === 'open') return;
-    setReveal(true);
-    markDone(cur.key, scoreClosed(cur.task, answer as never) / cur.task.points, undefined, podpowiedz);
-    setSet(todaySet());
-  };
   // Powtórka zadania z błędem: najpierw przykład rozwiązany krok po kroku (Barbieri i in. 2023).
   // Gdy jest bliźniak, przykładem jest to samo zadanie, w którym był błąd.
   const logNow = store.getTaskLog();
   const isReview = !!logNow[cur.key] && logNow[cur.key].box === 1 && set.done[cur.key] === undefined;
-  const example = isReview && !exampleSeen[cur.key] ? (nowy ? oryginal : pickExample(cur, logNow, set.keys)) : undefined;
+  // Pierwsze spotkanie z tematem spoza arkuszy (np. koło): też najpierw przykład, bo w szkole mogło go jeszcze nie być.
+  const pierwszyRaz = jestSzablonem(cur.key) && !logNow[cur.key] && set.done[cur.key] === undefined;
+  const example = (isReview || pierwszyRaz) && !exampleSeen[cur.key] ? (nowy ? oryginal : pickExample(cur, logNow, set.keys)) : undefined;
 
+  const check = () => {
+    if (cur.task.kind === 'open') return;
+    setReveal(true);
+    markDone(cur.key, scoreClosed(cur.task, answer as never) / cur.task.points, undefined, podpowiedz || pierwszyRaz); // po przykładzie wraca już za 7 dni
+    setSet(todaySet());
+  };
 
   return (
     <>
@@ -96,7 +99,7 @@ export default function Daily() {
         </div>
         <p className="muted" style={{ fontSize: 14, margin: '10px 0' }}>
           {DZIALY[cur.task.dzialy[0]]}
-          {store.getTaskLog()[cur.key] ? ' · powtórka' : ''}{nowy && !example ? ' · nowe liczby' : ''}
+          {naWejsciu[cur.key] ? ` · powtórka${nowy && !example ? ' · nowe liczby' : ''}` : jestSzablonem(cur.key) ? ' · nowy temat' : ''}
         </p>
 
         {example ? (
