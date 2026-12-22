@@ -30,7 +30,9 @@ export function seg(a: [number, number], b: [number, number], extra = ''): strin
 
 /** Wielokąt. */
 export function poly(pts: [number, number][], fill = SOFT, extra = ''): string {
-  return `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" fill="${fill}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round" ${extra}/>`;
+  const st = /stroke=/.test(extra) ? '' : `stroke="${INK}" `;
+  const sw = /stroke-width/.test(extra) ? '' : 'stroke-width="1.8" ';
+  return `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" fill="${fill}" ${st}${sw}stroke-linejoin="round" ${extra}/>`;
 }
 
 /** Znak kąta prostego w wierzchołku v, między kierunkami do punktów a i b. */

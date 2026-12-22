@@ -853,6 +853,363 @@ export const WRONG_WHY: Record<string, Record<string, string>> = {
     B: '$18$ wychodzi, gdy $c$ policzone jako $3$ dm. Skoro $1$ dm to $\\frac{2}{5}$ krawędzi $c$, to $c = 1 : \\frac{2}{5} = 2{,}5$ dm.',
     C: 'Policz każdą krawędź osobno: $a = 3$ dm, $b = 2$ dm, $c = 1 : \\frac{2}{5} = 2{,}5$ dm. Objętość: $3 \\cdot 2 \\cdot 2{,}5 = 15$ dm$^3$.',
   },
+  // ===== grudzień 2017 =====
+  'cke-2017-grudzien-01': {
+    B: '$32\\%$ to poziomy niższe niż Asia (I–III). Pytanie dotyczy wyższych: V i VI, czyli $40\\%$.',
+    C: '$28\\%$ to poziom IV – ten, na którym skończyła Asia. Wyżej są V i VI: $40\\%$.',
+    D: '$8\\%$ to tylko poziom VI. Wyżej niż Asia jest też poziom V ($32\\%$): razem $40\\%$.',
+  },
+  'cke-2017-grudzien-02': {
+    B: 'Przecinki przesuwamy o tyle samo miejsc w dzielnej i dzielniku: $4{,}5 \\to 450$ i $0{,}75 \\to 75$.',
+    C: 'W czynnikach są razem trzy miejsca po przecinku ($1{,}25$ – dwa, $0{,}4$ – jedno), więc dzielimy przez $1000$.',
+  },
+  'cke-2017-grudzien-03': {
+    '1': 'Najkrótszy przejazd: $5{:}53$–$8{:}10$, czyli $2$ h $17$ min, za $49$ zł.',
+    '2': 'Autobus jedzie $4$ h $55$ min, pociągi krócej niż $4$ h (najdłuższy $3$ h $48$ min).',
+  },
+  'cke-2017-grudzien-04': {
+    A: 'Sprawdź: prostokąt $8 \\times 2$ ma obwód $20$ cm, a ma mieć $26$ cm.',
+    B: 'Sprawdź: prostokąt $8 \\times 4$ ma obwód $24$ cm, a ma mieć $26$ cm.',
+    D: '$8$ cm to bok kwadratu. Prostokąt $8 \\times 8$ miałby obwód $32$ cm, nie $26$ cm.',
+  },
+  'cke-2017-grudzien-05': {
+    '1': 'Pierwszy wiersz: $6 + 1 + 8 = 15$, więc każdy iloczyn to $5^{15}$, także na przekątnej.',
+    '2': 'Środkowa kolumna: wykładniki $1 + 5 + x = 15$, więc $x = 9$.',
+  },
+  'cke-2017-grudzien-06': {
+    A: '$1{,}5$ to różnica w m/s. Trzeba zamienić na km/h: $1{,}5 \\cdot 3{,}6 = 5{,}4$.',
+    C: '$9$ km/h to prędkość Oli. Pytanie dotyczy różnicy: $14{,}4 - 9 = 5{,}4$ km/h.',
+    D: '$14{,}4$ km/h to prędkość Jacka. Różnica: $14{,}4 - 9 = 5{,}4$ km/h.',
+  },
+  'cke-2017-grudzien-07': {
+    '1': 'Wyniki $2, 3, 4, 5, 6$ są różne i dają razem $20$ oczek.',
+    '2': 'Najwięcej w $16$ rzutach to $16 \\cdot 6 = 96$ oczek, mniej niż $100$.',
+  },
+  'cke-2017-grudzien-08': {
+    A: 'Podstaw do wzoru: $5 + \\frac{1}{2} \\cdot 6 - 1 = 7$. Nie zapominaj o połowie $B$.',
+    B: 'Połowa z $6$ to $3$, więc $P = 5 + 3 - 1 = 7$.',
+    D: 'We wzorze odejmujemy $1$: $5 + 3 - 1 = 7$.',
+  },
+  'cke-2017-grudzien-09': {
+    A: 'Przy $B = 7$ połowa $B$ to $3{,}5$, a pole byłoby niecałkowite. Pole $15$ wymaga parzystego $B$.',
+    C: 'Gdy $B = 2W$: $P = W + W - 1 = 2W - 1$ – liczba nieparzysta.',
+  },
+  'cke-2017-grudzien-10': {
+    T: 'Wycięcie przy narożniku nie zmienia pola: trzy zabrane kwadraty zastępują trzy takie same we wnęce.',
+    A: 'Wielkość wyciętego sześcianu nie ma znaczenia – pole zawsze zostaje takie jak kostki.',
+    C: 'Większa wnęka, ale też więcej zabranej powierzchni zewnętrznej. Te pola się równoważą.',
+  },
+  'cke-2017-grudzien-11': {
+    A: '$|AE| = 2 \\cdot |DE| = 6$ cm, a $|AC| = 8$ cm. Różnica to $2$ cm.',
+    B: 'Policz z trójkątów o kątach $30°$, $60°$, $90°$: $|AC| = 8$ cm, $|AE| = 6$ cm, więc $|EC| = 2$ cm.',
+    D: '$4$ cm to $|BC|$. Szukamy $|EC| = |AC| - |AE| = 8 - 6 = 2$ cm.',
+    E: '$3\\sqrt{3}$ cm to $|AD|$. Szukamy $|EC| = 8 - 6 = 2$ cm.',
+  },
+  'cke-2017-grudzien-12': {
+    A: 'Nowa wartość to $500\\%$ starej, ale wzrost to tylko nadwyżka ponad $100\\%$: $400\\%$.',
+    C: '$80\\%$ wyszłoby z dzielenia $224 : 280$. Wzrost odnosimy do ceny zakupu: $224 : 56 = 4 = 400\\%$.',
+    D: '$20\\%$ to $56 : 280$ – stara wartość jako część nowej. Wzrost względem zakupu to $400\\%$.',
+  },
+  'cke-2017-grudzien-13': {
+    '1': 'Trójkąt $DOC$ jest równoramienny z kątem $140°$, więc kąty przy podstawie mają po $20°$.',
+    '2': 'W trójkącie prostokątnym $ACD$: $90° - 20° = 70°$.',
+  },
+  'cke-2017-grudzien-14': {
+    A: '$\\sqrt{125} > 11$, bo $11^2 = 121$. Zatem $a > 10$.',
+    D: '$4\\sqrt{6} = \\sqrt{96} < 10$, więc $b$ jest ujemna.',
+  },
+  'cke-2017-grudzien-15': {
+    A: 'Punkt $(8, 7)$ to $A + S$. Środek leży w połowie drogi, więc $B = (2 \\cdot 3 - 5, 2 \\cdot 2 - 5) = (1, -1)$.',
+    B: 'Od $A$ do $S$ współrzędne maleją, więc od $S$ do $B$ też maleją: $B = (1, -1)$.',
+    C: 'Sprawdź $x$: $(5 + (-1)) : 2 = 2$, a powinno być $3$.',
+  },
+  'cke-2017-grudzien-16': {
+    '1': 'Oprócz $5$ środków białych ścian jedną białą ścianę mają też $4$ środki krawędzi czerwonej ściany. Razem $9$.',
+    '2': 'Trzy białe ściany mają tylko $4$ narożniki po stronie przeciwnej do czerwonej ściany.',
+  },
+  // ===== grudzień 2018 =====
+  'cke-2018-grudzien-01': {
+    A: 'Paczka 1 ma wymiar $66$ cm, a limit to $64$ cm. Mieszczą się tylko paczki 2 i 4.',
+    B: 'Paczka 3 waży $26$ kg, ponad limit $25$ kg.',
+    C: 'Paczka 3 waży $26$ kg, ponad limit. Paczka 2 ma dokładnie $25$ kg – to jeszcze dozwolone.',
+    E: 'Paczka 2 też się mieści: $38 \\le 38$, $38 \\le 41$, $59 \\le 64$, a $25$ kg to nie „więcej niż $25$ kg”.',
+  },
+  'cke-2018-grudzien-02': {
+    A: '$167$ mg jest w $100$ g. Cały jogurt ma $150$ g, czyli półtora raza więcej: około $250$ mg.',
+    C: 'Najpierw ujednolić jednostki: $4{,}6$ g $= 4600$ mg. $4600 : 0{,}25 = 18\\,400$.',
+  },
+  'cke-2018-grudzien-03': {
+    '1': '$1{,}2 \\cdot 180 = 216$ i $1{,}8 \\cdot 120 = 216$ – wyniki są równe.',
+    '2': '$0{,}2 \\cdot 36 = 7{,}2$ i $0{,}4 \\cdot 18 = 7{,}2$ – wyniki są równe.',
+  },
+  'cke-2018-grudzien-04': {
+    A: '$72$ nie dzieli się przez $90$. $x = 12$, $y = 90$, NWW $= 180$.',
+    B: '$108$ nie dzieli się przez $90$. Szukamy najmniejszej liczby podzielnej przez $12$ i $90$: $180$.',
+    D: '$216$ nie dzieli się przez $90$ (ani przez $5$). NWW$(12, 90) = 180$.',
+  },
+  'cke-2018-grudzien-05': {
+    '1': 'Dywan ma $150 \\times 90$ cm, czyli $2{,}5 \\times 1{,}5 = 3{,}75$ kafla – mniej niż $4$.',
+    '2': 'Dywan zajmuje $2{,}5$ kafla na szerokość ($150$ cm) i $1{,}5$ kafla na wysokość ($90$ cm), nie $120$ cm.',
+  },
+  'cke-2018-grudzien-06': {
+    A: 'Trzeba ujednolicić jednostki. Roślina: $1$ cm/s, człowiek: $200$ cm/s – $200$ razy.',
+    B: 'Sprawdź jednostki: $2$ m/s $= 200$ cm/s, a $60$ cm/min $= 1$ cm/s. To $200$ razy.',
+    D: '$60$ cm na minutę to $1$ cm na sekundę, nie $0{,}1$. Stosunek: $200 : 1 = 200$.',
+  },
+  'cke-2018-grudzien-07': {
+    A: '$x = 3500$, a $y = 3000$. Liczby nie są równe.',
+    '1': 'To prawda, ale nie wyjaśnia wyniku: mniejsza liczba może dać większe zaokrąglenie, jak tutaj.',
+    '2': 'Wspólna cyfra tysięcy nie decyduje: różne rzędy zaokrąglenia dały $3500$ i $3000$.',
+  },
+  'cke-2018-grudzien-08': {
+    A: 'Dwójkę dodajemy do $-4$, a nie do $3\\sqrt{2}$: $3\\sqrt{2} - 2$.',
+    C: 'Mnożymy tylko współczynnik przed pierwiastkiem: $2 \\cdot 3\\sqrt{2} = 6\\sqrt{2}$, a nie $6\\sqrt{4}$.',
+  },
+  'cke-2018-grudzien-09': {
+    A: 'Średnia $10$ przy czworgu dzieci daje sumę $40$. Córki mają $24$, syn $16$.',
+    B: 'Sprawdź: $(24 + 11) : 4 = 8{,}75$, nie $10$.',
+    C: 'Sprawdź: $(24 + 12) : 4 = 9$, nie $10$.',
+  },
+  'cke-2018-grudzien-10': {
+    '1': 'Liczby większe od $3$ na bączku I to $4$ i $5$: $\\frac{2}{5}$, a to mniej niż $\\frac{1}{2}$.',
+    '2': 'Na bączku I nieparzyste to $3$ z $5$ pól ($\\frac{3}{5}$), na bączku II – $3$ z $6$ ($\\frac{1}{2}$).',
+  },
+  'cke-2018-grudzien-11': {
+    A: 'Po lewej ma być $\\frac{1}{3}x$, nie $\\frac{2}{3}x$.',
+    B: 'Większa jest $\\frac{1}{3}x$, więc $\\frac{3}{4}$ dodajemy do $\\frac{1}{6}x$, nie do $\\frac{1}{3}x$.',
+    D: 'Odwrócone: to $\\frac{1}{3}x$ jest większa, więc $\\frac{3}{4}$ dodajemy do $\\frac{1}{6}x$.',
+  },
+  'cke-2018-grudzien-12': {
+    '1': '$2C = 180°$, więc $C = 90°$ i $B = 90° - 48° = 42°$.',
+    '2': 'Z sumy kątów $C = 90°$, więc trójkąt jest prostokątny.',
+  },
+  'cke-2018-grudzien-13': {
+    B: 'Przesunięcie z $A$ do $P$ to $(+6, +6)$. Z $P$ idziemy dalej w tę samą stronę: $(4, 8)$.',
+    C: 'Współrzędna $x$ rośnie od $A$ do $P$ ($-8 \\to -2$), więc dalej rośnie: $-2 + 6 = 4$.',
+    D: 'Współrzędna $y$ rośnie od $A$ do $P$ ($-4 \\to 2$), więc dalej rośnie: $2 + 6 = 8$.',
+  },
+  'cke-2018-grudzien-14': {
+    B: '$36$ cm$^3$ to jeden element. Są cztery: $144$ cm$^3$.',
+    C: '$162 = 9 \\cdot 9 \\cdot 2$. Otwór ma bok $7$ cm, nie $9$: $7 \\cdot 7 \\cdot 2 = 98$ cm$^3$.',
+  },
+  'cke-2018-grudzien-15': {
+    '1': 'Ostrosłup czworokątny ma $8$ krawędzi, graniastosłup trójkątny $9$ – suma jest mniejsza.',
+    '2': 'Ostrosłup: $1$ kwadrat i $4$ trójkąty, graniastosłup: $3$ kwadraty i $2$ trójkąty. Kwadrat ma większe pole niż trójkąt równoboczny o tym samym boku.',
+  },
+  // ===== kwiecień 2019 =====
+  'cke-2019-kwiecien-01': {
+    '1': '$31$ sierpnia to czwartek, więc $17$ sierpnia (dwa tygodnie wcześniej) też. $18$ sierpnia to piątek.',
+    '2': 'Od $31$ sierpnia do $2$ października mija $32$ dni: $4$ tygodnie i $4$ dni. Czwartek $+ 4$ dni to poniedziałek.',
+  },
+  'cke-2019-kwiecien-02': {
+    A: 'Do $1450$ zaokrąglają się liczby od $1445$ do $1454$ – to $10$ liczb. Bez $1450$ zostaje $9$.',
+    B: 'Liczy się obie strony: $1445$–$1449$ (zaokrąglane w górę) i $1451$–$1454$ (w dół). Razem $9$ liczb.',
+    D: '$10$ liczb ($1445$–$1454$) liczy też samą $1450$, a pytanie jej nie obejmuje. Zostaje $9$.',
+  },
+  'cke-2019-kwiecien-03': {
+    A: 'W I jest $5^2 \\cdot 5^4 = 5^6$, a w $50^8 = 5^8 \\cdot 10^8$ potrzeba $5^8$.',
+    C: 'III też pasuje: $2^8 \\cdot 5^8 = 10^8$, więc $10^8 \\cdot 5^8 = 50^8$.',
+    D: 'II też pasuje: $5^{10} : 5^2 = 5^8$, więc $5^8 \\cdot 10^8 = 50^8$.',
+  },
+  'cke-2019-kwiecien-04': {
+    A: 'II: $\\sqrt{17} > 4$, więc $6 + \\sqrt{17} > 10$.',
+    B: 'II: $\\sqrt{17} > 4$, więc ponad $10$. III: $\\sqrt{48} < 7$, więc $17 - \\sqrt{48} > 10$.',
+    C: 'III: $\\sqrt{48} < 7$, więc $17 - \\sqrt{48} > 10$.',
+  },
+  'cke-2019-kwiecien-05': {
+    A: 'Cztery arkusze, każdy na $4$ części, a każda znów na $4$: $4 \\cdot 4 \\cdot 4 = 64$.',
+    D: '$13 \\cdot 5 = 65$ kart, a jest tylko $64$. Każdy gracz dostaje najwyżej $12$.',
+  },
+  'cke-2019-kwiecien-06': {
+    A: 'Syrop ma $5 + 3 = 8$ części, cukier to $5$ z nich: $\\frac{5}{8} = 62{,}5\\%$.',
+    B: '$37{,}5\\% = \\frac{3}{8}$ to woda, nie cukier.',
+    C: '$40\\%$ to $\\frac{2}{5}$. Cukier to $\\frac{5}{8} = 62{,}5\\%$.',
+    D: '$60\\% = \\frac{3}{5}$ – to wynik dzielenia $3 : 5$. Cukier to $5$ z $8$ części: $62{,}5\\%$.',
+  },
+  'cke-2019-kwiecien-07': {
+    '1': 'Połowa zarabia $3000$, połowa $4000$, więc średnia to $\\frac{3000 + 4000}{2} = 3500$ zł.',
+    '2': 'Z każdej grupy odchodzi jedna osoba, więc grupy nadal są równe i średnia zostaje $3500$ zł.',
+  },
+  'cke-2019-kwiecien-08': {
+    A: 'To byłby kwadrat różnicy $(2a - 3b)^2$. Tu czynniki to suma i różnica tych samych wyrazów: $9b^2 - 4a^2$.',
+    B: 'To kwadrat sumy $(2a + 3b)^2$. W tym iloczynie wyrazy $6ab$ i $-6ab$ się znoszą.',
+    D: 'Kolejność ma znaczenie: odejmujemy $(2a)^2$ od $(3b)^2$, bo w drugim nawiasie $3b - 2a$. Wynik $9b^2 - 4a^2$.',
+  },
+  'cke-2019-kwiecien-09': {
+    A: 'Środek $KL$ to $(-1, 1)$: $x$ jest ujemne, więc punkt nie leży w prawej górnej ćwiartce.',
+    C: 'Środek $(-1, 1)$ ma $y = 1 > 0$, więc leży nad osią $x$.',
+    D: 'Środek $(-1, 1)$ ma ujemne $x$ i dodatnie $y$ – to lewa górna ćwiartka, nie prawa dolna.',
+  },
+  'cke-2019-kwiecien-10': {
+    '1': 'Figura ma obwód $5a$, kwadrat $4a$. Różnica to $a$, a nie $1{,}5a$.',
+    '2': 'Dwa prostokąty mają razem obwód $6a$, a na styku chowa się $2 \\cdot \\frac{a}{2} = a$. Zostaje $5a$.',
+  },
+  'cke-2019-kwiecien-11': {
+    A: '$ABC$ ma kąty $45°$, $59°$, $76°$, a $KLM$: $76°$, $55°$, $49°$. Inne kąty – nie przystają.',
+    C: '$PQR$ ma kąty $55°$, $49°$, $76°$, a $ABC$: $45°$, $59°$, $76°$. Nie przystają.',
+    D: '$ABC$ ma inne kąty niż dwa pozostałe, więc nie wszystkie przystają.',
+  },
+  'cke-2019-kwiecien-12': {
+    B: 'Kąt przy $D$ ma $74°$, a w trójkącie $AED$ kąty przy $D$ i $A$ są równe. Kąt $AED = 32°$, więc $AEC = 148°$.',
+    C: '$74°$ to kąt przy $D$. Kąt $AEC$ jest przyległy do kąta $AED = 32°$: $148°$.',
+    D: 'Kąty przy podstawie $DA$ trójkąta $AED$ mają po $74°$, więc kąt przy $E$ to $32°$, a $AEC = 148°$.',
+  },
+  'cke-2019-kwiecien-13': {
+    A: '$\\sqrt{3}$ to długość $BD$. Bok $CD$ jest przeciwprostokątną drugiego trójkąta: $\\sqrt{3 + 1} = 2$.',
+    C: '$3$ to $|BD|^2$, a nie długość. $|CD|^2 = 3 + 1 = 4$, więc $|CD| = 2$.',
+    D: '$2\\sqrt{2} = \\sqrt{8}$. Tymczasem $|CD|^2 = |BD|^2 + |BC|^2 = 3 + 1 = 4$.',
+  },
+  'cke-2019-kwiecien-14': {
+    A: '$150$ wyszłoby po zbudowaniu sześcianu z $53$ klocków, a takiego nie ma. Największy to $5^3 = 125$.',
+    B: '$125$ to klocki w sześcianie. Odłożono resztę: $203 - 125 = 78$.',
+    D: '$53$ to za mało: wtedy sześcian miałby $150$ klocków, a $150$ nie jest sześcianem liczby.',
+  },
+  'cke-2019-kwiecien-15': {
+    A: 'Ostrosłup czworokątny ma $8$ krawędzi, nie więcej: $4$ po $40$ cm i $4$ po $50$ cm, razem $360$ cm.',
+    C: 'Krawędzi bocznych jest $4$, nie $2$: $4 \\cdot 40 + 4 \\cdot 50 = 360$ cm.',
+    D: 'Policz wszystkie krawędzie: $4$ krawędzie podstawy po $40$ cm i $4$ boczne po $50$ cm. Razem $360$ cm.',
+  },
+  // ===== czerwiec 2019 =====
+  'cke-2019-czerwiec-01': {
+    A: 'Klasy czwarte to $30$ osób ze $125$, czyli $24\\%$. $28\\%$ ze $125$ to $35$ osób – klasy szóste.',
+    B: 'Klasy piąte to $15$ osób, czyli $12\\%$ ze $125$. Szukamy $35$ osób.',
+    D: 'Klasy siódme to $45$ osób, czyli $36\\%$. $28\\%$ ze $125$ to $35$ – tyle jest w klasach szóstych.',
+  },
+  'cke-2019-czerwiec-02': {
+    '1': 'Skoki: $32\\%$ ze $125$ to $40$ osób, rzuty: $28\\%$ to $35$ osób. Skoków jest więcej.',
+    '2': 'Biegi: $40\\%$ ze $125$ to $50$ osób, skoki $40$ osób. Różnica wynosi $10$.',
+  },
+  'cke-2019-czerwiec-03': {
+    A: 'Adam dostał $0{,}8$ – zaokrąglił w dół. Bartek dostał $0{,}85$, więcej.',
+    C: 'Magda dostała $0{,}846$, a Bartek $0{,}85 = 0{,}850$, więcej.',
+    D: 'Zosia dostała $0{,}8463$, mniej niż $0{,}85$ Bartka.',
+  },
+  'cke-2019-czerwiec-04': {
+    A: '$48$ km wyjdzie przy $3$ h $12$ min. Jazda trwała $3$ h $20$ min, czyli $3\\frac{1}{3}$ h: $15 \\cdot 3\\frac{1}{3} = 50$.',
+    C: '$3$ h $20$ min to nie $3{,}4$ h, tylko $3\\frac{1}{3}$ h. $15 \\cdot 3\\frac{1}{3} = 50$ km.',
+    D: 'Sprawdź czas: od $10{:}45$ do $14{:}05$ mija $3$ h $20$ min. $15 \\cdot 3\\frac{1}{3} = 50$ km.',
+  },
+  'cke-2019-czerwiec-05': {
+    A: 'Iloczyn $(x - 2)(4x - 3)$ ma wyraz wolny $+6$ (minus razy minus).',
+    B: 'Przy odejmowaniu $x(1 - x)$ odejmujemy $x$, więc współczynnik przy $x$: $-11 - 1 = -12$.',
+    D: '$-x(1 - x) = -x + x^2$, czyli $x^2$ dodajemy, nie odejmujemy: $4x^2 + x^2 = 5x^2$.',
+  },
+  'cke-2019-czerwiec-06': {
+    '1': 'Obwód I to $16a$, obwód II to $14a$. Różnica $2a = b$, a nie $2b$.',
+    '2': 'Element ma pole $b^2 - a^2 = 4a^2 - a^2 = 3a^2$, a figura II składa się z czterech: $12a^2$.',
+  },
+  'cke-2019-czerwiec-07': {
+    A: '$24\\,000 : 1200 = 20$, nie $200$. Licz zera uważnie.',
+    C: '$15 \\cdot 0{,}931 = 13{,}965$, mniej niż $14$.',
+  },
+  'cke-2019-czerwiec-08': {
+    A: 'Gdyby $k = 0$, kropka przy $6$ byłaby za daleko w prawo. $\\sqrt{41}$ jest między $6$ a $7$, licząc od $m$.',
+    B: 'Licząc od $l$, kropka wypadałaby między $7$ a $8$. Tymczasem $\\sqrt{41} < 7$.',
+    D: 'Licząc od $n$, kropka byłaby między $5$ a $6$. Tymczasem $\\sqrt{41} > 6$.',
+  },
+  'cke-2019-czerwiec-09': {
+    '1': 'Średnia z $x$: $(2 + 4) : 2 = 3$, średnia z $y$: $(1 + 9) : 2 = 5$. Środek to $(3, 5)$.',
+    '2': 'Środek $CD$: $((-2 + 8) : 2, (5 + 5) : 2) = (3, 5)$, ten sam co środek $AB$.',
+  },
+  'cke-2019-czerwiec-10': {
+    A: '$\\sqrt{39}$ wychodzi z odejmowania $8^2 - 5^2$. Przeciwprostokątną liczymy z dodawania: $\\sqrt{25 + 64}$.',
+    B: '$10$ wyszłoby przy przyprostokątnych $6$ i $8$. Tu są $5$ i $8$, więc $\\sqrt{89}$.',
+    D: '$13 = 5 + 8$. Długości nie dodaje się, tylko kwadraty: $\\sqrt{25 + 64} = \\sqrt{89}$.',
+  },
+  'cke-2019-czerwiec-11': {
+    '1': 'Na dolnych ścianach jest razem $84 - 76 = 8$ oczek. Same jedynki dałyby $4$.',
+    '2': 'Na dolnych ścianach jest razem $8$ oczek, a $5 + 1 + 1 + 1 = 8$. To możliwe.',
+  },
+  'cke-2019-czerwiec-12': {
+    '1': 'Kąty obu trójkątów to $80°$, $49°$ i $51°$ – wszystkie różne. Równoramienny ma dwa równe kąty.',
+    '2': 'W obu trójkątach bok $a$ leży między kątami $80°$ i $49°$. Z cechy kąt–bok–kąt są przystające.',
+  },
+  'cke-2019-czerwiec-13': {
+    '1': 'Wysokość dzieli trójkąt równoramienny na dwa przystające trójkąty, więc $BCD$ ma obwód jak $ACD$: $24$ cm.',
+    '2': 'Obwody $ACD$ i $BCD$ razem: $48 = 36 + 2|CD|$, więc $|CD| = 6$ cm.',
+  },
+  'cke-2019-czerwiec-14': {
+    A: '$12 = 5 + 4 + 3$ to tylko po jednej krawędzi każdej długości. Każdej jest po $4$: $48$.',
+    B: 'Sprawdź: prostopadłościan ma $12$ krawędzi, po $4$ każdej długości: $4 \\cdot 12 = 48$.',
+    D: '$74$ to pole powierzchni: $2(20 + 15 + 12)$. Pytanie dotyczy krawędzi: $4(5 + 4 + 3) = 48$.',
+  },
+  'cke-2019-czerwiec-15': {
+    A: 'Usunięcie dwóch sześcianów zabiera więcej: ściany tyłu i przodu zmniejszają się o $2 + 2$. Pole spada z $22$ do $18$.',
+    C: 'Policz bryłę II ścianami: $4 + 4 + 3 + 3 + 2 + 1 + 1 = 18$. Różnica z $22$ to $4$.',
+    D: 'Odsłonięte ściany schodka częściowo równoważą zabrane. Bryła II ma $18$ cm$^2$, różnica $4$.',
+    E: '$12$ cm$^2$ to dwie pełne kostki. Przy sklejonych klockach część ścian była ukryta: $22 - 18 = 4$.',
+  },
+  // ===== marzec 2020 =====
+  'cke-2020-marzec-01': {
+    '1': 'Sok pomidorowy to $12{,}5\\% = \\frac{1}{8}$ całości. $15 \\cdot 8 = 120$ kartonów, nie $125$.',
+    '2': 'Jabłkowy: $37{,}5\\%$ ze $120$ to $45$. Różnica z pomidorowym: $45 - 15 = 30$.',
+  },
+  'cke-2020-marzec-02': {
+    A: 'Dla $\\# = 0$: $04$ dzieli się przez $4$, a suma cyfr $19$ nie dzieli się przez $3$. Cyfra $0$ jest możliwa.',
+    B: 'Dla $\\# = 4$: $44$ dzieli się przez $4$, a suma cyfr $23$ nie dzieli się przez $3$. Cyfra $4$ jest możliwa.',
+    C: 'Dla $\\# = 6$: $64$ dzieli się przez $4$, a suma cyfr $25$ nie dzieli się przez $3$. Cyfra $6$ jest możliwa.',
+  },
+  'cke-2020-marzec-03': {
+    A: 'Najpierw mnożenie: $\\frac{4}{3} \\cdot 3 = 4$. Potem $4 - 8 = -4$.',
+    C: '$-7$ wychodzi, gdy od $1$ odjąć $8$, np. po skróceniu $\\frac{4}{3} \\cdot 3$ do $1$. Tymczasem $\\frac{4}{3} \\cdot 3 = 4$, a $4 - 8 = -4$.',
+    D: 'Mnożenie przez $3$ dotyczy ułamka $\\frac{4}{3}$, a nie całej różnicy. $4 - 8 = -4$.',
+    E: '$2^3$ to $2 \\cdot 2 \\cdot 2 = 8$, nie $6$. Wynik: $4 - 8 = -4$.',
+  },
+  'cke-2020-marzec-04': {
+    '1': 'Karol jechał szybciej, ale dłuższą drogą: $10 : 20 = 30$ min. Matylda: $6 : 15 = 24$ min. Matylda była pierwsza.',
+    '2': '$6$ km z prędkością $15$ km/h to $0{,}4$ h, czyli $24$ min. $10{:}00 + 24$ min $= 10{:}24$.',
+  },
+  'cke-2020-marzec-05': {
+    B: 'Od $2$. do $38$. minuty mija $36$ minut. Trzy cykle to $45$ min, a koniec był $7$ min przed końcem.',
+    C: '$24$ min to dwa cykle bez $6$ min. Ola ćwiczyła w trzech cyklach: od $2$. do $38$. minuty, czyli $36$ min.',
+    D: 'Policz koniec: $45 - 7 = 38$. minuta. Od $2$. do $38$. minuty: $36$ min.',
+  },
+  'cke-2020-marzec-06': {
+    A: '$18$ lat ma Oskar. Bliźniaki są o $6$ lat młodsze: $12$.',
+    B: 'Sprawdź: $16 + 16 + 22 = 54$, nie $42$.',
+    C: 'Sprawdź: $14 + 14 + 20 = 48$, nie $42$.',
+  },
+  'cke-2020-marzec-07': {
+    A: '$-5^2$ to $-25$, więc druga strona to $25$. A $(-2)^3 = -8$, więc druga strona to $8$.',
+    B: 'Druga strona żetonu 1 ma dać razem $0$: $-25 + 25 = 0$, więc tam jest $25$, nie $-25$.',
+    C: '$(-2)^3 = -8$, więc na drugiej stronie musi być $8$, żeby suma wyniosła $0$.',
+  },
+  'cke-2020-marzec-08': {
+    '1': '$P$ to środek $BC$. Trójkąty $PAB$ i $PAC$ mają wspólną podstawę $PA$ i wysokości po $3$ kratki, więc równe pola.',
+    '2': 'Podstawa $PA = 7$, wysokości $3$ i $3$: $\\frac{7 \\cdot 3}{2} + \\frac{7 \\cdot 3}{2} = 21$.',
+  },
+  'cke-2020-marzec-09': {
+    A: '$6 : 8 : 10$ to $3 : 4 : 5$ pomnożone przez $2$, więc z tych odcinków trójkąt egipski powstanie.',
+    B: '$9 : 12 : 15$ to $3 : 4 : 5$ pomnożone przez $3$. Ten zestaw pasuje.',
+    D: '$21 : 28 : 35$ to $3 : 4 : 5$ pomnożone przez $7$. Ten zestaw pasuje.',
+  },
+  'cke-2020-marzec-10': {
+    A: 'Róż jest o $50$ mniej niż tulipanów, więc róż jest $t - 50$, a nie tulipanów $t + 50$.',
+    B: '$t$ to już liczba tulipanów. O $50$ mniej ma być róż: $4(t - 50)$.',
+    D: 'Róż jest mniej niż tulipanów: $t - 50$, a nie $t + 50$.',
+  },
+  'cke-2020-marzec-11': {
+    '1': '$\\alpha = 180° - 135° = 45°$, a $\\beta$ jest kątem przy tym samym boku równoległoboku: $135°$. Suma $180°$.',
+    '2': '$\\beta = 135°$ i $\\alpha = 45°$: $135 : 45 = 3$.',
+  },
+  'cke-2020-marzec-12': {
+    A: 'Kąty: $x$, $x$ i $2x$, więc $4x = 180°$ i $x = 45°$, nie $40°$.',
+    C: 'Kąt przy $M$ ma $2 \\cdot 45° = 90°$, więc trójkąt jest prostokątny, nie rozwartokątny.',
+  },
+  'cke-2020-marzec-13': {
+    A: '$9$ trójkątów to trójkąt o podstawie $3$. Dla podstawy $5$: $5^2 = 25$.',
+    B: '$16$ to podstawa $4$. Dla podstawy $5$ dochodzi jeszcze rząd $9$ trójkątów: $25$.',
+    D: '$50 = 2 \\cdot 25$. Liczba trójkątów to kwadrat podstawy: $5^2 = 25$.',
+  },
+  'cke-2020-marzec-14': {
+    '1': 'Prostopadła z $S$ dzieli cięciwę na pół. Z Pitagorasa: $\\sqrt{5^2 - 4^2} = 3$ cm.',
+    '2': '$SA$ i $SB$ to promienie po $5$ cm, a $AB = 8$ cm. Obwód: $5 + 5 + 8 = 18$ cm.',
+  },
+  'cke-2020-marzec-15': {
+    A: 'Suma trzech ocen musi wynosić $3 \\cdot 4 = 12$. Dwie dają $7$, więc brakuje $5$.',
+    B: 'Sprawdź: $(7 + 4) : 3 \\approx 3{,}67$. Do średniej $4$ potrzeba sumy $12$, czyli oceny $5$.',
+    D: 'Sprawdź: $(7 + 6) : 3 \\approx 4{,}33$, więcej niż $4$. Wystarczy $5$.',
+  },
   // ===== maj 2025 =====
   'cke-2025-maj-01': {
     A: '$45\\%$ z $180$ zł to $81$ zł, a w styczniu i lutym Aldona odłożyła $50 + 40 = 90$ zł, czyli połowę, $50\\%$.',
