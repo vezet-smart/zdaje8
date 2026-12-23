@@ -81,8 +81,8 @@ export default function Daily() {
             </p>
             <div className="po-zestawie">
               {swiezo && z8.sciezka && z8.poziom > z8Przed.poziom
-                ? <Ewolucja z={z8Przed} na={z8} size={96} />
-                : <Z8 mina={wrong.length === 0 ? 'komplet' : 'radosc'} stan={z8} size={96} ruch={!swiezo ? undefined : wrong.length === 0 ? 'podskok-wysoki' : 'podskok'} />}
+                ? <Ewolucja z={z8Przed} na={z8} size={128} mina={wrong.length === 0 ? 'komplet' : 'radosc'} />
+                : <Z8 mina={wrong.length === 0 ? 'komplet' : 'radosc'} stan={z8} size={128} ruch={!swiezo ? undefined : wrong.length === 0 ? 'podskok-wysoki' : 'podskok'} />}
               <div className="po-zestawie-tresc">
                 <NoweXp xp={xpZDnia(set.date)} przed={z8Przed.poziom} stan={z8} swiezo={swiezo} />
                 <NoweOdznaki ids={nowe} />

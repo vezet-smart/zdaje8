@@ -13,6 +13,8 @@ import { loadDemo, ustawPrzyklad } from '../src/lib/demoData';
 import { findTask } from '../src/lib/daily';
 import { najslabszyDzial } from '../src/lib/najslabszy';
 import { currentPlan, markDone, todaySet } from '../src/lib/practice';
+import { Ewolucja, Forma, Z8 } from '../src/components/Z8';
+import { mojZ8 } from '../src/lib/xp';
 import { store } from '../src/lib/store';
 import { ustawWlasciciela } from '../src/lib/zaleglosci';
 
@@ -248,5 +250,24 @@ describe('animacje Z8 (B-32)', () => {
     act(() => { box.querySelector<HTMLButtonElement>('[aria-label="Wybierz ścieżkę ORBIT"]')!.click(); });
     expect(box.querySelector('.ewolucja-stara .z8')?.getAttribute('data-mina')).toBe('spokojny');
     expect(box.querySelector('.ewolucja-nowa .z8')?.getAttribute('data-forma')).toBe('orbit-1');
+  });
+});
+
+describe('miny po ewolucji (B-35)', () => {
+  const FORMY = ['orbit', 'lumi', 'neo'].flatMap((s) => [1, 2, 3, 4, 5].map((n) => [s, n] as const));
+  it.each(FORMY)('%s %i ma 4 różne miny', (sciezka, poziom) => {
+    const rysunki = (['spokojny', 'radosc', 'komplet', 'odpoczynek'] as const).map((mina) => {
+      act(() => root.render(createElement(Forma, { sciezka: sciezka as 'neo', poziom, size: 128, mina })));
+      expect(box.querySelector('.z8')?.getAttribute('data-mina')).toBe(mina);
+      return box.querySelector('.z8-mina')!.innerHTML;
+    });
+    expect(new Set(rysunki).size).toBe(4);
+  });
+  it('Z8 przekazuje minę formie, a ewolucja kończy się podaną miną', () => {
+    const stan = (poziom: number) => ({ ...mojZ8(), sciezka: 'neo' as const, poziom });
+    act(() => root.render(createElement(Z8, { mina: 'odpoczynek', stan: stan(3) })));
+    expect(box.querySelector('[data-forma=neo-3]')?.getAttribute('data-mina')).toBe('odpoczynek');
+    act(() => root.render(createElement(Ewolucja, { z: stan(1), na: stan(2), size: 128, mina: 'komplet' })));
+    expect(box.querySelector('.ewolucja-nowa .z8')?.getAttribute('data-mina')).toBe('komplet');
   });
 });
