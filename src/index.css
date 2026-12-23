@@ -551,3 +551,4 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .zasady h2 { font-size: 21px; margin: 26px 0 8px; }
 .zasady p, .zasady li { line-height: 1.6; }
 .zasady .brand, .zasady .brand:hover { color: var(--ink); }
+.task { scroll-margin-top: 110px; } /* „Zadanie N” ze statusów nie może chować się pod paskiem */
