@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b && tsc -p tsconfig.api.json",
-    "build:demo": "VITE_DEMO=1 vite build --outDir dist-demo"
+    "build:demo": "VITE_DEMO=1 vite build --outDir dist-demo",
+    "test:reguly": "npx -y firebase-tools@16 emulators:exec --only firestore --project demo-zdaje8 \"vitest run tests/reguly.test.ts\"",
+    "test:ocena": "node scripts/matryca-oceny.mjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",
@@ -20,6 +22,7 @@
     "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/katex": "^0.16.8",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",

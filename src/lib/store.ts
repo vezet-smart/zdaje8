@@ -5,7 +5,7 @@ import type { AnswerMap } from '../data/types';
 import type { DailySet, TaskLog } from './daily';
 import type { Zdobyte } from './odznaki';
 import type { StanZ8, ZapisXp } from './xp';
-import { zapiszZdalnie } from './sync';
+import { kontekstAktywny, zapiszZdalnie } from './sync';
 
 /** Data lokalna RRRR-MM-DD (nie UTC: wieczorem w Polsce UTC to już inny dzień). */
 export function dayKey(d = new Date()): string {
@@ -86,9 +86,25 @@ const MAX_EVENTS = 3000;
  */
 let piaskownica: Map<string, string> | null = null;
 
-export function otworzPiaskownice() {
-  piaskownica = new Map();
+export function otworzPiaskownice(dane?: Iterable<[string, string]>) {
+  piaskownica = new Map(dane);
 }
+
+let podglad = false;
+
+/**
+ * „Widok ucznia” na koncie rodzica: pełna aplikacja na kopii danych dziecka w pamięci.
+ * Odpowiedzi klikane przez rodzica nie mogą wyglądać w panelu jak nauka dziecka.
+ */
+export function ustawPodgladRodzica(wlacz: boolean) {
+  if (wlacz === podglad) return;
+  podglad = wlacz;
+  if (wlacz) otworzPiaskownice(Object.entries({ ...localStorage }).filter(([k]) => k.startsWith('zdaje8:')) as [string, string][]);
+  else zamknijPiaskownice();
+}
+
+/** Rodzic tylko czyta dane dziecka. Wyjątkiem jest profil (cel dzienny i data egzaminu, zapisywane osobno). */
+const tylkoOdczyt = (key: string) => key !== 'zdaje8:profile' && kontekstAktywny()?.mozeZapisywac === false;
 export function zamknijPiaskownice() {
   piaskownica = null;
 }
@@ -120,6 +136,7 @@ function write(key: string, value: unknown) {
     piaskownica.set(key, JSON.stringify(value));
     return;
   }
+  if (tylkoOdczyt(key)) return;
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -148,6 +165,7 @@ export const store = {
       piaskownica.delete(K.progress(sheetId));
       return;
     }
+    if (tylkoOdczyt(K.progress(sheetId))) return;
     try {
       localStorage.removeItem(K.progress(sheetId));
     } catch {

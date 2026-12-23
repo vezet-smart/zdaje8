@@ -1,6 +1,9 @@
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { auth } from '../lib/firebase';
+import { LinkiPrawne } from '../components/LinkiPrawne';
+import { OCENA_AI } from '../lib/aiClient';
 import { kontekstAktywny } from '../lib/sync';
-import { aktywneDziecko, dzieciRodziny, kontoAktywne, wybierzDziecko, zapiszUstawienia } from '../lib/sesja';
+import { aktywneDziecko, dzieciRodziny, kontoAktywne, odswiezDziecko, wybierzDziecko, zapiszUstawienia } from '../lib/sesja';
 import { CEL_MAX, CEL_MIN, bladUstawien } from '../lib/ustawienia';
 import { ArkuszeCzekajace } from '../components/ArkuszeCzekajace';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -89,6 +92,19 @@ function Settings({ profile, onSave }: { profile: Profile; onSave: (p: Profile) 
       <button className="btn btn-dark" type="submit" disabled={stan?.t === 'zapisuje'}>Zapisz</button>
       {stan && <p role={stan.t === 'blad' ? 'alert' : 'status'} className={stan.t === 'blad' ? 'bad-text' : 'muted'} style={{ margin: 0 }}>{stan.tekst}</p>}
     </form>
+  );
+}
+
+/** Na które konto jest zalogowany rodzic i skąd wziąć zasady (przy dwóch kontach w domu samo imię nie wystarcza). */
+function MojeKonto() {
+  const konto = kontoAktywne();
+  if (!konto) return null;
+  return (
+    <section className="card" style={{ marginTop: 14 }}>
+      <h3 style={{ marginTop: 0 }}>Twoje konto</h3>
+      <p style={{ margin: 0 }}><strong>{konto.imie || 'Rodzic'}</strong> · rodzic{auth.currentUser?.email && <><br /><span className="muted">{auth.currentUser.email}</span></>}</p>
+      <LinkiPrawne />
+    </section>
   );
 }
 
@@ -237,7 +253,7 @@ function Skrot({ name, przyklad, onDemo }: { name: string; przyklad?: DemoKid; o
   );
 }
 
-function Arkusze({ profile }: { profile: Profile }) {
+function Arkusze({ profile, przyklad }: { profile: Profile; przyklad?: DemoKid }) {
   const wyniki = store.getWyniki();
   const [pick, setPick] = useState<string | undefined>(undefined);
   const chosen = wyniki.find((a) => a.id === pick) ?? wyniki[0];
@@ -272,7 +288,9 @@ function Arkusze({ profile }: { profile: Profile }) {
               ? [`W ostatnich 7 dniach: ${zestawow(zrobione)} „20 minut” z ${ZESTAWY_W_TYGODNIU} zaplanowanych. Krótko, ale często działa lepiej niż długo raz w tygodniu: ustalcie stałą porę.`]
               : []}
           />
-          <p className="muted" style={{ fontSize: 14 }}>Punkty za zadania otwarte przyznaje AI według kryteriów CKE. To ocena orientacyjna, a błędną dziecko może zgłosić przy zadaniu w wyniku arkusza.</p>
+          <p className="muted" style={{ fontSize: 14 }}>{OCENA_AI || przyklad
+            ? 'Punkty za zadania otwarte przyznaje AI według kryteriów CKE. To ocena orientacyjna, a błędną dziecko może zgłosić przy zadaniu w wyniku arkusza.'
+            : 'Ocena AI jeszcze nie działa. Punkty za zadania otwarte dziecko wpisuje na razie samo.'}</p>
         </>
       ) : (
         <p className="muted">Ten arkusz rozwiązano w starszej wersji aplikacji, więc nie ma szczegółów błędów.</p>
@@ -293,8 +311,11 @@ function Dzialy({ profile }: { profile: Profile }) {
   );
 }
 
+/** Otwarcie aplikacji na chwilę to nie sesja. Dłuższe bez żadnego zadania rodzic nadal widzi (B-02). */
+const PUSTA_SESJA_OD_MIN = 5;
+
 function Historia() {
-  const sessions = buildSessions(store.getEvents());
+  const sessions = buildSessions(store.getEvents()).filter((s) => !s.empty || s.openMin >= PUSTA_SESJA_OD_MIN);
   return (
     <section className="card">
       {sessions.length > 0 ? (
@@ -319,6 +340,17 @@ function PanelTresc({ zakladki, przyklad }: { zakladki?: React.ReactNode; przykl
   const otwarty = widokiDla(przyklad).find((w) => w.id === widok);
   const odswiez = () => { setProfile(store.getProfile()); refresh((x) => x + 1); };
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [widok]); // klamry: w nowym Chrome scrollTo zwraca obietnicę
+  // Nowe wyniki dziecka po powrocie do otwartego panelu.
+  useEffect(() => {
+    if (przyklad) return;
+    const sprawdz = () => {
+      if (document.visibilityState !== 'visible') return;
+      odswiezDziecko().then((nowe) => { if (nowe) refresh((x) => x + 1); }, (err) => console.warn('Nie udało się odświeżyć danych dziecka:', err));
+    };
+    sprawdz();
+    document.addEventListener('visibilitychange', sprawdz);
+    return () => document.removeEventListener('visibilitychange', sprawdz);
+  }, [przyklad]);
   const cur = przyklad ? null : demoKid();
   const other: DemoKid = (przyklad ?? cur) === 'ola' ? 'tomek' : 'ola';
 
@@ -346,10 +378,13 @@ function PanelTresc({ zakladki, przyklad }: { zakladki?: React.ReactNode; przykl
             <Link className="start-link" to={adresPanelu(przyklad)}>← {name}</Link>
             <h1 style={{ fontSize: 28, margin: '4px 0 14px' }}>{otwarty.label}</h1>
             {otwarty.id === 'dzialy' && <Dzialy profile={profile} />}
-            {otwarty.id === 'arkusze' && <Arkusze profile={profile} />}
+            {otwarty.id === 'arkusze' && <Arkusze profile={profile} przyklad={przyklad} />}
             {otwarty.id === 'historia' && <Historia />}
             {otwarty.id === 'ustawienia' && (
+              <>
               <Settings key={profile.childName} profile={profile} onSave={async (p) => { if (kontekstAktywny()) await zapiszUstawienia(p); store.setProfile(p); setProfile(p); }} />
+              <MojeKonto />
+              </>
             )}
           </>
         ) : (

@@ -12,8 +12,9 @@ import Dzial from './pages/Dzial';
 import MojZ8 from './pages/MojZ8';
 import Logowanie from './pages/Logowanie';
 import ZalozDziecko from './pages/ZalozDziecko';
+import { Prywatnosc, Regulamin } from './pages/Zasady';
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { store } from './lib/store';
+import { store, ustawPodgladRodzica } from './lib/store';
 import { obserwujLogowanie } from './lib/auth';
 import { StanKonta } from './components/StanKonta';
 import { poPowrocieSieci, startSesji } from './lib/sesja';
@@ -35,7 +36,7 @@ const TestAI = TEST_AI ? lazy(() => import('./pages/TestAI')) : null;
 /** /rodzic: niezalogowany idzie na logowanie, dziecko na stronę ucznia, rodzic widzi panel. */
 function StronaRodzica() {
   const trasa = trasaRodzica(kontoAktywne()?.rola ?? null, DEMO);
-  if (trasa === 'logowanie') return <Navigate to="/logowanie" replace />;
+  if (trasa === 'logowanie') return <Navigate to="/logowanie?po=rodzic" replace />;
   if (trasa === 'uczen') return <Navigate to="/uczen" replace />;
   return <ParentPanel />;
 }
@@ -45,9 +46,10 @@ function StronaRodzica() {
  * Tylko na stronach ucznia: wizyta rodzica w panelu nie może wyglądać jak pusta sesja dziecka.
  */
 const STUDENT_PATHS = ['/uczen', '/dzis', '/cwicz', '/arkusze', '/postepy', '/zestaw', '/dzial', '/z8'];
+const stronaUcznia = (pathname: string) => STUDENT_PATHS.some((p) => pathname.startsWith(p));
 function useSeen() {
   const { pathname } = useLocation();
-  const student = STUDENT_PATHS.some((p) => pathname.startsWith(p));
+  const student = stronaUcznia(pathname);
   useEffect(() => {
     if (!student) return;
     const tick = () => { if (document.visibilityState === 'visible') store.seen(); };
@@ -98,16 +100,23 @@ export default function App() {
   if (!gotowe) {
     return <main className="narrow" style={{ padding: '60px 16px' }}><p>Ładowanie…</p></main>;
   }
+  // Kolejność ma znaczenie: obie strony korzystają z tej samej piaskownicy.
+  const podglad = kontoAktywne()?.rola === 'rodzic' && stronaUcznia(pathname);
+  if (!podglad) ustawPodgladRodzica(false);
   ustawPrzyklad(przykladZAdresu(pathname, search));
+  if (podglad) ustawPodgladRodzica(true);
   return (
     <>
     {pathname !== '/' && !pathname.startsWith('/przyklad') && <StanKonta onPonow={ponow} />}
+    {podglad && <p className="stan-konta" style={{ margin: 0 }}>Podgląd widoku ucznia. To, co tu klikniesz, nie zapisze się w wynikach dziecka.</p>}
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/uczen" element={<StudentHome />} />
       <Route path="/postepy" element={<Postepy />} />
       <Route path="/arkusze" element={<SheetList />} />
       <Route path="/arkusze/:id" element={<SheetSolve />} />
+      <Route path="/prywatnosc" element={<Prywatnosc />} />
+      <Route path="/regulamin" element={<Regulamin />} />
       <Route path="/logowanie" element={<Logowanie />} />
       <Route path="/konto-dziecka" element={<ZalozDziecko />} />
       {/* Konto dziecka nie widzi panelu rodzica, a bez logowania panel się nie otwiera (poza wersją demo). */}

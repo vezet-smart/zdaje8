@@ -42,7 +42,7 @@ export default function Daily() {
   const [z8Przed] = useState(() => mojZ8());
   const [swiezo, setSwiezo] = useState(false); // zestaw skończony teraz, a nie otwarty ponownie: tylko wtedy robot się rusza
   const poOdpowiedzi = () => {
-    setSet(todaySet());
+    setSet(todaySet(set.date)); // zestaw otwarty wczoraj kończy się jako wczorajszy
     const o = dopiszOdznaki();
     dopiszXp();
     setSwiezo(true);
@@ -106,7 +106,7 @@ export default function Daily() {
   const check = () => {
     if (cur.task.kind === 'open') return;
     setReveal(true);
-    markDone(cur.key, scoreClosed(cur.task, answer as never) / cur.task.points, undefined, podpowiedz || pierwszyRaz); // po przykładzie wraca już za 7 dni
+    markDone(cur.key, scoreClosed(cur.task, answer as never) / cur.task.points, set.date, podpowiedz || pierwszyRaz); // po przykładzie wraca już za 7 dni
     poOdpowiedzi();
   };
 
@@ -142,12 +142,12 @@ export default function Daily() {
             onOcena={(a, awarded, zPodpowiedzia) => {
               setAnswer(a);
               setReveal(true);
-              markDone(cur.key, awarded / cur.task.points, undefined, zPodpowiedzia);
+              markDone(cur.key, awarded / cur.task.points, set.date, zPodpowiedzia);
               poOdpowiedzi();
             }}
           />
         ) : (
-          <TaskView task={cur.task} answer={answer} onAnswer={setAnswer} reveal={reveal} title={cur.task.skill ?? "Zadanie"} />
+          <TaskView key={cur.key} task={cur.task} answer={answer} onAnswer={setAnswer} reveal={reveal} title={cur.task.skill ?? "Zadanie"} />
         )}
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>

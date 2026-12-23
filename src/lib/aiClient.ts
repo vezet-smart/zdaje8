@@ -19,6 +19,8 @@ export interface GradeResult {
   wrongTask?: boolean;
   /** Kartka mogła nie zmieścić się w kadrze. */
   cropped?: boolean;
+  /** Odpowiedź AI była niespójna (np. punkty nie zgadzają się z zaznaczonymi kryteriami). */
+  niepewna?: boolean;
   provider: string;
   demo: boolean;
 }
@@ -39,27 +41,57 @@ export class GradeError extends Error {
   }
 }
 
+/** Czy to wdrożenie ma klucz AI (ustalane przy budowaniu, vite.config.ts). Bez niego punkty wpisuje się ręcznie. */
+export const OCENA_AI = import.meta.env.VITE_OCENA_AI === '1';
+
+/** Serwer ma 60 s na odpowiedź. Dłużej nie ma na co czekać, np. po utracie zasięgu w trakcie. */
+const LIMIT_MS = 70_000;
+
+/** Zapytania w toku: drugie kliknięcie albo powrót na ekran ocen dołącza do trwającej oceny, zamiast płacić za nową. */
+const wToku = new Map<string, Promise<GradeResult>>();
+
 /** `provider` działa tylko przy AI_COMPARE=1 na serwerze (moduł testowy B-23). */
-export async function gradeOpen(req: GradeRequest, provider?: string): Promise<GradeResult> {
+export function gradeOpen(req: GradeRequest, provider?: string): Promise<GradeResult> {
+  const klucz = JSON.stringify([req, provider]);
+  let p = wToku.get(klucz);
+  if (!p) {
+    p = wyslijDoOceny(req, provider).finally(() => wToku.delete(klucz));
+    wToku.set(klucz, p);
+  }
+  return p;
+}
+
+async function wyslijDoOceny(req: GradeRequest, provider?: string): Promise<GradeResult> {
+  const ctrl = new AbortController();
+  const limit = setTimeout(() => ctrl.abort(), LIMIT_MS);
   let res: Response;
+  let data;
   try {
     res = await fetch(provider ? `/api/ocena?provider=${encodeURIComponent(provider)}` : '/api/ocena', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(req),
+      signal: ctrl.signal,
     });
+    data = await res.json().catch(() => null);
   } catch {
-    throw new GradeError('offline', 'Brak połączenia z serwerem oceny. Spróbuj ponownie za chwilę.');
+    if (ctrl.signal.aborted) throw new GradeError('timeout', 'Ocena trwa za długo. Rozwiązanie jest zapisane, spróbuj ponownie.');
+    throw new GradeError('offline', 'Brak połączenia z serwerem oceny. Rozwiązanie jest zapisane, spróbuj ponownie za chwilę.');
+  } finally {
+    clearTimeout(limit);
   }
-  const data = await res.json().catch(() => null);
+  if (ctrl.signal.aborted) throw new GradeError('timeout', 'Ocena trwa za długo. Rozwiązanie jest zapisane, spróbuj ponownie.');
   if (!res.ok || !data) {
     const code = data?.error ?? `http_${res.status}`;
     const msg =
       res.status === 404
-        ? 'Ocena AI działa tylko po uruchomieniu serwera (vercel dev albo wdrożenie). Możesz wpisać punkty ręcznie.'
+        ? 'Ocena jest teraz niedostępna. Spróbuj ponownie później.'
         : data?.message ?? 'Ocena nie powiodła się. Spróbuj ponownie.';
     throw new GradeError(code, msg);
   }
+  const max = Number(data.maxPoints);
+  // Bez poprawnych punktów to awaria, a nie 0 punktów dla ucznia.
+  if (typeof data.points !== 'number' || !(data.points >= 0 && data.points <= max)) throw new GradeError('zla-odpowiedz', 'Ocena nie powiodła się. Spróbuj ponownie.');
   return data as GradeResult;
 }
 

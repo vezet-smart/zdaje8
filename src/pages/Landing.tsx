@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { DEMO_KIDS, type DemoKid } from '../lib/demoData';
+import { LinkiPrawne } from '../components/LinkiPrawne';
 import { Brand } from '../components/Brand';
 import { kontoAktywne } from '../lib/sesja';
 import { SHEETS } from '../data/sheets';
@@ -211,6 +212,7 @@ export default function Landing() {
         <div className="wrap">
           <Brand />
           <p>Arkusze pochodzą z Centralnej Komisji Egzaminacyjnej. zdaje8.pl nie jest związany z CKE.</p>
+          <LinkiPrawne />
         </div>
       </footer>
     </div>

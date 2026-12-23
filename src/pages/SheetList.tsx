@@ -3,6 +3,7 @@ import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { RODZAJ, katalogWgLat } from '../data/katalog';
 import { getSheet, isComplete, isProbny } from '../data/sheets';
 import { store } from '../lib/store';
+import { OCENA_AI } from '../lib/aiClient';
 
 export default function SheetList() {
   const attempts = store.getWyniki();
@@ -12,7 +13,7 @@ export default function SheetList() {
       <Topbar links={STUDENT_LINKS} />
       <main className="narrow" style={{ padding: '28px 16px 60px' }}>
         <h1 style={{ fontSize: 32 }}>Arkusze CKE</h1>
-        <p className="muted">Pełne arkusze z zegarem, jak na egzaminie. Zadania zamknięte sprawdzają się same, otwarte ocenia AI według kryteriów CKE.</p>
+        <p className="muted">Pełne arkusze z zegarem, jak na egzaminie. Zadania zamknięte sprawdzają się same, {OCENA_AI ? 'otwarte ocenia AI według kryteriów CKE.' : 'a punkty za otwarte na razie wpisuje się ręcznie.'}</p>
         {lata.map(({ rok, sesje }) => (
           <section key={rok} style={{ marginTop: 26 }}>
             <h2 style={{ fontSize: 22, margin: '0 0 10px' }}>{rok}</h2>
@@ -47,7 +48,7 @@ export default function SheetList() {
                       </div>
                     </div>
                     {inProgress ? (
-                      <span className="pill badge-mid">{inProgress.oddane ? 'czeka na zdjęcia' : 'w trakcie'}</span>
+                      <span className="pill badge-mid">{inProgress.oddane ? 'czeka na ocenę' : 'w trakcie'}</span>
                     ) : best ? (
                       <span className="pill" style={{ background: 'var(--paper)' }}>najlepszy: {best.total}/{best.max}</span>
                     ) : isProbny(s.id) ? (

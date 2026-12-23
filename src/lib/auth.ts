@@ -6,13 +6,16 @@ import {
   createUserWithEmailAndPassword,
   getAuth,
   onAuthStateChanged,
+  deleteUser,
   signInWithEmailAndPassword,
   signOut,
   type User,
+  type UserCredential,
 } from 'firebase/auth';
 import { arrayUnion, doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db, firebaseConfig } from './firebase';
 
+import { PRAWNE } from '../data/prawne';
 import { MAX_DZIECI, moznaDodacDziecko, type Rola } from './konto';
 
 export type { Rola };
@@ -42,11 +45,26 @@ export async function wylogujSie(): Promise<void> {
   await signOut(auth);
 }
 
-/** Rejestracja rodzica: tworzy konto i profil rodziny. */
+/**
+ * Rejestracja rodzica: tworzy konto i profil rodziny.
+ * Gdy poprzednia próba urwała się po założeniu konta, a przed zapisem profilu, ta sama rejestracja ją dokańcza.
+ */
 export async function zarejestrujRodzica(email: string, haslo: string, imie: string): Promise<void> {
-  const cred = await createUserWithEmailAndPassword(auth, email, haslo);
+  let cred: UserCredential;
+  try {
+    cred = await createUserWithEmailAndPassword(auth, email, haslo);
+  } catch (err) {
+    if ((err as { code?: string }).code !== 'auth/email-already-in-use') throw err;
+    const jest = await signInWithEmailAndPassword(auth, email, haslo).catch(() => { throw err; });
+    if (await pobierzProfil(jest.user.uid)) {
+      await signOut(auth);
+      throw err;
+    }
+    cred = jest;
+  }
   const profil: Profil = { uid: cred.user.uid, rola: 'rodzic', rodzinaId: cred.user.uid, imie };
-  await setDoc(doc(db, 'users', cred.user.uid), profil);
+  // Która wersja zasad była pokazana przy zakładaniu konta.
+  await setDoc(doc(db, 'users', cred.user.uid), { ...profil, zasady: { wersja: PRAWNE.wersja, kiedy: new Date().toISOString() } });
   await setDoc(doc(db, 'rodziny', cred.user.uid), { dzieci: [] });
 }
 
@@ -72,7 +90,12 @@ export async function zalozKontoDziecka(
     const drugiAuth = getAuth(drugaApp);
     const cred = await createUserWithEmailAndPassword(drugiAuth, email, haslo);
     const profil: Profil = { uid: cred.user.uid, rola: 'uczen', rodzinaId: rodzic.rodzinaId, imie };
-    await setDoc(doc(db, 'users', cred.user.uid), profil);
+    try {
+      await setDoc(doc(db, 'users', cred.user.uid), profil);
+    } catch (err) {
+      await deleteUser(cred.user).catch(() => undefined); // bez profilu adres byłby zajęty przez konto, na które nie da się wejść
+      throw err;
+    }
     // merge: rodzina założona przed tym krokiem może nie mieć jeszcze dokumentu
     await setDoc(doc(db, 'rodziny', rodzic.rodzinaId), { dzieci: arrayUnion(cred.user.uid) }, { merge: true });
     await signOut(drugiAuth);

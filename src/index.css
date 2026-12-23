@@ -535,3 +535,19 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 @keyframes ewolucja-stara { 0% { opacity: 1; transform: none; } 45% { opacity: 1; transform: scale(0.8); } 55%, 100% { opacity: 0; transform: scale(0.7); } }
 @keyframes ewolucja-nowa { 0%, 50% { opacity: 0; transform: scale(0.7); } 75% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
 @keyframes ewolucja-blysk { 0%, 20% { opacity: 0; transform: scale(0.3); } 50% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: scale(1.3); } }
+
+/* Stany oceny zadań otwartych po oddaniu arkusza */
+.badge-puste { background: var(--track); color: var(--text-2); }
+.statusy { list-style: none; padding: 0; margin: 0; display: grid; }
+.statusy li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; border-top: 1px solid var(--line); }
+.statusy .link-btn { min-height: 44px; }
+
+/* Zasady prywatności, regulamin i odnośniki do nich */
+.linki-prawne { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 0; font-size: 14px; }
+.linki-prawne a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+.zgoda { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
+.zgoda input { width: 22px; height: 22px; min-height: 0; flex: none; margin: 0; }
+.konto-strona .zgoda input { width: 22px; }
+.zasady h2 { font-size: 21px; margin: 26px 0 8px; }
+.zasady p, .zasady li { line-height: 1.6; }
+.zasady .brand, .zasady .brand:hover { color: var(--ink); }

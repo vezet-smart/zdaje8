@@ -48,6 +48,8 @@ export function zapiszZdalnie(key: string) {
 }
 
 const PONOWIENIE_MS = 30_000;
+/** Serwer odpowiedział, ale tego zapisu nie przyjął. */
+const ODRZUCONE = new Set(['permission-denied', 'invalid-argument', 'resource-exhausted']);
 let wToku: Promise<void> | null = null;
 let ponowienie: ReturnType<typeof setTimeout> | undefined;
 
@@ -62,17 +64,26 @@ export function wyslijZaleglosci(): Promise<void> {
 async function wyslij() {
   await null; // najpierw `wToku` musi się ustawić
   clearTimeout(ponowienie);
+  const odrzucone = new Map<string, string>();
   try {
     for (;;) {
       const k = kontekst;
-      const nastepny = Object.entries(niewyslane())[0];
-      if (!k || !k.mozeZapisywac || !nastepny || wlasciciel() !== k.dzieckoUid) return;
-      await wyslijKlucz(k, ...nastepny);
+      const nastepny = Object.entries(niewyslane()).find(([key, z]) => odrzucone.get(key) !== z);
+      if (!k || !k.mozeZapisywac || !nastepny || wlasciciel() !== k.dzieckoUid) break;
+      try {
+        await wyslijKlucz(k, ...nastepny);
+      } catch (err) {
+        // Bez sieci nie ma sensu próbować dalej. Odrzucony pojedynczy zapis (np. za duży) nie może zatrzymać pozostałych.
+        if (!ODRZUCONE.has((err as { code?: string }).code ?? '')) throw err;
+        console.warn('Serwer odrzucił zapis', nastepny[0], err);
+        odrzucone.set(...nastepny);
+      }
     }
   } catch (err) {
     console.warn('Zapis do Firestore nie powiódł się, ponowię:', err);
     ponowienie = setTimeout(() => void wyslijZaleglosci(), PONOWIENIE_MS);
   } finally {
+    if (odrzucone.size) ponowienie = setTimeout(() => void wyslijZaleglosci(), PONOWIENIE_MS);
     // W tym samym kroku co ostatnie sprawdzenie listy: zapis dodany chwilę później uruchomi nowe wysyłanie.
     wToku = null;
   }

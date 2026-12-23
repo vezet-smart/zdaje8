@@ -153,11 +153,31 @@ async function wczytajDziecko(k: Kontekst, imie: string | null) {
     store.setProfile({ ...store.getProfile(), ...ustawieniaDziecka(rodzina, uid) });
     ustawImieDziecka(imie);
   });
+  wczytanoO = Date.now();
   if (k.mozeZapisywac) ustawWlasciciela(uid);
   ustawKontekst(k);
   for (const key of Object.keys(polaczone)) zapiszZdalnie(key);
   // Dopiero teraz: zapisy są znowu na liście niepotwierdzonych.
   if (k.mozeZapisywac) wyczyscZaleglosci(uid);
+}
+
+let wczytanoO = 0;
+const NIEAKTUALNE_PO_MS = 60_000;
+
+/**
+ * Panel rodzica bywa otwarty całymi dniami. Po powrocie do niego ściąga nowe wyniki dziecka.
+ * Najpierw pobiera, potem podmienia, więc bez internetu na ekranie zostają poprzednie dane. Zwraca, czy coś się zmieniło.
+ */
+export async function odswiezDziecko(teraz = Date.now()): Promise<boolean> {
+  const k = kontekstAktywny();
+  if (!k || k.mozeZapisywac || teraz - wczytanoO < NIEAKTUALNE_PO_MS) return false;
+  const zdalne = await pobierzZdalnie(k);
+  if (kontekstAktywny() !== k) return false; // w międzyczasie zmieniono dziecko albo konto
+  wczytanoO = teraz;
+  const PROFIL = 'zdaje8:profile';
+  for (const key of Object.keys({ ...localStorage })) if (key.startsWith('zdaje8:') && key !== PROFIL && !(key in zdalne)) localStorage.removeItem(key);
+  for (const [key, json] of Object.entries(zdalne)) if (key !== PROFIL) localStorage.setItem(key, json);
+  return true;
 }
 
 /** Cel dzienny i data egzaminu wybrane przez rodzica. Bez nich aplikacja działa na wartościach domyślnych. */

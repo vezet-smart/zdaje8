@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { OpenAnswer, OpenTask } from '../data/types';
 import { gradeOpen, GradeError } from '../lib/aiClient';
 import { doZapisu } from '../lib/autoOcena';
-import { zapiszZdjecie } from '../lib/zdjecie';
+import { czytajSzkic, zapiszSzkic, zapiszZdjecie } from '../lib/zdjecie';
 import { normalizeForAI } from '../lib/mathInput';
 import { OcenaZadania } from './OcenaOtwartych';
 import { Podpowiedz } from './Podpowiedz';
@@ -16,13 +16,22 @@ export function OcenaWCwiczeniu({ task, sheetId, title, onOcena }: {
   /** Wywoływane raz, z gotowymi punktami i informacją, czy uczeń otworzył podpowiedź (B-28). */
   onOcena: (a: OpenAnswer, awarded: number, zPodpowiedzia: boolean) => void;
 }) {
+  const oddane = useRef(false);
   const gotowe = (a: OpenAnswer) => {
-    if (a.awarded === undefined) return;
+    // Zdjęcie i wpisany tekst mogą być oceniane jednocześnie. Liczy się pierwsza ocena.
+    if (a.awarded === undefined || oddane.current) return;
+    oddane.current = true;
     zapiszZdjecie(sheetId, task.number, null);
+    zapiszSzkic(sheetId, task.number, '');
     onOcena(a, a.awarded, podpowiedz);
   };
   const [podpowiedz, setPodpowiedz] = useState(false);
-  const [text, setText] = useState('');
+  const [text, ustawText] = useState(() => czytajSzkic(sheetId, task.number));
+  const [otwarty] = useState(() => text !== '');
+  const setText = (t: string) => {
+    ustawText(t);
+    zapiszSzkic(sheetId, task.number, t);
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [demo, setDemo] = useState(false);
@@ -47,7 +56,7 @@ export function OcenaWCwiczeniu({ task, sheetId, title, onOcena }: {
       <div style={{ margin: '14px 0' }}>
         <Podpowiedz tekst={task.hint} otwarta={podpowiedz} onPokaz={() => setPodpowiedz(true)} />
       </div>
-      <details className="card">
+      <details className="card" open={otwarty || undefined}>
         <summary>Wolę wpisać rozwiązanie</summary>
         <div style={{ marginTop: 12 }}>
           <OpenTextInput value={text} onChange={setText} disabled={busy} />

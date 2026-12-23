@@ -16,7 +16,12 @@ function fail(res: VercelResponse, status: number, error: string, message: strin
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return fail(res, 405, 'method', 'Dozwolona metoda: POST.');
 
-  const body = (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body) ?? {};
+  let body: unknown;
+  try {
+    body = (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body) ?? {};
+  } catch {
+    return fail(res, 400, 'bad_request', 'Nieprawidłowe żądanie.');
+  }
   const { sheetId, taskNumber, text, image } = body as { sheetId?: unknown; taskNumber?: unknown; text?: unknown; image?: unknown };
 
   if (typeof sheetId !== 'string' || typeof taskNumber !== 'number') return fail(res, 400, 'bad_request', 'Brak arkusza albo numeru zadania.');
@@ -50,7 +55,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ ...g, maxPoints: task.points, provider: provider.name, demo: false });
   } catch (e) {
     console.error('ocena error', provider.name, (e as Error).message);
-    return fail(res, 502, 'ai', 'Nie udało się ocenić rozwiązania. Spróbuj ponownie albo wpisz punkty ręcznie.');
+    return fail(res, 502, 'ai', 'Ocena chwilowo nie działa. Spróbuj ponownie za chwilę.');
   }
 }
 
@@ -66,6 +71,7 @@ function demo(task: OpenTask, studentText: string) {
       .map((g) => ({ description: `${g.points} pkt: ${g.description.replace(/\$/g, '')}`, met: false, comment: 'Tryb demo: brak oceny.' })),
     feedback: 'To jest tryb demo, bo serwer nie ma klucza AI. Ustaw ANTHROPIC_API_KEY albo OPENAI_API_KEY w Vercel. Do tego czasu wpisz punkty ręcznie.',
     unreadable: false,
+    niepewna: false,
     provider: 'demo',
     demo: true,
   };
