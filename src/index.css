@@ -221,7 +221,8 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 /* Na telefonie nagłówek ma jeden wiersz, a zaproszenie czeka na końcu zestawu. */
 @media (max-width: 560px) { .demo-konto { display: none; } }
 .demo-koniec { display: grid; gap: 10px; }
-.demo-koniec p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted-on-dark); }
+.demo-koniec p { margin: 0 0 6px; line-height: 1.5; color: var(--muted-on-dark); }
+.demo-koniec strong { color: var(--white); }
 .cta-demo { white-space: normal; text-align: center; }
 .hero-xp { display: grid; gap: 8px; margin-top: 18px; }
 /* Z8 na stronie startowej (B-36): trzy ścieżki obok siebie, także na telefonie, bo są równorzędne. */

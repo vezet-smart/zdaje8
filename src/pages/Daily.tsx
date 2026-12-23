@@ -94,9 +94,9 @@ export default function Daily() {
             </div>
             {demo ? (
               <div className="demo-koniec">
+                <p><strong>Następny krok: pierwsza ewolucja Z8.</strong> Brakuje do niej {(z8.nastepny ?? z8.xp) - z8.xp} XP. Zobaczysz ją już we własnym planie.</p>
                 <CtaDemo />
-                <Link to="/demo/z8" className="btn btn-ghost-light">Zobacz, jak zmienia się Z8</Link>
-                <p>To demo zaczyna się tuż przed pierwszą ewolucją. We własnym planie dochodzi się do niej po kilku zestawach.</p>
+                <Link to="/demo/z8" className="btn btn-ghost-light">Zobacz ścieżki Z8</Link>
               </div>
             ) : <Link to="/uczen" className="btn btn-primary">Wróć na start</Link>}
           </section>

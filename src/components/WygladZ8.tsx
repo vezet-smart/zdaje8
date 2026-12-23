@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { KOLORY, TLA, ileKrysztalow, kup, saldo, zaloz, type Rzecz } from '../lib/krysztaly';
 import { store } from '../lib/store';
 import type { Z8Teraz } from '../lib/xp';
+import { useDemo } from './Tryb';
 import { Z8 } from './Z8';
 
 /**
@@ -15,6 +16,7 @@ export function WygladZ8({ stan, onZmiana }: { stan: Z8Teraz; onZmiana: () => vo
     const t = setTimeout(() => setPytanie(undefined), 5000);
     return () => clearTimeout(t);
   }, [pytanie]);
+  const demo = useDemo(); // w demo widać, co można dostać, ale kryształów się nie wymienia
   const mam = store.getZakupy();
   const ile = saldo();
 
@@ -23,6 +25,7 @@ export function WygladZ8({ stan, onZmiana }: { stan: Z8Teraz; onZmiana: () => vo
     if (zalozone) return <span className="sciezka-moja">Założone</span>;
     const nazwa = r?.nazwa ?? zwykle;
     if (!r || mam[r.id]) return <button className="btn btn-ghost" aria-label={`Załóż: ${nazwa}`} onClick={() => zmien(naloz)}>Załóż</button>;
+    if (demo) return <span className="muted">{ileKrysztalow(r.cena)}</span>;
     if (ile < r.cena) return <span className="muted">{r.cena}, brakuje {r.cena - ile}</span>;
     const pyta = pytanie?.rzecz === r.id;
     return (
@@ -42,7 +45,7 @@ export function WygladZ8({ stan, onZmiana }: { stan: Z8Teraz; onZmiana: () => vo
   return (
     <section className="card" id="wyglad">
       <h2>Wygląd</h2>
-      <p>Masz <strong>{ileKrysztalow(ile)}</strong>. Kupione rzeczy zostają na zawsze.</p>
+      <p>Masz <strong>{ileKrysztalow(ile)}</strong>. {demo ? 'We własnym planie wymienisz je na kolory i tła.' : 'Kupione rzeczy zostają na zawsze.'}</p>
       <h3>Kolor światła</h3>
       <div className="wyglad">
         {[undefined, ...KOLORY].map((k) => (

@@ -1,5 +1,6 @@
-// Dane demo ucznia (B-45): fikcyjny uczeń z dwoma arkuszami, czterema zestawami i jednym opanowanym działem, tuż przed pierwszą ewolucją Z8.
-// XP i kryształy liczy ta sama mechanika co w aplikacji. Po dowolnie rozwiązanym zestawie Z8 przekracza pierwszy próg (24–72 XP).
+// Dane demo ucznia (B-45): fikcyjny uczeń z dwoma arkuszami i dwoma zestawami, w drodze do pierwszej ewolucji Z8.
+// XP i kryształy liczy ta sama mechanika co w aplikacji. Ewolucja jest zapowiedziana jako następny krok, ale
+// nawet komplet dobrych odpowiedzi do niej nie wystarcza: zmiana formy i wymiana kryształów są dopiero na własnym koncie.
 import { SHEETS, isProbny } from '../data/sheets';
 import type { Dzial } from '../data/types';
 import { keyOf, record, type DailySet } from './daily';
@@ -17,7 +18,7 @@ const ARKUSZE: Plan[] = [
   { sheetId: 'cke-2025-czerwiec', daysAgo: 4, minutes: 114, wrong: [4, 9, 12, 14], blank: [20, 21], open: { 16: 1, 17: 2, 18: 1, 19: 1 } },
 ];
 /** Dobre odpowiedzi w kolejnych zestawach. */
-const DOBRE = [4, 4, 4, 4];
+const DOBRE = [4, 4];
 /** Najwyżej tyle zestawów w jednym tygodniu, żeby dzisiejszy zawsze zmieścił się w pięciu, za które są XP. */
 const W_TYGODNIU = 3;
 

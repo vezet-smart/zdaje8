@@ -13,14 +13,13 @@ import { gradeOpen } from '../src/lib/aiClient';
 import { findTask } from '../src/lib/daily';
 import { przykladNaStronie, ustawPrzyklad } from '../src/lib/demoData';
 import { ZESTAW_DEMO } from '../src/lib/demoUcznia';
-import { saldo } from '../src/lib/krysztaly';
-import { buildMapa } from '../src/lib/mapa';
 import { store } from '../src/lib/store';
 import { mojZ8 } from '../src/lib/xp';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 window.scrollTo = () => undefined;
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+const START_XP = 226;
 const zrzut = () => JSON.stringify(Object.entries({ ...localStorage }).filter(([k]) => k !== 'zdaje8-konto').sort());
 
 afterEach(() => { ustawPrzyklad(null); vi.useRealTimers(); });
@@ -43,24 +42,20 @@ describe('dane demo ucznia (B-45)', () => {
     expect(new Set(zadania.map((t) => t.dzialy[0])).size).toBe(6);
   });
 
-  it('każdego dnia ten sam start, a po zestawie zawsze pierwsza ewolucja', () => {
+  it('każdego dnia ten sam start, a po zestawie jeszcze bez ewolucji, nawet przy komplecie', () => {
     for (let i = 0; i < 16; i++) {
       vi.useFakeTimers({ now: new Date(2026, 11, 24 + i * 3 + (i % 7), 12) });
       for (const dobre of [0, 6]) {
         ustawPrzyklad(null);
         vi.setSystemTime(new Date(Date.now() + (dobre ? 86400000 : 0)));
         ustawPrzyklad('uczen');
-        const przed = mojZ8();
-        expect([przed.xp, przed.poziom, przed.nastepny]).toEqual([378, 0, 400]);
+        expect(mojZ8()).toMatchObject({ xp: START_XP, poziom: 0, nastepny: 400 });
         expect(store.getWyniki().map((a) => a.total)).toEqual([16, 11]);
-        expect(Object.values(buildMapa(store.getTaskLog())).filter((d) => d.status === 'opanowany')).toHaveLength(1);
-        expect(saldo()).toBe(86);
         const dzis = Object.values(store.getDailyAll()).at(-1)!;
         store.saveDaily({ ...dzis, done: Object.fromEntries(dzis.keys.map((k, n) => [k, n < dobre ? 1 : 0])) });
         const po = mojZ8();
-        expect(po.xp).toBeGreaterThanOrEqual(dobre ? 450 : 402);
-        expect([po.poziom, po.doWyboru]).toEqual([1, true]);
-        expect(saldo()).toBeGreaterThanOrEqual(136);
+        expect(po.xp).toBeGreaterThanOrEqual(START_XP + (dobre ? 72 : 24));
+        expect([po.poziom, po.doWyboru]).toEqual([0, false]);
       }
     }
   });
@@ -98,14 +93,14 @@ describe('demo ucznia na ekranie', () => {
     else for (const g of [...box.querySelectorAll('[role=radiogroup]')]) klikRadio(g.querySelector('[role=radio]')!);
   };
 
-  it('cały zestaw bez konta: wyjaśnienia, nagrody, ścieżka, kolor. Bez zapisu w przeglądarce i w chmurze', async () => {
+  it('cały zestaw bez konta: wyjaśnienia, nagrody i zapowiedź ewolucji. Bez wymiany kryształów, bez zapisu w przeglądarce i w chmurze', async () => {
     localStorage.clear();
     localStorage.setItem('zdaje8:tasklog', JSON.stringify({ 'cke-2026-maj#1': { box: 1, due: '2027-01-01', last: '2026-12-20', seen: 1, correct: 0 } }));
     const przed = zrzut();
     zdalnie.mockClear();
     await otworz('/demo');
     expect(box.textContent).toContain('To demo na przykładowych danych');
-    expect(box.textContent).toContain('378 z 400 XP');
+    expect(box.textContent).toContain(`${START_XP} z 400 XP`);
     tylkoDemo();
     klik('Zaczynam');
     expect(adres).toBe('/demo/zestaw');
@@ -121,11 +116,15 @@ describe('demo ucznia na ekranie', () => {
     expect(box.querySelector('.btn-primary.cta-demo')!.textContent).toBe('Rozpocznij własną ścieżkę i rozwijaj swojego Z8');
     tylkoDemo();
 
-    klik('Zobacz, jak zmienia się Z8');
+    expect(box.textContent).toMatch(/Następny krok: pierwsza ewolucja Z8\. Brakuje do niej \d+ XP/);
+    expect(box.textContent).not.toContain('Wybierz ścieżkę');
+
+    const xp = mojZ8().xp;
+    klik('Zobacz ścieżki Z8');
     expect(adres).toBe('/demo/z8');
-    act(() => box.querySelector<HTMLElement>('[aria-label="Wybierz ścieżkę LUMI"]')!.click());
-    expect(store.getZ8().sciezka).toBe('lumi');
-    expect([...box.querySelectorAll('#wyglad button')].map((b) => b.textContent)).toEqual(['Kup za 60', 'Kup za 60', 'Kup za 60']);
+    expect(box.textContent).toContain('Po zebraniu pierwszego progu XP');
+    expect(box.querySelectorAll('.formy .zamknieta')).toHaveLength(15);
+    expect(box.querySelectorAll('main button')).toHaveLength(0);
     tylkoDemo();
 
     klik('Postępy');
@@ -133,9 +132,9 @@ describe('demo ucznia na ekranie', () => {
     tylkoDemo();
     // Wyjście i powrót: postęp demo zostaje, prawdziwe dane są nietknięte.
     await act(async () => { idz('/arkusze'); });
-    expect(store.getZ8().sciezka).toBeUndefined();
+    expect(mojZ8().xp).not.toBe(xp);
     await act(async () => { idz('/demo'); });
-    expect(store.getZ8().sciezka).toBe('lumi');
+    expect(mojZ8().xp).toBe(xp);
     expect(box.textContent).toContain('Na dziś zrobione');
     await act(async () => { idz('/'); });
     // Strona arkuszy zapisuje tylko „aplikacja otwarta” (tak jak bez demo).
