@@ -1,4 +1,5 @@
 // Klient oceny AI. Serwer: /api/ocena (Vercel). Klucz API nigdy nie trafia do przeglądarki.
+import { wDemoUcznia } from './demoData';
 
 export interface CriterionResult {
   description: string;
@@ -52,6 +53,7 @@ const wToku = new Map<string, Promise<GradeResult>>();
 
 /** `provider` działa tylko przy AI_COMPARE=1 na serwerze (moduł testowy B-23). */
 export function gradeOpen(req: GradeRequest, provider?: string): Promise<GradeResult> {
+  if (wDemoUcznia()) return Promise.reject(new GradeError('demo', 'W demo nie ma oceny AI.'));
   const klucz = JSON.stringify([req, provider]);
   let p = wToku.get(klucz);
   if (!p) {

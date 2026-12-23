@@ -6,13 +6,14 @@ import { wlasciciel } from './zaleglosci';
 import { getSheet } from '../data/sheets';
 import type { AnswerMap, OpenAnswer, Task } from '../data/types';
 import { buildAttempt } from './attempt';
-import { dayKey, otworzPiaskownice, store, wPiaskownicy, zamknijPiaskownice } from './store';
+import { dayKey, otworzPiaskownice, store, wPiaskownicy, zamknijPiaskownice, zrzutPiaskownicy } from './store';
+import { wczytajDemoUcznia } from './demoUcznia';
 import { buildDaily, record } from './daily';
 import { recordSheet } from './practice';
 
 const FLAG = 'zdaje8:demo';
 
-interface Plan {
+export interface Plan {
   sheetId: string;
   daysAgo: number;
   minutes: number;
@@ -85,6 +86,37 @@ export function demoKid(): DemoKid | null {
   }
 }
 
+/** Rozwiązany arkusz: podejście i zdarzenie do historii. Zadania do powtórek dopisuje `recordSheet`. */
+function dodajArkusz(p: Plan, now: Date): AnswerMap | undefined {
+  const sheet = getSheet(p.sheetId);
+  if (!sheet) return undefined;
+  const answers: AnswerMap = {};
+  for (const t of sheet.tasks) {
+    if (p.blank.includes(t.number)) continue;
+    if (t.kind === 'open') {
+      const pts = p.open[t.number];
+      if (pts !== undefined) answers[t.number] = { text: '(rozwiązanie na kartce)', awarded: pts, source: 'ai' } satisfies OpenAnswer;
+      continue;
+    }
+    answers[t.number] = p.wrong.includes(t.number) ? wrongAnswer(t) : rightAnswer(t);
+  }
+  const day = new Date(now);
+  day.setDate(day.getDate() - p.daysAgo);
+  day.setHours(17, 30, 0, 0);
+  const a = buildAttempt(sheet, answers, p.minutes * 60, true);
+  store.addAttempt({ ...a, id: `demo-${p.sheetId}`, finishedAt: day.toISOString() });
+  store.addEvent({ k: 'arkusz', at: day.toISOString(), sheetId: p.sheetId, total: a.total, max: a.max, spentSec: p.minutes * 60 });
+  return answers;
+}
+
+/** Arkusz razem z historią zadań (demo ucznia). */
+export function wpiszArkusz(p: Plan, now: Date) {
+  const answers = dodajArkusz(p, now);
+  const day = new Date(now);
+  day.setDate(day.getDate() - p.daysAgo);
+  if (answers) recordSheet(getSheet(p.sheetId)!, answers, dayKey(day));
+}
+
 export function loadDemo(kid: DemoKid = 'ola') {
   // W piaskownicy (B-27) dane są tylko w pamięci, więc można je pokazać także zalogowanemu.
   if (!wPiaskownicy()) {
@@ -95,24 +127,8 @@ export function loadDemo(kid: DemoKid = 'ola') {
   const now = new Date();
   const sheetDays = new Map<number, { sheetId: string; answers: AnswerMap }>();
   for (const p of cfg.plans) {
-    const sheet = getSheet(p.sheetId);
-    if (!sheet) continue;
-    const answers: AnswerMap = {};
-    for (const t of sheet.tasks) {
-      if (p.blank.includes(t.number)) continue;
-      if (t.kind === 'open') {
-        const pts = p.open[t.number];
-        if (pts !== undefined) answers[t.number] = { text: '(rozwiązanie na kartce)', awarded: pts, source: 'ai' } satisfies OpenAnswer;
-        continue;
-      }
-      answers[t.number] = p.wrong.includes(t.number) ? wrongAnswer(t) : rightAnswer(t);
-    }
-    const day = new Date(now);
-    day.setDate(day.getDate() - p.daysAgo);
-    day.setHours(17, 30, 0, 0);
-    const a = buildAttempt(sheet, answers, p.minutes * 60, true);
-    store.addAttempt({ ...a, id: `demo-${p.sheetId}`, finishedAt: day.toISOString() });
-    store.addEvent({ k: 'arkusz', at: day.toISOString(), sheetId: p.sheetId, total: a.total, max: a.max, spentSec: p.minutes * 60 });
+    const answers = dodajArkusz(p, now);
+    if (!answers) continue;
     sheetDays.set(p.daysAgo, { sheetId: p.sheetId, answers });
   }
   // Dzień po dniu (bez dzisiaj): arkusze trafiają do historii zadań, a w pozostałe dni nauki
@@ -160,7 +176,19 @@ export function loadDemo(kid: DemoKid = 'ola') {
   }
 }
 
-let przyklad: DemoKid | null = null;
+/** Co jest w piaskownicy: panel rodzica Oli albo Tomka albo demo ucznia (B-45). */
+export type Przyklad = DemoKid | 'uczen';
+let przyklad: Przyklad | null = null;
+let dzienDemo = '';
+let odlozone: { dzien: string; dane: [string, string][] } | undefined;
+
+/** Otwarte demo ucznia: nic nie może wtedy wywołać płatnej oceny AI. */
+export const wDemoUcznia = () => przyklad === 'uczen';
+
+/** Które dane przykładowe pokazać pod tym adresem. Poza przykładami: null. */
+export function przykladNaStronie(pathname: string, search: string): Przyklad | null {
+  return /^\/demo(\/|$)/.test(pathname) ? 'uczen' : przykladZAdresu(pathname, search);
+}
 
 /** Uczeń z adresu /przyklad?u=… (domyślnie Ola). Poza tą stroną: null. */
 export function przykladZAdresu(pathname: string, search: string): DemoKid | null {
@@ -172,12 +200,21 @@ export function przykladZAdresu(pathname: string, search: string): DemoKid | nul
  * Przykładowy panel rodzica (B-27). `null` zamyka piaskownicę i wracają prawdziwe dane.
  * Wołane przed narysowaniem strony, żeby żadna inna strona nie zobaczyła danych przykładowych.
  */
-export function ustawPrzyklad(kid: DemoKid | null) {
-  if (kid === przyklad) return;
-  przyklad = kid;
-  if (!kid) return zamknijPiaskownice();
+export function ustawPrzyklad(kto: Przyklad | null) {
+  const dzis = dayKey();
+  if (kto === przyklad && (kto !== 'uczen' || dzienDemo === dzis)) return;
+  if (przyklad === 'uczen') odlozone = { dzien: dzienDemo, dane: zrzutPiaskownicy() ?? [] };
+  przyklad = kto;
+  if (!kto) return zamknijPiaskownice();
+  if (kto !== 'uczen') {
+    otworzPiaskownice();
+    return loadDemo(kto);
+  }
+  // Zestaw demo jest ułożony na dziś, więc następnego dnia zaczyna się od nowa.
+  dzienDemo = dzis;
+  if (odlozone?.dzien === dzis) return otworzPiaskownice(odlozone.dane);
   otworzPiaskownice();
-  loadDemo(kid);
+  wczytajDemoUcznia();
 }
 
 export function clearDemo() {

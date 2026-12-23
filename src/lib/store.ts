@@ -87,6 +87,9 @@ export function otworzPiaskownice(dane?: Iterable<[string, string]>) {
   piaskownica = new Map(dane);
 }
 
+/** Kopia piaskownicy: demo ucznia pamięta postęp, gdy ktoś zajrzy na inną stronę i wróci. */
+export const zrzutPiaskownicy = () => (piaskownica ? [...piaskownica] : undefined);
+
 let podglad = false;
 
 /**

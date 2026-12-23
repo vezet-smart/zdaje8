@@ -7,7 +7,7 @@ import { aktywneDziecko, dzieciRodziny, kontoAktywne, odswiezDziecko, wybierzDzi
 import { CEL_MAX, CEL_MIN, bladUstawien } from '../lib/ustawienia';
 import { ArkuszeCzekajace } from '../components/ArkuszeCzekajace';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { Topbar } from '../components/Brand';
+import { KontoWPrzykladzie, Topbar } from '../components/Brand';
 import { MapaDzialow } from '../components/MapaDzialow';
 import { buildMapa } from '../lib/mapa';
 import { buildRaport } from '../lib/raportDzialow';
@@ -397,16 +397,7 @@ function PanelTresc({ zakladki, przyklad }: { zakladki?: React.ReactNode; przykl
 
 /** W przykładzie: logo prowadzi na stronę startową, a po prawej założenie konta albo powrót na swoje. */
 function NaglowekPrzykladu() {
-  const konto = kontoAktywne();
-  return (
-    <Topbar
-      links={[]}
-      brandTo="/"
-      right={konto
-        ? <Link className="btn btn-ghost-light" to={konto.rola === 'uczen' ? '/uczen' : '/rodzic'}>Moje konto</Link>
-        : <Link className="btn btn-primary" to="/logowanie?nowe=1">Załóż konto</Link>}
-    />
-  );
+  return <Topbar links={[]} brandTo="/" right={<KontoWPrzykladzie />} />;
 }
 
 /** /przyklad?u=ola|tomek. Dane przykładowe wczytuje App (`ustawPrzyklad`) przed narysowaniem strony. */

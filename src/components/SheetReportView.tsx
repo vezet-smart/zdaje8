@@ -1,3 +1,4 @@
+import { useDemo } from './Tryb';
 import { Link } from 'react-router-dom';
 import { KIND_LABEL, type SheetReport, type TaskIssue } from '../lib/report';
 import { Tex } from './Tex';
@@ -18,6 +19,7 @@ const KIND_CLASS: Record<TaskIssue['kind'], string> = {
 };
 
 function IssueRow({ i, sheetId, who, onJump }: { i: TaskIssue; sheetId: string; who: Audience; onJump?: (n: number) => void }) {
+  const demo = useDemo(); // w demo ucznia nie ma pojedynczych ćwiczeń
   const what = (() => {
     switch (i.kind) {
       case 'brak':
@@ -46,7 +48,7 @@ function IssueRow({ i, sheetId, who, onJump }: { i: TaskIssue; sheetId: string; 
       {i.task.skill && <div className="muted issue-skill">{i.task.skill}</div>}
       {what && <Tex as="p">{what}</Tex>}
       {i.kind === 'pulapka' && <p className="muted" style={{ fontSize: 14 }}>Zaznaczone: {i.chosen}, poprawnie: {i.correct}.</p>}
-      {i.kind !== 'do-oceny' && (
+      {i.kind !== 'do-oceny' && !demo && (
         <Link className="issue-link" to={`/cwicz/${sheetId}/${i.task.number}`}>Rozwiąż jeszcze raz →</Link>
       )}
     </li>
@@ -57,6 +59,7 @@ const zBledem = (report: SheetReport) => report.issues.filter((i) => i.kind !== 
 
 /** Lista zadań, w których uciekły punkty: opis błędu i „Rozwiąż jeszcze raz”. */
 export function SzczegolyZadan({ report, sheetId, who, onJump }: { report: SheetReport; sheetId: string; who: Audience; onJump?: (n: number) => void }) {
+  const demo = useDemo();
   const issues = zBledem(report).filter((i) => i.kind !== 'brak');
   const blank = report.issues.filter((i) => i.kind === 'brak');
   return (
@@ -74,7 +77,7 @@ export function SzczegolyZadan({ report, sheetId, who, onJump }: { report: Sheet
               {k > 0 && ', '}
               {onJump ? (
                 <button className="link-btn" style={{ fontWeight: 600 }} onClick={() => onJump(i.task.number)}>zad. {i.task.number}</button>
-              ) : (
+              ) : demo ? `zad. ${i.task.number}` : (
                 <Link to={`/cwicz/${sheetId}/${i.task.number}`}>zad. {i.task.number}</Link>
               )}
             </span>

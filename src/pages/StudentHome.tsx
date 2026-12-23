@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { STUDENT_LINKS, Topbar } from '../components/Brand';
+import { TopbarUcznia } from '../components/Brand';
+import { CtaDemo } from '../components/CtaDemo';
+import { useAdres, useDemo } from '../components/Tryb';
 import { SHEETS } from '../data/sheets';
 import { DZIALY } from '../data/types';
 import { arkuszNaWeekend, dataPl, jestWeekend } from '../lib/plan';
@@ -33,17 +35,20 @@ function zapiszPowitanie() {
  * Zwykle to „Dzisiejsze 20 minut”, w dniu egzaminu próbnego próbny. Reszta jest w „Postępach”.
  */
 export default function StudentHome() {
+  const demo = useDemo();
+  const adres = useAdres();
   // Odznaki i XP z wcześniejszej nauki i z ćwiczeń poza zestawem zapisują się po cichu.
   useEffect(() => { dopiszOdznaki(); dopiszXp(); }, []);
   // Robot wita się raz dziennie na tym urządzeniu, potem stoi, żeby nie odciągać od „Zaczynam”.
-  const [czesc] = useState(() => !powitanoDzis());
-  useEffect(zapiszPowitanie, []);
+  const [czesc] = useState(() => demo || !powitanoDzis());
+  useEffect(() => { if (!demo) zapiszPowitanie(); }, [demo]);
   const imie = store.getProfile().childName;
   const plan = currentPlan();
   const last = store.getWyniki()[0];
   const zaczety = SHEETS.map((s) => ({ s, p: store.getProgress(s.id) })).find((x) => x.p);
-  const probny = !zaczety && plan.polecanyArkusz?.powod === 'probny' ? plan.polecanyArkusz.sheet : undefined;
-  const weekend = zaczety ? undefined : arkuszNaWeekend(plan, store.getAttempts()[0]?.finishedAt);
+  // W demo nie ma arkuszy ani wyboru działu, jest gotowy zestaw.
+  const probny = !demo && !zaczety && plan.polecanyArkusz?.powod === 'probny' ? plan.polecanyArkusz.sheet : undefined;
+  const weekend = demo || zaczety ? undefined : arkuszNaWeekend(plan, store.getAttempts()[0]?.finishedAt);
   const np = plan.nastepnyProbny;
 
   const set = todaySet();
@@ -55,7 +60,7 @@ export default function StudentHome() {
 
   return (
     <>
-      <Topbar links={STUDENT_LINKS} />
+      <TopbarUcznia />
       <main className="narrow start" style={{ padding: '24px 16px 40px' }}>
         <h1 style={{ fontSize: 30 }}>{imie ? `Cześć, ${imie}!` : 'Cześć!'}</h1>
         <PasekZ8 stan={mojZ8()} mina={gotowe ? 'odpoczynek' : 'spokojny'} ruch={czesc ? 'czesc' : undefined} />
@@ -79,16 +84,19 @@ export default function StudentHome() {
           <div className="daily-dots" role="img" aria-label={`Zrobione ${done} z ${total}`}>
             {set.keys.map((k) => <span key={k} className={set.done[k] === undefined ? '' : set.done[k] >= 0.99 ? 'ok' : 'bad'} />)}
           </div>
-          {!gotowe && <Link className={`btn ${probny ? 'btn-ghost' : 'btn-primary'}`} to="/dzis">{done ? 'Dokończ' : 'Zaczynam'}</Link>}
+          {!gotowe && <Link className={`btn ${probny ? 'btn-ghost' : 'btn-primary'}`} to={adres('/dzis')}>{done ? 'Dokończ' : 'Zaczynam'}</Link>}
+          {gotowe && demo && <CtaDemo />}
         </section>
 
-        <Link className="card wiersz" to="/dzial">
-          <span>
-            <strong>Poćwicz wybrany dział</strong>
-            <span className="muted">Na przykład przed sprawdzianem</span>
-          </span>
-          <span aria-hidden="true">→</span>
-        </Link>
+        {!demo && (
+          <Link className="card wiersz" to="/dzial">
+            <span>
+              <strong>Poćwicz wybrany dział</strong>
+              <span className="muted">Na przykład przed sprawdzianem</span>
+            </span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        )}
 
         {zaczety && (
           <Link className="card wiersz" to={`/arkusze/${zaczety.s.id}`}>
@@ -120,7 +128,7 @@ export default function StudentHome() {
         )}
 
         {last && (
-          <Link className="card wiersz" to="/postepy">
+          <Link className="card wiersz" to={adres('/postepy')}>
             <span>
               <strong>Ostatni arkusz: {last.total} z {last.max} pkt</strong>
               <span className="muted">Zobacz, co poprawić</span>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { STUDENT_LINKS, Topbar } from '../components/Brand';
+import { TopbarUcznia } from '../components/Brand';
+import { useAdres } from '../components/Tryb';
 import { Ewolucja, Forma, PasekXp, Z8 } from '../components/Z8';
 import { WygladZ8 } from '../components/WygladZ8';
 import { SCIEZKI, ZESTAWY_W_TYGODNIU, dopiszXp, mojZ8, nazwaZ8, opisXp, wybierzSciezke } from '../lib/xp';
@@ -12,15 +13,16 @@ const tygodnie = (n: number) => {
 
 /** „Mój Z8” (B-31): robot, najbliższa forma i 3 ścieżki. Bez czerwonego przycisku, bo naukę zaczyna się na Starcie. */
 export default function MojZ8() {
+  const adres = useAdres();
   const [stan, setStan] = useState(() => dopiszXp());
   const [poprzedni, setPoprzedni] = useState<typeof stan>(); // po wyborze ścieżki: z czego Z8 się zmienia
   const brakProbnych = stan.probne.potrzebne - stan.probne.napisane;
   const brakuje = stan.nastepny === undefined ? 0 : stan.nastepny - stan.xp;
   return (
     <>
-      <Topbar links={STUDENT_LINKS} />
+      <TopbarUcznia />
       <main className="narrow start" style={{ padding: '16px 16px 60px' }}>
-        <Link to="/uczen" className="start-link" style={{ margin: 0 }}>← Start</Link>
+        <Link to={adres('/uczen')} className="start-link" style={{ margin: 0 }}>← Start</Link>
         <section className="card moj-z8">
           <span className="scena" data-tlo={stan.tlo}><span className="z8-ruch unosi">
             {poprzedni ? <Ewolucja key={stan.sciezka} z={poprzedni} na={stan} size={168} /> : <Z8 mina="spokojny" stan={stan} size={168} />}

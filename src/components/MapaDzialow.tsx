@@ -3,6 +3,7 @@ import { DZIAL_OPIS, OBSZARY } from '../data/types';
 import { etykietaStatusu, type DzialStan } from '../lib/mapa';
 import type { Dzial } from '../data/types';
 import { IkonaDzialu } from './IkonaDzialu';
+import { useDemo } from './Tryb';
 
 interface Props {
   mapa: Record<Dzial, DzialStan>;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function MapaDzialow({ mapa, who, childName, focus }: Props) {
+  const demo = useDemo();
   const all = Object.values(mapa);
   const done = all.filter((d) => d.status === 'opanowany').length;
   const tried = all.some((d) => d.tried > 0);
@@ -57,7 +59,7 @@ export function MapaDzialow({ mapa, who, childName, focus }: Props) {
                       {s.weakSkills.map((k) => <li key={k}>{k}</li>)}
                     </ul>
                   )}
-                  {who === 'uczen' && (
+                  {who === 'uczen' && !demo && (
                     <Link className="kafel-go" to={`/dzial/${d}`} aria-label={`${s.label}: wybierz temat`}>Wybierz temat →</Link>
                   )}
                 </div>

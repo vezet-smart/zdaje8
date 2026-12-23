@@ -213,6 +213,16 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .landing [id] { scroll-margin-top: 24px; }
 .landing-nav { margin-left: 8px; }
 .hero-uczen { width: 100%; max-width: 420px; justify-self: center; }
+.hero-karta { display: block; text-decoration: none; color: var(--ink); }
+.hero-karta:hover { color: var(--ink); background: var(--mustard-bg); }
+.hero-karta-cta { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 700; font-size: 17px; }
+.hero-karta-cta > span { font-size: 22px; line-height: 1; }
+.demo-note.demo-ucznia { margin: 0 auto; padding: 12px 16px 0; }
+/* Na telefonie nagłówek ma jeden wiersz, a zaproszenie czeka na końcu zestawu. */
+@media (max-width: 560px) { .demo-konto { display: none; } }
+.demo-koniec { display: grid; gap: 10px; }
+.demo-koniec p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted-on-dark); }
+.cta-demo { white-space: normal; text-align: center; }
 .hero-xp { display: grid; gap: 8px; margin-top: 18px; }
 /* Z8 na stronie startowej (B-36): trzy ścieżki obok siebie, także na telefonie, bo są równorzędne. */
 .z8-band { background: var(--mustard-bg); padding: 44px 0; margin-top: 48px; }

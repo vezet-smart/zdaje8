@@ -11,6 +11,7 @@ import Daily from './pages/Daily';
 import Zestaw from './pages/Zestaw';
 import Dzial from './pages/Dzial';
 import MojZ8 from './pages/MojZ8';
+import DemoUcznia from './pages/DemoUcznia';
 import Logowanie from './pages/Logowanie';
 import ZalozDziecko from './pages/ZalozDziecko';
 import { Prywatnosc, Regulamin } from './pages/Zasady';
@@ -22,7 +23,7 @@ import { poPowrocieSieci, startSesji } from './lib/sesja';
 import { kontoAktywne } from './lib/sesja';
 import { trasaRodzica } from './lib/konto';
 import { kontekstAktywny } from './lib/sync';
-import { clearDemo, hasDemo, przykladZAdresu, ustawPrzyklad } from './lib/demoData';
+import { clearDemo, hasDemo, przykladNaStronie, ustawPrzyklad } from './lib/demoData';
 import { PrzykladowyPanel } from './pages/ParentPanel';
 
 const DEMO = import.meta.env.VITE_DEMO === '1';
@@ -105,11 +106,11 @@ export default function App() {
   // Kolejność ma znaczenie: obie strony korzystają z tej samej piaskownicy.
   const podglad = kontoAktywne()?.rola === 'rodzic' && stronaUcznia(pathname);
   if (!podglad) ustawPodgladRodzica(false);
-  ustawPrzyklad(przykladZAdresu(pathname, search));
+  ustawPrzyklad(przykladNaStronie(pathname, search));
   if (podglad) ustawPodgladRodzica(true);
   return (
     <>
-    {pathname !== '/' && !pathname.startsWith('/przyklad') && <StanKonta onPonow={ponow} />}
+    {pathname !== '/' && !przykladNaStronie(pathname, search) && <StanKonta onPonow={ponow} />}
     {podglad && <p className="stan-konta" style={{ margin: 0 }}>Podgląd widoku ucznia. To, co tu klikniesz, nie zapisze się w wynikach dziecka.</p>}
     <Routes>
       <Route path="/" element={<Landing rola={kontoAktywne()?.rola} />} />
@@ -124,6 +125,7 @@ export default function App() {
       {/* Konto dziecka nie widzi panelu rodzica, a bez logowania panel się nie otwiera (poza wersją demo). */}
       <Route path="/rodzic/:widok?" element={<StronaRodzica />} />
       <Route path="/przyklad/:widok?" element={<PrzykladowyPanel />} />
+      <Route path="/demo/:ekran?" element={<DemoUcznia />} />
       <Route path="/cwicz/:sheetId/:num" element={<Practice />} />
       <Route path="/dzis" element={<Daily />} />
       <Route path="/zestaw" element={<Zestaw />} />

@@ -5,6 +5,7 @@ import odpoczynek from '../assets/z8/odpoczynek.webp';
 import radosc from '../assets/z8/radosc.webp';
 import spokojny from '../assets/z8/spokojny.webp';
 import { MinaZ8, type Mina } from './MinaZ8';
+import { useAdres } from './Tryb';
 import { ileKrysztalow, nazwaZ8, opisXp, type Kolor, type Sciezka, type Z8Teraz } from '../lib/z8';
 
 const MINY: Record<Mina, string> = { spokojny, radosc, komplet, odpoczynek };
@@ -69,8 +70,9 @@ export function PasekXp({ stan, od }: { stan: Z8Teraz; od?: number }) {
 
 /** Jasny pasek na Starcie: nie może konkurować z „Zaczynam”. Cały prowadzi do „Mój Z8”. */
 export function PasekZ8({ stan, mina, ruch }: { stan: Z8Teraz; mina: Mina; ruch?: Ruch }) {
+  const adres = useAdres();
   return (
-    <Link className="z8-pasek" to="/z8">
+    <Link className="z8-pasek" to={adres('/z8')}>
       <Z8 mina={mina} stan={stan} size={56} ruch={ruch} />
       <span className="z8-pasek-tresc">
         <span className="z8-pasek-opis">
@@ -86,6 +88,7 @@ export function PasekZ8({ stan, mina, ruch }: { stan: Z8Teraz; mina: Mina; ruch?
 
 /** Po zestawie, ćwiczeniu albo arkuszu: ile XP i kryształów i czy Z8 ma nową formę. `swiezo`: zdobyte przed chwilą, więc pasek się dopełnia. */
 export function NoweXp({ xp, krysztaly = 0, przed, stan, swiezo = false }: { xp: number; krysztaly?: number; przed: number; stan: Z8Teraz; swiezo?: boolean }) {
+  const adres = useAdres();
   const ewolucja = stan.poziom > przed;
   if (!xp && !krysztaly && !ewolucja) return null;
   // Po przekroczeniu progu pasek liczy się do następnego, więc rośnie od zera.
@@ -96,7 +99,7 @@ export function NoweXp({ xp, krysztaly = 0, przed, stan, swiezo = false }: { xp:
     <p className="nowa-odznaka">
       {nagrody && <strong>{nagrody}</strong>}
       {ewolucja && !stan.doWyboru && <>{nagrody && '. '}Z8 ma nową formę!</>}
-      {ewolucja && stan.doWyboru && <>{nagrody && '. '}Z8 może się zmienić. <Link to="/z8">Wybierz ścieżkę</Link></>}
+      {ewolucja && stan.doWyboru && <>{nagrody && '. '}Z8 może się zmienić. <Link to={adres('/z8')}>Wybierz ścieżkę</Link></>}
     </p>
     <PasekXp stan={stan} od={swiezo ? od : undefined} />
     <p className="nowe-xp-ile">{opisXp(stan)}</p>

@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { STUDENT_LINKS, Topbar } from '../components/Brand';
+import { TopbarUcznia } from '../components/Brand';
+import { useAdres, useDemo } from '../components/Tryb';
 import { MapaDzialow } from '../components/MapaDzialow';
 import { ListaOdznak } from '../components/Odznaki';
 import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
@@ -33,6 +34,8 @@ function Wiersz({ tytul, children }: { tytul: string; children: ReactNode }) {
  * Co zrobić dziś, mówi Start, więc przy danych nie ma tu czerwonego przycisku. Reszta jest zwinięta.
  */
 export default function Postepy() {
+  const demo = useDemo(); // bez linków do ćwiczeń: w demo jest jeden zestaw
+  const doEkranu = useAdres();
   useEffect(() => { dopiszOdznaki(); }, []);
   const odznaki = mojeOdznaki();
   const wyniki = store.getWyniki();
@@ -51,7 +54,7 @@ export default function Postepy() {
 
   return (
     <>
-      <Topbar links={STUDENT_LINKS} />
+      <TopbarUcznia />
       <main className="narrow postepy" style={{ padding: '24px 16px 60px' }}>
         <h1 style={{ fontSize: 30 }}>Postępy</h1>
 
@@ -73,7 +76,7 @@ export default function Postepy() {
           <section className="card">
             <h2>Tu zobaczysz, jak rosną Twoje wyniki</h2>
             <p>Zacznij od krótkiego zestawu zadań. Wynik pojawi się tu po pierwszym ocenionym arkuszu.</p>
-            <Link className="btn btn-primary" to="/dzis">Dzisiejsze 20 minut</Link>
+            <Link className="btn btn-primary" to={doEkranu('/dzis')}>Dzisiejsze 20 minut</Link>
           </section>
         )}
 
@@ -82,7 +85,7 @@ export default function Postepy() {
             <h2>Najwięcej odzyskasz tutaj: {slaby.label.toLowerCase()}</h2>
             <p><strong>{slaby.stracone} pkt do odzyskania</strong> {slaby.arkusze === 1 ? 'z ostatniego arkusza' : `z ${slaby.arkusze} ostatnich arkuszy`}</p>
             <p>{krotkaRada(slaby)}</p>
-            <Link className="btn btn-ghost" to={adres(slaby)}>Ćwicz teraz: {cwicz(slaby).length} podobnych zadań</Link>
+            {!demo && <Link className="btn btn-ghost" to={adres(slaby)}>Ćwicz teraz: {cwicz(slaby).length} podobnych zadań</Link>}
           </section>
         )}
 
@@ -94,7 +97,7 @@ export default function Postepy() {
                   <li key={d.dzial}>
                     <strong>{d.label}</strong> <span className="muted">· {d.stracone} pkt do odzyskania</span>
                     <p>{krotkaRada(d)}</p>
-                    <Link to={adres(d)} aria-label={`Ćwicz: ${d.label}`}>Ćwicz →</Link>
+                    {!demo && <Link to={adres(d)} aria-label={`Ćwicz: ${d.label}`}>Ćwicz →</Link>}
                   </li>
                 ))}
               </ul>

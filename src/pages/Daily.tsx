@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { STUDENT_LINKS, Topbar } from '../components/Brand';
+import { TopbarUcznia } from '../components/Brand';
+import { CtaDemo } from '../components/CtaDemo';
+import { useDemo } from '../components/Tryb';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
 import { Podpowiedz } from '../components/Podpowiedz';
 import { TaskView } from '../components/TaskView';
@@ -19,6 +21,7 @@ import { dopiszXp, mojZ8, xpZDnia } from '../lib/xp';
 
 /** Dzisiejsze 20 minut: jedno zadanie na ekranie, sprawdzenie, dalej. */
 export default function Daily() {
+  const demo = useDemo();
   const [set, setSet] = useState(() => todaySet());
   const items = useMemo(() => set.keys.map((k) => findTask(k)).filter(Boolean) as NonNullable<ReturnType<typeof findTask>>[], [set.keys]);
   const firstOpen = items.findIndex((p) => set.done[p.key] === undefined);
@@ -70,7 +73,7 @@ export default function Daily() {
     const wrong = items.filter((p) => (set.done[p.key] ?? 0) < 0.99);
     return (
       <>
-        <Topbar links={STUDENT_LINKS} />
+        <TopbarUcznia />
         <main className="narrow" style={{ padding: '28px 16px 60px' }}>
           <section className="card dark" style={{ padding: 24 }}>
             <div className="label" style={{ color: 'var(--mustard)' }}>Na dziś gotowe</div>
@@ -89,7 +92,13 @@ export default function Daily() {
                 <NoweOdznaki ids={nowe} />
               </div>
             </div>
-            <Link to="/uczen" className="btn btn-primary">Wróć na start</Link>
+            {demo ? (
+              <div className="demo-koniec">
+                <CtaDemo />
+                <Link to="/demo/z8" className="btn btn-ghost-light">Zobacz, jak zmienia się Z8</Link>
+                <p>To demo zaczyna się tuż przed pierwszą ewolucją. We własnym planie dochodzi się do niej po kilku zestawach.</p>
+              </div>
+            ) : <Link to="/uczen" className="btn btn-primary">Wróć na start</Link>}
           </section>
         </main>
       </>
@@ -113,7 +122,7 @@ export default function Daily() {
 
   return (
     <>
-      <Topbar links={STUDENT_LINKS} />
+      <TopbarUcznia />
       <main className="narrow" style={{ padding: '16px 16px 60px' }}>
         <div className="daily-head">
           <strong>Dzisiejsze 20 minut</strong>
@@ -172,7 +181,7 @@ export default function Daily() {
         </div>
         </>
         )}
-        <p className="muted" style={{ fontSize: 13, marginTop: 18 }}>Zrobione dziś: {doneCount} z {items.length}. Możesz przerwać i wrócić później.</p>
+        <p className="muted" style={{ fontSize: 13, marginTop: 18 }}>Zrobione dziś: {doneCount} z {items.length}. {demo ? 'Odświeżenie strony zaczyna demo od nowa.' : 'Możesz przerwać i wrócić później.'}</p>
       </main>
     </>
   );

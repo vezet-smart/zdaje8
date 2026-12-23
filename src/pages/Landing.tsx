@@ -147,7 +147,7 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
             </div>
           </div>
           <figure className="wycinek hero-uczen start">
-            <div className="card">
+            <Link className="card hero-karta" to="/demo">
               <div className="hero-dzis">
                 <span className="z8-ruch czesc"><img {...grafika('spokojny', 104)} alt="Robot Z8 z emblematem ósemki" width={104} height={104} fetchPriority="high" /></span>
                 <div>
@@ -163,7 +163,8 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
                 <PasekXp stan={Z8_PRZYKLAD} od={0} />
                 <span className="muted hero-xp-opis">XP to punkty doświadczenia za naukę</span>
               </div>
-            </div>
+              <span className="hero-karta-cta">Zobacz panel ucznia <span aria-hidden="true">→</span></span>
+            </Link>
             <Link className="card wiersz" to="/przyklad?u=tomek">
               <span>
                 <span className="muted">Panel rodzica: Tomek</span>

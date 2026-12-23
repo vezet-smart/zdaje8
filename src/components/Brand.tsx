@@ -1,8 +1,9 @@
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { kontoAktywne } from '../lib/sesja';
 import { wlasciciel } from '../lib/zaleglosci';
 import { Brand } from './Logo';
 import { PasekKonta } from './PasekKonta';
+import { useDemo } from './Tryb';
 
 
 export function Topbar({ links, right, brandTo = '/uczen' }: { links: { to: string; label: string }[]; right?: React.ReactNode; brandTo?: string }) {
@@ -29,6 +30,31 @@ export const STUDENT_LINKS = [
   { to: '/arkusze', label: 'Arkusze' },
   { to: '/postepy', label: 'Postępy' },
 ];
+
+const DEMO_LINKS = [
+  { to: '/demo', label: 'Start' },
+  { to: '/demo/z8', label: 'Mój Z8' },
+  { to: '/demo/postepy', label: 'Postępy' },
+];
+
+/** W przykładach (panel rodzica i demo ucznia): założenie konta albo powrót na swoje. */
+export function KontoWPrzykladzie() {
+  const konto = kontoAktywne();
+  return konto
+    ? <Link className="btn btn-ghost-light" to={konto.rola === 'uczen' ? '/uczen' : '/rodzic'}>Moje konto</Link>
+    : <Link className="btn btn-primary" to="/logowanie?nowe=1">Załóż konto</Link>;
+}
+
+/** Nagłówek ekranów ucznia. W demo ucznia (B-45) prowadzi tylko po demo i mówi, że to przykład. */
+export function TopbarUcznia() {
+  if (!useDemo()) return <Topbar links={STUDENT_LINKS} />;
+  return (
+    <>
+      <Topbar links={DEMO_LINKS} brandTo="/" right={<span className="demo-konto"><KontoWPrzykladzie /></span>} />
+      <p className="narrow demo-note demo-ucznia">To demo na przykładowych danych. Klikaj śmiało, nic się nie zapisuje.</p>
+    </>
+  );
+}
 
 /** Powrót do panelu z widoku ucznia. Na koncie dziecka go nie ma, także po starcie bez internetu (wtedy znamy tylko właściciela danych). */
 const RODZIC_LINK = { to: '/rodzic', label: 'Rodzic' };
