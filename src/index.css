@@ -263,6 +263,7 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .profile-info { margin: 14px 0 0; font-size: 14px; }
 .final { background: var(--ink); color: var(--white); padding: 40px 0; }
 .final .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.final .wrap > span { flex: none; } /* inaczej na telefonie tekst ściska robota */
 .final h2 { margin-bottom: 8px; }
 .final p { margin: 0 0 20px; font-size: 18px; color: var(--muted-on-dark); }
 .pricing { padding-top: 56px; }
