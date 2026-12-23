@@ -477,9 +477,6 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 
 /* Robot Z8 i odznaki (B-30) */
 .z8 { display: block; flex: none; }
-.powitanie { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-/* Robot nie może zepchnąć czerwonego przycisku: wystaje w odstępy, zamiast podwyższać nagłówek. */
-.powitanie .z8 { margin: -20px 0; }
 .po-zestawie { display: flex; align-items: center; gap: 16px; margin: 16px 0; }
 .nowa-odznaka { margin: 0; line-height: 1.5; color: var(--mustard); }
 .card > .nowa-odznaka { margin-top: 14px; }
@@ -488,3 +485,25 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .odznaki li > span:last-child { display: grid; gap: 2px; line-height: 1.4; }
 .odznaki .znak { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px dashed var(--muted); display: grid; place-items: center; font-weight: 800; }
 .odznaki .ma .znak { border: 0; background: var(--mustard); color: var(--ink); }
+
+/* XP i ewolucje Z8 (B-31). Pasek na Starcie jest jasny i niski, żeby nie konkurował z czerwonym przyciskiem. */
+.z8-pasek { display: flex; align-items: center; gap: 12px; padding: 4px 14px 4px 8px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--ink); }
+.z8-pasek:hover { color: var(--ink); background: var(--mustard-bg); }
+.z8-pasek-tresc { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.z8-pasek-opis { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; font-size: 15px; }
+.xp-pasek { display: block; width: 100%; height: 6px; background: var(--track); border-radius: 99px; overflow: hidden; }
+.xp-pasek > span { display: block; height: 100%; background: var(--mustard); border-radius: 99px; }
+.po-zestawie > div { display: grid; gap: 6px; }
+.nowa-odznaka a { color: inherit; }
+.moj-z8 { display: grid; justify-items: center; text-align: center; gap: 10px; }
+.moj-z8 h1, .start .moj-z8 p { margin: 0; }
+.sciezka { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px; }
+.sciezka-opis { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 46px; }
+.sciezka-opis > span:first-child { display: grid; gap: 2px; }
+.start .card .sciezka-opis .btn { width: auto; min-height: 46px; margin: 0; font-size: 15px; }
+.sciezka-moja { flex: none; font-size: 14px; font-weight: 700; padding: 6px 12px; border-radius: 99px; background: var(--mustard-bg); color: var(--mustard-ink); }
+.start .zwin { padding: 4px 20px; }
+.formy { display: grid; grid-template-columns: repeat(5, 1fr); justify-items: center; gap: 4px; margin-top: 10px; }
+.formy .z8 { max-width: 100%; height: auto; }
+.formy .zamknieta { opacity: 0.35; filter: grayscale(1); }
+.skad-xp ul { margin: 0; padding-left: 20px; line-height: 1.6; }

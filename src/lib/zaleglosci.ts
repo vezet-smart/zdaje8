@@ -4,6 +4,7 @@
 // Klucze są spoza `zdaje8:*`, żeby przetrwały czyszczenie danych konta.
 import type { TaskLog, DailySet } from './daily';
 import type { Attempt, SheetProgress, Zdarzenie } from './store';
+import type { StanZ8, ZapisXp } from './xp';
 
 /** Czyje dane ucznia są teraz w tej przeglądarce. */
 const WLASCICIEL = 'zdaje8-uczen';
@@ -91,7 +92,7 @@ export const zaleglosci = (uid: string): Mapa => czytaj<Mapa>(schowek(uid), {});
 export const wyczyscZaleglosci = (uid: string) => usun(schowek(uid));
 
 export const PODEJSCIA = 'zdaje8:attempts';
-const K = { events: 'zdaje8:events', attempts: 'zdaje8:attempts', activity: 'zdaje8:activity', log: 'zdaje8:tasklog', daily: 'zdaje8:daily', odznaki: 'zdaje8:odznaki', progress: 'zdaje8:progress:' };
+const K = { events: 'zdaje8:events', attempts: 'zdaje8:attempts', activity: 'zdaje8:activity', log: 'zdaje8:tasklog', daily: 'zdaje8:daily', odznaki: 'zdaje8:odznaki', xp: 'zdaje8:xp', z8: 'zdaje8:z8', progress: 'zdaje8:progress:' };
 
 /** Te same limity co w store.ts, żeby łączenie nie przywracało starych danych bez końca. */
 const MAX_ZDARZEN = 3000;
@@ -156,11 +157,15 @@ export function scal(zdalne: Record<string, string>, zalegle: Mapa): Mapa {
   lacz<Attempt[]>(K.attempts, [], scalPodejscia);
   lacz<TaskLog>(K.log, {}, scalPowtorki);
   lacz<Record<string, DailySet>>(K.daily, {}, scalDni);
-  lacz<Record<string, number>>(K.activity, {}, (z, l) => {
+  const wieksze = (z: Record<string, number>, l: Record<string, number>) => {
     const o = { ...z };
     for (const [d, m] of Object.entries(l)) o[d] = Math.max(o[d] ?? 0, m);
     return o;
-  });
+  };
+  lacz<Record<string, number>>(K.activity, {}, wieksze);
+  lacz<ZapisXp>(K.xp, {}, wieksze);
+  // Ścieżka z późniejszego wyboru, a progi (tygodnie) z pierwszego zapisu.
+  lacz<StanZ8>(K.z8, {}, (z, l) => ({ ...((l.wybrano ?? '') > (z.wybrano ?? '') ? l : z), tygodnie: z.tygodnie ?? l.tygodnie }));
   // Odznaka zdobyta na dowolnym urządzeniu zostaje, z wcześniejszą datą.
   lacz<Record<string, string>>(K.odznaki, {}, (z, l) => {
     const o = { ...z };

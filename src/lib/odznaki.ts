@@ -24,14 +24,14 @@ export type Zdobyte = Partial<Record<OdznakaId, string>>;
 const ZESTAWY_W_TYGODNIU = 5;
 const POPRAWIONE = 10;
 
-function poniedzialek(date: string): string {
+export function poniedzialek(date: string): string {
   const d = new Date(date + 'T12:00:00');
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   return dayKey(d);
 }
 
 /** Odpowiedź w co najmniej połowie zadań. „Nie mam rozwiązania” to nie odpowiedź. */
-function rozwiazany(a: Attempt): boolean {
+export function rozwiazany(a: Attempt): boolean {
   const sheet = getSheet(a.sheetId);
   if (!sheet || !a.answers) return false;
   const ile = sheet.tasks.filter((t) => isAnswered(t, a.answers![t.number]) && (t.kind !== 'open' || (a.answers![t.number] as OpenAnswer).source !== 'brak')).length;

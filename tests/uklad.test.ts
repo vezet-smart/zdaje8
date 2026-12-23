@@ -8,6 +8,7 @@ import ParentPanel, { PrzykladowyPanel } from '../src/pages/ParentPanel';
 import Daily from '../src/pages/Daily';
 import Postepy from '../src/pages/Postepy';
 import StudentHome from '../src/pages/StudentHome';
+import MojZ8 from '../src/pages/MojZ8';
 import { loadDemo, ustawPrzyklad } from '../src/lib/demoData';
 import { najslabszyDzial } from '../src/lib/najslabszy';
 import { currentPlan, markDone, todaySet } from '../src/lib/practice';
@@ -23,6 +24,7 @@ function otworz(path: string) {
     createElement(Routes, null,
       createElement(Route, { path: '/uczen', element: createElement(StudentHome) }),
       createElement(Route, { path: '/dzis', element: createElement(Daily) }),
+      createElement(Route, { path: '/z8', element: createElement(MojZ8) }),
       createElement(Route, { path: '/postepy', element: createElement(Postepy) }),
       createElement(Route, { path: '/przyklad/:widok?', element: createElement(PrzykladowyPanel) }),
       createElement(Route, { path: '/rodzic/:widok?', element: createElement(ParentPanel) }),
@@ -161,5 +163,37 @@ describe('robot i odznaki (B-30)', () => {
     expect(otworz('/postepy')).toMatch(/Odznaki: [1-6] z 6/);
     expect(otworz('/rodzic')).not.toContain('Odznaki');
     expect(mina()).toBeUndefined();
+  });
+});
+
+describe('XP i ścieżki (B-31)', () => {
+  const swiezo = (path: string) => { act(() => root.unmount()); root = createRoot(box); return otworz(path); };
+  const zXp = (xp: number) => { store.setXp({ 'a:x': xp }); store.setZ8({ tygodnie: 20 }); };
+  it('po zestawie widać XP, a na Starcie pasek prowadzi do „Mój Z8”', () => {
+    todaySet().keys.forEach((k) => markDone(k, 1));
+    expect(otworz('/dzis')).toContain('+72 XP');
+    expect(swiezo('/uczen')).toMatch(/72 z \d+ XP/);
+    expect(box.querySelector('.z8-pasek')?.getAttribute('href')).toBe('/z8');
+  });
+  it('przed pierwszym progiem ścieżek nie da się wybrać', () => {
+    zXp(399);
+    otworz('/z8');
+    expect(box.querySelectorAll('.sciezka')).toHaveLength(3);
+    expect(box.querySelectorAll('.sciezka button')).toHaveLength(0);
+  });
+  it('wybór ścieżki zmienia robota tu i na Starcie, bez czerwonych przycisków', () => {
+    zXp(900);
+    expect(otworz('/z8')).toContain('Wybierz ścieżkę');
+    expect(box.querySelectorAll('.btn-primary')).toHaveLength(0);
+    act(() => { box.querySelector<HTMLButtonElement>('[aria-label="Wybierz ścieżkę LUMI"]')!.click(); });
+    expect(box.querySelector('.moj-z8 .z8')?.getAttribute('data-forma')).toBe('lumi-2');
+    expect(swiezo('/uczen')).toContain('LUMI');
+    expect(box.querySelector('.z8-pasek .z8')?.getAttribute('data-forma')).toBe('lumi-2');
+  });
+  it('rodzic nie widzi XP ani robota', () => {
+    loadDemo('ola');
+    zXp(900);
+    for (const p of ['/rodzic', '/rodzic/historia', '/rodzic/arkusze', '/rodzic/dzialy']) expect(swiezo(p)).not.toMatch(/\bXP\b|Z8/);
+    expect(box.querySelector('.z8')).toBeNull();
   });
 });

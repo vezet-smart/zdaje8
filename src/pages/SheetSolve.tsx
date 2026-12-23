@@ -14,6 +14,8 @@ import { store } from '../lib/store';
 import { recordSheet } from '../lib/practice';
 import { NoweOdznaki } from '../components/Odznaki';
 import { dopiszOdznaki, type OdznakaId } from '../lib/odznaki';
+import { NoweXp } from '../components/Z8';
+import { dopiszXp, type Z8Teraz } from '../lib/xp';
 import { doOceny, doZapisu, maOtwarte, ocenWszystkie } from '../lib/autoOcena';
 import { OcenaOtwartych, type StanAuto } from '../components/OcenaOtwartych';
 import { gradeOpen } from '../lib/aiClient';
@@ -73,6 +75,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
   const [startedAt] = useState(() => saved?.startedAt ?? new Date().toISOString());
 
   const [noweOdznaki, setNoweOdznaki] = useState<OdznakaId[]>([]);
+  const [noweXp, setNoweXp] = useState<{ przed: Z8Teraz; po: Z8Teraz }>();
 
   // Wpisane rozwiązania zadań otwartych AI sprawdza samo zaraz po oddaniu arkusza (B-05).
   const runAuto = useCallback(
@@ -152,12 +155,14 @@ function Solver({ sheet }: { sheet: Sheet }) {
   const showResult = useCallback(
     (ans: AnswerMap, id: string) => {
       dopiszOdznaki(); // starsze po cichu: pod wynikiem ogłaszamy tylko te z tego arkusza
+      const przed = dopiszXp();
       const attempt = { ...buildAttempt(sheet, ans, spentSec, onPaper), id };
       store.updateAttempt(attempt);
       recordSheet(sheet, ans);
       store.addEvent({ k: 'arkusz', at: new Date().toISOString(), sheetId: sheet.id, total: attempt.total, max: attempt.max, spentSec: Math.max(0, spentSec) });
       store.clearProgress(sheet.id);
       setNoweOdznaki(dopiszOdznaki()); // po wyczyszczeniu postępu, bo dopiero wtedy wynik jest pełny
+      setNoweXp({ przed, po: dopiszXp() });
       setPhase('result');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -350,6 +355,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
             <div style={{ marginTop: 12 }}>
               <PointsGrid sure={split.sure} near={split.near} max={result.max} dark />
             </div>
+            {noweXp && <NoweXp xp={noweXp.po.xp - noweXp.przed.xp} przed={noweXp.przed.poziom} stan={noweXp.po} />}
             <NoweOdznaki ids={noweOdznaki} />
           </div>
         )}

@@ -12,8 +12,9 @@ import { isAnswered, scoreClosed } from '../lib/grading';
 import { markDone, todaySet } from '../lib/practice';
 import { store } from '../lib/store';
 import { NoweOdznaki } from '../components/Odznaki';
-import { Z8 } from '../components/Z8';
+import { NoweXp, Z8 } from '../components/Z8';
 import { dopiszOdznaki, type OdznakaId } from '../lib/odznaki';
+import { dopiszXp, mojZ8, xpZDnia } from '../lib/xp';
 
 /** Dzisiejsze 20 minut: jedno zadanie na ekranie, sprawdzenie, dalej. */
 export default function Daily() {
@@ -38,9 +39,11 @@ export default function Daily() {
   // Na wejściu po cichu zapisujemy starsze odznaki, żeby na końcu ogłosić tylko te z dzisiejszego zestawu.
   useEffect(() => { dopiszOdznaki(); }, []);
   const [nowe, setNowe] = useState<OdznakaId[]>([]);
+  const [poziomPrzed] = useState(() => mojZ8().poziom);
   const poOdpowiedzi = () => {
     setSet(todaySet());
     const o = dopiszOdznaki();
+    dopiszXp();
     if (o.length) setNowe((n) => [...n, ...o]);
   };
 
@@ -60,6 +63,7 @@ export default function Daily() {
   // Koniec zestawu
   if (!cur) {
     const good = Object.values(set.done).filter((s) => s >= 0.99).length;
+    const z8 = mojZ8();
     const wrong = items.filter((p) => (set.done[p.key] ?? 0) < 0.99);
     return (
       <>
@@ -74,8 +78,11 @@ export default function Daily() {
                 : `Zadania z błędem (${wrong.length}) wrócą za 3 dni. Wtedy pójdą łatwiej.`}
             </p>
             <div className="po-zestawie">
-              <Z8 mina={wrong.length === 0 ? 'komplet' : 'radosc'} size={96} />
-              <NoweOdznaki ids={nowe} />
+              <Z8 mina={wrong.length === 0 ? 'komplet' : 'radosc'} stan={z8} size={96} />
+              <div>
+                <NoweXp xp={xpZDnia(set.date)} przed={poziomPrzed} stan={z8} />
+                <NoweOdznaki ids={nowe} />
+              </div>
             </div>
             <Link to="/uczen" className="btn btn-primary">Wróć na start</Link>
           </section>

@@ -4,6 +4,7 @@
 import type { AnswerMap } from '../data/types';
 import type { DailySet, TaskLog } from './daily';
 import type { Zdobyte } from './odznaki';
+import type { StanZ8, ZapisXp } from './xp';
 import { zapiszZdalnie } from './sync';
 
 /** Data lokalna RRRR-MM-DD (nie UTC: wieczorem w Polsce UTC to już inny dzień). */
@@ -61,6 +62,8 @@ const K = {
   daily: 'zdaje8:daily', // { "2026-12-18": DailySet }
   events: 'zdaje8:events', // Zdarzenie[] (sesje nauki)
   odznaki: 'zdaje8:odznaki', // { odznaka: dzień zdobycia }
+  xp: 'zdaje8:xp', // ZapisXp
+  z8: 'zdaje8:z8', // StanZ8
 };
 
 /**
@@ -212,6 +215,18 @@ export const store = {
   },
   setOdznaki(o: Zdobyte) {
     write(K.odznaki, o);
+  },
+  getXp(): ZapisXp {
+    return read<ZapisXp>(K.xp, {});
+  },
+  setXp(x: ZapisXp) {
+    write(K.xp, x);
+  },
+  getZ8(): StanZ8 {
+    return read<StanZ8>(K.z8, {});
+  },
+  setZ8(s: StanZ8) {
+    write(K.z8, s);
   },
   getDailyAll(): Record<string, DailySet> {
     return read<Record<string, DailySet>>(K.daily, {});

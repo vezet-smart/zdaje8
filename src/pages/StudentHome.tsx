@@ -7,16 +7,17 @@ import { arkuszNaWeekend, dataPl, jestWeekend } from '../lib/plan';
 import { currentPlan, todaySet } from '../lib/practice';
 import { shortName } from '../lib/report';
 import { store } from '../lib/store';
-import { Z8 } from '../components/Z8';
+import { PasekZ8 } from '../components/Z8';
 import { dopiszOdznaki } from '../lib/odznaki';
+import { dopiszXp, mojZ8 } from '../lib/xp';
 
 /**
  * Start ucznia: jedna rzecz do zrobienia i jeden czerwony przycisk (B-24).
  * Zwykle to „Dzisiejsze 20 minut”, w dniu egzaminu próbnego próbny. Reszta jest w „Postępach”.
  */
 export default function StudentHome() {
-  // Odznaki z wcześniejszej nauki i z ćwiczeń poza zestawem zapisują się po cichu.
-  useEffect(() => { dopiszOdznaki(); }, []);
+  // Odznaki i XP z wcześniejszej nauki i z ćwiczeń poza zestawem zapisują się po cichu.
+  useEffect(() => { dopiszOdznaki(); dopiszXp(); }, []);
   const imie = store.getProfile().childName;
   const plan = currentPlan();
   const last = store.getWyniki()[0];
@@ -36,10 +37,8 @@ export default function StudentHome() {
     <>
       <Topbar links={STUDENT_LINKS} />
       <main className="narrow start" style={{ padding: '24px 16px 40px' }}>
-        <div className="powitanie">
-          <h1 style={{ fontSize: 30 }}>{imie ? `Cześć, ${imie}!` : 'Cześć!'}</h1>
-          <Z8 mina={gotowe ? 'odpoczynek' : 'spokojny'} />
-        </div>
+        <h1 style={{ fontSize: 30 }}>{imie ? `Cześć, ${imie}!` : 'Cześć!'}</h1>
+        <PasekZ8 stan={mojZ8()} mina={gotowe ? 'odpoczynek' : 'spokojny'} />
 
         {probny && (
           <section className="card start-glowna">

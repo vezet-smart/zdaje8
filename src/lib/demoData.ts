@@ -190,6 +190,8 @@ export function clearDemo() {
     localStorage.removeItem('zdaje8:daily');
     localStorage.removeItem('zdaje8:events');
     localStorage.removeItem('zdaje8:odznaki');
+    localStorage.removeItem('zdaje8:xp');
+    localStorage.removeItem('zdaje8:z8');
     const prof = store.getProfile();
     if (prof.childName === 'Ola' || prof.childName === 'Tomek') store.setProfile({ ...prof, childName: '' });
     localStorage.removeItem(FLAG);
