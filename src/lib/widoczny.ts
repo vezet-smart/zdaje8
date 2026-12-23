@@ -14,4 +14,16 @@ export function useWidoczny<T extends Element>(prog = 0.5) {
   return [ref, widoczny] as const;
 }
 
-export const ograniczRuch = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Czy element jest teraz na ekranie. Bez IntersectionObserver: tak. */
+export function useNaEkranie<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [jest, setJest] = useState(typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const o = new IntersectionObserver((w) => setJest(w[w.length - 1].isIntersecting), { threshold: 0.1 });
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+  return [ref, jest] as const;
+}

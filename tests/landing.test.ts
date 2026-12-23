@@ -13,26 +13,33 @@ import { napisStart, OFERTA, zl } from '../src/data/oferta';
 import { getSheet, isProbny, SHEETS } from '../src/data/sheets';
 import { ustawPrzyklad } from '../src/lib/demoData';
 import { najslabszyDzial } from '../src/lib/najslabszy';
-import { activityMinutes, dailyStats } from '../src/lib/practice';
-import { store } from '../src/lib/store';
-import { opisWynikow } from '../src/lib/wynikiOpis';
+import { PROFILE, PUNKTY_MAX } from '../src/data/profile';
+import { dailyStats } from '../src/lib/practice';
+import { buildReport } from '../src/lib/report';
+import { dayKey, store } from '../src/lib/store';
 import { progi, SCIEZKI } from '../src/lib/xp';
-import Landing, { ile, PROFILE, WYCINEK } from '../src/pages/Landing';
+import Landing, { ile } from '../src/pages/Landing';
 
 afterEach(() => ustawPrzyklad(null));
 const html = () => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Landing)));
 
 describe('strona startowa', () => {
-  it('wycinek panelu ma te same liczby co przykładowy panel Tomka', () => {
-    ustawPrzyklad('tomek');
-    const opis = opisWynikow(store.getWyniki())!;
-    const slaby = najslabszyDzial(store.getWyniki(), store.getTaskLog())!;
-    expect(opis.slupki.map((s) => Number(s.label))).toEqual(WYCINEK.wyniki);
-    expect(opis.tytul).toBe(`Wyniki rosną: ${WYCINEK.roznica}`);
-    expect({ d: slaby.label.toLowerCase(), p: slaby.stracone, a: slaby.arkusze }).toEqual({ d: WYCINEK.dzial, p: WYCINEK.stracone, a: 3 });
-    const tydzien = dailyStats();
-    const minuty = activityMinutes();
-    expect({ zestawy: tydzien.completeDays, dni: tydzien.list.map((d) => Math.round(minuty[d.date] ?? 0) > 0) }).toEqual(WYCINEK.tydzien);
+  it('profile Tomka i Oli zgadzają się z ich przykładowymi panelami', () => {
+    for (const p of PROFILE) {
+      ustawPrzyklad(p.kid);
+      const wyniki = store.getWyniki();
+      expect(wyniki.map((a) => a.total).reverse()).toEqual(p.wyniki);
+      expect(wyniki.every((a) => a.max === PUNKTY_MAX)).toBe(true);
+      const arkusze = wyniki.map((a) => dayKey(new Date(a.finishedAt)));
+      expect(dailyStats().list.map((d) => (arkusze.includes(d.date) ? 'arkusz' : d.complete ? 'zestaw' : null))).toEqual(p.dni);
+      // Same arkusze: mapa działów z ćwiczeń zależy od dnia, a tekst na stronie jest stały.
+      const slaby = najslabszyDzial(wyniki, {})!;
+      expect({ dzial: slaby.label.toLowerCase(), stracone: slaby.stracone, arkusze: slaby.arkusze }).toEqual({ dzial: p.dzial, stracone: p.stracone, arkusze: 3 });
+      const ostatni = getSheet(wyniki[0].sheetId)!;
+      const bledy = buildReport(ostatni, wyniki[0].answers!, SHEETS).issues.filter((x) => x.task.dzialy[0] === slaby.dzial && x.kind !== 'brak');
+      expect(bledy[0].task.number).toBe(p.zadanie);
+      expect(ostatni.name).toContain(p.arkusz);
+    }
   });
   it('liczba arkuszy i czas zgadzają się z danymi', () => {
     expect(html()).toContain(`${ile(SHEETS.length, 'arkusze', 'arkuszy')} CKE`);
@@ -52,12 +59,15 @@ describe('strona startowa', () => {
   it('przykładowe XP wynikają z mechaniki: 4 zestawy po 4/6, piąty w połowie i pierwszy próg', () => {
     expect(html()).toContain(`246 z ${progi()[0]} XP`);
   });
-  it('mówi, czym jest Z8 i co znaczy XP, a „za darmo” nie stoi przy pakiecie za 49 zł', () => {
+  it('mówi, czym jest Z8 i co znaczy XP, a główne przyciski mają jeden napis', () => {
     const dom = new DOMParser().parseFromString(html(), 'text/html');
     expect(dom.querySelector('.hero')!.textContent).toMatch(/towarzysz nauki.*punkty doświadczenia/s);
     expect([...dom.querySelectorAll('.faq summary')].map((x) => x.textContent)).toEqual(expect.arrayContaining(['Czym jest Z8?', 'Co oznaczają XP, odznaki i kryształy?']));
     expect(dom.querySelector('.price-card.glowna')!.textContent).toContain('Z8');
-    expect(dom.querySelector('.price-card.glowna .btn')!.textContent).toBe('Załóż konto');
+    expect(new Set([...dom.querySelectorAll('.btn-primary')].map((x) => x.textContent))).toEqual(new Set(['Zacznij za darmo']));
+    const oferta = dom.querySelector('.hero-oferta')!;
+    expect(oferta.textContent).toMatch(/za darmo.*Planowana cena.*Bez abonamentu, dwoje dzieci w cenie/s);
+    expect(oferta.querySelector('a')!.getAttribute('href')).toBe('/arkusze');
   });
   it('panel rodzica na stronie nie pokazuje XP, a linki do sekcji mają dokąd prowadzić', () => {
     const dom = new DOMParser().parseFromString(html(), 'text/html');
@@ -77,23 +87,10 @@ describe('strona startowa', () => {
     expect(html()).not.toMatch(/14 dni/);
     expect(napisStart({ ...OFERTA, probny: { dni: 14, dziala: true } })).toBe('Wypróbuj 14 dni za darmo');
   });
-  it('profile Tomka i Oli mają wyniki ze swoich paneli i po jednym linku do nich', () => {
-    for (const p of PROFILE) {
-      ustawPrzyklad(p.kid);
-      expect(store.getWyniki().map((a) => a.total).reverse()).toEqual(p.wyniki);
-      expect(store.getWyniki().every((a) => a.max === 30)).toBe(true);
-    }
-    ustawPrzyklad(null);
-    const karty = [...new DOMParser().parseFromString(html(), 'text/html').querySelectorAll('.profile article')];
-    expect(karty.map((k) => k.querySelector('strong')!.textContent)).toEqual(['6 → 9 → 12 pkt', '21 → 25 → 28 pkt']);
-    expect(karty.map((k) => [...k.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')]))).toEqual([
-      [['Zobacz panel Tomka →', '/przyklad?u=tomek']], [['Zobacz panel Oli →', '/przyklad?u=ola']]]);
-    expect(html()).toContain('Ola i Tomek to przykładowi uczniowie. Prezentowane wyniki mają charakter demonstracyjny.');
-  });
   it('sekcje są w ustalonej kolejności', () => {
     const naglowki = [...new DOMParser().parseFromString(html(), 'text/html').querySelectorAll('h2')].map((x) => x.textContent);
-    expect(naglowki).toEqual(['Wypróbuj Zdaje8', 'Plan do egzaminu, dzień po dniu', 'Wiedza rośnie. Z8 razem z nią.', 'Ocena zadań z kartki wkrótce',
-      'Panel rodzica odpowiada na trzy pytania', 'Różne punkty startowe. Jeden cel — jak najlepszy wynik.', 'Na czym opieramy naukę', 'Cena', 'Pytania', 'Zrób pierwszy krok do egzaminu']);
+    expect(naglowki).toEqual(['Wypróbuj Zdaje8', 'Plan do egzaminu, dzień po dniu', 'Panel rodzica: widzisz postępy i wiesz, jak pomóc', 'Wiedza rośnie. Z8 razem z nią.',
+      'Ocena zadań z kartki wkrótce', 'Na czym opieramy naukę', 'Cena', 'Pytania', 'Zrób pierwszy krok do egzaminu']);
   });
 });
 
@@ -119,10 +116,10 @@ describe('demo na stronie startowej (B-39)', () => {
     const { box, klik, koniec } = await otworz();
     const demo = box.querySelector('#wyprobuj')!;
     expect(demo.textContent).not.toContain('Wyjaśnienie');
-    expect(demo.textContent).not.toContain('Rozpocznij własną ścieżkę');
+    expect(demo.textContent).not.toContain('Zacznij za darmo');
     klik(odp);
     klik('Sprawdź odpowiedź');
-    for (const t of ['Wyjaśnienie', xp, stan, 'Rozpocznij własną ścieżkę']) expect(demo.textContent).toContain(t);
+    for (const t of ['Wyjaśnienie', xp, stan, 'Zacznij za darmo']) expect(demo.textContent).toContain(t);
     expect(demo.textContent!.includes('Skąd ten błąd')).toBe(odp === '1800');
     expect(demo.querySelector('.demo-wynik [data-mina]')!.getAttribute('data-mina')).toBe(mina);
     expect(JSON.stringify({ ...localStorage })).toBe(przed);
@@ -155,6 +152,22 @@ describe('demo na stronie startowej (B-39)', () => {
     expect(BAZA).toEqual({ arkusze: SHEETS.length, zadania: SHEETS.reduce((n, s) => n + s.tasks.length, 0), od: Math.min(...lata), do: Math.max(...lata) });
   });
 
+  it('panel rodzica przełącza się między Tomkiem i Olą i prowadzi do właściwego pełnego panelu', async () => {
+    const { box, koniec } = await otworz();
+    const panel = box.querySelector('#dla-rodzica')!;
+    const link = () => [...panel.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')]);
+    for (const t of ['12 / 30 pkt', '+6 pkt', 'Jeszcze nie. 1 z 5', '25 pkt', 'zadania 12 z arkusza czerwiec 2026', 'charakter demonstracyjny']) expect(panel.textContent).toContain(t);
+    expect(link()).toEqual([['Zobacz pełny panel Tomka →', '/przyklad?u=tomek']]);
+    expect([panel.querySelectorAll('.dni7 .zestaw').length, panel.querySelectorAll('.dni7 .arkusz').length]).toEqual([1, 1]);
+    const przycisk = [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Ola')!;
+    act(() => przycisk.click());
+    expect(przycisk.getAttribute('aria-pressed')).toBe('true');
+    for (const t of ['28 / 30 pkt', '+7 pkt', 'plan tygodnia wykonany. 5 z 5', '10 pkt', 'zadania 18']) expect(panel.textContent).toContain(t);
+    expect(link()).toEqual([['Zobacz pełny panel Oli →', '/przyklad?u=ola']]);
+    expect([...panel.querySelectorAll<HTMLElement>('.slup i')].map((x) => Math.round(parseFloat(x.style.height)))).toEqual([70, 83, 93]);
+    koniec();
+  });
+
   it('oba zadania są spoza egzaminów próbnych', () => {
     expect(zadanie.kind).toBe('choice');
     expect([DEMO.arkusz, OCENIANE.arkusz].some(isProbny)).toBe(false);
@@ -163,17 +176,17 @@ describe('demo na stronie startowej (B-39)', () => {
 
 describe('animacje Z8 na stronie startowej (B-40)', () => {
   const formy = (box: Element) => [...box.querySelectorAll('.drzewo li')].map((li) => [...li.querySelectorAll('[data-forma]')].at(-1)!.getAttribute('data-forma'));
-  let odslon = () => {};
+  let odslon = (_jest: boolean) => {};
   const otworz = (ogranicz: boolean) => {
     vi.useFakeTimers();
-    const wejscia: (() => void)[] = [];
+    const wejscia: ((jest: boolean) => void)[] = [];
     vi.stubGlobal('IntersectionObserver', class {
-      constructor(f: (w: { isIntersecting: boolean }[]) => void) { wejscia.push(() => f([{ isIntersecting: true }])); }
+      constructor(f: (w: { isIntersecting: boolean }[]) => void) { wejscia.push((jest) => f([{ isIntersecting: jest }])); }
       observe() {}
       disconnect() {}
     });
     vi.stubGlobal('matchMedia', () => ({ matches: ogranicz }));
-    odslon = () => wejscia.forEach((f) => f());
+    odslon = (jest) => wejscia.forEach((f) => f(jest));
     const box = document.body.appendChild(document.createElement('div'));
     const root = createRoot(box);
     act(() => root.render(createElement(MemoryRouter, null, createElement(Landing))));
@@ -182,30 +195,34 @@ describe('animacje Z8 na stronie startowej (B-40)', () => {
   const minelo = async (ms: number) => { for (let t = 0; t < ms; t += 100) await act(async () => { await vi.advanceTimersByTimeAsync(100); }); };
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-  it('ewolucja rusza dopiero na ekranie, kończy się na formie 5 i da się ją powtórzyć', async () => {
-    const { box, koniec } = otworz(false);
-    await minelo(8000);
-    expect(formy(box)).toEqual(['orbit-1', 'lumi-1', 'neo-1']);
-    act(() => odslon());
-    await minelo(2500 + 4 * KROK_MS + 500);
-    expect(formy(box)).toEqual(['orbit-5', 'lumi-5', 'neo-5']);
-    await minelo(5000);
-    expect(box.querySelector('.drzewo-formy')!.textContent).toBe('Forma 5 z 5Zobacz jeszcze raz');
-    act(() => box.querySelector<HTMLButtonElement>('.drzewo-formy button')!.click());
-    expect(formy(box)).toEqual(['orbit-1', 'lumi-1', 'neo-1']);
-    koniec();
+  it('roboty stoją, a po kliknięciu przechodzą od formy 1 do 5, też przy „ogranicz ruch”', async () => {
+    for (const ogranicz of [false, true]) {
+      const { box, koniec } = otworz(ogranicz);
+      act(() => odslon(true));
+      await minelo(8000);
+      expect(formy(box)).toEqual(['orbit-1', 'lumi-1', 'neo-1']);
+      const przycisk = box.querySelector<HTMLButtonElement>('.drzewo-formy button')!;
+      act(() => przycisk.click());
+      await minelo(2500 + 4 * KROK_MS + 500);
+      expect(formy(box)).toEqual(['orbit-5', 'lumi-5', 'neo-5']);
+      expect(przycisk.textContent).toBe('Zobacz jeszcze raz');
+      act(() => przycisk.click());
+      expect(formy(box)).toEqual(['orbit-1', 'lumi-1', 'neo-1']);
+      koniec();
+    }
   });
-  it('przy „ogranicz ruch” nic nie rusza samo, ale przycisk działa', async () => {
-    const { box, koniec } = otworz(true);
-    act(() => odslon());
-    await minelo(8000);
-    expect(formy(box)).toEqual(['orbit-1', 'lumi-1', 'neo-1']);
+  it('poza ekranem ewolucja czeka i rusza dalej po powrocie', async () => {
+    const { box, koniec } = otworz(false);
+    act(() => odslon(true));
     act(() => box.querySelector<HTMLButtonElement>('.drzewo-formy button')!.click());
-    await minelo(8000);
+    await minelo(2500 + 400 + KROK_MS);
+    const teraz = formy(box);
+    act(() => odslon(false));
+    await minelo(10_000);
+    expect(formy(box)).toEqual(teraz);
+    act(() => odslon(true));
+    await minelo(5 * KROK_MS);
     expect(formy(box)[0]).toBe('orbit-5');
     koniec();
-  });
-  it('od pojawienia się pierwszej zmiany do końca mija mniej niż 5 s', () => {
-    expect(300 + 3 * KROK_MS + 1000).toBeLessThan(5000);
   });
 });

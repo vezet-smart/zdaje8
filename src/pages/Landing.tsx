@@ -1,13 +1,15 @@
 import { lazy, Suspense, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import type { DemoKid } from '../lib/demoData';
 import { LinkiPrawne } from '../components/LinkiPrawne';
 import { Brand } from '../components/Logo';
 import { Granica } from '../components/Granica';
 import { DrzewoZ8 } from '../components/DrzewoZ8';
+import { PanelDemo } from '../components/PanelDemo';
 import { grafika, PasekXp, Z8 } from '../components/Z8';
 import { OFERTA, napisStart, zl } from '../data/oferta';
 import { BAZA } from '../data/demo';
+import { PRAWNE } from '../data/prawne';
+import { PROFILE } from '../data/profile';
 import { dataPl, dayKey, diffDays, EXAM_DATE, terminyProbnych } from '../lib/daty';
 import type { Rola } from '../lib/konto';
 import { W_TRAKCIE, Z8_PRZYKLAD } from '../lib/przykladZ8';
@@ -20,23 +22,14 @@ import { opisXp, ZESTAWY_W_TYGODNIU } from '../lib/z8';
 
 const REJESTRACJA = '/logowanie?nowe=1';
 
-/** Wycinek panelu Tomka z /przyklad. Zgodność z prawdziwym panelem pilnuje tests/landing.test.ts. */
-export const WYCINEK = { wyniki: [6, 9, 12], roznica: '+6 pkt', dzial: 'figury płaskie', stracone: 25, tydzien: { zestawy: 1, dni: [false, true, false, false, true, false, false] } };
-
 /** „22 arkusze”, „25 arkuszy”. Liczba rośnie z każdym nowym arkuszem, więc forma nie może być na stałe. */
 export const ile = (n: number, kilka: string, wiele: string, jeden = wiele) => `${n} ${{ one: jeden, few: kilka }[new Intl.PluralRules('pl').select(n) as string] ?? wiele}`;
-
-/** Przykładowi uczniowie (B-41): dwa różne cele, bez porównywania. Wyniki zgadzają się z panelami z /przyklad, pilnuje tego test. */
-export const PROFILE: { kid: DemoKid; imie: string; dopelniacz: string; cel: string; wyniki: number[]; opis: string }[] = [
-  { kid: 'tomek', imie: 'Tomek', dopelniacz: 'Tomka', cel: 'chce nadrobić zaległości', wyniki: WYCINEK.wyniki, opis: 'Matematyka nie jest jego mocną stroną, a Tomek nie wie, od czego zacząć. Zdaje8 pomaga mu krok po kroku uzupełniać braki i odzyskiwać punkty.' },
-  { kid: 'ola', imie: 'Ola', dopelniacz: 'Oli', cel: 'walczy o jak najlepszy wynik', wyniki: [21, 25, 28], opis: 'Dobrze radzi sobie z matematyką, ale zależy jej na dostaniu się do wymarzonego liceum. Zdaje8 pomaga jej eliminować błędy i zdobywać ostatnie brakujące punkty.' },
-];
 
 const SEKCJE = [
   ['wyprobuj', 'Wypróbuj zadanie'],
   ['jak-to-dziala', 'Jak to działa'],
+  ['dla-rodzica', 'Panel rodzica'],
   ['poznaj-z8', 'Poznaj Z8'],
-  ['dla-rodzica', 'Dla rodzica'],
   ['cena', 'Cena'],
 ] as const;
 
@@ -118,7 +111,7 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
   const doKonta = (napis: string) => rola
     ? <Link to={dom} className="btn btn-primary">Moje konto</Link>
     : <Link to={REJESTRACJA} className="btn btn-primary">{napis}</Link>;
-  // Prawda, dopóki płatności nie ruszyły. Przy płatnym pakiecie zostaje „Załóż konto”, żeby napis nie kłócił się z ceną.
+  // Jeden napis na wszystkich głównych przyciskach. „Za darmo” jest prawdą, dopóki płatności nie ruszyły.
   const start = doKonta(napisStart());
 
   return (
@@ -146,6 +139,10 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
               {start}
               <Kotwica id="wyprobuj" className="btn btn-ghost-light">Wypróbuj zadanie</Kotwica>
             </div>
+            <p className="hero-oferta">
+              {!OFERTA.platnosci && <><strong>Beta: teraz wszystko, co działa, jest za darmo.</strong> Planowana cena to {zl(OFERTA.egzamin.cena)} do egzaminu. </>}
+              Bez abonamentu, dwoje dzieci w cenie. <Link to="/arkusze">Darmowe arkusze CKE →</Link>
+            </p>
           </div>
           <figure className="wycinek hero-uczen start">
             <div className="card">
@@ -168,8 +165,8 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
             <Link className="card wiersz" to="/przyklad?u=tomek">
               <span>
                 <span className="muted">Panel rodzica: Tomek</span>
-                <strong>{WYCINEK.wyniki.join(' → ')} pkt z 30</strong>
-                <span>Do odzyskania: {WYCINEK.dzial}</span>
+                <strong>{PROFILE[0].wyniki.join(' → ')} pkt z 30</strong>
+                <span>Do odzyskania: {PROFILE[0].dzial}</span>
               </span>
               <span aria-hidden="true">→</span>
             </Link>
@@ -183,7 +180,7 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
           <h2>Wypróbuj Zdaje8</h2>
           <p className="lead-dark">Jedno zadanie z egzaminu, bez konta. Tak wygląda codzienna nauka.</p>
         </div>
-        <Pozniej miejsce="demo-miejsce"><WyprobujZadanie cta={doKonta('Rozpocznij własną ścieżkę')} /></Pozniej>
+        <Pozniej miejsce="demo-miejsce"><WyprobujZadanie cta={start} /></Pozniej>
       </section>
 
       <section id="jak-to-dziala" className="wrap steps">
@@ -197,19 +194,29 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
         <p className="lead-dark steps-baza">W środku: {ile(BAZA.arkusze, 'arkusze', 'arkuszy')} CKE z lat {BAZA.od}–{BAZA.do}, razem {ile(BAZA.zadania, 'zadania', 'zadań')} z 7 działów. Czas jest taki, jaki CKE dała na dany arkusz: 100 albo 125 minut.</p>
       </section>
 
+      <section id="dla-rodzica" className="wrap rodzic">
+        <h2>Panel rodzica: widzisz postępy i wiesz, jak pomóc</h2>
+        <p className="lead-dark">Różne punkty startowe, jeden cel: jak najlepszy wynik. Nie musisz znać matematyki ani siedzieć obok.</p>
+        <PanelDemo />
+      </section>
+
       <section id="poznaj-z8" className="z8-band">
-        <div className="wrap">
-          <h2>Wiedza rośnie. Z8 razem z nią.</h2>
-          <p className="lead-dark">Z8 to wirtualny towarzysz nauki: robot, który rozwija się, gdy dziecko rozwiązuje zadania. Pokazuje efekt pracy od razu i tak zachęca do regularnej nauki.</p>
-          <ol className="cykl">
-            <li><strong>Zadanie</strong> Z codziennego zestawu albo arkusza CKE.</li>
-            <li><strong>Informacja zwrotna</strong> Co jest dobrze i skąd wziął się błąd.</li>
-            <li><strong>XP</strong> Za wykonaną pracę, więcej za dobre odpowiedzi.</li>
-            <li><strong>Rozwój Z8</strong> Nowe formy za XP, kolory i tła za kryształy.</li>
-          </ol>
-          <DrzewoZ8 />
-          <p className="drzewo-opis">Ścieżka to tylko wygląd. Można ją zmienić w każdej chwili.</p>
-          <p className="card z8-rodzic"><strong>Dla rodzica:</strong> Z8 rozwija się za rozwiązane zadania, a nie za czas przed ekranem. Do XP liczy się najwyżej {ZESTAWY_W_TYGODNIU} zestawów w tygodniu, a kryształów nie można kupić za pieniądze.</p>
+        <div className="wrap z8-uklad">
+          <div>
+            <h2>Wiedza rośnie. Z8 razem z nią.</h2>
+            <p className="lead-dark">Z8 to wirtualny towarzysz nauki: robot, który rozwija się, gdy dziecko rozwiązuje zadania. Pokazuje efekt pracy od razu i tak zachęca do regularnej nauki.</p>
+            <ol className="cykl">
+              <li><strong>Zadanie</strong> Z codziennego zestawu albo arkusza CKE.</li>
+              <li><strong>Informacja zwrotna</strong> Co jest dobrze i skąd wziął się błąd.</li>
+              <li><strong>XP</strong> Za wykonaną pracę, więcej za dobre odpowiedzi.</li>
+              <li><strong>Rozwój Z8</strong> Nowe formy za XP, kolory i tła za kryształy.</li>
+            </ol>
+            <p className="z8-rodzic"><strong>Dla rodzica:</strong> Z8 rozwija się za rozwiązane zadania, a nie za czas przed ekranem. Do XP liczy się najwyżej {ZESTAWY_W_TYGODNIU} zestawów w tygodniu, a kryształów nie można kupić za pieniądze.</p>
+          </div>
+          <div>
+            <DrzewoZ8 />
+            <p className="drzewo-opis">Ścieżka to tylko wygląd. Można ją zmienić w każdej chwili.</p>
+          </div>
         </div>
       </section>
 
@@ -220,47 +227,6 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
           <p className="muted">Do tego czasu punkty za zadania otwarte wpisuje się ręcznie. Zamknięte sprawdzają się same już dziś.</p>
         </div>
         <Pozniej miejsce="ocena-miejsce"><PrzykladOceny /></Pozniej>
-      </section>
-
-      <section id="dla-rodzica" className="wrap rodzic-pytania">
-        <h2>Panel rodzica odpowiada na trzy pytania</h2>
-        <p className="lead-dark">Nie musisz znać matematyki ani siedzieć obok. To dane przykładowe: Tomek ma jeszcze dużo pracy.</p>
-        <ol className="pytania start">
-          <li className="card">
-            <h3>Czy moje dziecko uczy się regularnie?</h3>
-            <ul className="dni7" aria-hidden="true">{WYCINEK.tydzien.dni.map((byla, i) => <li key={i} className={byla ? 'byla' : ''}><i /></li>)}</ul>
-            <p><strong>Jeszcze nie.</strong> W ostatnich 7 dniach {ile(WYCINEK.tydzien.zestawy, 'zestawy', 'zestawów', 'zestaw')}, a plan to {ZESTAWY_W_TYGODNIU}.</p>
-          </li>
-          <li className="card">
-            <h3>Gdzie traci najwięcej punktów?</h3>
-            <p><strong>Tu: {WYCINEK.dzial}.</strong> W 3 ostatnich arkuszach uciekło {WYCINEK.stracone} pkt. Codzienny zestaw ma teraz więcej takich zadań.</p>
-            <p>Wyniki arkuszy: {WYCINEK.wyniki.join(' → ')} z 30 pkt.</p>
-          </li>
-          <li className="card">
-            <h3>Jak mogę pomóc?</h3>
-            <div className="jak-pomoc"><p>Poproś o wytłumaczenie Ci na głos jednego zadania. Nie musisz znać rozwiązania.</p></div>
-          </li>
-        </ol>
-      </section>
-
-      <section className="wrap profile">
-        <h2>Różne punkty startowe. Jeden cel — jak najlepszy wynik.</h2>
-        <div className="profile-karty">
-          {PROFILE.map((p) => (
-            <article key={p.kid} className="card">
-              <h3>{p.imie} — {p.cel}</h3>
-              <p className="profil-wynik"><strong>{p.wyniki.join(' → ')} pkt</strong><span className="pill badge-ok">+{p.wyniki[2] - p.wyniki[0]} pkt</span></p>
-              <div className="profil-os" aria-hidden="true">
-                <i style={{ left: `${(p.wyniki[0] / 30) * 100}%`, right: `${100 - (p.wyniki[2] / 30) * 100}%` }} />
-                {p.wyniki.map((w) => <b key={w} style={{ left: `${(w / 30) * 100}%` }} />)}
-              </div>
-              <p className="profil-skala" aria-hidden="true"><span>0</span><span>30 pkt</span></p>
-              <p>{p.opis}</p>
-              <Link className="btn btn-ghost" to={`/przyklad?u=${p.kid}`}>Zobacz panel {p.dopelniacz} →</Link>
-            </article>
-          ))}
-        </div>
-        <p className="muted profile-info">Ola i Tomek to przykładowi uczniowie. Prezentowane wyniki mają charakter demonstracyjny.</p>
       </section>
 
       <section className="wrap method">
@@ -286,7 +252,7 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
               <li>Wszystkie arkusze CKE w aplikacji, z zegarem</li>
               <li>Wynik zadań zamkniętych od razu po oddaniu</li>
             </ul>
-            <Link to="/arkusze" className="btn btn-ghost">Wybierz arkusz</Link>
+            <Link to="/arkusze" className="btn btn-ghost">Zobacz darmowe arkusze</Link>
           </div>
           <div className="card price-card glowna">
             <h3>Plan do egzaminu</h3>
@@ -296,23 +262,25 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
               <li>Raport błędów i powtórki</li>
               <li>Panel rodzica</li>
               <li>Z8, towarzysz nauki dziecka</li>
-              <li>Dwoje dzieci w cenie</li>
+              <li><strong>Dwoje dzieci w cenie</strong></li>
               <li>Ocena zadań z kartki przez AI (wkrótce)</li>
             </ul>
-            <p className="muted">Cena na start, potem {zl(OFERTA.egzamin.potem)}. Możesz też wziąć {OFERTA.okres.dni} dni za {zl(OFERTA.okres.cena)}. Bez subskrypcji.</p>
-            {doKonta('Załóż konto')}
+            <p className="muted">Cena na start, potem {zl(OFERTA.egzamin.potem)}. Możesz też wziąć {OFERTA.okres.dni} dni za {zl(OFERTA.okres.cena)}. <strong>Bez abonamentu.</strong></p>
+            {OFERTA.platnosci ? doKonta('Załóż konto') : start}
           </div>
         </div>
       </section>
 
       <section className="wrap faq">
         <h2>Pytania</h2>
-        {FAQ.map(([q, a]) => (
-          <details key={q} className="card">
-            <summary>{q}</summary>
-            <p>{a}</p>
-          </details>
-        ))}
+        <div className="faq-lista">
+          {FAQ.map(([q, a]) => (
+            <details key={q} className="card">
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
       </section>
 
       <section className="final">
@@ -322,7 +290,7 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
             <p>Pierwsze 20 minut może być już dziś.</p>
             {start}
           </div>
-          <span ref={koniec}><Z8 mina={koniecWidac ? 'radosc' : 'spokojny'} size={120} ruch={koniecWidac ? 'czesc' : undefined} /></span>
+          <span ref={koniec}><Z8 loading="lazy" mina={koniecWidac ? 'radosc' : 'spokojny'} size={120} ruch={koniecWidac ? 'czesc' : undefined} /></span>
         </div>
       </section>
 
@@ -330,6 +298,7 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
         <div className="wrap">
           <Brand />
           <p>Arkusze pochodzą z Centralnej Komisji Egzaminacyjnej. zdaje8.pl nie jest związany z CKE.</p>
+          {PRAWNE.kontakt && <p>Pytanie albo problem? Napisz: <a href={`mailto:${PRAWNE.kontakt}`}>{PRAWNE.kontakt}</a></p>}
           <LinkiPrawne />
         </div>
       </footer>

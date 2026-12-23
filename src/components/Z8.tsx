@@ -39,10 +39,10 @@ export function Forma({ sciezka, poziom, size, mina = 'spokojny', kolor, loading
  * Robot Z8 (B-30). Tylko ozdoba: nic nie mówi, więc czytnik ekranu go pomija. Nie ma smutnej miny za błędy.
  * Po ewolucji ma te same miny co Origin, na formie ze ścieżki.
  */
-export function Z8({ mina, stan, size = 72, ruch }: { mina: Mina; stan?: Z8Teraz; size?: number; ruch?: Ruch }) {
+export function Z8({ mina, stan, size = 72, ruch, loading }: { mina: Mina; stan?: Z8Teraz; size?: number; ruch?: Ruch; loading?: 'lazy' }) {
   const robot = stan?.sciezka && stan.poziom
     ? <Forma sciezka={stan.sciezka} poziom={stan.poziom} size={size} mina={mina} kolor={stan.kolor} />
-    : <img className="z8" {...grafika(mina, size, stan?.kolor)} alt="" width={size} height={size} data-mina={mina} data-kolor={stan?.kolor} />;
+    : <img className="z8" loading={loading} {...grafika(mina, size, stan?.kolor)} alt="" width={size} height={size} data-mina={mina} data-kolor={stan?.kolor} />;
   return ruch ? <span className={`z8-ruch ${ruch}`}>{robot}</span> : robot;
 }
 

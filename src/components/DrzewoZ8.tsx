@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ograniczRuch, useWidoczny } from '../lib/widoczny';
+import { useNaEkranie } from '../lib/widoczny';
 import { SCIEZKI } from '../lib/z8';
 import { Forma, grafika, Z8 } from './Z8';
 
 const FORM = 5;
-/** Cała ewolucja trwa poniżej 5 s, więc nie wymaga przycisku pauzy. */
 export const KROK_MS = 1200;
 
-/** Grafiki kolejnych form pobieramy dopiero, gdy ktoś tu dotrze. Wolna sieć nie blokuje startu dłużej niż 2,5 s. */
+/** Grafiki kolejnych form pobieramy dopiero po kliknięciu. Wolna sieć nie blokuje startu dłużej niż 2,5 s. */
 function pobierzFormy() {
   const obrazki = SCIEZKI.flatMap((s) => [2, 3, 4, 5].map((n) => {
     const { src, srcSet, sizes } = grafika(`${s.id}-${n}`, 150);
@@ -18,9 +17,9 @@ function pobierzFormy() {
   return Promise.race([Promise.all(obrazki), new Promise((r) => setTimeout(r, 2500))]);
 }
 
-/** Z8 na stronie startowej (B-40): robot startowy i trzy ścieżki, które raz przechodzą od formy 1 do 5. */
+/** Z8 na stronie startowej (B-40): robot startowy i trzy ścieżki. Stoją, a ewolucję pokazuje przycisk (B-42). Poza ekranem animacja czeka. */
 export function DrzewoZ8() {
-  const [ref, widoczny] = useWidoczny<HTMLUListElement>();
+  const [ref, naEkranie] = useNaEkranie<HTMLUListElement>();
   const [poziom, setPoziom] = useState(1);
   const [gra, setGra] = useState(false);
 
@@ -29,18 +28,17 @@ export function DrzewoZ8() {
     void pobierzFormy().then(() => setGra(true));
   }, []);
 
-  useEffect(() => { if (widoczny && !ograniczRuch()) pokaz(); }, [widoczny, pokaz]);
   useEffect(() => {
-    if (!gra) return;
+    if (!gra || !naEkranie) return;
     if (poziom === FORM) return setGra(false);
     const t = setTimeout(() => setPoziom(poziom + 1), poziom === 1 ? 300 : KROK_MS);
     return () => clearTimeout(t);
-  }, [gra, poziom]);
+  }, [gra, poziom, naEkranie]);
 
   return (
     <div className="drzewo">
       <div className="drzewo-start">
-        <Z8 mina="radosc" size={132} ruch={widoczny ? 'podskok' : undefined} />
+        <Z8 mina="radosc" size={104} loading="lazy" />
         <strong>Z8 na start</strong>
       </div>
       <ul ref={ref}>
@@ -60,7 +58,7 @@ export function DrzewoZ8() {
       </ul>
       <div className="drzewo-formy">
         <span>Forma {poziom} z {FORM}</span>
-        <button type="button" className="linklike" disabled={gra} onClick={pokaz}>{poziom === FORM ? 'Zobacz jeszcze raz' : 'Zobacz ewolucję'}</button>
+        <button type="button" className="btn btn-ghost" disabled={gra} onClick={pokaz}>{poziom === FORM ? 'Zobacz jeszcze raz' : 'Zobacz ewolucję'}</button>
       </div>
     </div>
   );
