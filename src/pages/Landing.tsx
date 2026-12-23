@@ -129,6 +129,7 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
         </div>
       </header>
 
+      <main>
       <section className="hero">
         <div className="wrap hero-grid">
           <div>
@@ -139,17 +140,18 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
               {start}
               <Kotwica id="wyprobuj" className="btn btn-ghost-light">Wypróbuj zadanie</Kotwica>
             </div>
-            <p className="hero-oferta">
-              {!OFERTA.platnosci && <><strong>Beta: teraz wszystko, co działa, jest za darmo.</strong> Planowana cena to {zl(OFERTA.egzamin.cena)} do egzaminu. </>}
-              Bez abonamentu, dwoje dzieci w cenie. <Link to="/arkusze">Darmowe arkusze CKE →</Link>
-            </p>
+            <div className="hero-oferta">
+              {!OFERTA.platnosci && <p className="oferta-teraz"><span className="pill badge-mid">Beta</span> <strong>Teraz za darmo:</strong> wszystko, co już działa.</p>}
+              <p>{!OFERTA.platnosci && <>Później: planowana cena {zl(OFERTA.egzamin.cena)} do egzaminu. </>}Bez abonamentu, dwoje dzieci w{'\u00a0'}cenie.</p>
+              <Link to="/arkusze">Darmowe arkusze CKE →</Link>
+            </div>
           </div>
           <figure className="wycinek hero-uczen start">
             <div className="card">
               <div className="hero-dzis">
                 <span className="z8-ruch czesc"><img {...grafika('spokojny', 104)} alt="Robot Z8 z emblematem ósemki" width={104} height={104} fetchPriority="high" /></span>
                 <div>
-                  <h3>Dzisiejsze 20 minut</h3>
+                  <p className="hero-tytul">Dzisiejsze 20 minut</p>
                   <p>Zrobione 3 z 6 zadań</p>
                 </div>
               </div>
@@ -293,6 +295,8 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
           <span ref={koniec}><Z8 loading="lazy" mina={koniecWidac ? 'radosc' : 'spokojny'} size={120} ruch={koniecWidac ? 'czesc' : undefined} /></span>
         </div>
       </section>
+
+      </main>
 
       <footer className="footer">
         <div className="wrap">

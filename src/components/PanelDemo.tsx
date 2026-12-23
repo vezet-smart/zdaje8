@@ -39,9 +39,12 @@ export function PanelDemo() {
             ))}
           </ol>
         </div>
-        <div className="card">
+        <div className="card panel-regularnosc">
           <h3>Czy uczy się regularnie?</h3>
-          <p><strong>{plan ? 'Tak, plan tygodnia wykonany.' : 'Jeszcze nie.'}</strong> {zestawy} z {ZESTAWY_W_TYGODNIU} zestawów w ostatnich 7 dniach.</p>
+          <p className="panel-punkty">
+            <strong><span className="sr-only">{zestawy} z {ZESTAWY_W_TYGODNIU}</span><span aria-hidden="true">{zestawy}<small>/{ZESTAWY_W_TYGODNIU}</small></span></strong>
+            <span>zestawów w ostatnich 7 dniach. <b>{plan ? 'Plan wykonany.' : 'Plan jeszcze niewykonany.'}</b></span>
+          </p>
           <div className="daily-dots" aria-hidden="true">{Array.from({ length: ZESTAWY_W_TYGODNIU }, (_, n) => <span key={n} className={n < zestawy ? 'ok' : ''} />)}</div>
           <ul className="dni7 dni7-rodzaje">
             {p.dni.map((d, n) => {

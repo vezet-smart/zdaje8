@@ -66,7 +66,7 @@ describe('strona startowa', () => {
     expect(dom.querySelector('.price-card.glowna')!.textContent).toContain('Z8');
     expect(new Set([...dom.querySelectorAll('.btn-primary')].map((x) => x.textContent))).toEqual(new Set(['Zacznij za darmo']));
     const oferta = dom.querySelector('.hero-oferta')!;
-    expect(oferta.textContent).toMatch(/za darmo.*Planowana cena.*Bez abonamentu, dwoje dzieci w cenie/s);
+    expect(oferta.textContent!.replace(/\u00a0/g, ' ')).toMatch(/Teraz za darmo.*planowana cena.*Bez abonamentu, dwoje dzieci w cenie/s);
     expect(oferta.querySelector('a')!.getAttribute('href')).toBe('/arkusze');
   });
   it('panel rodzica na stronie nie pokazuje XP, a linki do sekcji mają dokąd prowadzić', () => {
@@ -156,13 +156,13 @@ describe('demo na stronie startowej (B-39)', () => {
     const { box, koniec } = await otworz();
     const panel = box.querySelector('#dla-rodzica')!;
     const link = () => [...panel.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')]);
-    for (const t of ['12 / 30 pkt', '+6 pkt', 'Jeszcze nie. 1 z 5', '25 pkt', 'zadania 12 z arkusza czerwiec 2026', 'charakter demonstracyjny']) expect(panel.textContent).toContain(t);
+    for (const t of ['12 / 30 pkt', '+6 pkt', '1 z 5', 'Plan jeszcze niewykonany', '25 pkt', 'zadania 12 z arkusza czerwiec 2026', 'charakter demonstracyjny']) expect(panel.textContent).toContain(t);
     expect(link()).toEqual([['Zobacz pełny panel Tomka →', '/przyklad?u=tomek']]);
     expect([panel.querySelectorAll('.dni7 .zestaw').length, panel.querySelectorAll('.dni7 .arkusz').length]).toEqual([1, 1]);
     const przycisk = [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Ola')!;
     act(() => przycisk.click());
     expect(przycisk.getAttribute('aria-pressed')).toBe('true');
-    for (const t of ['28 / 30 pkt', '+7 pkt', 'plan tygodnia wykonany. 5 z 5', '10 pkt', 'zadania 18']) expect(panel.textContent).toContain(t);
+    for (const t of ['28 / 30 pkt', '+7 pkt', '5 z 5', 'Plan wykonany', '10 pkt', 'zadania 18']) expect(panel.textContent).toContain(t);
     expect(link()).toEqual([['Zobacz pełny panel Oli →', '/przyklad?u=ola']]);
     expect([...panel.querySelectorAll<HTMLElement>('.slup i')].map((x) => Math.round(parseFloat(x.style.height)))).toEqual([70, 83, 93]);
     koniec();

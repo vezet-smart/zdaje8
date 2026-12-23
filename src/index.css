@@ -241,21 +241,29 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .wyprobuj, .rodzic { padding-top: 48px; }
 .wyprobuj { display: grid; grid-template-columns: 1fr 1.6fr; gap: 18px 40px; align-items: start; }
 .demo-zadanie { min-width: 0; }
+/* Miejsce zarezerwowane na wczytywane później części: tyle, ile zajmą, żeby strona nie skakała. */
 .demo-miejsce { min-height: 420px; }
-.ocena-miejsce { min-height: 440px; }
+.ocena-miejsce { min-height: 418px; }
+@media (max-width: 900px) { .demo-miejsce { min-height: 470px; } .ocena-miejsce { min-height: 442px; } }
+@media (max-width: 760px) { .demo-miejsce { min-height: 445px; } }
+@media (max-width: 480px) { .demo-miejsce { min-height: 487px; } }
+@media (max-width: 375px) { .demo-miejsce { min-height: 529px; } .ocena-miejsce { min-height: 466px; } }
 .demo-zadanie > .btn, .demo-dalej .btn { width: 100%; min-height: 54px; }
 .demo-dalej { margin-top: 14px; }
 .demo-stopka { margin: 12px 0 0; font-size: 14px; }
 .demo-wynik { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; align-items: center; }
 .demo-wynik p { margin: 6px 0 12px; line-height: 1.5; }
-.hero-oferta { margin: 16px 0 0; max-width: 560px; font-size: 15px; line-height: 1.55; color: var(--muted-on-dark); }
-.hero-oferta strong { color: var(--white); }
+.hero-oferta { margin: 20px 0 0; max-width: 560px; font-size: 15px; line-height: 1.55; color: var(--muted-on-dark); }
+.hero-oferta p { margin: 0; }
+.hero-oferta .oferta-teraz { width: fit-content; margin-bottom: 10px; padding: 10px 14px; border-radius: 12px; background: var(--ink-3); font-size: 17px; color: var(--white); }
+.hero-oferta .pill { margin-right: 4px; }
+.start .card .hero-tytul { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: var(--ink); }
 .hero-oferta a { display: inline-block; padding: 6px 0; font-weight: 700; color: var(--mustard); }
 .demo-zadanie .opts { grid-template-columns: 1fr 1fr; }
 .przelacznik { display: inline-flex; gap: 4px; margin: 6px 0 14px; padding: 4px; border-radius: 14px; background: var(--track); }
 .przelacznik button { min-width: 104px; min-height: 44px; border: 0; border-radius: 10px; background: none; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; }
 .przelacznik button[aria-pressed=true] { background: var(--ink); color: var(--white); }
-.panel-siatka { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px; }
+.panel-siatka { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; }
 .panel-siatka .card { display: flex; flex-direction: column; margin: 0; }
 .panel-siatka h3 { margin: 0; font-size: 18px; line-height: 1.3; }
 .panel-siatka p { margin: 10px 0 0; line-height: 1.5; }
@@ -267,15 +275,18 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .panel-punkty { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 14px; }
 .panel-punkty strong { font-size: 46px; line-height: 1.1; letter-spacing: -0.02em; }
 .panel-punkty small { font-size: 20px; letter-spacing: 0; }
-.panel-punkty b { color: var(--mustard); }
+.panel-wynik .panel-punkty b { color: var(--mustard); }
 /* Wspólna skala 0–30 dla obojga: linie co 10 punktów. */
 .wykres30 { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin: 16px 0 0; padding: 0; list-style: none; text-align: center; font-size: 14px; color: var(--muted-on-dark); }
 .wykres30::before { content: attr(data-max); position: absolute; left: 0; top: 4px; font-size: 13px; }
-.slup { display: flex; align-items: flex-end; justify-content: center; height: 132px; margin-bottom: 6px; border-bottom: 2px solid var(--muted-on-dark); background: repeating-linear-gradient(to bottom, var(--ink-3) 0 1px, transparent 1px 44px); }
+.slup { display: flex; align-items: flex-end; justify-content: center; height: 120px; margin-bottom: 6px; border-bottom: 2px solid var(--muted-on-dark); background: repeating-linear-gradient(to bottom, var(--ink-3) 0 1px, transparent 1px 40px); }
 .slup i { position: relative; width: 56%; max-width: 72px; border-radius: 6px 6px 0 0; background: #6B655E; font-style: normal; }
 .wykres30 li:last-child i { background: var(--mustard); }
-.slup b { position: absolute; left: 0; right: 0; top: 4px; font-size: 18px; line-height: 1.2; color: var(--white); }
+.slup b { position: absolute; left: 0; right: 0; top: 2px; font-size: 18px; line-height: 1.1; color: var(--white); }
 .wykres30 li:last-child b { color: var(--ink); }
+.panel-regularnosc { justify-content: space-between; }
+.panel-siatka .dni7-rodzaje { gap: 4px; font-size: 13px; }
+.panel-siatka .dni7-rodzaje i { height: 48px; }
 .dni7-rodzaje .zestaw i, .legenda .zestaw::before { background: var(--ok); }
 .dni7-rodzaje .arkusz i, .legenda .arkusz::before { background: var(--mustard); }
 .panel-siatka .legenda { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 14px; color: var(--muted); }

@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { RODZAJ, katalogWgLat } from '../data/katalog';
@@ -8,6 +9,8 @@ import { OCENA_AI } from '../lib/aiClient';
 export default function SheetList() {
   const attempts = store.getWyniki();
   const lata = katalogWgLat();
+  // Wejście ze środka strony startowej ma pokazać początek listy.
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, []);
   return (
     <>
       <Topbar links={STUDENT_LINKS} />
