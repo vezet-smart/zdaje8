@@ -373,7 +373,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
             <div style={{ marginTop: 12 }}>
               <PointsGrid sure={split.sure} near={split.near} max={result.max} dark />
             </div>
-            {noweXp && noweXp.po.sciezka && noweXp.po.poziom > noweXp.przed.poziom && <Ewolucja z={noweXp.przed} na={noweXp.po} size={96} />}
+            {noweXp && noweXp.po.sciezka && noweXp.po.poziom > noweXp.przed.poziom && <Ewolucja z={noweXp.przed} na={noweXp.po} size={128} />}
             {noweXp && <NoweXp xp={noweXp.po.xp - noweXp.przed.xp} przed={noweXp.przed.poziom} stan={noweXp.po} swiezo />}
             <NoweOdznaki ids={noweOdznaki} />
           </div>
