@@ -10,6 +10,8 @@ import { jestSzablonem } from '../lib/blizniaki';
 import { findTask } from '../lib/daily';
 import { isAnswered, scoreClosed } from '../lib/grading';
 import { recordOne } from '../lib/practice';
+import { NoweXp } from '../components/Z8';
+import { dopiszXp, mojZ8 } from '../lib/xp';
 
 
 /**
@@ -27,6 +29,7 @@ export default function Zestaw() {
   const [reveal, setReveal] = useState(false);
   const [podpowiedz, setPodpowiedz] = useState(false);
   const [wyniki, setWyniki] = useState<number[]>([]);
+  const [z8Przed] = useState(() => mojZ8());
   const cur = items[idx];
   const d = params.get('dzial') ?? '';
   const dzial = d in DZIALY ? (d as Dzial) : undefined;
@@ -45,6 +48,8 @@ export default function Zestaw() {
 
   if (!cur) {
     const good = wyniki.filter((s) => s >= 0.99).length;
+    const z8 = mojZ8();
+    const xp = z8.xp - z8Przed.xp;
     return (
       <>
         <Topbar links={STUDENT_LINKS} />
@@ -57,6 +62,11 @@ export default function Zestaw() {
             <p style={{ lineHeight: 1.5, color: 'var(--muted-on-dark)' }}>
               {good === items.length ? 'Komplet.' : 'Zadania z błędem wrócą w „Dzisiejszych 20 minutach” za 3 dni.'}
             </p>
+            <div className="po-cwiczeniu">
+              {xp > 0
+                ? <NoweXp xp={xp} przed={z8Przed.poziom} stan={z8} swiezo />
+                : good > 0 && <p className="nowe-xp-ile">Tym razem bez XP, bo ćwiczenia mają limit. <Link to="/z8">Jak działają XP</Link></p>}
+            </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <Link to="/dzis" className="btn btn-primary">Dzisiejsze 20 minut →</Link>
               {dzial
@@ -71,6 +81,7 @@ export default function Zestaw() {
 
   const zapisz = (score: number, zPodpowiedzia = podpowiedz) => {
     recordOne(cur.key, score, undefined, zPodpowiedzia);
+    dopiszXp();
     setWyniki((w) => [...w, score]);
   };
   const next = () => {

@@ -14,7 +14,7 @@ import { opisXp, SCIEZKI, stanZ8, xpZestawu, ZESTAWY_W_TYGODNIU, type ZapisXp } 
 
 // Na stronie obiecujemy tylko to, co działa na produkcji. Ocena zdjęć ma dopisek „wkrótce” do czasu B-22,
 // a tydzień próbny i zakup wrócą razem z płatnościami (B-27).
-// Z8 (B-36): tylko XP, ścieżki i odznaki, bo to działa. Kryształy dopiero po B-34. U rodzica bez XP i robota (B-31).
+// Z8 (B-36): XP, ścieżki, odznaki i kryształy, tak jak w aplikacji (B-33, B-34). U rodzica bez XP i robota (B-31).
 
 const REJESTRACJA = '/logowanie?nowe=1';
 
@@ -60,7 +60,7 @@ const FAQ: [string, string][] = [
   ['Czy muszę znać matematykę, żeby pomóc dziecku?', 'Nie. Panel podpowiada, o co zapytać, na przykład: poproś o wytłumaczenie Ci na głos jednego zadania. Rozwiązania i wyjaśnienia są w aplikacji.'],
   ['Mam dwoje dzieci. Czy płacę dwa razy?', 'Nie. W cenie jest dwoje dzieci. Każde ma swoje konto i swój plan, a w panelu przełączasz się między nimi.'],
   ['Czym jest Z8?', 'To wirtualny towarzysz nauki, robot w aplikacji dziecka. Rozwija się dzięki rozwiązanym zadaniom i ma zachęcać do regularności. Nie jest grą ani czatem, a wybór jego wyglądu nie zmienia dostępu do nauki.'],
-  ['Co oznaczają XP i odznaki?', 'XP to punkty doświadczenia za ukończone zestawy, arkusze i opanowane działy. Od nich zależy forma Z8. Odznaki są za konkretne osiągnięcia, na przykład 5 zestawów w tygodniu. To nie są punkty z egzaminu i nie można ich kupić.'],
+  ['Co oznaczają XP, odznaki i kryształy?', 'XP to punkty doświadczenia za zestawy, ćwiczenia, arkusze i opanowane działy. Od nich zależy forma Z8, a do ostatniej potrzebne są też egzaminy próbne. Odznaki są za konkretne osiągnięcia, na przykład 5 zestawów w tygodniu. Kryształy, głównie za dobre odpowiedzi i arkusze, dziecko wymienia na kolory i tła dla Z8. To nie są punkty z egzaminu i niczego z tego nie można kupić za pieniądze.'],
   ['Czy trzeba codziennie wchodzić do aplikacji?', 'Nie. Plan zakłada 5 dni nauki w tygodniu i co jakiś czas pełny arkusz w weekend. Przerwa nie odbiera zdobytych XP.'],
   ['Czy można rozwiązywać na kartce?', 'Tak, a przy pełnym arkuszu nawet to polecamy, bo tak jest na egzaminie. Odpowiedzi do zadań zamkniętych zaznacza się w aplikacji.'],
   ['Co się stanie ze zdjęciem kartki?', 'Gdy ocena zdjęć ruszy, zdjęcie trafi do dostawcy AI tylko po to, żeby ocenić zadanie. Na naszym serwerze go nie zapisujemy, do czasu oceny jest tylko w otwartej karcie przeglądarki. W aplikacji zostają odczytane rozwiązanie i punkty.'],
@@ -177,8 +177,8 @@ export default function Landing() {
           <p className="lead-dark">Z8 to wirtualny towarzysz nauki: robot, który rozwija się, gdy dziecko rozwiązuje zadania. Na wynik egzaminu trzeba poczekać, a Z8 pokazuje efekt pracy od razu, po każdym zestawie. Tak zachęca do regularnej nauki.</p>
           <ol className="cykl">
             <li><strong>Zadania</strong> Codzienny zestaw i arkusze CKE.</li>
-            <li><strong>Nagrody</strong> XP i odznaki za wykonaną pracę.</li>
-            <li><strong>Rozwój Z8</strong> Nowe formy robota za zebrane XP.</li>
+            <li><strong>Nagrody</strong> XP, odznaki i kryształy za naukę.</li>
+            <li><strong>Rozwój Z8</strong> Nowe formy za XP, kolory i tła za kryształy.</li>
           </ol>
           <div className="drzewo">
             <div className="drzewo-start">
@@ -196,7 +196,7 @@ export default function Landing() {
             </ul>
           </div>
           <p className="drzewo-opis">Ścieżka to tylko wygląd. Można ją zmienić w każdej chwili.</p>
-          <p className="card z8-rodzic"><strong>Dla rodzica:</strong> Z8 rozwija się za rozwiązane zadania, a nie za czas przed ekranem. Do XP liczy się najwyżej {ZESTAWY_W_TYGODNIU} zestawów w tygodniu.</p>
+          <p className="card z8-rodzic"><strong>Dla rodzica:</strong> Z8 rozwija się za rozwiązane zadania, a nie za czas przed ekranem. Do XP liczy się najwyżej {ZESTAWY_W_TYGODNIU} zestawów w tygodniu, a kryształów nie można kupić za pieniądze.</p>
         </div>
       </section>
 

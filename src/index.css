@@ -569,6 +569,27 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .formy .zamknieta { opacity: 0.35; filter: grayscale(1); }
 .skad-xp ul { margin: 0; padding-left: 20px; line-height: 1.6; }
 
+/* Kolory światła i tła Z8 za kryształy (B-34) */
+[data-kolor=blekit] { --z8-swiatlo: #6CCBFF; }
+[data-kolor=zielen] { --z8-swiatlo: #7BE88F; }
+[data-kolor=roz] { --z8-swiatlo: #FF8FD0; }
+.po-cwiczeniu { margin: 0 0 18px; }
+.po-cwiczeniu:empty { margin: 0; }
+.nowe-xp-ile a { color: inherit; }
+.scena { display: grid; place-items: center; width: 100%; border-radius: var(--radius); }
+.scena[data-tlo] { padding: 18px 0; }
+.scena.mala { padding: 10px 0; }
+.scena[data-tlo=kratka] { background: var(--paper) linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 18px 18px; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); }
+.scena[data-tlo=kropki] { background: var(--mustard-bg) radial-gradient(circle, var(--mustard) 3px, transparent 3.6px) 0 0 / 24px 24px; }
+.scena[data-tlo=promienie] { background: repeating-conic-gradient(var(--mustard) 0 15deg, var(--mustard-bg) 15deg 30deg); }
+.scena[data-tlo=noc] { background: radial-gradient(circle at 12% 22%, var(--white) 1.5px, transparent 2px), radial-gradient(circle at 26% 70%, var(--mustard) 2px, transparent 2.6px), radial-gradient(circle at 80% 18%, var(--mustard) 2px, transparent 2.6px), radial-gradient(circle at 90% 62%, var(--white) 1.5px, transparent 2px), radial-gradient(circle at 70% 88%, var(--white) 1px, transparent 1.6px), radial-gradient(circle at 8% 88%, var(--white) 1px, transparent 1.6px), var(--ink); }
+#wyglad h3 { margin: 20px 0 0; font-size: 17px; }
+.wyglad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; margin: 12px 0 22px; }
+.wyglad > div { display: grid; justify-items: center; align-content: start; gap: 8px; text-align: center; }
+.start .card .wyglad .btn { width: auto; min-height: 46px; margin: 0; font-size: 15px; }
+.wyglad .muted, .wyglad .sciezka-moja { min-height: 46px; display: inline-flex; align-items: center; }
+.wyglad .muted { font-size: 14px; }
+
 /* Animacje Z8 (B-32). Bez animacji wszystko wygląda jak stan końcowy, więc „ogranicz ruch” niczego nie ukrywa. */
 .z8-ruch { display: block; flex: none; }
 .ewolucja { position: relative; display: block; flex: none; }

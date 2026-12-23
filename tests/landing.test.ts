@@ -32,9 +32,11 @@ describe('strona startowa', () => {
     expect(html()).not.toMatch(/tydzień (za darmo|próbny)/i);
     expect(html()).toContain('wkrótce');
   });
-  it('Z8 (B-36): trzy ścieżki z aplikacji, bez kryształów, których jeszcze nie ma', () => {
+  it('Z8 (B-36): trzy ścieżki z aplikacji, kryształy tylko na wygląd i nie za pieniądze', () => {
     for (const s of SCIEZKI) expect(html()).toContain(`${s.nazwa}</h3><span>${s.opis}`);
-    expect(html()).not.toMatch(/kryszta(ły|łów)|garaż/i);
+    expect(html()).toContain('kolory i tła za kryształy');
+    expect(html()).toContain('kryształów nie można kupić za pieniądze');
+    expect(html()).not.toMatch(/garaż/i);
   });
   it('przykładowe XP wynikają z mechaniki: 4 zestawy po 4/6, piąty w połowie i pierwszy próg', () => {
     expect(html()).toContain(`246 z ${progi()[0]} XP`);
@@ -42,7 +44,7 @@ describe('strona startowa', () => {
   it('mówi, czym jest Z8 i co znaczy XP, a „za darmo” nie stoi przy pakiecie za 49 zł', () => {
     const dom = new DOMParser().parseFromString(html(), 'text/html');
     expect(dom.querySelector('.hero')!.textContent).toMatch(/towarzysz nauki.*punkty doświadczenia/s);
-    expect([...dom.querySelectorAll('.faq summary')].map((x) => x.textContent)).toEqual(expect.arrayContaining(['Czym jest Z8?', 'Co oznaczają XP i odznaki?']));
+    expect([...dom.querySelectorAll('.faq summary')].map((x) => x.textContent)).toEqual(expect.arrayContaining(['Czym jest Z8?', 'Co oznaczają XP, odznaki i kryształy?']));
     expect(dom.querySelector('.price-card.glowna')!.textContent).toContain('Z8');
     expect(dom.querySelector('.price-card.glowna .btn')!.textContent).toBe('Załóż konto');
   });

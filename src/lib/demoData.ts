@@ -192,6 +192,7 @@ export function clearDemo() {
     localStorage.removeItem('zdaje8:odznaki');
     localStorage.removeItem('zdaje8:xp');
     localStorage.removeItem('zdaje8:z8');
+    localStorage.removeItem('zdaje8:zakupy');
     const prof = store.getProfile();
     if (prof.childName === 'Ola' || prof.childName === 'Tomek') store.setProfile({ ...prof, childName: '' });
     localStorage.removeItem(FLAG);
