@@ -4,7 +4,7 @@ import origin from '../assets/z8/spokojny.webp';
 import { DEMO_KIDS, type DemoKid } from '../lib/demoData';
 import { LinkiPrawne } from '../components/LinkiPrawne';
 import { Brand } from '../components/Brand';
-import { Forma, NoweXp, PasekXp, Z8 } from '../components/Z8';
+import { Forma, PasekXp, Z8 } from '../components/Z8';
 import { kontoAktywne } from '../lib/sesja';
 import { SHEETS } from '../data/sheets';
 import type { DailySet } from '../lib/daily';
@@ -29,9 +29,7 @@ const zestaw = (date: string, wyniki: number[]): DailySet => {
 const PIATEK = '2027-01-15';
 const ZROBIONE = ['2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14'].map((d) => zestaw(d, [1, 1, 0, 1, 1, 0]));
 const W_TRAKCIE = zestaw(PIATEK, [1, 1, 0]);
-const UKONCZONY = zestaw(PIATEK, [1, 1, 0, 1, 0, 1]);
-const stanPo = (dzis: DailySet) =>
-  stanZ8(Object.fromEntries([...ZROBIONE, dzis].map((s) => [s.date, xpZestawu(s)])) as ZapisXp, {}, PIATEK);
+const Z8_PRZYKLAD = stanZ8(Object.fromEntries([...ZROBIONE, W_TRAKCIE].map((s) => [s.date, xpZestawu(s)])) as ZapisXp, {}, PIATEK);
 
 const SEKCJE = [
   ['jak-to-dziala', 'Jak to działa'],
@@ -61,8 +59,7 @@ const METODY: [string, string, string][] = [
 const FAQ: [string, string][] = [
   ['Czy muszę znać matematykę, żeby pomóc dziecku?', 'Nie. Panel podpowiada, o co zapytać, na przykład: poproś o wytłumaczenie Ci na głos jednego zadania. Rozwiązania i wyjaśnienia są w aplikacji.'],
   ['Mam dwoje dzieci. Czy płacę dwa razy?', 'Nie. W cenie jest dwoje dzieci. Każde ma swoje konto i swój plan, a w panelu przełączasz się między nimi.'],
-  ['Czy Z8 to gra?', 'Nie. zdaje8 to przygotowanie do egzaminu. Z8 rozwija się przy okazji rozwiązywania zadań i powtórek.'],
-  ['Czy robot daje przewagę w nauce?', 'Nie. Wybór wyglądu nie zmienia dostępu do zadań ani pomocy, a XP to nie punkty z egzaminu.'],
+  ['Czy Z8 to gra?', 'Nie. Z8 rozwija się przy okazji rozwiązywania zadań i powtórek. Wybór wyglądu nie zmienia dostępu do nauki, a XP to nie punkty z egzaminu.'],
   ['Czy trzeba codziennie wchodzić do aplikacji?', 'Nie. Plan zakłada 5 dni nauki w tygodniu i co jakiś czas pełny arkusz w weekend. Przerwa nie odbiera zdobytych XP.'],
   ['Czy można rozwiązywać na kartce?', 'Tak, a przy pełnym arkuszu nawet to polecamy, bo tak jest na egzaminie. Odpowiedzi do zadań zamkniętych zaznacza się w aplikacji.'],
   ['Co się stanie ze zdjęciem kartki?', 'Gdy ocena zdjęć ruszy, zdjęcie trafi do dostawcy AI tylko po to, żeby ocenić zadanie. Na naszym serwerze go nie zapisujemy, do czasu oceny jest tylko w otwartej karcie przeglądarki. W aplikacji zostają odczytane rozwiązanie i punkty.'],
@@ -94,7 +91,6 @@ export default function Landing() {
   const lata = SHEETS.map((s) => Number(s.date.slice(0, 4)));
   const egzamin = dataPl(EXAM_DATE, false);
 
-  const wTrakcie = stanPo(W_TRAKCIE);
   // Strona rysuje się dopiero po sprawdzeniu konta, więc przeglądarka sama nie trafi do sekcji z adresu.
   useEffect(() => {
     if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
@@ -123,38 +119,42 @@ export default function Landing() {
         <div className="wrap hero-grid">
           <div>
             <p className="hero-data">Matematyka, egzamin ósmoklasisty {egzamin}{plan.daysLeft > 0 && `. Zostało ${plan.daysLeft} dni.`}</p>
-            <h1>20 minut dziennie. <span className="red">Krok bliżej egzaminu.</span></h1>
-            <p className="lead">Dziecko rozwiązuje 6 zadań według planu, poprawia błędy i rozwija własnego robota Z8. Ty widzisz wyniki, regularność i to, nad czym warto jeszcze popracować.</p>
+            <h1>20 minut dziennie. <span className="red">I wiesz, gdzie uciekają punkty.</span></h1>
+            <p className="lead">Dziecko ćwiczy według planu do egzaminu i rozwija własnego robota Z8. Ty widzisz, co już idzie dobrze, a nad czym warto popracować.</p>
             <div className="hero-btns">
               {start}
               <Kotwica id="jak-to-dziala" className="btn btn-ghost-light">Zobacz, jak działa</Kotwica>
             </div>
-            <Link to="/przyklad?u=tomek" className="hero-link">Zobacz przykładowy panel rodzica</Link>
           </div>
           <figure className="wycinek hero-uczen start">
-            <img className="hero-z8" src={origin} alt="Robot Z8 z emblematem ósemki" width={176} height={176} fetchPriority="high" />
             <div className="card">
-              <h3>Dzisiejsze 20 minut</h3>
-              <p>6 zadań z różnych działów. Zrobione 3 z 6.</p>
+              <div className="hero-dzis">
+                <img src={origin} alt="Robot Z8 z emblematem ósemki" width={104} height={104} fetchPriority="high" />
+                <div>
+                  <h3>Dzisiejsze 20 minut</h3>
+                  <p>Zrobione 3 z 6 zadań</p>
+                </div>
+              </div>
               <div className="daily-dots" aria-hidden="true">
                 {W_TRAKCIE.keys.map((k) => <span key={k} className={W_TRAKCIE.done[k] === undefined ? '' : W_TRAKCIE.done[k] ? 'ok' : 'bad'} />)}
               </div>
               <div className="hero-xp">
-                <span className="z8-pasek-opis"><strong>Mój Z8</strong><span className="muted">{opisXp(wTrakcie)}</span></span>
-                <PasekXp stan={wTrakcie} />
+                <span className="z8-pasek-opis"><strong>Mój Z8</strong><span className="muted">{opisXp(Z8_PRZYKLAD)}</span></span>
+                <PasekXp stan={Z8_PRZYKLAD} />
               </div>
             </div>
-            <figcaption>Przykładowy widok ucznia</figcaption>
+            <Link className="card wiersz" to="/przyklad?u=tomek">
+              <span>
+                <span className="muted">Panel rodzica: Tomek</span>
+                <strong>{WYCINEK.wyniki.join(' → ')} pkt z 30</strong>
+                <span>Do odzyskania: {WYCINEK.dzial}</span>
+              </span>
+              <span aria-hidden="true">→</span>
+            </Link>
+            <figcaption>Przykładowe dane: u góry widok ucznia, pod nim rodzica</figcaption>
           </figure>
         </div>
       </section>
-
-      <ul className="wrap konkrety">
-        <li><strong>6 zadań</strong> w zestawie</li>
-        <li><strong>ok. 20 minut</strong> dziennie</li>
-        <li><strong>5 dni</strong> w tygodniu</li>
-        <li><strong>arkusze CKE</strong> z lat {Math.min(...lata)}–{Math.max(...lata)}</li>
-      </ul>
 
       <section id="jak-to-dziala" className="wrap steps">
         <h2>Plan do egzaminu, dzień po dniu</h2>
@@ -186,17 +186,8 @@ export default function Landing() {
               ))}
             </ul>
           </div>
-          <p className="drzewo-opis">Wybierasz tylko wygląd i możesz go później zmienić. Każda ścieżka daje taki sam dostęp do nauki.</p>
-          <div className="grid-2 z8-za-co">
-            <div className="card">
-              <h3>XP</h3>
-              <p>Za ukończone zestawy, pełne arkusze i opanowane działy. Więcej dobrych odpowiedzi w zestawie to więcej XP. To nie są punkty z egzaminu.</p>
-            </div>
-            <div className="card">
-              <h3>Odznaki</h3>
-              <p>Za regularność i postęp, na przykład za 5 zestawów w tygodniu, 10 poprawionych błędów albo opanowany dział.</p>
-            </div>
-          </div>
+          <p className="drzewo-opis">Ścieżka to tylko wygląd. Można ją zmienić w każdej chwili.</p>
+          <p className="drzewo-opis"><strong>XP</strong> są za ukończone zestawy, arkusze i opanowane działy, a <strong>odznaki</strong> za regularność i poprawione błędy.</p>
         </div>
       </section>
 
@@ -206,57 +197,50 @@ export default function Landing() {
           <div className="widok">
             <span className="label">Uczeń</span>
             <h3>Wiesz, co masz dziś zrobić</h3>
-            <p>Otwierasz dzienny zestaw, rozwiązujesz zadania i widzisz swój postęp.</p>
             <ul className="korzysci">
-              <li>6 zadań i jasny kolejny krok</li>
+              <li>Gotowy zestaw na każdy dzień nauki</li>
               <li>Powtórki tego, co sprawiło trudność</li>
               <li>Własny Z8, jego formy i odznaki</li>
             </ul>
-            <figure className="wycinek start">
-              <div className="card dark">
-                <span className="label na-dzis">Na dziś gotowe</span>
-                <div className="wynik-zestawu">4 / 6 <span>dobrze</span></div>
-                <p>Zadania z błędem (2) wrócą za 3 dni. Wtedy pójdą łatwiej.</p>
-                <div className="po-zestawie">
-                  <Z8 mina="radosc" size={96} />
-                  <div className="po-zestawie-tresc"><NoweXp xp={xpZestawu(UKONCZONY)} przed={0} stan={stanPo(UKONCZONY)} /></div>
-                </div>
-              </div>
-              <figcaption>Przykładowy ekran po skończonym zestawie</figcaption>
-            </figure>
           </div>
           <div className="widok" id="dla-rodzica">
             <span className="label">Rodzic</span>
             <h3>Widzisz postępy, a nie tylko czas przed ekranem</h3>
-            <p>Wyniki arkuszy, regularność, działy do poprawy i podpowiedzi, jak pomóc dziecku. Bez znajomości matematyki.</p>
-            <figure className="wycinek start">
-              <div className="card dark">
-                <h4>Wyniki rosną: {WYCINEK.roznica}</h4>
-                <ul className="slupki">
-                  {WYCINEK.wyniki.map((w, i) => (
-                    <li key={w}><strong>{w}</strong><i aria-hidden="true" style={{ height: 8 + (w / 30) * 90 }} />{i + 1}. arkusz</li>
-                  ))}
-                </ul>
-                <p>Punkty z 30 możliwych</p>
-              </div>
-              <div className="card">
-                <h4>Najwięcej do odzyskania: {WYCINEK.dzial}</h4>
-                <p>W 3 ostatnich arkuszach uciekło tu {WYCINEK.stracone} pkt.</p>
-                <div className="jak-pomoc">
-                  <strong>Jak pomóc</strong>
-                  <p>Poproś o wytłumaczenie Ci na głos jednego zadania. Nie musisz znać rozwiązania.</p>
-                </div>
-              </div>
-              <figcaption>Przykładowe dane, nie są prognozą wyniku egzaminu</figcaption>
-            </figure>
-            <div className="demo-kids">
-              {(Object.keys(DEMO_KIDS) as DemoKid[]).reverse().map((k) => (
-                <Link key={k} className="demo-kid" to={`/przyklad?u=${k}`}>
-                  <span className="demo-go">Zobacz panel {k === 'ola' ? 'Oli' : 'Tomka'} →</span>
-                  <span className="muted">{k === 'ola' ? '21 → 25 → 28 pkt' : `${WYCINEK.wyniki.join(' → ')} pkt`}</span>
-                </Link>
-              ))}
+            <ul className="korzysci">
+              <li>Wyniki arkuszy i regularność nauki</li>
+              <li>Dział, w którym ucieka najwięcej punktów</li>
+              <li>Podpowiedzi, jak pomóc bez znajomości matematyki</li>
+            </ul>
+          </div>
+        </div>
+        <div className="panel-podglad">
+          <figure className="wycinek start">
+            <div className="card dark">
+              <h4>Wyniki rosną: {WYCINEK.roznica}</h4>
+              <ul className="slupki">
+                {WYCINEK.wyniki.map((w, i) => (
+                  <li key={w}><strong>{w}</strong><i aria-hidden="true" style={{ height: 8 + (w / 30) * 90 }} />{i + 1}. arkusz</li>
+                ))}
+              </ul>
+              <p>Punkty z 30 możliwych</p>
             </div>
+            <div className="card">
+              <h4>Najwięcej do odzyskania: {WYCINEK.dzial}</h4>
+              <p>W 3 ostatnich arkuszach uciekło tu {WYCINEK.stracone} pkt.</p>
+              <div className="jak-pomoc">
+                <strong>Jak pomóc</strong>
+                <p>Poproś o wytłumaczenie Ci na głos jednego zadania. Nie musisz znać rozwiązania.</p>
+              </div>
+            </div>
+            <figcaption>Panel rodzica. Przykładowe dane, nie są prognozą wyniku egzaminu</figcaption>
+          </figure>
+          <div className="demo-kids">
+            {(Object.keys(DEMO_KIDS) as DemoKid[]).reverse().map((k) => (
+              <Link key={k} className="demo-kid" to={`/przyklad?u=${k}`}>
+                <span className="demo-go">Zobacz panel {k === 'ola' ? 'Oli' : 'Tomka'} →</span>
+                <span className="muted">{k === 'ola' ? '21 → 25 → 28 pkt' : `${WYCINEK.wyniki.join(' → ')} pkt`}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
