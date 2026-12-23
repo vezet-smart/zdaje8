@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { SHEETS } from '../data/sheets';
@@ -6,10 +6,27 @@ import { DZIALY } from '../data/types';
 import { arkuszNaWeekend, dataPl, jestWeekend } from '../lib/plan';
 import { currentPlan, todaySet } from '../lib/practice';
 import { shortName } from '../lib/report';
-import { store } from '../lib/store';
+import { dayKey, store } from '../lib/store';
 import { PasekZ8 } from '../components/Z8';
 import { dopiszOdznaki } from '../lib/odznaki';
 import { dopiszXp, mojZ8 } from '../lib/xp';
+
+/** Klucz spoza `zdaje8:*`: to nie jest postęp, więc nie idzie do chmury. */
+const POWITANIE = 'zdaje8-powitanie';
+function powitanoDzis(): boolean {
+  try {
+    return localStorage.getItem(POWITANIE) === dayKey();
+  } catch {
+    return true;
+  }
+}
+function zapiszPowitanie() {
+  try {
+    localStorage.setItem(POWITANIE, dayKey());
+  } catch {
+    /* tryb prywatny */
+  }
+}
 
 /**
  * Start ucznia: jedna rzecz do zrobienia i jeden czerwony przycisk (B-24).
@@ -18,6 +35,9 @@ import { dopiszXp, mojZ8 } from '../lib/xp';
 export default function StudentHome() {
   // Odznaki i XP z wcześniejszej nauki i z ćwiczeń poza zestawem zapisują się po cichu.
   useEffect(() => { dopiszOdznaki(); dopiszXp(); }, []);
+  // Robot wita się raz dziennie na tym urządzeniu, potem stoi, żeby nie odciągać od „Zaczynam”.
+  const [czesc] = useState(() => !powitanoDzis());
+  useEffect(zapiszPowitanie, []);
   const imie = store.getProfile().childName;
   const plan = currentPlan();
   const last = store.getWyniki()[0];
@@ -38,7 +58,7 @@ export default function StudentHome() {
       <Topbar links={STUDENT_LINKS} />
       <main className="narrow start" style={{ padding: '24px 16px 40px' }}>
         <h1 style={{ fontSize: 30 }}>{imie ? `Cześć, ${imie}!` : 'Cześć!'}</h1>
-        <PasekZ8 stan={mojZ8()} mina={gotowe ? 'odpoczynek' : 'spokojny'} />
+        <PasekZ8 stan={mojZ8()} mina={gotowe ? 'odpoczynek' : 'spokojny'} ruch={czesc ? 'czesc' : undefined} />
 
         {probny && (
           <section className="card start-glowna">

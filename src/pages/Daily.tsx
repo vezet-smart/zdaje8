@@ -12,7 +12,7 @@ import { isAnswered, scoreClosed } from '../lib/grading';
 import { markDone, todaySet } from '../lib/practice';
 import { store } from '../lib/store';
 import { NoweOdznaki } from '../components/Odznaki';
-import { NoweXp, Z8 } from '../components/Z8';
+import { Ewolucja, NoweXp, Z8 } from '../components/Z8';
 import { dopiszOdznaki, type OdznakaId } from '../lib/odznaki';
 import { dopiszXp, mojZ8, xpZDnia } from '../lib/xp';
 
@@ -39,11 +39,13 @@ export default function Daily() {
   // Na wejściu po cichu zapisujemy starsze odznaki, żeby na końcu ogłosić tylko te z dzisiejszego zestawu.
   useEffect(() => { dopiszOdznaki(); }, []);
   const [nowe, setNowe] = useState<OdznakaId[]>([]);
-  const [poziomPrzed] = useState(() => mojZ8().poziom);
+  const [z8Przed] = useState(() => mojZ8());
+  const [swiezo, setSwiezo] = useState(false); // zestaw skończony teraz, a nie otwarty ponownie: tylko wtedy robot się rusza
   const poOdpowiedzi = () => {
     setSet(todaySet());
     const o = dopiszOdznaki();
     dopiszXp();
+    setSwiezo(true);
     if (o.length) setNowe((n) => [...n, ...o]);
   };
 
@@ -78,9 +80,11 @@ export default function Daily() {
                 : `Zadania z błędem (${wrong.length}) wrócą za 3 dni. Wtedy pójdą łatwiej.`}
             </p>
             <div className="po-zestawie">
-              <Z8 mina={wrong.length === 0 ? 'komplet' : 'radosc'} stan={z8} size={96} />
-              <div>
-                <NoweXp xp={xpZDnia(set.date)} przed={poziomPrzed} stan={z8} />
+              {swiezo && z8.sciezka && z8.poziom > z8Przed.poziom
+                ? <Ewolucja z={z8Przed} na={z8} size={96} />
+                : <Z8 mina={wrong.length === 0 ? 'komplet' : 'radosc'} stan={z8} size={96} ruch={!swiezo ? undefined : wrong.length === 0 ? 'podskok-wysoki' : 'podskok'} />}
+              <div className="po-zestawie-tresc">
+                <NoweXp xp={xpZDnia(set.date)} przed={z8Przed.poziom} stan={z8} swiezo={swiezo} />
                 <NoweOdznaki ids={nowe} />
               </div>
             </div>

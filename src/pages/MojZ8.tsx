@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
-import { Forma, PasekXp, Z8 } from '../components/Z8';
+import { Ewolucja, Forma, PasekXp, Z8 } from '../components/Z8';
 import { SCIEZKI, ZESTAWY_W_TYGODNIU, dopiszXp, mojZ8, nazwaZ8, opisXp, wybierzSciezke } from '../lib/xp';
 
 const tygodnie = (n: number) => {
@@ -12,6 +12,7 @@ const tygodnie = (n: number) => {
 /** „Mój Z8” (B-31): robot, najbliższa forma i 3 ścieżki. Bez czerwonego przycisku, bo naukę zaczyna się na Starcie. */
 export default function MojZ8() {
   const [stan, setStan] = useState(() => dopiszXp());
+  const [poprzedni, setPoprzedni] = useState<typeof stan>(); // po wyborze ścieżki: z czego Z8 się zmienia
   const brakuje = stan.nastepny === undefined ? 0 : stan.nastepny - stan.xp;
   return (
     <>
@@ -19,7 +20,9 @@ export default function MojZ8() {
       <main className="narrow start" style={{ padding: '16px 16px 60px' }}>
         <Link to="/uczen" className="start-link" style={{ margin: 0 }}>← Start</Link>
         <section className="card moj-z8">
-          <Z8 mina="spokojny" stan={stan} size={168} />
+          <span className="z8-ruch unosi">
+            {poprzedni ? <Ewolucja key={stan.sciezka} z={poprzedni} na={stan} size={168} /> : <Z8 mina="spokojny" stan={stan} size={168} />}
+          </span>
           <h1 style={{ fontSize: 30 }}>{nazwaZ8(stan)}</h1>
           <PasekXp stan={stan} />
           <p>
@@ -43,7 +46,7 @@ export default function MojZ8() {
                   <span><strong>{s.nazwa}</strong><span className="muted">{s.opis}</span></span>
                   {stan.poziom > 0 && (moja
                     ? <span className="sciezka-moja">Twoja ścieżka</span>
-                    : <button className="btn btn-ghost" aria-label={`Wybierz ścieżkę ${s.nazwa}`} onClick={() => { wybierzSciezke(s.id); setStan(mojZ8()); window.scrollTo({ top: 0 }); }}>Wybierz</button>)}
+                    : <button className="btn btn-ghost" aria-label={`Wybierz ścieżkę ${s.nazwa}`} onClick={() => { wybierzSciezke(s.id); setPoprzedni(stan); setStan(mojZ8()); window.scrollTo({ top: 0 }); }}>Wybierz</button>)}
                 </div>
                 <div className="formy">
                   {[1, 2, 3, 4, 5].map((n) => (

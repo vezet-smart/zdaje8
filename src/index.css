@@ -493,7 +493,11 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .z8-pasek-opis { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; font-size: 15px; }
 .xp-pasek { display: block; width: 100%; height: 6px; background: var(--track); border-radius: 99px; overflow: hidden; }
 .xp-pasek > span { display: block; height: 100%; background: var(--mustard); border-radius: 99px; }
-.po-zestawie > div { display: grid; gap: 6px; }
+.po-zestawie-tresc { flex: 1; min-width: 0; display: grid; gap: 10px; }
+.nowe-xp { display: grid; gap: 8px; }
+.nowe-xp-ile { margin: 0; font-size: 14px; color: var(--muted-on-dark); }
+.card.dark .xp-pasek, .card > .nowe-xp .xp-pasek { background: var(--ink-3); }
+.card > .nowe-xp { margin-top: 14px; }
 .nowa-odznaka a { color: inherit; }
 .moj-z8 { display: grid; justify-items: center; text-align: center; gap: 10px; }
 .moj-z8 h1, .start .moj-z8 p { margin: 0; }
@@ -507,3 +511,27 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .formy .z8 { max-width: 100%; height: auto; }
 .formy .zamknieta { opacity: 0.35; filter: grayscale(1); }
 .skad-xp ul { margin: 0; padding-left: 20px; line-height: 1.6; }
+
+/* Animacje Z8 (B-32). Bez animacji wszystko wygląda jak stan końcowy, więc „ogranicz ruch” niczego nie ukrywa. */
+.z8-ruch { display: block; flex: none; }
+.ewolucja { position: relative; display: block; flex: none; }
+.ewolucja > span { position: absolute; inset: 0; }
+.ewolucja-stara, .ewolucja-blysk { opacity: 0; }
+.ewolucja-blysk { border-radius: 50%; background: radial-gradient(circle, var(--white) 0%, var(--mustard) 45%, transparent 70%); }
+@media (prefers-reduced-motion: no-preference) {
+  .podskok { animation: z8-podskok 0.7s 0.25s ease-out; --skok: -14px; }
+  .podskok-wysoki { animation: z8-podskok 0.8s 0.25s ease-out 2; --skok: -26px; }
+  .unosi { animation: z8-unosi 4s ease-in-out infinite; }
+  .czesc { animation: z8-czesc 1.1s 0.4s ease-in-out; transform-origin: 50% 90%; }
+  .xp-pasek > .rosnie { transform-origin: 0 50%; animation: xp-rosnie 0.9s 0.5s ease-out backwards; }
+  .ewolucja-stara { animation: ewolucja-stara 1.2s 0.3s ease-in both; }
+  .ewolucja-nowa { animation: ewolucja-nowa 1.2s 0.3s ease-out both; }
+  .ewolucja-blysk { animation: ewolucja-blysk 1.2s 0.3s ease-in-out both; }
+}
+@keyframes z8-podskok { 0%, 100% { transform: none; } 15% { transform: scale(1.06, 0.92); } 45% { transform: translateY(var(--skok)); } 75% { transform: scale(1.04, 0.95); } }
+@keyframes z8-unosi { 50% { transform: translateY(-8px); } }
+@keyframes z8-czesc { 25%, 65% { transform: rotate(-9deg); } 45%, 85% { transform: rotate(7deg); } }
+@keyframes xp-rosnie { from { transform: scaleX(var(--od)); } }
+@keyframes ewolucja-stara { 0% { opacity: 1; transform: none; } 45% { opacity: 1; transform: scale(0.8); } 55%, 100% { opacity: 0; transform: scale(0.7); } }
+@keyframes ewolucja-nowa { 0%, 50% { opacity: 0; transform: scale(0.7); } 75% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+@keyframes ewolucja-blysk { 0%, 20% { opacity: 0; transform: scale(0.3); } 50% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: scale(1.3); } }

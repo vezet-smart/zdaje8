@@ -10,6 +10,7 @@ import Postepy from '../src/pages/Postepy';
 import StudentHome from '../src/pages/StudentHome';
 import MojZ8 from '../src/pages/MojZ8';
 import { loadDemo, ustawPrzyklad } from '../src/lib/demoData';
+import { findTask } from '../src/lib/daily';
 import { najslabszyDzial } from '../src/lib/najslabszy';
 import { currentPlan, markDone, todaySet } from '../src/lib/practice';
 import { store } from '../src/lib/store';
@@ -186,7 +187,7 @@ describe('XP i ścieżki (B-31)', () => {
     expect(otworz('/z8')).toContain('Wybierz ścieżkę');
     expect(box.querySelectorAll('.btn-primary')).toHaveLength(0);
     act(() => { box.querySelector<HTMLButtonElement>('[aria-label="Wybierz ścieżkę LUMI"]')!.click(); });
-    expect(box.querySelector('.moj-z8 .z8')?.getAttribute('data-forma')).toBe('lumi-2');
+    expect(box.querySelector('.moj-z8 .ewolucja-nowa .z8')?.getAttribute('data-forma')).toBe('lumi-2');
     expect(swiezo('/uczen')).toContain('LUMI');
     expect(box.querySelector('.z8-pasek .z8')?.getAttribute('data-forma')).toBe('lumi-2');
   });
@@ -195,5 +196,57 @@ describe('XP i ścieżki (B-31)', () => {
     zXp(900);
     for (const p of ['/rodzic', '/rodzic/historia', '/rodzic/arkusze', '/rodzic/dzialy']) expect(swiezo(p)).not.toMatch(/\bXP\b|Z8/);
     expect(box.querySelector('.z8')).toBeNull();
+  });
+});
+
+describe('animacje Z8 (B-32)', () => {
+  const swiezo = (path: string) => { act(() => root.unmount()); root = createRoot(box); return otworz(path); };
+  const RUCH = '.z8-ruch, .ewolucja, .rosnie';
+  /** Otwiera zestaw z ostatnim zadaniem do zrobienia i klika je do końca. */
+  function skonczZestaw() {
+    const set = todaySet();
+    // Ostatnie: zamknięte z arkusza CKE, bo przed szablonem jest jeszcze przykład.
+    const ostatnie = set.keys.find((k) => !k.startsWith('szablon') && findTask(k)!.task.kind === 'choice')!;
+    store.saveDaily({ ...set, keys: [...set.keys.filter((k) => k !== ostatnie), ostatnie] });
+    set.keys.filter((k) => k !== ostatnie).forEach((k) => markDone(k, 1));
+    swiezo('/dzis');
+    const klik = (el: Element | null | undefined) => act(() => { (el as HTMLElement).click(); });
+    const przycisk = (t: string) => [...box.querySelectorAll('button')].find((b) => b.textContent!.trim() === t);
+    expect(box.querySelector(RUCH)).toBeNull();
+    klik(box.querySelector('main [role="radio"]'));
+    klik(przycisk('Sprawdź'));
+    expect(box.querySelector(RUCH)).toBeNull(); // w zadaniu nic się nie rusza
+    klik(przycisk('Zakończ'));
+  }
+  it('Start: robot wita się raz dziennie', () => {
+    otworz('/uczen');
+    expect(box.querySelector('.czesc')).not.toBeNull();
+    swiezo('/uczen');
+    expect(box.querySelector(RUCH)).toBeNull();
+  });
+  it('po zestawie robot skacze i pasek rośnie, po ponownym otwarciu już nie', () => {
+    skonczZestaw();
+    expect(box.querySelector('.podskok, .podskok-wysoki')).not.toBeNull();
+    expect(box.querySelector('.rosnie')).not.toBeNull();
+    swiezo('/dzis');
+    expect(box.textContent).toContain('XP');
+    expect(box.querySelector(RUCH)).toBeNull();
+  });
+  it('nowa forma po zestawie: ewolucja ze starej w nową, tylko raz', () => {
+    store.setXp({ 'a:x': 845 - 50 });
+    store.setZ8({ tygodnie: 20, sciezka: 'neo', wybrano: '2026-12-23' });
+    skonczZestaw();
+    expect([...box.querySelectorAll('.ewolucja .z8')].map((x) => x.getAttribute('data-forma'))).toEqual(['neo-1', 'neo-2']);
+    swiezo('/dzis');
+    expect(box.querySelector('.ewolucja')).toBeNull();
+  });
+  it('wybór ścieżki pokazuje przemianę z Origin', () => {
+    store.setXp({ 'a:x': 500 });
+    store.setZ8({ tygodnie: 20 });
+    otworz('/z8');
+    expect(box.querySelector('.ewolucja')).toBeNull();
+    act(() => { box.querySelector<HTMLButtonElement>('[aria-label="Wybierz ścieżkę ORBIT"]')!.click(); });
+    expect(box.querySelector('.ewolucja-stara .z8')?.getAttribute('data-mina')).toBe('spokojny');
+    expect(box.querySelector('.ewolucja-nowa .z8')?.getAttribute('data-forma')).toBe('orbit-1');
   });
 });

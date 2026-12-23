@@ -14,7 +14,7 @@ import { store } from '../lib/store';
 import { recordSheet } from '../lib/practice';
 import { NoweOdznaki } from '../components/Odznaki';
 import { dopiszOdznaki, type OdznakaId } from '../lib/odznaki';
-import { NoweXp } from '../components/Z8';
+import { Ewolucja, NoweXp } from '../components/Z8';
 import { dopiszXp, type Z8Teraz } from '../lib/xp';
 import { doOceny, doZapisu, maOtwarte, ocenWszystkie } from '../lib/autoOcena';
 import { OcenaOtwartych, type StanAuto } from '../components/OcenaOtwartych';
@@ -355,7 +355,8 @@ function Solver({ sheet }: { sheet: Sheet }) {
             <div style={{ marginTop: 12 }}>
               <PointsGrid sure={split.sure} near={split.near} max={result.max} dark />
             </div>
-            {noweXp && <NoweXp xp={noweXp.po.xp - noweXp.przed.xp} przed={noweXp.przed.poziom} stan={noweXp.po} />}
+            {noweXp && noweXp.po.sciezka && noweXp.po.poziom > noweXp.przed.poziom && <Ewolucja z={noweXp.przed} na={noweXp.po} size={96} />}
+            {noweXp && <NoweXp xp={noweXp.po.xp - noweXp.przed.xp} przed={noweXp.przed.poziom} stan={noweXp.po} swiezo />}
             <NoweOdznaki ids={noweOdznaki} />
           </div>
         )}
