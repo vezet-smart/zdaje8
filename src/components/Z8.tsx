@@ -5,25 +5,29 @@ import odpoczynek from '../assets/z8/odpoczynek.webp';
 import radosc from '../assets/z8/radosc.webp';
 import spokojny from '../assets/z8/spokojny.webp';
 import { MinaZ8, type Mina } from './MinaZ8';
+import { ileKrysztalow, type Kolor } from '../lib/krysztaly';
 import { nazwaZ8, opisXp, type Sciezka, type Z8Teraz } from '../lib/xp';
 
 const MINY: Record<Mina, string> = { spokojny, radosc, komplet, odpoczynek };
-/** Te same grafiki 512 px (B-38), z `scripts/ostre-z8.py`. Małe mają 256 px (formy) i 192 px (robot startowy). */
-const DUZE = import.meta.glob<string>('../assets/z8/duze/*.webp', { eager: true, import: 'default' });
-/** Przeglądarka sama bierze małą albo dużą, zależnie od rozmiaru i gęstości ekranu. */
-export const ostre = (nazwa: string, mala: string, size: number) => ({
-  src: mala,
-  srcSet: `${mala} ${nazwa in MINY ? 192 : 256}w, ${DUZE[`../assets/z8/duze/${nazwa}.webp`]} 512w`,
-  sizes: `${size}px`,
-});
 const FORMY = import.meta.glob<string>('../assets/z8/*-[1-5].webp', { eager: true, import: 'default' });
+/** Te same grafiki w kolorach energii (B-34), z `scripts/koloruj-z8.py`. Tu są tylko adresy: telefon pobiera to, co widać. */
+const KOLOROWE = import.meta.glob<string>('../assets/z8/{blekit,zielen,roz}/*.webp', { eager: true, import: 'default' });
+
+/** Wszystkie grafiki także w 512 px (B-38), z `scripts/ostre-z8.py`. Małe mają 256 px (formy) i 192 px (robot startowy). */
+const DUZE = import.meta.glob<string>('../assets/z8/duze/**/*.webp', { eager: true, import: 'default' });
+/** Adresy obrazka: przeglądarka sama bierze mały albo duży, zależnie od rozmiaru i gęstości ekranu. */
+export function grafika(nazwa: string, size: number, kolor?: Kolor) {
+  const plik = kolor ? `${kolor}/${nazwa}.webp` : `${nazwa}.webp`;
+  const mala = kolor ? KOLOROWE[`../assets/z8/${plik}`] : MINY[nazwa as Mina] ?? FORMY[`../assets/z8/${plik}`];
+  return { src: mala, srcSet: `${mala} ${nazwa in MINY ? 192 : 256}w, ${DUZE[`../assets/z8/duze/${plik}`]} 512w`, sizes: `${size}px` };
+}
 
 /** Forma 1–5 na ścieżce (B-31). Też tylko ozdoba. Grafika nie ma twarzy, minę dokłada `MinaZ8` (B-35). */
-export function Forma({ sciezka, poziom, size, mina = 'spokojny' }: { sciezka: Sciezka; poziom: number; size: number; mina?: Mina }) {
+export function Forma({ sciezka, poziom, size, mina = 'spokojny', kolor }: { sciezka: Sciezka; poziom: number; size: number; mina?: Mina; kolor?: Kolor }) {
   const forma = `${sciezka}-${poziom}`;
   return (
-    <span className="z8 z8-forma" style={{ width: size }} data-forma={forma} data-mina={mina}>
-      <img {...ostre(forma, FORMY[`../assets/z8/${forma}.webp`], size)} alt="" width={size} height={size} />
+    <span className="z8 z8-forma" style={{ width: size }} data-forma={forma} data-mina={mina} data-kolor={kolor}>
+      <img {...grafika(forma, size, kolor)} alt="" width={size} height={size} />
       <MinaZ8 forma={forma} mina={mina} />
     </span>
   );
@@ -35,8 +39,8 @@ export function Forma({ sciezka, poziom, size, mina = 'spokojny' }: { sciezka: S
  */
 export function Z8({ mina, stan, size = 72, ruch }: { mina: Mina; stan?: Z8Teraz; size?: number; ruch?: Ruch }) {
   const robot = stan?.sciezka && stan.poziom
-    ? <Forma sciezka={stan.sciezka} poziom={stan.poziom} size={size} mina={mina} />
-    : <img className="z8" {...ostre(mina, MINY[mina], size)} alt="" width={size} height={size} data-mina={mina} />;
+    ? <Forma sciezka={stan.sciezka} poziom={stan.poziom} size={size} mina={mina} kolor={stan.kolor} />
+    : <img className="z8" {...grafika(mina, size, stan?.kolor)} alt="" width={size} height={size} data-mina={mina} data-kolor={stan?.kolor} />;
   return ruch ? <span className={`z8-ruch ${ruch}`}>{robot}</span> : robot;
 }
 
@@ -78,18 +82,19 @@ export function PasekZ8({ stan, mina, ruch }: { stan: Z8Teraz; mina: Mina; ruch?
   );
 }
 
-/** Po zestawie albo arkuszu: ile XP i czy Z8 ma nową formę. `swiezo`: zdobyte przed chwilą, więc pasek się dopełnia. */
-export function NoweXp({ xp, przed, stan, swiezo = false }: { xp: number; przed: number; stan: Z8Teraz; swiezo?: boolean }) {
+/** Po zestawie, ćwiczeniu albo arkuszu: ile XP i kryształów i czy Z8 ma nową formę. `swiezo`: zdobyte przed chwilą, więc pasek się dopełnia. */
+export function NoweXp({ xp, krysztaly = 0, przed, stan, swiezo = false }: { xp: number; krysztaly?: number; przed: number; stan: Z8Teraz; swiezo?: boolean }) {
   const ewolucja = stan.poziom > przed;
-  if (!xp && !ewolucja) return null;
+  if (!xp && !krysztaly && !ewolucja) return null;
   // Po przekroczeniu progu pasek liczy się do następnego, więc rośnie od zera.
-  const od = ewolucja || stan.nastepny === undefined ? 0 : (stan.xp - xp) / stan.nastepny;
+  const od = ewolucja || stan.nastepny === undefined ? 0 : Math.min(1, (stan.xp - xp) / stan.nastepny);
+  const nagrody = [xp > 0 && `+${xp} XP`, krysztaly > 0 && `+${ileKrysztalow(krysztaly)}`].filter(Boolean).join(' · ');
   return (
     <div className="nowe-xp">
     <p className="nowa-odznaka">
-      {xp > 0 && <strong>+{xp} XP</strong>}
-      {ewolucja && !stan.doWyboru && <>{xp > 0 && '. '}Z8 ma nową formę!</>}
-      {ewolucja && stan.doWyboru && <>{xp > 0 && '. '}Z8 może się zmienić. <Link to="/z8">Wybierz ścieżkę</Link></>}
+      {nagrody && <strong>{nagrody}</strong>}
+      {ewolucja && !stan.doWyboru && <>{nagrody && '. '}Z8 ma nową formę!</>}
+      {ewolucja && stan.doWyboru && <>{nagrody && '. '}Z8 może się zmienić. <Link to="/z8">Wybierz ścieżkę</Link></>}
     </p>
     <PasekXp stan={stan} od={swiezo ? od : undefined} />
     <p className="nowe-xp-ile">{opisXp(stan)}</p>

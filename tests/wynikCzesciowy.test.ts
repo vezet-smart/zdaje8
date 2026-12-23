@@ -95,7 +95,7 @@ it('zadania bez odpowiedzi można oddać jako puste, a wynik końcowy nalicza si
   expect(store.getEvents().filter((e) => e.k === 'arkusz')).toEqual([expect.objectContaining({ at: ODDANO, total: w.total })]);
   expect(Object.values(store.getTaskLog()).every((t) => t.seen === 1)).toBe(true);
   const xp = sumaXp(store.getXp());
-  expect(xp).toBe(90 + sumaXp(Object.fromEntries(Object.entries(store.getXp()).filter(([x]) => x.startsWith('m:')))));
+  expect(xp).toBe(30 + Math.round((60 * w.total) / w.max) + sumaXp(Object.fromEntries(Object.entries(store.getXp()).filter(([x]) => x.startsWith('m:')))));
   act(() => root.unmount());
   otworz();
   await czekaj();

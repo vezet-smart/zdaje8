@@ -14,6 +14,7 @@ import { store } from '../lib/store';
 import { NoweOdznaki } from '../components/Odznaki';
 import { Ewolucja, NoweXp, Z8 } from '../components/Z8';
 import { dopiszOdznaki, type OdznakaId } from '../lib/odznaki';
+import { krysztalyZDnia } from '../lib/krysztaly';
 import { dopiszXp, mojZ8, xpZDnia } from '../lib/xp';
 
 /** Dzisiejsze 20 minut: jedno zadanie na ekranie, sprawdzenie, dalej. */
@@ -84,7 +85,7 @@ export default function Daily() {
                 ? <Ewolucja z={z8Przed} na={z8} size={128} mina={wrong.length === 0 ? 'komplet' : 'radosc'} />
                 : <Z8 mina={wrong.length === 0 ? 'komplet' : 'radosc'} stan={z8} size={128} ruch={!swiezo ? undefined : wrong.length === 0 ? 'podskok-wysoki' : 'podskok'} />}
               <div className="po-zestawie-tresc">
-                <NoweXp xp={xpZDnia(set.date)} przed={z8Przed.poziom} stan={z8} swiezo={swiezo} />
+                <NoweXp xp={xpZDnia(set.date)} krysztaly={krysztalyZDnia(set.date)} przed={z8Przed.poziom} stan={z8} swiezo={swiezo} />
                 <NoweOdznaki ids={nowe} />
               </div>
             </div>

@@ -15,6 +15,7 @@ import { recordSheet } from '../lib/practice';
 import { NoweOdznaki } from '../components/Odznaki';
 import { dopiszOdznaki, type OdznakaId } from '../lib/odznaki';
 import { Ewolucja, NoweXp } from '../components/Z8';
+import { zdobyte } from '../lib/krysztaly';
 import { dopiszXp, type Z8Teraz } from '../lib/xp';
 import { doOceny, doZapisu, maOtwarte, ocenWszystkie } from '../lib/autoOcena';
 import { OcenaOtwartych, type StanAuto } from '../components/OcenaOtwartych';
@@ -76,7 +77,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
   const [startedAt] = useState(() => saved?.startedAt ?? new Date().toISOString());
 
   const [noweOdznaki, setNoweOdznaki] = useState<OdznakaId[]>([]);
-  const [noweXp, setNoweXp] = useState<{ przed: Z8Teraz; po: Z8Teraz }>();
+  const [noweXp, setNoweXp] = useState<{ przed: Z8Teraz; po: Z8Teraz; krysztaly: number }>();
 
   // Wpisane rozwiązania zadań otwartych AI sprawdza samo zaraz po oddaniu arkusza (B-05).
   const runAuto = useCallback(
@@ -159,6 +160,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
     (ans: AnswerMap, id: string) => {
       dopiszOdznaki(); // starsze po cichu: pod wynikiem ogłaszamy tylko te z tego arkusza
       const przed = dopiszXp();
+      const krysztalyPrzed = zdobyte();
       const attempt = przeliczPodejscie(sheet, ans, id);
       // Podwójne kliknięcie albo drugie urządzenie: ten sam arkusz liczy się raz.
       const policzony = attempt && store.getEvents().some((e) => e.k === 'arkusz' && e.sheetId === sheet.id && e.at === attempt.finishedAt);
@@ -169,7 +171,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
       }
       store.clearProgress(sheet.id);
       setNoweOdznaki(dopiszOdznaki()); // po wyczyszczeniu postępu, bo dopiero wtedy wynik jest pełny
-      setNoweXp({ przed, po: dopiszXp() });
+      setNoweXp({ przed, po: dopiszXp(), krysztaly: zdobyte() - krysztalyPrzed });
       setPhase('result');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -374,7 +376,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
               <PointsGrid sure={split.sure} near={split.near} max={result.max} dark />
             </div>
             {noweXp && noweXp.po.sciezka && noweXp.po.poziom > noweXp.przed.poziom && <Ewolucja z={noweXp.przed} na={noweXp.po} size={128} />}
-            {noweXp && <NoweXp xp={noweXp.po.xp - noweXp.przed.xp} przed={noweXp.przed.poziom} stan={noweXp.po} swiezo />}
+            {noweXp && <NoweXp xp={noweXp.po.xp - noweXp.przed.xp} krysztaly={noweXp.krysztaly} przed={noweXp.przed.poziom} stan={noweXp.po} swiezo />}
             <NoweOdznaki ids={noweOdznaki} />
           </div>
         )}
