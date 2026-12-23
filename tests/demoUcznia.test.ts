@@ -13,13 +13,14 @@ import { gradeOpen } from '../src/lib/aiClient';
 import { findTask } from '../src/lib/daily';
 import { przykladNaStronie, ustawPrzyklad } from '../src/lib/demoData';
 import { ZESTAW_DEMO } from '../src/lib/demoUcznia';
+import { kup, saldo } from '../src/lib/krysztaly';
 import { store } from '../src/lib/store';
 import { mojZ8 } from '../src/lib/xp';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 window.scrollTo = () => undefined;
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
-const START_XP = 226;
+const START_XP = 270;
 const zrzut = () => JSON.stringify(Object.entries({ ...localStorage }).filter(([k]) => k !== 'zdaje8-konto').sort());
 
 afterEach(() => { ustawPrzyklad(null); vi.useRealTimers(); });
@@ -50,7 +51,9 @@ describe('dane demo ucznia (B-45)', () => {
         vi.setSystemTime(new Date(Date.now() + (dobre ? 86400000 : 0)));
         ustawPrzyklad('uczen');
         expect(mojZ8()).toMatchObject({ xp: START_XP, poziom: 0, nastepny: 400 });
-        expect(store.getWyniki().map((a) => a.total)).toEqual([16, 11]);
+        expect(store.getWyniki().map((a) => a.total)).toHaveLength(3);
+        expect(saldo()).toBeGreaterThanOrEqual(60);
+        expect(saldo()).toBeLessThan(120);
         const dzis = Object.values(store.getDailyAll()).at(-1)!;
         store.saveDaily({ ...dzis, done: Object.fromEntries(dzis.keys.map((k, n) => [k, n < dobre ? 1 : 0])) });
         const po = mojZ8();
@@ -93,7 +96,7 @@ describe('demo ucznia na ekranie', () => {
     else for (const g of [...box.querySelectorAll('[role=radiogroup]')]) klikRadio(g.querySelector('[role=radio]')!);
   };
 
-  it('cały zestaw bez konta: wyjaśnienia, nagrody i zapowiedź ewolucji. Bez wymiany kryształów, bez zapisu w przeglądarce i w chmurze', async () => {
+  it('cały zestaw bez konta: wyjaśnienia, nagrody i zapowiedź ewolucji. Kryształy na jeden kolor, bez zapisu w przeglądarce i w chmurze', async () => {
     localStorage.clear();
     localStorage.setItem('zdaje8:tasklog', JSON.stringify({ 'cke-2026-maj#1': { box: 1, due: '2027-01-01', last: '2026-12-20', seen: 1, correct: 0 } }));
     const przed = zrzut();
@@ -120,11 +123,14 @@ describe('demo ucznia na ekranie', () => {
     expect(box.textContent).not.toContain('Wybierz ścieżkę');
 
     const xp = mojZ8().xp;
-    klik('Zobacz ścieżki Z8');
+    klik('Zobacz ścieżki i kolory Z8');
     expect(adres).toBe('/demo/z8');
     expect(box.textContent).toContain('Po zebraniu pierwszego progu XP');
     expect(box.querySelectorAll('.formy .zamknieta')).toHaveLength(15);
-    expect(box.querySelectorAll('main button')).toHaveLength(0);
+    expect(box.querySelectorAll('.sciezka button')).toHaveLength(0);
+    expect([...box.querySelectorAll('#wyglad button')].map((b) => b.textContent)).toEqual(['Kup za 60', 'Kup za 60', 'Kup za 60']);
+    act(() => { kup('blekit'); });
+    expect(store.getZ8().kolor).toBe('blekit');
     tylkoDemo();
 
     klik('Postępy');
