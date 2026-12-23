@@ -44,14 +44,17 @@ function Kotwica({ id, className, children }: { id: string; className?: string; 
 }
 
 const FAQ: [string, string][] = [
+  ['Co jeśli moje dziecko jest słabe z matematyki?', 'Zdaje8 jest też dla takich uczniów. Zestaw dopasowuje się do odpowiedzi: gdy sporo z nich jest błędnych, dziecko dostaje łatwiejsze zadania i mniej otwartych. Po błędzie widzi rozwiązanie krok po kroku, a do działu, w którym traci najwięcej punktów, plan wraca najczęściej.'],
+  ['Arkusze CKE są darmowe. Za co płacę?', 'Teraz za nic, a arkusze zostaną darmowe. Płatny będzie plan: codzienne zestawy dobrane do dziecka, powtórki błędów, raport z wyjaśnieniami, Z8 i panel rodzica. Sam arkusz pokazuje wynik, a plan mówi, co z nim zrobić dalej.'],
+  ['Czy Zdaje8 zastąpi korepetycje?', 'Nie zawsze. Daje plan, codzienne ćwiczenia i wyjaśnienia błędów, ale nie uczy tematu od zera ani nie odpowiada na pytania dziecka. Przy dużych zaległościach przyda się też nauczyciel albo korepetytor. W panelu zobaczysz, nad którym działem warto z nim popracować.'],
+  ['Czy Zdaje8 gwarantuje lepszy wynik egzaminu?', 'Nie, i nikt uczciwie nie może tego obiecać. Wynik zależy od tego, z jakiego poziomu dziecko zaczyna i jak regularnie ćwiczy. Korzystamy z metod opisanych w badaniach, a w panelu sprawdzisz, czy wyniki kolejnych arkuszy rosną.'],
   ['Czy muszę znać matematykę, żeby pomóc dziecku?', 'Nie. Panel podpowiada, o co zapytać, na przykład: poproś o wytłumaczenie Ci na głos jednego zadania. Rozwiązania i wyjaśnienia są w aplikacji.'],
   ['Mam dwoje dzieci. Czy płacę dwa razy?', 'Nie. W cenie jest dwoje dzieci. Każde ma swoje konto i swój plan, a w panelu przełączasz się między nimi.'],
   ['Czym jest Z8?', 'To wirtualny towarzysz nauki, robot w aplikacji dziecka. Rozwija się dzięki rozwiązanym zadaniom i ma zachęcać do regularności. Nie jest grą ani czatem, a wybór jego wyglądu nie zmienia dostępu do nauki.'],
   ['Co oznaczają XP, odznaki i kryształy?', 'XP to punkty doświadczenia za zestawy, ćwiczenia, arkusze i opanowane działy. Od nich zależy forma Z8, a do ostatniej potrzebne są też egzaminy próbne. Odznaki są za konkretne osiągnięcia, na przykład 5 zestawów w tygodniu. Kryształy, głównie za dobre odpowiedzi i arkusze, dziecko wymienia na kolory i tła dla Z8. To nie są punkty z egzaminu i niczego z tego nie można kupić za pieniądze.'],
   ['Czy trzeba codziennie wchodzić do aplikacji?', 'Nie. Plan zakłada 5 dni nauki w tygodniu i co jakiś czas pełny arkusz w weekend. Przerwa nie odbiera zdobytych XP.'],
   ['Czy można rozwiązywać na kartce?', 'Tak, a przy pełnym arkuszu nawet to polecamy, bo tak jest na egzaminie. Odpowiedzi do zadań zamkniętych zaznacza się w aplikacji.'],
-  ['Co się stanie ze zdjęciem kartki?', 'Gdy ocena zdjęć ruszy, zdjęcie trafi do dostawcy AI tylko po to, żeby ocenić zadanie. Na naszym serwerze go nie zapisujemy, do czasu oceny jest tylko w otwartej karcie przeglądarki. W aplikacji zostają odczytane rozwiązanie i punkty.'],
-  ['Czy AI może się pomylić?', 'Może, dlatego ocena jest orientacyjna. Obok punktów widać odczytane rozwiązanie i kryteria CKE, a ocenę, z którą się nie zgadzacie, można oznaczyć.'],
+  ['Jak będzie działać ocena zdjęć przez AI?', 'Zdjęcie trafi do dostawcy AI tylko po to, żeby ocenić zadanie. Na naszym serwerze go nie zapiszemy, zostaną odczytane rozwiązanie i punkty. AI może się pomylić, dlatego ocena będzie orientacyjna. Obok punktów zobaczycie kryteria CKE, a ocenę, z którą się nie zgadzacie, będzie można oznaczyć.'],
   ['Skąd są zadania?', 'Z prawdziwych arkuszy egzaminu ósmoklasisty publikowanych przez CKE. Część ćwiczeń układamy sami, w stylu egzaminu i z nowymi liczbami. Wyjaśnienia też są nasze.'],
 ];
 
@@ -185,10 +188,10 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
       <section id="jak-to-dziala" className="wrap steps">
         <h2>Plan do egzaminu, dzień po dniu</h2>
         <ol className="steps-list">
-          <li><strong>Arkusz na start</strong> Jeden pełny arkusz CKE z zegarem. Pokazuje, od których działów zacząć.</li>
+          <li><strong>Arkusz na start</strong> Pełny arkusz CKE z zegarem, najlepiej w pierwszy weekend. Pokazuje, które działy ćwiczyć.</li>
           <li><strong>Codziennie 20 minut</strong> 6 zadań, 5 dni w tygodniu. Więcej z działu, w którym ucieka najwięcej punktów.</li>
-          <li><strong>Błędy wracają same</strong> Zadanie z błędem pojawia się znowu po kilku dniach, aż wyjdzie dobrze.</li>
-          <li><strong>{probne.length} egzaminy próbne</strong> W soboty, od {dataPl(probne[0], false)} do {dataPl(probne[probne.length - 1], false)}. Na arkuszach, których dziecko wcześniej u nas nie widziało.</li>
+          <li><strong>Błędy uczą i wracają same</strong> Dziecko od razu widzi rozwiązanie i skąd wziął się błąd. Zadanie samo wraca po kilku dniach, a potem jeszcze dwa razy, coraz rzadziej.</li>
+          <li><strong>{probne.length} egzaminy próbne</strong> W soboty, od {dataPl(probne[0], false)} do {dataPl(probne[probne.length - 1], false)}. Na arkuszach, których nie ma w codziennych ćwiczeniach.</li>
         </ol>
         <p className="lead-dark steps-baza">W środku: {ile(BAZA.arkusze, 'arkusze', 'arkuszy')} CKE z lat {BAZA.od}–{BAZA.do}, razem {ile(BAZA.zadania, 'zadania', 'zadań')} z 7 działów. Czas jest taki, jaki CKE dała na dany arkusz: 100 albo 125 minut.</p>
       </section>
@@ -203,7 +206,7 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
         <div className="wrap z8-uklad">
           <div>
             <h2>Wiedza rośnie. Z8 razem z nią.</h2>
-            <p className="lead-dark">Z8 to wirtualny towarzysz nauki: robot, który rozwija się, gdy dziecko rozwiązuje zadania. Pokazuje efekt pracy od razu i tak zachęca do regularnej nauki.</p>
+            <p className="lead-dark"><strong>Najtrudniej jest uczyć się regularnie.</strong> Dlatego dziecko ma Z8: robota, który rozwija się, gdy rozwiązuje się zadania. Efekt pracy widać od razu, a nie dopiero na egzaminie, i to ma zachęcać, żeby wrócić następnego dnia.</p>
             <ol className="cykl">
               <li><strong>Zadanie</strong> Z codziennego zestawu albo arkusza CKE.</li>
               <li><strong>Informacja zwrotna</strong> Co jest dobrze i skąd wziął się błąd.</li>

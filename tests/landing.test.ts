@@ -41,6 +41,17 @@ describe('strona startowa', () => {
       expect(ostatni.name).toContain(p.arkusz);
     }
   });
+  it('odpowiada na wątpliwości i nie obiecuje wyniku', () => {
+    const dom = new DOMParser().parseFromString(html(), 'text/html');
+    const faq = new Map([...dom.querySelectorAll('.faq details')].map((d) => [d.querySelector('summary')!.textContent, d.querySelector('p')!.textContent!]));
+    expect(faq.size).toBe(12);
+    expect(faq.get('Czy Zdaje8 gwarantuje lepszy wynik egzaminu?')).toMatch(/^Nie,/);
+    expect(faq.get('Czy Zdaje8 zastąpi korepetycje?')).toContain('nie uczy tematu od zera');
+    expect(faq.get('Co jeśli moje dziecko jest słabe z matematyki?')).toContain('łatwiejsze zadania');
+    // „Teraz za nic” przestaje być prawdą, gdy ruszą płatności.
+    expect(faq.get('Arkusze CKE są darmowe. Za co płacę?')!.startsWith('Teraz za nic')).toBe(!OFERTA.platnosci);
+    expect(dom.querySelector('#poznaj-z8')!.textContent).toContain('uczyć się regularnie');
+  });
   it('sekcja o badaniach: 8 filarów w 3 grupach, zwinięta, z linkami i bez obietnic wyniku', () => {
     const dom = new DOMParser().parseFromString(html(), 'text/html');
     const sekcja = dom.querySelector('.method')!;
