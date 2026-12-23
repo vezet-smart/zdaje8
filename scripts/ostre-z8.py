@@ -61,6 +61,7 @@ def zrob(nazwa, zrodlo, forma, mgla=False):
         syl = up[..., 3].clip(0, 255)
         # Resztki poświaty: prawie białe piksele połączone z tłem (cyfra na piersi nie jest, więc zostaje).
         biale = (rgb.min(2) > 205) & (rgb.max(2) - rgb.min(2) < 34)
+        biale[:int(N * 0.55)] = False  # wyżej jasny jest sam pancerz, a poświaty już nie ma
         _, nr = cv2.connectedComponents(((syl < 60) | biale).astype(np.uint8), connectivity=4)
         poswiata = (nr == nr[0, 0]).astype(np.uint8)
         syl = syl * (1 - cv2.dilate(poswiata, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) * (cv2.dilate((biale & (nr == nr[0, 0])).astype(np.uint8), np.ones((5, 5)))))
