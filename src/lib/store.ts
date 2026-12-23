@@ -4,6 +4,7 @@
 import type { AnswerMap } from '../data/types';
 import type { DailySet, TaskLog } from './daily';
 import type { Zdobyte } from './odznaki';
+import type { Zakupy } from './krysztaly';
 import type { StanZ8, ZapisXp } from './xp';
 import { kontekstAktywny, zapiszZdalnie } from './sync';
 
@@ -64,17 +65,18 @@ const K = {
   odznaki: 'zdaje8:odznaki', // { odznaka: dzień zdobycia }
   xp: 'zdaje8:xp', // ZapisXp
   z8: 'zdaje8:z8', // StanZ8
+  zakupy: 'zdaje8:zakupy', // { rzecz: dzień zakupu } (B-34)
 };
 
 /**
  * Zdarzenia, z których składamy sesje nauki (B-02).
  * - `widok`: aplikacja otwarta i widoczna od `at` do `until` (bez odpowiedzi to jeszcze nie nauka),
- * - `odp`: odpowiedź na zadanie (ćwiczenia, zestaw dzienny), `score` 0–1,
+ * - `odp`: odpowiedź na zadanie (ćwiczenia, zestaw dzienny), `score` 0–1; `cw`: poza zestawem dziennym (XP za ćwiczenia),
  * - `arkusz`: oddany arkusz; `spentSec` to czas pod zegarem.
  */
 export type Zdarzenie =
   | { k: 'widok'; at: string; until: string }
-  | { k: 'odp'; at: string; key: string; score: number }
+  | { k: 'odp'; at: string; key: string; score: number; cw?: true }
   | { k: 'arkusz'; at: string; sheetId: string; total: number; max: number; spentSec: number };
 
 const SEEN_JOIN_MS = 2 * 60000;
@@ -239,6 +241,12 @@ export const store = {
   },
   setXp(x: ZapisXp) {
     write(K.xp, x);
+  },
+  getZakupy(): Zakupy {
+    return read<Zakupy>(K.zakupy, {});
+  },
+  setZakupy(z: Zakupy) {
+    write(K.zakupy, z);
   },
   getZ8(): StanZ8 {
     return read<StanZ8>(K.z8, {});

@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getSheet } from '../src/data/sheets';
+import { PROBNE_IDS, getSheet } from '../src/data/sheets';
 import type { AnswerMap } from '../src/data/types';
+import { recordOne } from '../src/lib/practice';
 import { buildAttempt } from '../src/lib/attempt';
 import type { DailySet, TaskLog } from '../src/lib/daily';
 import { clearDemo, loadDemo } from '../src/lib/demoData';
-import { store } from '../src/lib/store';
-import { dopiszXp, mojZ8, policzXp, progi, seriaTygodni, stanZ8, sumaXp, wybierzSciezke, xpZDnia, xpZestawu } from '../src/lib/xp';
+import { store, type Zdarzenie } from '../src/lib/store';
+import { dopiszXp, mojZ8, opisXp, policzXp, potrzebneProbne, progi, seriaTygodni, stanZ8, sumaXp, wybierzSciezke, xpCwiczen, xpZDnia, xpZestawu } from '../src/lib/xp';
 import { scal } from '../src/lib/zaleglosci';
 
 const zestaw = (date: string, dobre: number, zrobione = 6): DailySet => {
@@ -37,8 +38,9 @@ describe('punkty', () => {
     const a = (n: number) => buildAttempt(sheet, odp(n), 60, false);
     const xp = (...n: number[]) => sumaXp(policzXp({ zestawy: {}, log: {}, wyniki: n.map(a) }));
     expect(xp(2)).toBe(0);
-    expect(xp(20)).toBe(90);
-    expect(xp(20, 20)).toBe(90);
+    const w = a(20);
+    expect(xp(20)).toBe(30 + Math.round((60 * w.total) / w.max));
+    expect(xp(20, 20)).toBe(xp(20));
   });
   it('opanowany dział daje 40 XP i zostają, gdy dział spadnie', () => {
     const log = Object.fromEntries(['cke-2025-maj', 'cke-2025-czerwiec'].flatMap((s) => getSheet(s)!.tasks.filter((t) => t.dzialy[0] === 'liczby').map((t) => [`${s}#${t.number}`, { box: 3, correct: 1, seen: 1, last: dzien(4), due: dzien(25) }]))) as TaskLog;
@@ -47,6 +49,57 @@ describe('punkty', () => {
     store.setTaskLog({});
     expect(dopiszXp(dzien(5)).xp).toBe(40);
   });
+});
+
+describe('ćwiczenia działu (B-33)', () => {
+  const odp = (key: string, score: number, d: string, cw = true): Zdarzenie => ({ k: 'odp', at: `${d}T12:00:00.000Z`, key, score, ...(cw ? { cw: true as const } : {}) });
+  it('2 XP za dobrą odpowiedź, najwyżej 10 dziennie', () => {
+    const n = (ile: number) => Array.from({ length: ile }, (_, i) => odp(`x#${i}`, 1, dzien(4)));
+    expect(xpCwiczen(n(3))).toEqual({ [dzien(4)]: 6 });
+    expect(xpCwiczen(n(12))).toEqual({ [dzien(4)]: 10 });
+  });
+  it('to samo zadanie raz dziennie, a po złej odpowiedzi widać rozwiązanie, więc druga próba nic nie daje', () => {
+    expect(xpCwiczen([odp('x#1', 1, dzien(4)), odp('x#1', 1, dzien(4))])).toEqual({ [dzien(4)]: 2 });
+    expect(xpCwiczen([odp('x#1', 0, dzien(4)), odp('x#1', 1, dzien(4))])).toEqual({});
+    expect(xpCwiczen([odp('x#1', 0, dzien(4)), odp('x#1', 1, dzien(5))])).toEqual({ [dzien(5)]: 2 });
+  });
+  it('odpowiedzi z zestawu dziennego nie liczą się drugi raz', () => expect(xpCwiczen([odp('x#1', 1, dzien(4), false)])).toEqual({}));
+  it('w tygodniu 3 najlepsze dni', () => {
+    const z = { [`c:${dzien(4)}`]: 2, [`c:${dzien(5)}`]: 10, [`c:${dzien(6)}`]: 10, [`c:${dzien(7)}`]: 8 };
+    expect(sumaXp(z)).toBe(28);
+    expect(sumaXp({ ...z, [`c:${dzien(11)}`]: 4 })).toBe(32);
+  });
+  it('recordOne z aplikacji daje XP', () => {
+    recordOne('cke-2025-maj#1', 1);
+    recordOne('cke-2025-maj#2', 0);
+    expect(dopiszXp().xp).toBe(2);
+  });
+});
+
+describe('arkusz (B-33)', () => {
+  const sheet = getSheet('cke-2025-maj')!;
+  const podejscie = (total: number, dnia: number) => ({ ...buildAttempt(sheet, Object.fromEntries(sheet.tasks.map((t) => [t.number, t.kind === 'choice' ? 'A' : t.kind === 'pair' ? t.pairs.map((p) => p.answer) : t.kind === 'truefalse' ? t.statements.map((s) => s.answer) : { text: 'x', awarded: 0 }])) as AnswerMap, 60, false), id: `p${dnia}`, total, max: 30, finishedAt: `${dzien(dnia)}T12:00:00.000Z` });
+  it.each([[0, 30], [18, 66], [30, 90]])('%s z 30 pkt = %s XP', (pkt, xp) => {
+    expect(sumaXp(policzXp({ zestawy: {}, log: {}, wyniki: [podejscie(pkt, 4)] }))).toBe(xp);
+  });
+  it('liczy się pierwsze podejście, a dawne 90 XP zostaje', () => {
+    expect(sumaXp(policzXp({ zestawy: {}, log: {}, wyniki: [podejscie(30, 6), podejscie(0, 4)] }))).toBe(30);
+    store.setXp({ 'a:cke-2025-maj': 90 });
+    store.addAttempt(podejscie(0, 4));
+    expect(dopiszXp(dzien(4)).xp).toBe(90);
+  });
+});
+
+describe('próbne przy ostatniej formie (B-33)', () => {
+  it.each([[20, 3], [9, 3], [8, 2], [6, 2], [5, 1], [4, 1]])('plan %s tygodni: %s próbne', (t, n) => expect(potrzebneProbne(t)).toBe(n));
+  it('same XP nie wystarczą, a brakujący próbny widać', () => {
+    const z = { 'a:x': 5000, [`a:${PROBNE_IDS[0]}`]: 60, [`a:${PROBNE_IDS[1]}`]: 60 };
+    const s = stanZ8(z, { tygodnie: 20 }, dzien(4));
+    expect(s).toMatchObject({ poziom: 4, postep: 1, probne: { napisane: 2, potrzebne: 3 } });
+    expect(opisXp(s)).toBe('5120 XP, brakuje próbnych: 1');
+    expect(stanZ8({ ...z, [`a:${PROBNE_IDS[2]}`]: 60 }, { tygodnie: 20 }, dzien(4)).poziom).toBe(5);
+  });
+  it('wcześniejszych form próbne nie blokują', () => expect(stanZ8({ 'a:x': 3100 }, { tygodnie: 20 }, dzien(4)).poziom).toBe(4));
 });
 
 describe('formy', () => {
@@ -60,7 +113,8 @@ describe('formy', () => {
     expect(t * 5 * 56).toBeGreaterThanOrEqual(progi(t)[4]);
   });
   it('granica pierwszej formy i ostatnia forma', () => {
-    const s = (xp: number) => stanZ8({ 'a:x': xp }, { tygodnie: 20 }, dzien(4));
+    const probne = Object.fromEntries(PROBNE_IDS.slice(0, 3).map((id) => [`a:${id}`, 0]));
+    const s = (xp: number) => stanZ8({ 'a:x': xp, ...probne }, { tygodnie: 20 }, dzien(4));
     expect(s(399)).toMatchObject({ poziom: 0, nastepny: 400, doWyboru: false });
     expect(s(400)).toMatchObject({ poziom: 1, nastepny: 850, postep: 400 / 850, doWyboru: true });
     expect(s(9999)).toMatchObject({ poziom: 5, nastepny: undefined, postep: 1 });

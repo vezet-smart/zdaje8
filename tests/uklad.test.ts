@@ -3,9 +3,10 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ParentPanel, { PrzykladowyPanel } from '../src/pages/ParentPanel';
 import Daily from '../src/pages/Daily';
+import Zestaw from '../src/pages/Zestaw';
 import Postepy from '../src/pages/Postepy';
 import StudentHome from '../src/pages/StudentHome';
 import MojZ8 from '../src/pages/MojZ8';
@@ -15,6 +16,7 @@ import { najslabszyDzial } from '../src/lib/najslabszy';
 import { currentPlan, markDone, todaySet } from '../src/lib/practice';
 import { Ewolucja, Forma, Z8 } from '../src/components/Z8';
 import { mojZ8 } from '../src/lib/xp';
+import { getSheet } from '../src/data/sheets';
 import { store } from '../src/lib/store';
 import { ustawWlasciciela } from '../src/lib/zaleglosci';
 
@@ -27,6 +29,7 @@ function otworz(path: string) {
     createElement(Routes, null,
       createElement(Route, { path: '/uczen', element: createElement(StudentHome) }),
       createElement(Route, { path: '/dzis', element: createElement(Daily) }),
+      createElement(Route, { path: '/zestaw', element: createElement(Zestaw) }),
       createElement(Route, { path: '/z8', element: createElement(MojZ8) }),
       createElement(Route, { path: '/postepy', element: createElement(Postepy) }),
       createElement(Route, { path: '/przyklad/:widok?', element: createElement(PrzykladowyPanel) }),
@@ -159,11 +162,11 @@ describe('robot i odznaki (B-30)', () => {
     expect(mina()).toBeUndefined();
   });
   it('Postępy liczą odznaki, panel rodzica ich nie pokazuje', () => {
-    expect(otworz('/postepy')).toContain('Odznaki: 0 z 6');
+    expect(otworz('/postepy')).toContain('Odznaki: 0 z 12');
     act(() => root.unmount());
     root = createRoot(box);
     zrob(1);
-    expect(otworz('/postepy')).toMatch(/Odznaki: [1-6] z 6/);
+    expect(otworz('/postepy')).toMatch(/Odznaki: [1-9] z 12/);
     expect(otworz('/rodzic')).not.toContain('Odznaki');
     expect(mina()).toBeUndefined();
   });
@@ -269,5 +272,67 @@ describe('miny po ewolucji (B-35)', () => {
     expect(box.querySelector('[data-forma=neo-3]')?.getAttribute('data-mina')).toBe('odpoczynek');
     act(() => root.render(createElement(Ewolucja, { z: stan(1), na: stan(2), size: 128, mina: 'komplet' })));
     expect(box.querySelector('.ewolucja-nowa .z8')?.getAttribute('data-mina')).toBe('komplet');
+  });
+});
+
+describe('kryształy na ekranach (B-34)', () => {
+  const guzik = (t: string) => [...box.querySelectorAll('button')].find((b) => b.getAttribute('aria-label')?.startsWith(t) || b.textContent === t);
+  const klik = (t: string) => act(() => guzik(t)!.click());
+  afterEach(() => vi.useRealTimers());
+  it('zakup: pierwsze dotknięcie pyta, szybkie drugie nie kupuje, spokojne drugie tak', () => {
+    vi.useFakeTimers();
+    store.setXp({ 'a:x': 90, 'a:y': 90, 'a:z': 90 }); // 3 arkusze: 60 kryształów
+    expect(otworz('/z8')).toContain('Masz 60 kryształów');
+    klik('Kup: Błękit');
+    klik('Na pewno kupić: Błękit');
+    expect(store.getZakupy()).toEqual({});
+    act(() => vi.advanceTimersByTime(700));
+    klik('Na pewno kupić: Błękit');
+    expect(Object.keys(store.getZakupy())).toEqual(['blekit']);
+    expect(box.textContent).toContain('Masz 0 kryształów');
+    expect(box.querySelector('.moj-z8 .z8')?.getAttribute('data-kolor')).toBe('blekit');
+    expect(box.querySelectorAll('.btn-primary')).toHaveLength(0);
+    act(() => root.unmount());
+    root = createRoot(box);
+    otworz('/uczen');
+    expect(box.querySelector('.z8-pasek .z8')?.getAttribute('data-kolor')).toBe('blekit');
+    expect(box.textContent).not.toContain('kryształ');
+  });
+  it('pytanie o zakup znika po 5 sekundach', () => {
+    vi.useFakeTimers();
+    store.setXp({ 'a:x': 90, 'a:y': 90, 'a:z': 90 });
+    otworz('/z8');
+    klik('Kup: Róż');
+    act(() => vi.advanceTimersByTime(5100));
+    expect(guzik('Na pewno kupić')).toBeUndefined();
+  });
+  it('bez środków nie ma przycisku zakupu, tylko ile brakuje', () => {
+    store.setXp({ 'a:x': 90 });
+    expect(otworz('/z8')).toContain('60, brakuje 40');
+    expect(guzik('Kup')).toBeUndefined();
+  });
+  it('po zestawie widać XP i kryształy', () => {
+    todaySet().keys.forEach((k, i) => markDone(k, i < 4 ? 1 : 0));
+    expect(otworz('/dzis')).toContain('+56 XP · +4 kryształy');
+  });
+  it('ćwiczenie działu daje XP, a ponad limitem mówi, dlaczego nie', () => {
+    const t = getSheet('cke-2025-maj')!.tasks.find((x) => x.kind === 'choice')!;
+    if (t.kind !== 'choice') throw new Error('brak zadania ABCD');
+    const cwicz = () => {
+      otworz(`/zestaw?k=cke-2025-maj%23${t.number}`);
+      act(() => { ([...box.querySelectorAll('main button, main input')] as HTMLElement[])['ABCD'.indexOf(t.answer)].click(); });
+      act(() => { [...box.querySelectorAll('button')].find((b) => b.textContent === 'Sprawdź')!.click(); });
+      act(() => { [...box.querySelectorAll('button')].find((b) => b.textContent === 'Zakończ')!.click(); });
+      return box.textContent!;
+    };
+    expect(cwicz()).toContain('+2 XP');
+    expect(box.textContent).not.toContain('kryszta');
+    act(() => root.unmount());
+    root = createRoot(box);
+    expect(cwicz()).toContain('Tym razem bez XP');
+  });
+  it('rodzic nie widzi kryształów', () => {
+    loadDemo('ola');
+    for (const p of ['/rodzic', '/rodzic/historia', '/rodzic/arkusze', '/rodzic/dzialy']) expect(otworz(p)).not.toMatch(/kryszta/i);
   });
 });

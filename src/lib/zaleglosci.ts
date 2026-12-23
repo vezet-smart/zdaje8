@@ -92,7 +92,7 @@ export const zaleglosci = (uid: string): Mapa => czytaj<Mapa>(schowek(uid), {});
 export const wyczyscZaleglosci = (uid: string) => usun(schowek(uid));
 
 export const PODEJSCIA = 'zdaje8:attempts';
-const K = { events: 'zdaje8:events', attempts: 'zdaje8:attempts', activity: 'zdaje8:activity', log: 'zdaje8:tasklog', daily: 'zdaje8:daily', odznaki: 'zdaje8:odznaki', xp: 'zdaje8:xp', z8: 'zdaje8:z8', progress: 'zdaje8:progress:' };
+const K = { events: 'zdaje8:events', attempts: 'zdaje8:attempts', activity: 'zdaje8:activity', log: 'zdaje8:tasklog', daily: 'zdaje8:daily', odznaki: 'zdaje8:odznaki', xp: 'zdaje8:xp', z8: 'zdaje8:z8', zakupy: 'zdaje8:zakupy', progress: 'zdaje8:progress:' };
 
 /** Te same limity co w store.ts, żeby łączenie nie przywracało starych danych bez końca. */
 const MAX_ZDARZEN = 3000;
@@ -164,14 +164,20 @@ export function scal(zdalne: Record<string, string>, zalegle: Mapa): Mapa {
   };
   lacz<Record<string, number>>(K.activity, {}, wieksze);
   lacz<ZapisXp>(K.xp, {}, wieksze);
-  // Ścieżka z późniejszego wyboru, a progi (tygodnie) z pierwszego zapisu.
-  lacz<StanZ8>(K.z8, {}, (z, l) => ({ ...((l.wybrano ?? '') > (z.wybrano ?? '') ? l : z), tygodnie: z.tygodnie ?? l.tygodnie }));
-  // Odznaka zdobyta na dowolnym urządzeniu zostaje, z wcześniejszą datą.
-  lacz<Record<string, string>>(K.odznaki, {}, (z, l) => {
+  // Ścieżka i wygląd z późniejszego wyboru (każde osobno), a progi (tygodnie) z pierwszego zapisu.
+  lacz<StanZ8>(K.z8, {}, (z, l) => {
+    const s = (l.wybrano ?? '') > (z.wybrano ?? '') ? l : z;
+    const w = (l.ubrano ?? '') > (z.ubrano ?? '') ? l : z;
+    return { sciezka: s.sciezka, wybrano: s.wybrano, kolor: w.kolor, tlo: w.tlo, ubrano: w.ubrano, tygodnie: z.tygodnie ?? l.tygodnie };
+  });
+  // Odznaka zdobyta i rzecz kupiona na dowolnym urządzeniu zostają, z wcześniejszą datą.
+  const wczesniejsze = (z: Record<string, string>, l: Record<string, string>) => {
     const o = { ...z };
     for (const [id, d] of Object.entries(l)) if (!o[id] || d < o[id]) o[id] = d;
     return o;
-  });
+  };
+  lacz<Record<string, string>>(K.odznaki, {}, wczesniejsze);
+  lacz<Record<string, string>>(K.zakupy, {}, wczesniejsze);
   for (const [k, raw] of Object.entries(zalegle)) {
     if (!k.startsWith(K.progress)) continue;
     const l = js<SheetProgress | null>(raw, null);

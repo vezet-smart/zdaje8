@@ -42,7 +42,7 @@ export function markDone(key: TaskKey, score: number, date = dayKey(), zPodpowie
 /** Wynik pojedynczego zadania poza zestawem (tryb „Rozwiąż jeszcze raz”). */
 export function recordOne(key: TaskKey, score: number, date = dayKey(), zPodpowiedzia = false) {
   store.setTaskLog(record(store.getTaskLog(), kluczPowtorki(key), score, date, zPodpowiedzia));
-  store.addEvent({ k: 'odp', at: new Date().toISOString(), key, score });
+  store.addEvent({ k: 'odp', at: new Date().toISOString(), key, score, cw: true });
 }
 
 /** Po arkuszu: każde ocenione zadanie trafia do historii, a błędne wrócą w powtórkach. */

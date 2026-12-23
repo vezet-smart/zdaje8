@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getSheet } from '../src/data/sheets';
+import { PROBNE_IDS, getSheet } from '../src/data/sheets';
 import type { AnswerMap, Task } from '../src/data/types';
 import { buildAttempt } from '../src/lib/attempt';
 import type { DailySet, TaskLog } from '../src/lib/daily';
@@ -73,6 +73,41 @@ describe('progi', () => {
   });
 });
 
+describe('nowe odznaki (B-33)', () => {
+  const pn = ['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25'];
+  const tydzien = (d: string) => Array.from({ length: 5 }, (_, i) => d.slice(0, 8) + String(+d.slice(8) + i).padStart(2, '0'));
+  it('komplet tylko przy wszystkich dobrych', () => {
+    const s = zestaw('2027-01-04');
+    for (const k of s.keys) s.done[k] = 1;
+    expect(policzOdznaki({ ...pusto, zestawy: { a: s } }).komplet).toBe('2027-01-04');
+    s.done[s.keys[0]] = 0.5;
+    expect(policzOdznaki({ ...pusto, zestawy: { a: s } }).komplet).toBeUndefined();
+  });
+  it('cztery dobre tygodnie, także gdy starsze zestawy już zniknęły', () => {
+    expect(policzOdznaki({ ...pusto, zestawy: zestawy(...pn.slice(0, 3).flatMap(tydzien)) }).tygodnie4).toBeUndefined();
+    expect(policzOdznaki({ ...pusto, zestawy: zestawy(...pn.flatMap(tydzien)) }).tygodnie4).toBe('2027-01-29');
+    const xp = { 't:2026-10-05': 5, 't:2026-10-19': 6, 't:2026-10-26': 4, [`t:${pn[0]}`]: 5 };
+    expect(policzOdznaki({ ...pusto, xp }).tygodnie4).toBeUndefined();
+    expect(policzOdznaki({ ...pusto, xp, zestawy: zestawy(...tydzien(pn[1])) }).tygodnie4).toBe('2027-01-15');
+  });
+  it('30 poprawionych błędów', () => {
+    expect(policzOdznaki({ ...pusto, log: logZ(29, wpis(2, 1, 2)) }).bledy30).toBeUndefined();
+    expect(policzOdznaki({ ...pusto, log: logZ(30, wpis(2, 1, 2)) }).bledy30).toBe('2027-01-10');
+  });
+  it('cztery działy, także opanowane w różnym czasie', () => {
+    expect(policzOdznaki({ ...pusto, xp: { 'm:liczby': 40, 'm:bryly': 40, 'm:dane': 40 } })).toMatchObject({ dzial: today });
+    expect(policzOdznaki({ ...pusto, xp: { 'm:liczby': 40, 'm:bryly': 40, 'm:dane': 40 } }).dzialy4).toBeUndefined();
+    expect(policzOdznaki({ ...pusto, xp: { 'm:liczby': 40, 'm:bryly': 40, 'm:dane': 40, 'm:procenty': 40 } }).dzialy4).toBe(today);
+  });
+  it('próbne: pierwszy i wszystkie 4 różne', () => {
+    const p = PROBNE_IDS.map((id, i) => podejscie(id, 15, `2027-01-0${i + 1}`));
+    expect(policzOdznaki({ ...pusto, wyniki: [podejscie(A, 15, '2027-01-05')] }).probny).toBeUndefined();
+    expect(policzOdznaki({ ...pusto, wyniki: [p[0], { ...p[0], id: 'x' }, p[1], p[2]] })).toMatchObject({ probny: '2027-01-01' });
+    expect(policzOdznaki({ ...pusto, wyniki: [p[0], { ...p[0], id: 'x' }, p[1], p[2]] }).probne4).toBeUndefined();
+    expect(policzOdznaki({ ...pusto, wyniki: p }).probne4).toBe('2027-01-04');
+  });
+});
+
 describe('zapis', () => {
   it('ogłasza odznakę raz i nie zabiera jej, gdy dane znikną', () => {
     store.saveDaily(zestaw('2027-01-04'));
@@ -100,5 +135,5 @@ describe('zapis', () => {
     clearDemo();
     expect(mojeOdznaki()).toEqual({});
   });
-  it('identyfikatory są różne', () => expect(new Set(ODZNAKI.map((o) => o.id)).size).toBe(6));
+  it('identyfikatory są różne', () => expect(new Set(ODZNAKI.map((o) => o.id)).size).toBe(12));
 });
