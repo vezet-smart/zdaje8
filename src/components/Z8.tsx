@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useCallback, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import komplet from '../assets/z8/komplet.webp';
 import odpoczynek from '../assets/z8/odpoczynek.webp';
@@ -25,10 +25,13 @@ export function grafika(nazwa: string, size: number, kolor?: Kolor) {
 /** Forma 1–5 na ścieżce (B-31). Też tylko ozdoba. Grafika nie ma twarzy, minę dokłada `MinaZ8` (B-35). */
 export function Forma({ sciezka, poziom, size, mina = 'spokojny', kolor, loading }: { sciezka: Sciezka; poziom: number; size: number; mina?: Mina; kolor?: Kolor; loading?: 'lazy' }) {
   const forma = `${sciezka}-${poziom}`;
+  // Obrazek pobierany leniwie dochodzi później niż mina z kodu, a sama twarz bez robota wygląda jak błąd.
+  const [jest, setJest] = useState(loading !== 'lazy');
+  const obrazek = useCallback((el: HTMLImageElement | null) => { if (el?.complete && el.naturalWidth) setJest(true); }, []);
   return (
     <span className="z8 z8-forma" style={{ width: size }} data-forma={forma} data-mina={mina} data-kolor={kolor}>
-      <img {...grafika(forma, size, kolor)} alt="" loading={loading} width={size} height={size} />
-      <MinaZ8 forma={forma} mina={mina} />
+      <img {...grafika(forma, size, kolor)} alt="" ref={obrazek} onLoad={() => setJest(true)} loading={loading} width={size} height={size} />
+      {jest && <MinaZ8 forma={forma} mina={mina} />}
     </span>
   );
 }
