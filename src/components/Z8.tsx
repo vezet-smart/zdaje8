@@ -13,12 +13,21 @@ const FORMY = import.meta.glob<string>('../assets/z8/*-[1-5].webp', { eager: tru
 /** Te same grafiki w kolorach energii (B-34), z `scripts/koloruj-z8.py`. Tu są tylko adresy: telefon pobiera to, co widać. */
 const KOLOROWE = import.meta.glob<string>('../assets/z8/{blekit,zielen,roz}/*.webp', { eager: true, import: 'default' });
 
+/** Wszystkie grafiki także w 512 px (B-38), z `scripts/ostre-z8.py`. Małe mają 256 px (formy) i 192 px (robot startowy). */
+const DUZE = import.meta.glob<string>('../assets/z8/duze/**/*.webp', { eager: true, import: 'default' });
+/** Adresy obrazka: przeglądarka sama bierze mały albo duży, zależnie od rozmiaru i gęstości ekranu. */
+export function grafika(nazwa: string, size: number, kolor?: Kolor) {
+  const plik = kolor ? `${kolor}/${nazwa}.webp` : `${nazwa}.webp`;
+  const mala = kolor ? KOLOROWE[`../assets/z8/${plik}`] : MINY[nazwa as Mina] ?? FORMY[`../assets/z8/${plik}`];
+  return { src: mala, srcSet: `${mala} ${nazwa in MINY ? 192 : 256}w, ${DUZE[`../assets/z8/duze/${plik}`]} 512w`, sizes: `${size}px` };
+}
+
 /** Forma 1–5 na ścieżce (B-31). Też tylko ozdoba. Grafika nie ma twarzy, minę dokłada `MinaZ8` (B-35). */
 export function Forma({ sciezka, poziom, size, mina = 'spokojny', kolor, loading }: { sciezka: Sciezka; poziom: number; size: number; mina?: Mina; kolor?: Kolor; loading?: 'lazy' }) {
   const forma = `${sciezka}-${poziom}`;
   return (
     <span className="z8 z8-forma" style={{ width: size }} data-forma={forma} data-mina={mina} data-kolor={kolor}>
-      <img src={kolor ? KOLOROWE[`../assets/z8/${kolor}/${forma}.webp`] : FORMY[`../assets/z8/${forma}.webp`]} alt="" loading={loading} width={size} height={size} />
+      <img {...grafika(forma, size, kolor)} alt="" loading={loading} width={size} height={size} />
       <MinaZ8 forma={forma} mina={mina} />
     </span>
   );
@@ -31,7 +40,7 @@ export function Forma({ sciezka, poziom, size, mina = 'spokojny', kolor, loading
 export function Z8({ mina, stan, size = 72, ruch }: { mina: Mina; stan?: Z8Teraz; size?: number; ruch?: Ruch }) {
   const robot = stan?.sciezka && stan.poziom
     ? <Forma sciezka={stan.sciezka} poziom={stan.poziom} size={size} mina={mina} kolor={stan.kolor} />
-    : <img className="z8" src={stan?.kolor ? KOLOROWE[`../assets/z8/${stan.kolor}/${mina}.webp`] : MINY[mina]} alt="" width={size} height={size} data-mina={mina} data-kolor={stan?.kolor} />;
+    : <img className="z8" {...grafika(mina, size, stan?.kolor)} alt="" width={size} height={size} data-mina={mina} data-kolor={stan?.kolor} />;
   return ruch ? <span className={`z8-ruch ${ruch}`}>{robot}</span> : robot;
 }
 

@@ -266,6 +266,19 @@ describe('miny po ewolucji (B-35)', () => {
     });
     expect(new Set(rysunki).size).toBe(4);
   });
+  it('każda forma i mina ma też dużą grafikę na gęste ekrany (B-38)', () => {
+    const duza = () => expect(box.querySelector('img')!.getAttribute('srcset')).toMatch(/duze\/[\w/-]+\.webp 512w$/);
+    for (const [sciezka, poziom] of FORMY) {
+      for (const kolor of [undefined, 'blekit', 'zielen', 'roz'] as const) {
+        act(() => root.render(createElement(Forma, { sciezka: sciezka as 'neo', poziom, size: 128, kolor })));
+        duza();
+      }
+    }
+    for (const mina of ['spokojny', 'radosc', 'komplet', 'odpoczynek'] as const) {
+      act(() => root.render(createElement(Z8, { mina })));
+      duza();
+    }
+  });
   it('Z8 przekazuje minę formie, a ewolucja kończy się podaną miną', () => {
     const stan = (poziom: number) => ({ ...mojZ8(), sciezka: 'neo' as const, poziom });
     act(() => root.render(createElement(Z8, { mina: 'odpoczynek', stan: stan(3) })));

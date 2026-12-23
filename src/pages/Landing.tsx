@@ -1,10 +1,9 @@
 import { useEffect, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import origin from '../assets/z8/spokojny.webp';
 import { DEMO_KIDS, type DemoKid } from '../lib/demoData';
 import { LinkiPrawne } from '../components/LinkiPrawne';
 import { Brand } from '../components/Brand';
-import { Forma, PasekXp, Z8 } from '../components/Z8';
+import { Forma, grafika, PasekXp, Z8 } from '../components/Z8';
 import { kontoAktywne } from '../lib/sesja';
 import { SHEETS } from '../data/sheets';
 import type { DailySet } from '../lib/daily';
@@ -132,7 +131,7 @@ export default function Landing() {
           <figure className="wycinek hero-uczen start">
             <div className="card">
               <div className="hero-dzis">
-                <img src={origin} alt="Robot Z8 z emblematem ósemki" width={104} height={104} fetchPriority="high" />
+                <img {...grafika('spokojny', 104)} alt="Robot Z8 z emblematem ósemki" width={104} height={104} fetchPriority="high" />
                 <div>
                   <h3>Dzisiejsze 20 minut</h3>
                   <p>Zrobione 3 z 6 zadań</p>
