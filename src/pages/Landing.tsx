@@ -3,37 +3,31 @@ import { Link } from 'react-router-dom';
 import { DEMO_KIDS, type DemoKid } from '../lib/demoData';
 import { LinkiPrawne } from '../components/LinkiPrawne';
 import { Brand } from '../components/Brand';
+import { PrzykladOceny } from '../components/PrzykladOceny';
+import { WyprobujZadanie } from '../components/WyprobujZadanie';
 import { Forma, grafika, PasekXp, Z8 } from '../components/Z8';
 import { kontoAktywne } from '../lib/sesja';
+import { OFERTA, napisStart, zl } from '../data/oferta';
 import { SHEETS } from '../data/sheets';
-import type { DailySet } from '../lib/daily';
 import { buildPlan, dataPl } from '../lib/plan';
 import { dayKey, EXAM_DATE } from '../lib/store';
-import { opisXp, SCIEZKI, stanZ8, xpZestawu, ZESTAWY_W_TYGODNIU, type ZapisXp } from '../lib/xp';
+import { W_TRAKCIE, Z8_PRZYKLAD } from '../lib/przykladZ8';
+import { opisXp, SCIEZKI, ZESTAWY_W_TYGODNIU } from '../lib/xp';
 
 // Na stronie obiecujemy tylko to, co działa na produkcji. Ocena zdjęć ma dopisek „wkrótce” do czasu B-22,
-// a tydzień próbny i zakup wrócą razem z płatnościami (B-27).
+// a okres próbny i zakup wrócą razem z płatnościami. Ceny i przełączniki są w src/data/oferta.ts (B-39).
 // Z8 (B-36): XP, ścieżki, odznaki i kryształy, tak jak w aplikacji (B-33, B-34). U rodzica bez XP i robota (B-31).
 
 const REJESTRACJA = '/logowanie?nowe=1';
 
 /** Wycinek panelu Tomka z /przyklad. Zgodność z prawdziwym panelem pilnuje tests/landing.test.ts. */
-export const WYCINEK = { wyniki: [6, 9, 12], roznica: '+6 pkt', dzial: 'figury płaskie', stracone: 25 };
-
-/** Przykładowy tydzień ucznia. XP i próg liczy ta sama mechanika co w aplikacji, więc nie rozjadą się z nią. */
-const zestaw = (date: string, wyniki: number[]): DailySet => {
-  const keys = [1, 2, 3, 4, 5, 6].map((n) => `przyklad#${n}`);
-  return { date, keys, done: Object.fromEntries(wyniki.map((w, i) => [keys[i], w])) };
-};
-const PIATEK = '2027-01-15';
-const ZROBIONE = ['2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14'].map((d) => zestaw(d, [1, 1, 0, 1, 1, 0]));
-const W_TRAKCIE = zestaw(PIATEK, [1, 1, 0]);
-const Z8_PRZYKLAD = stanZ8(Object.fromEntries([...ZROBIONE, W_TRAKCIE].map((s) => [s.date, xpZestawu(s)])) as ZapisXp, {}, PIATEK);
+export const WYCINEK = { wyniki: [6, 9, 12], roznica: '+6 pkt', dzial: 'figury płaskie', stracone: 25, tydzien: { zestawy: 1, dni: [false, true, false, false, true, false, false] } };
 
 /** „22 arkusze”, „25 arkuszy”. Liczba rośnie z każdym nowym arkuszem, więc forma nie może być na stałe. */
-export const ile = (n: number, kilka: string, wiele: string) => `${n} ${new Intl.PluralRules('pl').select(n) === 'few' ? kilka : wiele}`;
+export const ile = (n: number, kilka: string, wiele: string, jeden = wiele) => `${n} ${{ one: jeden, few: kilka }[new Intl.PluralRules('pl').select(n) as string] ?? wiele}`;
 
 const SEKCJE = [
+  ['wyprobuj', 'Wypróbuj zadanie'],
   ['jak-to-dziala', 'Jak to działa'],
   ['poznaj-z8', 'Poznaj Z8'],
   ['dla-rodzica', 'Dla rodzica'],
@@ -102,8 +96,8 @@ export default function Landing() {
   const doKonta = (napis: string) => konto
     ? <Link to={dom} className="btn btn-primary">Moje konto</Link>
     : <Link to={REJESTRACJA} className="btn btn-primary">{napis}</Link>;
-  // Prawda, dopóki płatności nie ruszyły. Przy pakiecie za 49 zł zostaje „Załóż konto”, żeby napis nie kłócił się z ceną.
-  const start = doKonta('Zacznij za darmo');
+  // Prawda, dopóki płatności nie ruszyły. Przy płatnym pakiecie zostaje „Załóż konto”, żeby napis nie kłócił się z ceną.
+  const start = doKonta(napisStart());
 
   return (
     <div className="landing">
@@ -128,7 +122,7 @@ export default function Landing() {
             <p className="lead">Dziecko ćwiczy matematykę według własnego planu do egzaminu. Z8, wirtualny towarzysz nauki, rozwija się razem z nim i zachęca do regularności. Ty widzisz postępy.</p>
             <div className="hero-btns">
               {start}
-              <Kotwica id="jak-to-dziala" className="btn btn-ghost-light">Zobacz, jak działa</Kotwica>
+              <Kotwica id="wyprobuj" className="btn btn-ghost-light">Wypróbuj zadanie</Kotwica>
             </div>
           </div>
           <figure className="wycinek hero-uczen start">
@@ -162,6 +156,14 @@ export default function Landing() {
         </div>
       </section>
 
+      <section id="wyprobuj" className="wrap wyprobuj">
+        <div>
+          <h2>Wypróbuj Zdaje8</h2>
+          <p className="lead-dark">Jedno zadanie z egzaminu, bez konta. Tak wygląda codzienna nauka.</p>
+        </div>
+        <WyprobujZadanie cta={doKonta('Rozpocznij własną ścieżkę')} />
+      </section>
+
       <section id="jak-to-dziala" className="wrap steps">
         <h2>Plan do egzaminu, dzień po dniu</h2>
         <ol className="steps-list">
@@ -176,10 +178,11 @@ export default function Landing() {
       <section id="poznaj-z8" className="z8-band">
         <div className="wrap">
           <h2>Wiedza rośnie. Z8 razem z nią.</h2>
-          <p className="lead-dark">Z8 to wirtualny towarzysz nauki: robot, który rozwija się, gdy dziecko rozwiązuje zadania. Na wynik egzaminu trzeba poczekać, a Z8 pokazuje efekt pracy od razu, po każdym zestawie. Tak zachęca do regularnej nauki.</p>
+          <p className="lead-dark">Z8 to wirtualny towarzysz nauki: robot, który rozwija się, gdy dziecko rozwiązuje zadania. Pokazuje efekt pracy od razu i tak zachęca do regularnej nauki.</p>
           <ol className="cykl">
-            <li><strong>Zadania</strong> Codzienny zestaw i arkusze CKE.</li>
-            <li><strong>Nagrody</strong> XP, odznaki i kryształy za naukę.</li>
+            <li><strong>Zadanie</strong> Z codziennego zestawu albo arkusza CKE.</li>
+            <li><strong>Informacja zwrotna</strong> Co jest dobrze i skąd wziął się błąd.</li>
+            <li><strong>XP</strong> Za wykonaną pracę, więcej za dobre odpowiedzi.</li>
             <li><strong>Rozwój Z8</strong> Nowe formy za XP, kolory i tła za kryształy.</li>
           </ol>
           <div className="drzewo">
@@ -202,49 +205,35 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="wrap widoki">
-        <h2>Dwa widoki. Jeden cel.</h2>
-        <div className="widoki-grid">
-          <div className="widok">
-            <span className="label">Uczeń</span>
-            <h3>Wiesz, co masz dziś zrobić</h3>
-            <ul className="korzysci">
-              <li>Gotowy zestaw na każdy dzień nauki</li>
-              <li>Powtórki tego, co sprawiło trudność</li>
-              <li>Własny Z8, jego formy i odznaki</li>
-            </ul>
-          </div>
-          <div className="widok" id="dla-rodzica">
-            <span className="label">Rodzic</span>
-            <h3>Widzisz postępy, a nie tylko czas przed ekranem</h3>
-            <ul className="korzysci">
-              <li>Wyniki arkuszy i regularność nauki</li>
-              <li>Dział, w którym ucieka najwięcej punktów</li>
-              <li>Podpowiedzi, jak pomóc bez znajomości matematyki</li>
-            </ul>
-          </div>
+      <section className="wrap ocena">
+        <div>
+          <h2>Ocena zadań z kartki <span className="wkrotce">wkrótce</span></h2>
+          <p className="lead-dark">Dziecko rozwiązuje na papierze i robi zdjęcie. AI sprawdza je według kryteriów CKE i pokazuje, za co są punkty, a gdzie jest błąd.</p>
+          <p className="muted">Do tego czasu punkty za zadania otwarte wpisuje się ręcznie. Zamknięte sprawdzają się same już dziś.</p>
         </div>
-        <div className="panel-podglad">
-          <figure className="wycinek start">
-            <div className="card dark">
-              <h4>Wyniki rosną: {WYCINEK.roznica}</h4>
-              <ul className="slupki">
-                {WYCINEK.wyniki.map((w, i) => (
-                  <li key={w}><strong>{w}</strong><i aria-hidden="true" style={{ height: 8 + (w / 30) * 90 }} />{i + 1}. arkusz</li>
-                ))}
-              </ul>
-              <p>Punkty z 30 możliwych</p>
-            </div>
-            <div className="card">
-              <h4>Najwięcej do odzyskania: {WYCINEK.dzial}</h4>
-              <p>W 3 ostatnich arkuszach uciekło tu {WYCINEK.stracone} pkt.</p>
-              <div className="jak-pomoc">
-                <strong>Jak pomóc</strong>
-                <p>Poproś o wytłumaczenie Ci na głos jednego zadania. Nie musisz znać rozwiązania.</p>
-              </div>
-            </div>
-            <figcaption>Panel rodzica. Przykładowe dane, nie są prognozą wyniku egzaminu</figcaption>
-          </figure>
+        <PrzykladOceny />
+      </section>
+
+      <section id="dla-rodzica" className="wrap rodzic-pytania">
+        <h2>Panel rodzica odpowiada na trzy pytania</h2>
+        <p className="lead-dark">Nie musisz znać matematyki ani siedzieć obok. To dane przykładowe: Tomek ma jeszcze dużo pracy.</p>
+        <ol className="pytania start">
+          <li className="card">
+            <h3>Czy moje dziecko uczy się regularnie?</h3>
+            <ul className="dni7" aria-hidden="true">{WYCINEK.tydzien.dni.map((byla, i) => <li key={i} className={byla ? 'byla' : ''}><i /></li>)}</ul>
+            <p><strong>Jeszcze nie.</strong> W ostatnich 7 dniach {ile(WYCINEK.tydzien.zestawy, 'zestawy', 'zestawów', 'zestaw')}, a plan to {ZESTAWY_W_TYGODNIU}.</p>
+          </li>
+          <li className="card">
+            <h3>Gdzie traci najwięcej punktów?</h3>
+            <p><strong>Tu: {WYCINEK.dzial}.</strong> W 3 ostatnich arkuszach uciekło {WYCINEK.stracone} pkt. Codzienny zestaw ma teraz więcej takich zadań.</p>
+            <p>Wyniki arkuszy: {WYCINEK.wyniki.join(' → ')} z 30 pkt.</p>
+          </li>
+          <li className="card">
+            <h3>Jak mogę pomóc?</h3>
+            <div className="jak-pomoc"><p>Poproś o wytłumaczenie Ci na głos jednego zadania. Nie musisz znać rozwiązania.</p></div>
+          </li>
+        </ol>
+        <div>
           <div className="demo-kids">
             {(Object.keys(DEMO_KIDS) as DemoKid[]).reverse().map((k) => (
               <Link key={k} className="demo-kid" to={`/przyklad?u=${k}`}>
@@ -256,34 +245,12 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="wrap ocena">
-        <div>
-          <h2>Ocena zadań z kartki <span className="wkrotce">wkrótce</span></h2>
-          <p className="lead-dark">Dziecko rozwiązuje na papierze i robi zdjęcie. AI sprawdza je według kryteriów CKE i pokazuje, za co są punkty, a gdzie jest błąd.</p>
-          <p className="muted">Do tego czasu punkty za zadania otwarte wpisuje się ręcznie. Zamknięte sprawdzają się same już dziś.</p>
-        </div>
-        <figure className="card ocena-przyklad">
-          <figcaption className="muted">Przykład: rozwiąż równanie 2(x − 3) = 10</figcaption>
-          <div className="kartka">
-            <span>2x − 6 = 10</span>
-            <span className="zle">2x = 4</span>
-            <span>x = 2</span>
-          </div>
-          <ul>
-            <li><b className="ok-znak">✓</b> Nawias otwarty poprawnie</li>
-            <li><b className="zle-znak">✗</b> 10 + 6 to 16, więc 2x = 16 i x = 8</li>
-          </ul>
-          <strong className="ocena-pkt">1 z 2 pkt</strong>
-        </figure>
-      </section>
-
       <section className="wrap method">
         <h2>Na czym opieramy naukę</h2>
         <p className="lead-dark">Na metodach, które w badaniach poprawiały wyniki uczniów. Są wbudowane w plan, więc nie trzeba o nich myśleć.</p>
-        <Metody lista={METODY.slice(0, 3)} />
         <details className="details-more">
-          <summary>Jeszcze 3 metody i wskazówka dla rodzica ↓</summary>
-          <Metody lista={METODY.slice(3)} />
+          <summary>Zobacz {METODY.length} metod i badania, z których korzystamy ↓</summary>
+          <Metody lista={METODY} />
           <p className="muted" style={{ fontSize: 14 }}>
             W tym wieku bardziej niż pomoc w zadaniach pomaga rozmowa o celu, np. o wymarzonym liceum (Hill i Tyson, 2009).
           </p>
@@ -292,7 +259,7 @@ export default function Landing() {
 
       <section id="cena" className="wrap pricing">
         <h2>Cena</h2>
-        <p className="feedback info cena-info">Płatności jeszcze nie ruszyły. Na razie wszystko, co już działa, jest otwarte za darmo.</p>
+        {!OFERTA.platnosci && <p className="feedback info cena-info">Płatności jeszcze nie ruszyły. Na razie wszystko, co już działa, jest otwarte za darmo. Ceny mogą się jeszcze zmienić.</p>}
         <div className="ceny">
           <div className="card price-card">
             <h3>Arkusze</h3>
@@ -305,7 +272,7 @@ export default function Landing() {
           </div>
           <div className="card price-card glowna">
             <h3>Plan do egzaminu</h3>
-            <div className="cena">49 zł <span className="muted">jednorazowo</span></div>
+            <div className="cena">{zl(OFERTA.egzamin.cena)} <span className="muted">do egzaminu</span></div>
             <ul>
               <li>Plan do {egzamin} i codzienne 20 minut</li>
               <li>Raport błędów i powtórki</li>
@@ -314,7 +281,7 @@ export default function Landing() {
               <li>Dwoje dzieci w cenie</li>
               <li>Ocena zadań z kartki przez AI (wkrótce)</li>
             </ul>
-            <p className="muted">Cena dla pierwszych 200 rodzin, potem 69 zł. Bez subskrypcji.</p>
+            <p className="muted">Cena na start, potem {zl(OFERTA.egzamin.potem)}. Możesz też wziąć {OFERTA.okres.dni} dni za {zl(OFERTA.okres.cena)}. Bez subskrypcji.</p>
             {doKonta('Załóż konto')}
           </div>
         </div>

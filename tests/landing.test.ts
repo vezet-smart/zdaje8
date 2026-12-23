@@ -1,12 +1,17 @@
 // @vitest-environment jsdom
 // Strona startowa (B-27) pokazuje to, co naprawdę jest w aplikacji.
-import { createElement } from 'react';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
-import { SHEETS } from '../src/data/sheets';
+import { DEMO } from '../src/components/WyprobujZadanie';
+import { OCENA, OCENIANE } from '../src/components/PrzykladOceny';
+import { napisStart, OFERTA, zl } from '../src/data/oferta';
+import { getSheet, isProbny, SHEETS } from '../src/data/sheets';
 import { ustawPrzyklad } from '../src/lib/demoData';
 import { najslabszyDzial } from '../src/lib/najslabszy';
+import { activityMinutes, dailyStats } from '../src/lib/practice';
 import { store } from '../src/lib/store';
 import { opisWynikow } from '../src/lib/wynikiOpis';
 import { progi, SCIEZKI } from '../src/lib/xp';
@@ -23,6 +28,9 @@ describe('strona startowa', () => {
     expect(opis.slupki.map((s) => Number(s.label))).toEqual(WYCINEK.wyniki);
     expect(opis.tytul).toBe(`Wyniki rosną: ${WYCINEK.roznica}`);
     expect({ d: slaby.label.toLowerCase(), p: slaby.stracone, a: slaby.arkusze }).toEqual({ d: WYCINEK.dzial, p: WYCINEK.stracone, a: 3 });
+    const tydzien = dailyStats();
+    const minuty = activityMinutes();
+    expect({ zestawy: tydzien.completeDays, dni: tydzien.list.map((d) => Math.round(minuty[d.date] ?? 0) > 0) }).toEqual(WYCINEK.tydzien);
   });
   it('liczba arkuszy i czas zgadzają się z danymi', () => {
     expect(html()).toContain(`${ile(SHEETS.length, 'arkusze', 'arkuszy')} CKE`);
@@ -51,10 +59,78 @@ describe('strona startowa', () => {
   });
   it('panel rodzica na stronie nie pokazuje XP, a linki do sekcji mają dokąd prowadzić', () => {
     const dom = new DOMParser().parseFromString(html(), 'text/html');
-    expect(dom.querySelector('#dla-rodzica')!.textContent! + dom.querySelector('.panel-podglad')!.textContent).not.toMatch(/XP|Z8/);
+    expect(dom.querySelector('#dla-rodzica')!.textContent).not.toMatch(/XP|Z8/);
     const kotwice = [...dom.querySelectorAll('a[href^="#"]')];
-    expect(kotwice.length).toBe(5);
+    expect(kotwice.length).toBe(6);
     for (const a of kotwice) expect(dom.querySelector(a.getAttribute('href')!)).not.toBeNull();
     expect(dom.querySelectorAll('h1').length).toBe(1);
+  });
+  it('ceny są tylko w oferta.ts, a strona nie obiecuje okresu próbnego, którego nie ma', () => {
+    const dom = new DOMParser().parseFromString(html(), 'text/html');
+    const cennik = dom.querySelector('#cena')!.textContent!;
+    for (const kwota of [OFERTA.egzamin.cena, OFERTA.egzamin.potem, OFERTA.okres.cena]) expect(cennik).toContain(zl(kwota));
+    expect(cennik).toContain('Ceny mogą się jeszcze zmienić');
+    expect([zl(39.99), zl(49)]).toEqual(['39,99\u00a0zł', '49\u00a0zł']);
+    expect(OFERTA.probny.dziala).toBe(false);
+    expect(html()).not.toMatch(/14 dni/);
+    expect(napisStart({ ...OFERTA, probny: { dni: 14, dziala: true } })).toBe('Wypróbuj 14 dni za darmo');
+  });
+  it('sekcje są w ustalonej kolejności', () => {
+    const naglowki = [...new DOMParser().parseFromString(html(), 'text/html').querySelectorAll('h2')].map((x) => x.textContent);
+    expect(naglowki).toEqual(['Wypróbuj Zdaje8', 'Plan do egzaminu, dzień po dniu', 'Wiedza rośnie. Z8 razem z nią.', 'Ocena zadań z kartki wkrótce',
+      'Panel rodzica odpowiada na trzy pytania', 'Na czym opieramy naukę', 'Cena', 'Pytania', 'Zrób pierwszy krok do egzaminu']);
+  });
+});
+
+describe('demo na stronie startowej (B-39)', () => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  const otworz = () => {
+    const box = document.body.appendChild(document.createElement('div'));
+    const root = createRoot(box);
+    act(() => root.render(createElement(MemoryRouter, null, createElement(Landing))));
+    const klik = (tekst: string) => act(() => {
+      [...box.querySelectorAll('button')].find((b) => b.textContent!.includes(tekst))!.click();
+    });
+    return { box, klik, koniec: () => { act(() => root.unmount()); box.remove(); } };
+  };
+  const zadanie = getSheet(DEMO.arkusz)!.tasks.find((t) => t.number === DEMO.numer)!;
+
+  it.each([['1875', '+10 XP', '256 z 400 XP', 'radosc'], ['1800', '+2 XP', '248 z 400 XP', 'spokojny']])('odpowiedź %s: %s, bez zapisu i bez sieci', (odp, xp, stan, mina) => {
+    const siec = globalThis.fetch;
+    let zapytania = 0;
+    globalThis.fetch = (() => { zapytania++; return Promise.reject(new Error('sieć')); }) as typeof fetch;
+    const przed = JSON.stringify({ ...localStorage });
+    const { box, klik, koniec } = otworz();
+    const demo = box.querySelector('#wyprobuj')!;
+    expect(demo.textContent).not.toContain('Wyjaśnienie');
+    expect(demo.textContent).not.toContain('Rozpocznij własną ścieżkę');
+    klik(odp);
+    klik('Sprawdź odpowiedź');
+    for (const t of ['Wyjaśnienie', xp, stan, 'Rozpocznij własną ścieżkę']) expect(demo.textContent).toContain(t);
+    expect(demo.textContent!.includes('Skąd ten błąd')).toBe(odp === '1800');
+    expect(demo.querySelector('.demo-wynik [data-mina]')!.getAttribute('data-mina')).toBe(mina);
+    expect(JSON.stringify({ ...localStorage })).toBe(przed);
+    expect(zapytania).toBe(0);
+    koniec();
+    globalThis.fetch = siec;
+  });
+
+  it('przykład oceny pokazuje się po kliknięciu, a jego punkty zgadzają się z zadaniem CKE', () => {
+    const { box, klik, koniec } = otworz();
+    const ocena = box.querySelector('.ocena')!;
+    expect(ocena.textContent).toContain('wkrótce');
+    expect(ocena.textContent).not.toContain('1/2 pkt');
+    klik('Pokaż przykładową ocenę');
+    expect(ocena.textContent).toContain('1/2 pkt');
+    expect(ocena.textContent).toContain('16 + 64 = 80 zł');
+    const t = getSheet(OCENIANE.arkusz)!.tasks.find((x) => x.number === OCENIANE.numer)!;
+    expect(t.points).toBe(OCENA.maxPoints);
+    expect(t.kind === 'open' && t.finalAnswer).toBe('80 zł');
+    koniec();
+  });
+
+  it('oba zadania są spoza egzaminów próbnych', () => {
+    expect(zadanie.kind).toBe('choice');
+    expect([DEMO.arkusz, OCENIANE.arkusz].some(isProbny)).toBe(false);
   });
 });
