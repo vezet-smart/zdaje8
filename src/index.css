@@ -383,11 +383,16 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 /* Metody na stronie startowej */
 .method { padding-top: 48px; }
 .lead-dark { font-size: 18px; line-height: 1.55; max-width: 680px; margin: 0 0 18px; }
-.method-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.rodzic .lead-dark, .method .lead-dark { max-width: none; }
+.method-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; }
 .method-card { background: var(--white); border-radius: var(--radius-lg); padding: 18px; display: grid; gap: 6px; align-content: start; }
 .method-card strong { font-size: 18px; }
 .method-card p { margin: 0; line-height: 1.55; }
-.method-card span { font-size: 13px; }
+.method-card ul { align-self: end; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.method-card { grid-template-rows: auto auto 1fr; }
+.method-card a { display: inline-block; padding: 5px 0; }
+.method-grupa h3 { margin: 18px 0 10px; font-size: 20px; }
+.method-uwaga { margin: 16px 0 0; font-size: 14px; }
 .feedback p { margin: 4px 0 0; }
 .ex-opts { padding-left: 20px; line-height: 1.7; margin: 6px 0 10px; }
 .task-head .pill { white-space: nowrap; flex: none; }

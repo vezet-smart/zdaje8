@@ -41,6 +41,18 @@ describe('strona startowa', () => {
       expect(ostatni.name).toContain(p.arkusz);
     }
   });
+  it('sekcja o badaniach: 8 filarów w 3 grupach, zwinięta, z linkami i bez obietnic wyniku', () => {
+    const dom = new DOMParser().parseFromString(html(), 'text/html');
+    const sekcja = dom.querySelector('.method')!;
+    expect(sekcja.querySelector('details')!.open).toBe(false);
+    expect(sekcja.querySelector('summary')!.textContent).toContain('Poznaj 8 filarów naszej metody i badania, na których się opieramy');
+    expect([...sekcja.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['Metody nauki', 'Motywacja', 'Monitorowanie postępów i wsparcie rodzica']);
+    expect([...sekcja.querySelectorAll('.method-grid')].map((g) => g.children.length)).toEqual([6, 1, 1]);
+    const linki = [...sekcja.querySelectorAll('a')];
+    expect(linki).toHaveLength(15);
+    expect(linki.every((a) => /^https:\/\/(doi\.org\/10\.|ideas\.repec\.org\/|www\.aft\.org\/)/.test(a.getAttribute('href')!) && a.rel === 'noreferrer')).toBe(true);
+    expect(sekcja.textContent).toContain('a nie samego Zdaje8');
+  });
   it('liczba arkuszy i czas zgadzają się z danymi', () => {
     expect(html()).toContain(`${ile(SHEETS.length, 'arkusze', 'arkuszy')} CKE`);
     expect([12, 22, 25, 442].map((n) => ile(n, 'arkusze', 'arkuszy'))).toEqual(['12 arkuszy', '22 arkusze', '25 arkuszy', '442 arkusze']);

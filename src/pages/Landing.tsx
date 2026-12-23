@@ -8,6 +8,7 @@ import { PanelDemo } from '../components/PanelDemo';
 import { grafika, PasekXp, Z8 } from '../components/Z8';
 import { OFERTA, napisStart, zl } from '../data/oferta';
 import { BAZA } from '../data/demo';
+import { FILARY, ILE_FILAROW } from '../data/metody';
 import { PRAWNE } from '../data/prawne';
 import { PROFILE } from '../data/profile';
 import { dataPl, dayKey, diffDays, EXAM_DATE, terminyProbnych } from '../lib/daty';
@@ -42,15 +43,6 @@ function Kotwica({ id, className, children }: { id: string; className?: string; 
   return <a href={`#${id}`} className={className} onClick={import.meta.env.VITE_DEMO === '1' ? przewin : undefined}>{children}</a>;
 }
 
-const METODY: [string, string, string][] = [
-  ['Powtórki w odstępach', 'Zadanie z błędem wraca po 3 dniach, potem po tygodniu i po 3 tygodniach. Wiedza zostaje dłużej niż po nauce na raz.', 'Carpenter, Pan i Butler, 2022; Murray i in., 2025 (matematyka)'],
-  ['Działy na zmianę', 'Zadania z różnych działów są przemieszane, jak na egzaminie. Dziecko uczy się rozpoznawać, jaką metodą rozwiązać zadanie.', 'Rohrer i in., 2020 (54 klasy 7.); Brunmair i Richter, 2019'],
-  ['Błąd z wyjaśnieniem', 'Przy złej odpowiedzi aplikacja pokazuje, skąd ten błąd się bierze, a nie tylko „źle”.', 'Metcalfe, 2017; Wisniewski, Zierer i Hattie, 2020'],
-  ['Rozwiązywanie zamiast czytania', 'Dziecko rozwiązuje zadania, zamiast czytać notatki. To jedna z dwóch metod najwyżej ocenionych w przeglądzie 10 technik nauki.', 'Dunlosky i in., 2013; Yang i in., 2021 (222 badania w klasach)'],
-  ['Trudność na miarę', 'Zestaw celuje w około 80% dobrych odpowiedzi: dość trudno, żeby się uczyć, dość łatwo, żeby się nie zniechęcić.', 'Rosenshine, 2012'],
-  ['Najpierw przykład', 'Przed powtórką zadania z błędem dziecko widzi podobne zadanie rozwiązane krok po kroku.', 'Barbieri i in., 2023 (55 badań z matematyki)'],
-];
-
 const FAQ: [string, string][] = [
   ['Czy muszę znać matematykę, żeby pomóc dziecku?', 'Nie. Panel podpowiada, o co zapytać, na przykład: poproś o wytłumaczenie Ci na głos jednego zadania. Rozwiązania i wyjaśnienia są w aplikacji.'],
   ['Mam dwoje dzieci. Czy płacę dwa razy?', 'Nie. W cenie jest dwoje dzieci. Każde ma swoje konto i swój plan, a w panelu przełączasz się między nimi.'],
@@ -81,18 +73,23 @@ function Pozniej({ miejsce, children }: { miejsce: string; children: ReactNode }
   return blisko ? <Granica><Suspense fallback={puste}>{children}</Suspense></Granica> : puste;
 }
 
-function Metody({ lista }: { lista: typeof METODY }) {
-  return (
-    <div className="method-grid">
-      {lista.map(([t, d, src]) => (
-        <div key={t} className="method-card">
-          <strong>{t}</strong>
-          <p>{d}</p>
-          <span className="muted">{src}</span>
-        </div>
-      ))}
+function Metody() {
+  return FILARY.map(({ grupa, filary }) => (
+    <div key={grupa} className="method-grupa">
+      <h3>{grupa}</h3>
+      <div className="method-grid">
+        {filary.map(({ nazwa, opis, zrodla }) => (
+          <div key={nazwa} className="method-card">
+            <strong>{nazwa}</strong>
+            <p>{opis}</p>
+            <ul aria-label="Badania">
+              {zrodla.map(([z, adres]) => <li key={adres}><a href={adres} target="_blank" rel="noreferrer">{z}</a></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
     </div>
-  );
+  ));
 }
 
 export default function Landing({ rola = null }: { rola?: Rola | null }) {
@@ -233,13 +230,11 @@ export default function Landing({ rola = null }: { rola?: Rola | null }) {
 
       <section className="wrap method">
         <h2>Na czym opieramy naukę</h2>
-        <p className="lead-dark">Na metodach, które w badaniach poprawiały wyniki uczniów. Są wbudowane w plan, więc nie trzeba o nich myśleć.</p>
+        <p className="lead-dark">Na metodach nauki i sposobach wspierania ucznia opisanych w badaniach. Są wbudowane w plan, więc nie trzeba o nich myśleć.</p>
         <details className="details-more">
-          <summary>Zobacz {METODY.length} metod i badania, z których korzystamy ↓</summary>
-          <Metody lista={METODY} />
-          <p className="muted" style={{ fontSize: 14 }}>
-            W tym wieku bardziej niż pomoc w zadaniach pomaga rozmowa o celu, np. o wymarzonym liceum (Hill i Tyson, 2009).
-          </p>
+          <summary>Poznaj {ILE_FILAROW} filarów naszej metody i badania, na których się opieramy ↓</summary>
+          <Metody />
+          <p className="muted method-uwaga">Badania dotyczą opisanych metod, a nie samego Zdaje8. Nie są obietnicą konkretnego wyniku na egzaminie.</p>
         </details>
       </section>
 
