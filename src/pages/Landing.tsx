@@ -1,6 +1,6 @@
 import { useEffect, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { DEMO_KIDS, type DemoKid } from '../lib/demoData';
+import type { DemoKid } from '../lib/demoData';
 import { LinkiPrawne } from '../components/LinkiPrawne';
 import { Brand } from '../components/Brand';
 import { PrzykladOceny } from '../components/PrzykladOceny';
@@ -27,6 +27,12 @@ export const WYCINEK = { wyniki: [6, 9, 12], roznica: '+6 pkt', dzial: 'figury p
 
 /** „22 arkusze”, „25 arkuszy”. Liczba rośnie z każdym nowym arkuszem, więc forma nie może być na stałe. */
 export const ile = (n: number, kilka: string, wiele: string, jeden = wiele) => `${n} ${{ one: jeden, few: kilka }[new Intl.PluralRules('pl').select(n) as string] ?? wiele}`;
+
+/** Przykładowi uczniowie (B-41): dwa różne cele, bez porównywania. Wyniki zgadzają się z panelami z /przyklad, pilnuje tego test. */
+export const PROFILE: { kid: DemoKid; imie: string; dopelniacz: string; cel: string; wyniki: number[]; opis: string }[] = [
+  { kid: 'tomek', imie: 'Tomek', dopelniacz: 'Tomka', cel: 'chce nadrobić zaległości', wyniki: WYCINEK.wyniki, opis: 'Matematyka nie jest jego mocną stroną, a Tomek nie wie, od czego zacząć. Zdaje8 pomaga mu krok po kroku uzupełniać braki i odzyskiwać punkty.' },
+  { kid: 'ola', imie: 'Ola', dopelniacz: 'Oli', cel: 'walczy o jak najlepszy wynik', wyniki: [21, 25, 28], opis: 'Dobrze radzi sobie z matematyką, ale zależy jej na dostaniu się do wymarzonego liceum. Zdaje8 pomaga jej eliminować błędy i zdobywać ostatnie brakujące punkty.' },
+];
 
 const SEKCJE = [
   ['wyprobuj', 'Wypróbuj zadanie'],
@@ -222,16 +228,26 @@ export default function Landing() {
             <div className="jak-pomoc"><p>Poproś o wytłumaczenie Ci na głos jednego zadania. Nie musisz znać rozwiązania.</p></div>
           </li>
         </ol>
-        <div>
-          <div className="demo-kids">
-            {(Object.keys(DEMO_KIDS) as DemoKid[]).reverse().map((k) => (
-              <Link key={k} className="demo-kid" to={`/przyklad?u=${k}`}>
-                <span className="demo-go">Zobacz panel {k === 'ola' ? 'Oli' : 'Tomka'} →</span>
-                <span className="muted">{k === 'ola' ? '21 → 25 → 28 pkt' : `${WYCINEK.wyniki.join(' → ')} pkt`}</span>
-              </Link>
-            ))}
-          </div>
+      </section>
+
+      <section className="wrap profile">
+        <h2>Różne punkty startowe. Jeden cel — jak najlepszy wynik.</h2>
+        <div className="profile-karty">
+          {PROFILE.map((p) => (
+            <article key={p.kid} className="card">
+              <h3>{p.imie} — {p.cel}</h3>
+              <p className="profil-wynik"><strong>{p.wyniki.join(' → ')} pkt</strong><span className="pill badge-ok">+{p.wyniki[2] - p.wyniki[0]} pkt</span></p>
+              <div className="profil-os" aria-hidden="true">
+                <i style={{ left: `${(p.wyniki[0] / 30) * 100}%`, right: `${100 - (p.wyniki[2] / 30) * 100}%` }} />
+                {p.wyniki.map((w) => <b key={w} style={{ left: `${(w / 30) * 100}%` }} />)}
+              </div>
+              <p className="profil-skala" aria-hidden="true"><span>0</span><span>30 pkt</span></p>
+              <p>{p.opis}</p>
+              <Link className="btn btn-ghost" to={`/przyklad?u=${p.kid}`}>Zobacz panel {p.dopelniacz} →</Link>
+            </article>
+          ))}
         </div>
+        <p className="muted profile-info">Ola i Tomek to przykładowi uczniowie. Prezentowane wyniki mają charakter demonstracyjny.</p>
       </section>
 
       <section className="wrap method">

@@ -16,7 +16,7 @@ import { activityMinutes, dailyStats } from '../src/lib/practice';
 import { store } from '../src/lib/store';
 import { opisWynikow } from '../src/lib/wynikiOpis';
 import { progi, SCIEZKI } from '../src/lib/xp';
-import Landing, { ile, WYCINEK } from '../src/pages/Landing';
+import Landing, { ile, PROFILE, WYCINEK } from '../src/pages/Landing';
 
 afterEach(() => ustawPrzyklad(null));
 const html = () => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Landing)));
@@ -76,10 +76,23 @@ describe('strona startowa', () => {
     expect(html()).not.toMatch(/14 dni/);
     expect(napisStart({ ...OFERTA, probny: { dni: 14, dziala: true } })).toBe('Wypróbuj 14 dni za darmo');
   });
+  it('profile Tomka i Oli mają wyniki ze swoich paneli i po jednym linku do nich', () => {
+    for (const p of PROFILE) {
+      ustawPrzyklad(p.kid);
+      expect(store.getWyniki().map((a) => a.total).reverse()).toEqual(p.wyniki);
+      expect(store.getWyniki().every((a) => a.max === 30)).toBe(true);
+    }
+    ustawPrzyklad(null);
+    const karty = [...new DOMParser().parseFromString(html(), 'text/html').querySelectorAll('.profile article')];
+    expect(karty.map((k) => k.querySelector('strong')!.textContent)).toEqual(['6 → 9 → 12 pkt', '21 → 25 → 28 pkt']);
+    expect(karty.map((k) => [...k.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')]))).toEqual([
+      [['Zobacz panel Tomka →', '/przyklad?u=tomek']], [['Zobacz panel Oli →', '/przyklad?u=ola']]]);
+    expect(html()).toContain('Ola i Tomek to przykładowi uczniowie. Prezentowane wyniki mają charakter demonstracyjny.');
+  });
   it('sekcje są w ustalonej kolejności', () => {
     const naglowki = [...new DOMParser().parseFromString(html(), 'text/html').querySelectorAll('h2')].map((x) => x.textContent);
     expect(naglowki).toEqual(['Wypróbuj Zdaje8', 'Plan do egzaminu, dzień po dniu', 'Wiedza rośnie. Z8 razem z nią.', 'Ocena zadań z kartki wkrótce',
-      'Panel rodzica odpowiada na trzy pytania', 'Na czym opieramy naukę', 'Cena', 'Pytania', 'Zrób pierwszy krok do egzaminu']);
+      'Panel rodzica odpowiada na trzy pytania', 'Różne punkty startowe. Jeden cel — jak najlepszy wynik.', 'Na czym opieramy naukę', 'Cena', 'Pytania', 'Zrób pierwszy krok do egzaminu']);
   });
 });
 
