@@ -10,7 +10,7 @@ import { SHEETS } from '../data/sheets';
 import type { DailySet } from '../lib/daily';
 import { buildPlan, dataPl } from '../lib/plan';
 import { dayKey, EXAM_DATE } from '../lib/store';
-import { opisXp, SCIEZKI, stanZ8, xpZestawu, type ZapisXp } from '../lib/xp';
+import { opisXp, SCIEZKI, stanZ8, xpZestawu, ZESTAWY_W_TYGODNIU, type ZapisXp } from '../lib/xp';
 
 // Na stronie obiecujemy tylko to, co działa na produkcji. Ocena zdjęć ma dopisek „wkrótce” do czasu B-22,
 // a tydzień próbny i zakup wrócą razem z płatnościami (B-27).
@@ -59,7 +59,8 @@ const METODY: [string, string, string][] = [
 const FAQ: [string, string][] = [
   ['Czy muszę znać matematykę, żeby pomóc dziecku?', 'Nie. Panel podpowiada, o co zapytać, na przykład: poproś o wytłumaczenie Ci na głos jednego zadania. Rozwiązania i wyjaśnienia są w aplikacji.'],
   ['Mam dwoje dzieci. Czy płacę dwa razy?', 'Nie. W cenie jest dwoje dzieci. Każde ma swoje konto i swój plan, a w panelu przełączasz się między nimi.'],
-  ['Czy Z8 to gra?', 'Nie. Z8 rozwija się przy okazji rozwiązywania zadań i powtórek. Wybór wyglądu nie zmienia dostępu do nauki, a XP to nie punkty z egzaminu.'],
+  ['Czym jest Z8?', 'To wirtualny towarzysz nauki, robot w aplikacji dziecka. Rozwija się dzięki rozwiązanym zadaniom i ma zachęcać do regularności. Nie jest grą ani czatem, a wybór jego wyglądu nie zmienia dostępu do nauki.'],
+  ['Co oznaczają XP i odznaki?', 'XP to punkty doświadczenia za ukończone zestawy, arkusze i opanowane działy. Od nich zależy forma Z8. Odznaki są za konkretne osiągnięcia, na przykład 5 zestawów w tygodniu. To nie są punkty z egzaminu i nie można ich kupić.'],
   ['Czy trzeba codziennie wchodzić do aplikacji?', 'Nie. Plan zakłada 5 dni nauki w tygodniu i co jakiś czas pełny arkusz w weekend. Przerwa nie odbiera zdobytych XP.'],
   ['Czy można rozwiązywać na kartce?', 'Tak, a przy pełnym arkuszu nawet to polecamy, bo tak jest na egzaminie. Odpowiedzi do zadań zamkniętych zaznacza się w aplikacji.'],
   ['Co się stanie ze zdjęciem kartki?', 'Gdy ocena zdjęć ruszy, zdjęcie trafi do dostawcy AI tylko po to, żeby ocenić zadanie. Na naszym serwerze go nie zapisujemy, do czasu oceny jest tylko w otwartej karcie przeglądarki. W aplikacji zostają odczytane rozwiązanie i punkty.'],
@@ -96,9 +97,11 @@ export default function Landing() {
     if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, []);
 
-  const start = konto
+  const doKonta = (napis: string) => konto
     ? <Link to={dom} className="btn btn-primary">Moje konto</Link>
-    : <Link to={REJESTRACJA} className="btn btn-primary">Załóż konto</Link>;
+    : <Link to={REJESTRACJA} className="btn btn-primary">{napis}</Link>;
+  // Prawda, dopóki płatności nie ruszyły. Przy pakiecie za 49 zł zostaje „Załóż konto”, żeby napis nie kłócił się z ceną.
+  const start = doKonta('Zacznij za darmo');
 
   return (
     <div className="landing">
@@ -120,7 +123,7 @@ export default function Landing() {
           <div>
             <p className="hero-data">Matematyka, egzamin ósmoklasisty {egzamin}{plan.daysLeft > 0 && `. Zostało ${plan.daysLeft} dni.`}</p>
             <h1>20 minut dziennie. <span className="red">I wiesz, gdzie uciekają punkty.</span></h1>
-            <p className="lead">Dziecko ćwiczy według planu do egzaminu i rozwija własnego robota Z8. Ty widzisz, co już idzie dobrze, a nad czym warto popracować.</p>
+            <p className="lead">Dziecko ćwiczy matematykę według własnego planu do egzaminu. Z8, wirtualny towarzysz nauki, rozwija się razem z nim i zachęca do regularności. Ty widzisz postępy.</p>
             <div className="hero-btns">
               {start}
               <Kotwica id="jak-to-dziala" className="btn btn-ghost-light">Zobacz, jak działa</Kotwica>
@@ -141,6 +144,7 @@ export default function Landing() {
               <div className="hero-xp">
                 <span className="z8-pasek-opis"><strong>Mój Z8</strong><span className="muted">{opisXp(Z8_PRZYKLAD)}</span></span>
                 <PasekXp stan={Z8_PRZYKLAD} />
+                <span className="muted hero-xp-opis">XP to punkty doświadczenia za naukę</span>
               </div>
             </div>
             <Link className="card wiersz" to="/przyklad?u=tomek">
@@ -170,7 +174,12 @@ export default function Landing() {
       <section id="poznaj-z8" className="z8-band">
         <div className="wrap">
           <h2>Wiedza rośnie. Z8 razem z nią.</h2>
-          <p className="lead-dark">Na początku każdy ma tego samego robota. Rozwiązujesz zadania, zdobywasz XP i odblokowujesz kolejne formy. Z8 rozwija się dzięki nauce, a nie dzięki czasowi w aplikacji.</p>
+          <p className="lead-dark">Z8 to wirtualny towarzysz nauki: robot, który rozwija się, gdy dziecko rozwiązuje zadania. Na wynik egzaminu trzeba poczekać, a Z8 pokazuje efekt pracy od razu, po każdym zestawie. Tak zachęca do regularnej nauki.</p>
+          <ol className="cykl">
+            <li><strong>Zadania</strong> Codzienny zestaw i arkusze CKE.</li>
+            <li><strong>Nagrody</strong> XP i odznaki za wykonaną pracę.</li>
+            <li><strong>Rozwój Z8</strong> Nowe formy robota za zebrane XP.</li>
+          </ol>
           <div className="drzewo">
             <div className="drzewo-start">
               <Z8 mina="radosc" size={132} />
@@ -187,7 +196,7 @@ export default function Landing() {
             </ul>
           </div>
           <p className="drzewo-opis">Ścieżka to tylko wygląd. Można ją zmienić w każdej chwili.</p>
-          <p className="drzewo-opis"><strong>XP</strong> są za ukończone zestawy, arkusze i opanowane działy, a <strong>odznaki</strong> za regularność i poprawione błędy.</p>
+          <p className="card z8-rodzic"><strong>Dla rodzica:</strong> Z8 rozwija się za rozwiązane zadania, a nie za czas przed ekranem. Do XP liczy się najwyżej {ZESTAWY_W_TYGODNIU} zestawów w tygodniu.</p>
         </div>
       </section>
 
@@ -299,11 +308,12 @@ export default function Landing() {
               <li>Plan do {egzamin} i codzienne 20 minut</li>
               <li>Raport błędów i powtórki</li>
               <li>Panel rodzica</li>
+              <li>Z8, towarzysz nauki dziecka</li>
               <li>Dwoje dzieci w cenie</li>
               <li>Ocena zadań z kartki przez AI (wkrótce)</li>
             </ul>
             <p className="muted">Cena dla pierwszych 200 rodzin, potem 69 zł. Bez subskrypcji.</p>
-            {start}
+            {doKonta('Załóż konto')}
           </div>
         </div>
       </section>

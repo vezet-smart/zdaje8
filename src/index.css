@@ -216,6 +216,12 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .hero-xp { display: grid; gap: 8px; margin-top: 18px; }
 /* Z8 na stronie startowej (B-36): trzy ścieżki obok siebie, także na telefonie, bo są równorzędne. */
 .z8-band { background: var(--mustard-bg); padding: 48px 0; margin-top: 56px; }
+.cykl { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+.cykl li { position: relative; padding: 16px 18px; border-radius: var(--radius); background: var(--white); line-height: 1.5; }
+.cykl li strong { display: block; font-size: 18px; }
+.cykl li + li::before { content: '→'; position: absolute; left: -27px; top: 50%; transform: translateY(-50%); font-size: 20px; font-weight: 700; color: var(--mustard-ink); }
+.z8-rodzic { max-width: 760px; margin: 24px auto 0; line-height: 1.55; }
+.hero-xp-opis { font-size: 14px; }
 .drzewo { --kreska: 2px solid var(--mustard); max-width: 760px; margin: 28px auto 0; text-align: center; }
 .drzewo-start { display: grid; justify-items: center; gap: 8px; }
 .drzewo-start::after { content: ''; height: 22px; border-left: var(--kreska); }
@@ -273,6 +279,9 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
   .hero-grid, .widoki-grid, .panel-podglad .wycinek { grid-template-columns: 1fr; }
   .hero { padding: 32px 0 40px; }
   .drzewo li { font-size: 14px; padding: 0 4px; }
+  .cykl { grid-template-columns: 1fr; gap: 26px; }
+  .cykl li { padding: 12px 16px; }
+  .cykl li + li::before { left: 50%; top: -13px; transform: translate(-50%, -50%) rotate(90deg); }
   .steps-list { gap: 10px; }
   .steps-list li { position: relative; padding: 14px 16px 14px 60px; }
   .steps-list li::before { position: absolute; left: 16px; top: 14px; }

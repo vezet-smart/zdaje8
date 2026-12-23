@@ -39,6 +39,13 @@ describe('strona startowa', () => {
   it('przykładowe XP wynikają z mechaniki: 4 zestawy po 4/6, piąty w połowie i pierwszy próg', () => {
     expect(html()).toContain(`246 z ${progi()[0]} XP`);
   });
+  it('mówi, czym jest Z8 i co znaczy XP, a „za darmo” nie stoi przy pakiecie za 49 zł', () => {
+    const dom = new DOMParser().parseFromString(html(), 'text/html');
+    expect(dom.querySelector('.hero')!.textContent).toMatch(/towarzysz nauki.*punkty doświadczenia/s);
+    expect([...dom.querySelectorAll('.faq summary')].map((x) => x.textContent)).toEqual(expect.arrayContaining(['Czym jest Z8?', 'Co oznaczają XP i odznaki?']));
+    expect(dom.querySelector('.price-card.glowna')!.textContent).toContain('Z8');
+    expect(dom.querySelector('.price-card.glowna .btn')!.textContent).toBe('Załóż konto');
+  });
   it('panel rodzica na stronie nie pokazuje XP, a linki do sekcji mają dokąd prowadzić', () => {
     const dom = new DOMParser().parseFromString(html(), 'text/html');
     expect(dom.querySelector('#dla-rodzica')!.textContent! + dom.querySelector('.panel-podglad')!.textContent).not.toMatch(/XP|Z8/);
