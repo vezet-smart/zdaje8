@@ -30,6 +30,9 @@ const ZROBIONE = ['2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14'].map((d
 const W_TRAKCIE = zestaw(PIATEK, [1, 1, 0]);
 const Z8_PRZYKLAD = stanZ8(Object.fromEntries([...ZROBIONE, W_TRAKCIE].map((s) => [s.date, xpZestawu(s)])) as ZapisXp, {}, PIATEK);
 
+/** „22 arkusze”, „25 arkuszy”. Liczba rośnie z każdym nowym arkuszem, więc forma nie może być na stałe. */
+export const ile = (n: number, kilka: string, wiele: string) => `${n} ${new Intl.PluralRules('pl').select(n) === 'few' ? kilka : wiele}`;
+
 const SEKCJE = [
   ['jak-to-dziala', 'Jak to działa'],
   ['poznaj-z8', 'Poznaj Z8'],
@@ -167,7 +170,7 @@ export default function Landing() {
           <li><strong>Błędy wracają same</strong> Zadanie z błędem pojawia się znowu po kilku dniach, aż wyjdzie dobrze.</li>
           <li><strong>{probne.length} egzaminy próbne</strong> W soboty, od {dataPl(probne[0], false)} do {dataPl(probne[probne.length - 1], false)}. Na arkuszach, których dziecko wcześniej u nas nie widziało.</li>
         </ol>
-        <p className="lead-dark steps-baza">W środku jest {SHEETS.length} arkuszy CKE z lat {Math.min(...lata)}–{Math.max(...lata)}, razem {zadan} zadań z 7 działów. Czas jest taki, jaki CKE dała na dany arkusz: 100 albo 125 minut.</p>
+        <p className="lead-dark steps-baza">W środku: {ile(SHEETS.length, 'arkusze', 'arkuszy')} CKE z lat {Math.min(...lata)}–{Math.max(...lata)}, razem {ile(zadan, 'zadania', 'zadań')} z 7 działów. Czas jest taki, jaki CKE dała na dany arkusz: 100 albo 125 minut.</p>
       </section>
 
       <section id="poznaj-z8" className="z8-band">

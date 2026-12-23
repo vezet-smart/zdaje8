@@ -10,7 +10,7 @@ import { najslabszyDzial } from '../src/lib/najslabszy';
 import { store } from '../src/lib/store';
 import { opisWynikow } from '../src/lib/wynikiOpis';
 import { progi, SCIEZKI } from '../src/lib/xp';
-import Landing, { WYCINEK } from '../src/pages/Landing';
+import Landing, { ile, WYCINEK } from '../src/pages/Landing';
 
 afterEach(() => ustawPrzyklad(null));
 const html = () => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Landing)));
@@ -25,7 +25,8 @@ describe('strona startowa', () => {
     expect({ d: slaby.label.toLowerCase(), p: slaby.stracone, a: slaby.arkusze }).toEqual({ d: WYCINEK.dzial, p: WYCINEK.stracone, a: 3 });
   });
   it('liczba arkuszy i czas zgadzają się z danymi', () => {
-    expect(html()).toContain(`${SHEETS.length} arkuszy CKE`);
+    expect(html()).toContain(`${ile(SHEETS.length, 'arkusze', 'arkuszy')} CKE`);
+    expect([12, 22, 25, 442].map((n) => ile(n, 'arkusze', 'arkuszy'))).toEqual(['12 arkuszy', '22 arkusze', '25 arkuszy', '442 arkusze']);
     expect([...new Set(SHEETS.map((s) => s.durationMin))].sort()).toEqual([100, 125]);
   });
   it('nie obiecuje tygodnia próbnego, a ocenę zdjęć opisuje jako przyszłą', () => {
