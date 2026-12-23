@@ -94,7 +94,7 @@ export default function StudentHome() {
           <Link className="card wiersz" to={`/arkusze/${zaczety.s.id}`}>
             <span>
               <strong>{zaczety.p?.oddane ? 'Dokończ ocenę arkusza' : 'Dokończ arkusz'}</strong>
-              <span className="muted">{shortName(zaczety.s)}{zaczety.p?.oddane ? ': zadania otwarte czekają na zdjęcia' : ''}</span>
+              <span className="muted">{shortName(zaczety.s)}{zaczety.p?.oddane ? ': zadania otwarte czekają na ocenę' : ''}</span>
             </span>
             <span aria-hidden="true">→</span>
           </Link>

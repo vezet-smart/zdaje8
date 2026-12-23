@@ -110,7 +110,7 @@ export default function Zestaw() {
             }}
           />
         ) : (
-          <TaskView task={cur.task} answer={answer} onAnswer={setAnswer} reveal={reveal} title={cur.task.skill ?? 'Zadanie'} />
+          <TaskView key={cur.key} task={cur.task} answer={answer} onAnswer={setAnswer} reveal={reveal} title={cur.task.skill ?? 'Zadanie'} />
         )}
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>

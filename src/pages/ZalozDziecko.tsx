@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
+import { LinkiPrawne } from '../components/LinkiPrawne';
 import { auth } from '../lib/firebase';
 import { pobierzProfil, zalozKontoDziecka } from '../lib/auth';
-import { startSesji } from '../lib/sesja';
+import { kontoAktywne, startSesji } from '../lib/sesja';
 import { Brand } from '../components/Brand';
 
 /** Rodzic zakłada konto dziecka: e-mail i hasło, które dziecko będzie wpisywać przy logowaniu. */
@@ -38,6 +39,10 @@ export default function ZalozDziecko() {
     }
   }
 
+  // Profil świeżo założonego konta może się jeszcze zapisywać, więc patrzymy na samo logowanie.
+  if (!auth.currentUser) return <Navigate to="/logowanie?po=rodzic" replace />;
+  if (kontoAktywne()?.rola === 'uczen') return <Navigate to="/uczen" replace />;
+
   return (
     <main className="narrow konto-strona" style={{ padding: '40px 16px' }}>
       <Brand />
@@ -48,6 +53,8 @@ export default function ZalozDziecko() {
           <p><Link to="/rodzic">Przejdź do panelu rodzica</Link></p>
         </>
       ) : (
+        <>
+        <p className="muted">Zapiszemy imię, e-mail do logowania i wyniki nauki dziecka. Zamiast adresu dziecka możesz podać własny z dopiskiem. <Link to="/prywatnosc" target="_blank">Jakie dane zbieramy</Link></p>
         <form onSubmit={wyslij} style={{ display: 'grid', gap: 12, marginTop: 16 }}>
           <label className="field">
             Imię dziecka
@@ -64,7 +71,9 @@ export default function ZalozDziecko() {
           {blad && <p role="alert" style={{ color: 'var(--bad)' }}>{blad}</p>}
           <button className="btn btn-primary" type="submit" disabled={trwa}>{trwa ? 'Chwila…' : 'Załóż konto dziecka'}</button>
         </form>
+        </>
       )}
+      <LinkiPrawne />
     </main>
   );
 }

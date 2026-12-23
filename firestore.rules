@@ -58,9 +58,13 @@ service cloud.firestore {
       match /dzieci/{dzieckoUid}/dane/{klucz} {
         // Rodzic i to dziecko czytają, zapisuje tylko dziecko ze swojej rodziny.
         allow read: if rodzic(rodzinaId) || (zalogowany() && request.auth.uid == dzieckoUid);
-        allow write: if zalogowany()
+        // Aplikacja zapisuje tylko jedno pole tekstowe `json` i niczego nie kasuje.
+        allow create, update: if zalogowany()
           && request.auth.uid == dzieckoUid
-          && profil(dzieckoUid).rodzinaId == rodzinaId;
+          && profil(dzieckoUid).rodzinaId == rodzinaId
+          && request.resource.data.keys().hasOnly(['json'])
+          && request.resource.data.json is string;
+        allow delete: if false;
       }
     }
   }

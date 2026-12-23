@@ -18,7 +18,8 @@ import { Ewolucja, NoweXp } from '../components/Z8';
 import { dopiszXp, type Z8Teraz } from '../lib/xp';
 import { doOceny, doZapisu, maOtwarte, ocenWszystkie } from '../lib/autoOcena';
 import { OcenaOtwartych, type StanAuto } from '../components/OcenaOtwartych';
-import { gradeOpen } from '../lib/aiClient';
+import { gradeOpen, OCENA_AI } from '../lib/aiClient';
+import { dolaczOceny, przeliczPodejscie, sluchajOcen, zapiszOcene } from '../lib/ocenaArkusza';
 import { normalizeForAI } from '../lib/mathInput';
 
 type Phase = 'intro' | 'solving' | 'oddane' | 'result';
@@ -79,7 +80,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
 
   // Wpisane rozwiązania zadań otwartych AI sprawdza samo zaraz po oddaniu arkusza (B-05).
   const runAuto = useCallback(
-    (ans: AnswerMap, only?: number[]) => {
+    (ans: AnswerMap, id: string, only?: number[]) => {
       const list = (only ?? doOceny(sheet, ans)).filter((n) => doOceny(sheet, ans).includes(n));
       if (list.length === 0) return;
       setStan((st) => ({ ...st, ...Object.fromEntries(list.map((n) => [n, 'sprawdzam' as StanAuto])) }));
@@ -89,11 +90,13 @@ function Solver({ sheet }: { sheet: Sheet }) {
         (n, w) => {
           if (w.ok && !w.result.unreadable && !w.result.demo) {
             const r = w.result;
+            const ocena: OpenAnswer = { awarded: r.points, source: 'ai', grade: doZapisu(r) };
             setAnswers((prev) => {
               const cur = (prev[n] as OpenAnswer | undefined) ?? {};
               if (cur.awarded !== undefined) return prev;
-              return { ...prev, [n]: { ...cur, awarded: r.points, source: 'ai', grade: doZapisu(r) } };
+              return { ...prev, [n]: { ...cur, ...ocena } };
             });
+            zapiszOcene(sheet, id, n, ocena); // ekran ocen mógł zostać już zamknięty
           }
           const next: StanAuto | undefined = w.ok && w.result.demo ? 'demo' : w.ok && !w.result.unreadable ? undefined : 'blad';
           setStan((st) => {
@@ -156,17 +159,21 @@ function Solver({ sheet }: { sheet: Sheet }) {
     (ans: AnswerMap, id: string) => {
       dopiszOdznaki(); // starsze po cichu: pod wynikiem ogłaszamy tylko te z tego arkusza
       const przed = dopiszXp();
-      const attempt = { ...buildAttempt(sheet, ans, spentSec, onPaper), id };
-      store.updateAttempt(attempt);
-      recordSheet(sheet, ans);
-      store.addEvent({ k: 'arkusz', at: new Date().toISOString(), sheetId: sheet.id, total: attempt.total, max: attempt.max, spentSec: Math.max(0, spentSec) });
+      const attempt = przeliczPodejscie(sheet, ans, id);
+      // Podwójne kliknięcie albo drugie urządzenie: ten sam arkusz liczy się raz.
+      const policzony = attempt && store.getEvents().some((e) => e.k === 'arkusz' && e.sheetId === sheet.id && e.at === attempt.finishedAt);
+      if (attempt && !policzony) {
+        recordSheet(sheet, ans);
+        // Chwila oddania, a nie pokazania wyniku: nauka trafia do właściwego dnia, a drugie urządzenie nie dopisze jej drugi raz.
+        store.addEvent({ k: 'arkusz', at: attempt.finishedAt, sheetId: sheet.id, total: attempt.total, max: attempt.max, spentSec: Math.max(0, attempt.timeSpentSec) });
+      }
       store.clearProgress(sheet.id);
       setNoweOdznaki(dopiszOdznaki()); // po wyczyszczeniu postępu, bo dopiero wtedy wynik jest pełny
       setNoweXp({ przed, po: dopiszXp() });
       setPhase('result');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [onPaper, sheet, spentSec],
+    [sheet],
   );
 
   const finish = useCallback(() => {
@@ -191,7 +198,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
     });
     setPhase('oddane');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    runAuto(answers);
+    runAuto(answers, attempt.id);
   }, [answers, onPaper, runAuto, secondsLeft, sheet, showResult, spentSec, startedAt]);
 
   // Koniec czasu
@@ -202,10 +209,16 @@ function Solver({ sheet }: { sheet: Sheet }) {
   // Powrót do oddanego arkusza: wpisane, jeszcze nieocenione zadania idą do oceny ponownie.
   const resumed = useRef(false);
   useEffect(() => {
-    if (resumed.current || !saved?.oddane) return;
+    if (resumed.current || !saved?.oddane || !saved.attemptId) return;
     resumed.current = true;
-    runAuto(saved.answers);
+    runAuto(saved.answers, saved.attemptId);
   }, [runAuto, saved]);
+
+  // Ocena wysłana przed wyjściem z ekranu ocen mogła przyjść dopiero po powrocie.
+  useEffect(() => {
+    if (phase !== 'oddane' || !attemptId) return;
+    return sluchajOcen(() => setAnswers((prev) => dolaczOceny(sheet.id, attemptId, prev)));
+  }, [attemptId, phase, sheet.id]);
 
   // Na ekranie ocen każda nowa ocena trafia do zapisanego postępu i podejścia.
   useEffect(() => {
@@ -219,14 +232,14 @@ function Solver({ sheet }: { sheet: Sheet }) {
       oddane: true,
       attemptId,
     });
-    store.updateAttempt({ ...buildAttempt(sheet, answers, spentSec, onPaper), id: attemptId });
-  }, [answers, attemptId, onPaper, phase, secondsLeft, sheet, spentSec, startedAt]);
+    przeliczPodejscie(sheet, answers, attemptId);
+  }, [answers, attemptId, phase, secondsLeft, sheet, startedAt]);
 
   // W wyniku można jeszcze zgłosić „Nie zgadzam się z oceną”.
   useEffect(() => {
     if (phase !== 'result' || !attemptId) return;
-    store.updateAttempt({ ...buildAttempt(sheet, answers, spentSec, onPaper), id: attemptId });
-  }, [answers, attemptId, onPaper, phase, sheet, spentSec]);
+    przeliczPodejscie(sheet, answers, attemptId);
+  }, [answers, attemptId, phase, sheet]);
 
   const answered = sheet.tasks.filter((t) => isAnswered(t, answers[t.number])).length;
   const result = scoreSheet(sheet, answers);
@@ -251,7 +264,9 @@ function Solver({ sheet }: { sheet: Sheet }) {
             <ul style={{ lineHeight: 1.6, paddingLeft: 20 }}>
               <li>Zegar rusza po kliknięciu „Rozpocznij”, tyle samo czasu co na egzaminie.</li>
               <li>Zadania 1–{closed} są zamknięte i sprawdzają się same.</li>
-              <li>Zadania otwarte rozwiązujesz w polu tekstowym albo na kartce. Wpisane rozwiązania AI sprawdzi samo zaraz po oddaniu arkusza, według kryteriów CKE. Rozwiązania z kartki ocenia ze zdjęcia, które zrobisz po oddaniu.</li>
+              <li>Zadania otwarte rozwiązujesz w polu tekstowym albo na kartce. {OCENA_AI
+                ? 'Wpisane rozwiązania AI sprawdzi samo zaraz po oddaniu arkusza, według kryteriów CKE. Rozwiązania z kartki ocenia ze zdjęcia, które zrobisz po oddaniu.'
+                : 'Ocena AI jeszcze nie działa, więc punkty za te zadania wpisuje się ręcznie po oddaniu.'}</li>
               <li>Możesz wracać do zadań aż do oddania arkusza. Postęp zapisuje się sam.</li>
             </ul>
             <label style={{ display: 'flex', gap: 10, alignItems: 'center', margin: '14px 0' }}>
@@ -299,9 +314,12 @@ function Solver({ sheet }: { sheet: Sheet }) {
           <OcenaOtwartych
             sheet={sheet}
             answers={answers}
-            onAnswer={(n, a) => setAnswers((prev) => ({ ...prev, [n]: a }))}
+            onAnswer={(n, a) => {
+              setAnswers((prev) => ({ ...prev, [n]: a }));
+              if (attemptId) zapiszOcene(sheet, attemptId, n, a);
+            }}
             stan={stan}
-            onRetry={(n) => runAuto(answers, [n])}
+            onRetry={(n) => attemptId && runAuto(answers, attemptId, [n])}
             onShowResult={() => attemptId && showResult(answers, attemptId)}
           />
         </main>

@@ -121,6 +121,8 @@ export interface SavedGrade {
   criteria: { description: string; met: boolean; comment: string }[];
   feedback: string;
   provider: string;
+  /** Odpowiedź AI była niespójna: uczeń ma ją sprawdzić uważniej. */
+  niepewna?: boolean;
 }
 export type AnswerMap = Record<number, ClosedAnswer | OpenAnswer>;
 

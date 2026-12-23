@@ -1,10 +1,12 @@
-// Ekran po oddaniu arkusza (B-06): najpierw ocena zadań otwartych, wynik i rozwiązania dopiero potem.
-import { useRef, useState } from 'react';
+// Ekran po oddaniu arkusza (B-06): ocena zadań otwartych. Punkty i komentarze widać od razu (wynik częściowy),
+// ale wzorcowe rozwiązania i raport dopiero po zakończeniu, żeby nie dało się przepisać ich na kartkę.
+import { useEffect, useRef, useState } from 'react';
 import type { AnswerMap, OpenAnswer, OpenTask, Sheet } from '../data/types';
-import { compressImage, gradeOpen, GradeError, type GradeResult } from '../lib/aiClient';
+import { Link } from 'react-router-dom';
+import { compressImage, gradeOpen, GradeError, OCENA_AI, type GradeResult } from '../lib/aiClient';
 import { czytajZdjecie, zapiszZdjecie } from '../lib/zdjecie';
-import { doZapisu, gotoweDoWyniku, bezOceny } from '../lib/autoOcena';
-import { GradeView, OpenTextInput } from './questions/Open';
+import { STATUS_OCENY, doZapisu, gotoweDoWyniku, statusOceny, wynikCzesciowy, type StatusOceny } from '../lib/autoOcena';
+import { GradeView, OpenTextInput, zapisanaOcena } from './questions/Open';
 import { FigureView, TableView } from './TaskView';
 import { Tex } from './Tex';
 
@@ -30,7 +32,13 @@ function RecznePunkty({ task, onPick }: { task: OpenTask; onPick: (p: number) =>
   );
 }
 
-/** Zdjęcie i ocena jednego zadania otwartego, bez wzorca i punktów. Używane po oddaniu arkusza i w ćwiczeniu (B-21). */
+const KOLOR: Record<StatusOceny, string> = { ocenione: 'badge-ok', czeka: 'badge-mid', brak: 'badge-puste', blad: 'badge-bad' };
+
+function Status({ s }: { s: StatusOceny }) {
+  return <span className={`pill ${KOLOR[s]}`}>{STATUS_OCENY[s]}</span>;
+}
+
+/** Zdjęcie i ocena jednego zadania otwartego, bez wzorca. Używane po oddaniu arkusza i w ćwiczeniu (B-21). */
 export function OcenaZadania({
   task,
   sheetId,
@@ -39,9 +47,12 @@ export function OcenaZadania({
   onChange: zapisz,
   stan,
   onRetry,
+  onBlad,
 }: {
   task: OpenTask;
   sheetId: string;
+  /** Awaria oceny zdjęcia (true) albo nowa próba (false). Gdy podane, zadanie pokazuje swój status. */
+  onBlad?: (blad: boolean) => void;
   /** Nagłówek zamiast „Zadanie N.” (w zestawach numer z arkusza by mylił). */
   title?: string;
   value: OpenAnswer;
@@ -56,6 +67,7 @@ export function OcenaZadania({
   const fileRef = useRef<HTMLInputElement>(null);
   const typed = Boolean(value.text?.trim());
   const graded = value.awarded !== undefined;
+  const ocena = zapisanaOcena(value, task);
 
   const setImage = (obraz: string | null) => {
     ustawImage(obraz);
@@ -79,9 +91,10 @@ export function OcenaZadania({
   };
 
   const send = async () => {
-    if (!image) return;
+    if (!image || busy) return;
     setBusy(true);
     setError(null);
+    onBlad?.(false);
     try {
       const r = await gradeOpen({ sheetId, taskNumber: task.number, image });
       setLast(r); // przy uciętym kadrze uczeń najpierw decyduje, czy to cała kartka
@@ -89,6 +102,7 @@ export function OcenaZadania({
       else if (!r.demo && !r.cropped) onChange({ ...value, awarded: r.points, source: 'ai', grade: doZapisu(r) });
     } catch (e) {
       setError(e instanceof GradeError ? e.message : 'Ocena nie powiodła się. Spróbuj ponownie.');
+      onBlad?.(true);
     } finally {
       setBusy(false);
     }
@@ -98,8 +112,8 @@ export function OcenaZadania({
     <article className="task" id={`zadanie-${task.number}`} aria-labelledby={`oc${task.number}-h`}>
       <div className="task-head">
         <h3 id={`oc${task.number}-h`} className="task-no">{title ?? `Zadanie ${task.number}.`}</h3>
-        {graded ? (
-          <span className="pill badge-mid">{value.source === 'brak' ? 'nie rozwiązane' : 'ocenione'}</span>
+        {onBlad ? (
+          <Status s={statusOceny(value, stan === 'blad' || error !== null)} />
         ) : (
           <span className="task-pts">0–{task.points} pkt</span>
         )}
@@ -117,20 +131,21 @@ export function OcenaZadania({
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
           {value.source === 'brak' ? (
             <>
-              <strong>Nie rozwiązane: 0 pkt</strong>
+              <strong>Brak odpowiedzi: 0 z {task.points} pkt</strong>
               <button type="button" className="btn btn-ghost" onClick={() => onChange({ text: value.text })}>
                 Cofnij, mam rozwiązanie
               </button>
             </>
           ) : (
-            <span className="muted">Ocenione. Punkty i komentarz zobaczysz w wyniku.</span>
+            <strong>{value.awarded} z {task.points} pkt</strong>
           )}
+          {ocena && <div style={{ flexBasis: '100%' }}><GradeView result={ocena} task={task} /></div>}
         </div>
       ) : typed ? (
         <div style={{ marginTop: 12 }}>
           {stan === 'blad' ? (
             <div className="feedback bad" role="alert">
-              Nie udało się sprawdzić tego zadania.{' '}
+              <strong>Błąd techniczny, nie błąd w rozwiązaniu.</strong> Rozwiązanie jest zapisane.{' '}
               <button type="button" className="btn btn-ghost" onClick={onRetry}>Spróbuj ponownie</button>
             </div>
           ) : stan === 'demo' ? (
@@ -194,7 +209,8 @@ export function OcenaZadania({
           </div>
           {!image && !last && (
             <p className="muted" style={{ fontSize: 13, marginTop: 6 }}>
-              Jedno zdjęcie tylko tego zadania, z góry, w dobrym świetle. AI ocenia je raz.
+              Jedno zdjęcie tylko tego zadania, z góry, w dobrym świetle.{OCENA_AI && ' AI ocenia je raz.'} Nie podpisuj kartki.{' '}
+              <Link to="/prywatnosc#zdjecia" target="_blank">Co się dzieje ze zdjęciem</Link>
             </p>
           )}
           {error && <div className="feedback bad" role="alert">{error}</div>}
@@ -229,39 +245,82 @@ export function OcenaOtwartych({
   onShowResult: () => void;
 }) {
   const open = sheet.tasks.filter((t): t is OpenTask => t.kind === 'open');
-  const zostalo = bezOceny(sheet, answers).length;
+  const odp = (n: number) => (answers[n] as OpenAnswer | undefined) ?? {};
+  const [awarie, setAwarie] = useState<Record<number, boolean>>({});
   const gotowe = gotoweDoWyniku(sheet, answers);
+  const w = wynikCzesciowy(sheet, answers);
+  // Oddać jako puste można tylko to, czego uczeń nie wpisał ani nie sfotografował.
+  const puste = open.filter((t) => w.czeka.includes(t.number) && !odp(t.number).text?.trim() && !czytajZdjecie(sheet.id, t.number)).map((t) => t.number);
   return (
     <>
       <div className="card" style={{ background: 'var(--ink)', color: 'var(--white)', marginBottom: 18, padding: 22 }}>
         <div className="label" style={{ color: 'var(--muted-on-dark)' }}>Arkusz oddany</div>
-        <h2 style={{ fontSize: 26, margin: '6px 0 8px' }}>Oceń zadania otwarte</h2>
+        <h2 style={{ fontSize: 26, margin: '6px 0 8px' }}>{gotowe ? 'Wszystko ocenione' : 'Oceń zadania otwarte'}</h2>
         <p style={{ margin: 0, color: 'var(--muted-on-dark)' }}>
-          Przy każdym zadaniu rozwiązanym na kartce zrób zdjęcie. Jeśli któregoś nie ma na kartce, kliknij „Nie mam rozwiązania”.
-          Wynik i rozwiązania zobaczysz, gdy wszystkie zadania będą ocenione.
+          Przy każdym zadaniu rozwiązanym na kartce zrób zdjęcie. Punkty zobaczysz od razu, a rozwiązania i raport,
+          gdy wszystkie zadania będą miały ocenę albo „Brak odpowiedzi”.
         </p>
       </div>
+      <section className="card" aria-labelledby="czesciowy-h" style={{ marginBottom: 18 }}>
+        <h3 id="czesciowy-h" style={{ marginTop: 0 }}>{gotowe ? 'Wynik jest gotowy' : 'Wynik częściowy, jeszcze nie końcowy'}</h3>
+        <p style={{ fontSize: 22, margin: '4px 0' }}><strong>{w.total} z {w.max} pkt</strong> <span className="muted" style={{ fontSize: 15 }}>w sprawdzonych zadaniach</span></p>
+        <p className="muted" style={{ margin: '0 0 10px' }}>
+          Zamknięte: {w.zamkniete[0]} z {w.zamkniete[1]} pkt.
+          {w.czeka.length > 0 && ` Na ocenę ${w.czeka.length === 1 ? 'czeka 1 zadanie' : w.czeka.length < 5 ? `czekają ${w.czeka.length} zadania` : `czeka ${w.czeka.length} zadań`} za ${sheet.maxPoints - w.max} pkt. To nie są błędy.`}
+        </p>
+        <ul className="statusy">
+          {open.map((t) => (
+            <li key={t.number}>
+              <button type="button" className="link-btn" onClick={() => document.getElementById(`zadanie-${t.number}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Zadanie {t.number}</button>
+              <span>
+                {odp(t.number).awarded !== undefined && <strong>{odp(t.number).awarded}/{t.points} </strong>}
+                <Status s={statusOceny(odp(t.number), stan[t.number] === 'blad' || awarie[t.number])} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
       {open.map((t) => (
         <OcenaZadania
           key={t.number}
           task={t}
           sheetId={sheet.id}
-          value={(answers[t.number] as OpenAnswer | undefined) ?? {}}
+          value={odp(t.number)}
           onChange={(a) => onAnswer(t.number, a)}
           stan={stan[t.number]}
           onRetry={() => onRetry(t.number)}
+          onBlad={(b) => setAwarie((x) => ({ ...x, [t.number]: b }))}
         />
       ))}
-      <div style={{ textAlign: 'center', marginTop: 20 }}>
+      <div style={{ display: 'grid', justifyItems: 'center', gap: 10, marginTop: 20 }}>
         <button className="btn btn-primary" onClick={onShowResult} disabled={!gotowe}>
-          Pokaż wynik
+          Pokaż pełny wynik
         </button>
-        {!gotowe && (
-          <p className="muted" style={{ marginTop: 8 }}>
-            Zostało do oceny: {zostalo} {zostalo === 1 ? 'zadanie' : zostalo < 5 ? 'zadania' : 'zadań'}.
-          </p>
-        )}
+        {puste.length > 0 && <OddajPuste numery={puste} onOddaj={() => puste.forEach((n) => onAnswer(n, { ...odp(n), awarded: 0, source: 'brak' }))} />}
+        {!gotowe && puste.length === 0 && <p className="muted" style={{ margin: 0 }}>Pełny wynik pojawi się, gdy ocenimy pozostałe zadania.</p>}
       </div>
     </>
+  );
+}
+
+/** Świadome oddanie zadań bez rozwiązania, bez zdjęcia. Potwierdza drugie dotknięcie, tak jak oddanie arkusza. */
+function OddajPuste({ numery, onOddaj }: { numery: number[]; onOddaj: () => void }) {
+  const [pytanoO, setPytanoO] = useState<number | null>(null);
+  useEffect(() => {
+    if (pytanoO === null) return;
+    const t = setTimeout(() => setPytanoO(null), 5000);
+    return () => clearTimeout(t);
+  }, [pytanoO]);
+  return (
+    <button
+      type="button"
+      className="btn btn-ghost"
+      onClick={() => {
+        if (pytanoO === null) setPytanoO(Date.now());
+        else if (Date.now() - pytanoO > 600) onOddaj();
+      }}
+    >
+      {pytanoO === null ? `Nie mam rozwiązań pozostałych zadań (${numery.length})` : `Oddać zad. ${numery.join(', ')} jako puste, 0 pkt?`}
+    </button>
   );
 }

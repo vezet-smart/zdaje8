@@ -73,6 +73,13 @@ function zrodlo(v: OpenAnswer): string {
   return 'ocena zapisana';
 }
 
+/** Ocena AI zapisana razem z odpowiedzią. */
+export function zapisanaOcena(value: OpenAnswer, task: OpenTask): GradeResult | null {
+  return value.grade && value.awarded !== undefined
+    ? { ...value.grade, points: value.awarded, maxPoints: task.points, unreadable: false, demo: false }
+    : null;
+}
+
 /** Wynik oceny AI z rozbiciem na kryteria CKE. */
 export function GradeView({ result, task }: { result: GradeResult; task: OpenTask }) {
   const full = result.points === task.points;
@@ -89,6 +96,7 @@ export function GradeView({ result, task }: { result: GradeResult; task: OpenTas
           {result.demo ? 'Tryb testowy bez AI: poniżej kryteria CKE' : `Ocena AI (orientacyjna): ${result.points}/${task.points} pkt`}
         </strong>
       )}
+      {result.niepewna && !result.unreadable && <p><strong>Ta ocena jest niepewna.</strong> Porównaj swoje rozwiązanie z kryteriami. Jeśli punkty się nie zgadzają, zgłoś to przy wyniku.</p>}
       {result.cropped && <p>Rozwiązanie mogło nie zmieścić się na zdjęciu. Oceniliśmy tylko to, co widać.</p>}
       {result.transcription && (
         <details style={{ marginTop: 8 }}>
@@ -139,10 +147,7 @@ export function OpenAnswerBlock({
     );
   }
 
-  const shown: GradeResult | null =
-    value.grade && value.awarded !== undefined
-      ? { ...value.grade, points: value.awarded, maxPoints: task.points, unreadable: false, demo: false }
-      : null;
+  const shown = zapisanaOcena(value, task);
   return (
     <div>
       {value.text?.trim() && <OpenTextInput value={value.text} onChange={() => undefined} disabled />}

@@ -2,6 +2,7 @@ import { useEffect, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import origin from '../assets/z8/spokojny.webp';
 import { DEMO_KIDS, type DemoKid } from '../lib/demoData';
+import { LinkiPrawne } from '../components/LinkiPrawne';
 import { Brand } from '../components/Brand';
 import { Forma, NoweXp, PasekXp, Z8 } from '../components/Z8';
 import { kontoAktywne } from '../lib/sesja';
@@ -348,6 +349,7 @@ export default function Landing() {
         <div className="wrap">
           <Brand />
           <p>Arkusze pochodzą z Centralnej Komisji Egzaminacyjnej. zdaje8.pl nie jest związany z CKE.</p>
+          <LinkiPrawne />
         </div>
       </footer>
     </div>
