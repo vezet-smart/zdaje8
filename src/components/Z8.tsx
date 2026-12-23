@@ -8,6 +8,14 @@ import { MinaZ8, type Mina } from './MinaZ8';
 import { nazwaZ8, opisXp, type Sciezka, type Z8Teraz } from '../lib/xp';
 
 const MINY: Record<Mina, string> = { spokojny, radosc, komplet, odpoczynek };
+/** Te same grafiki 512 px (B-38), z `scripts/ostre-z8.py`. Małe mają 256 px (formy) i 192 px (robot startowy). */
+const DUZE = import.meta.glob<string>('../assets/z8/duze/*.webp', { eager: true, import: 'default' });
+/** Przeglądarka sama bierze małą albo dużą, zależnie od rozmiaru i gęstości ekranu. */
+export const ostre = (nazwa: string, mala: string, size: number) => ({
+  src: mala,
+  srcSet: `${mala} ${nazwa in MINY ? 192 : 256}w, ${DUZE[`../assets/z8/duze/${nazwa}.webp`]} 512w`,
+  sizes: `${size}px`,
+});
 const FORMY = import.meta.glob<string>('../assets/z8/*-[1-5].webp', { eager: true, import: 'default' });
 
 /** Forma 1–5 na ścieżce (B-31). Też tylko ozdoba. Grafika nie ma twarzy, minę dokłada `MinaZ8` (B-35). */
@@ -15,7 +23,7 @@ export function Forma({ sciezka, poziom, size, mina = 'spokojny' }: { sciezka: S
   const forma = `${sciezka}-${poziom}`;
   return (
     <span className="z8 z8-forma" style={{ width: size }} data-forma={forma} data-mina={mina}>
-      <img src={FORMY[`../assets/z8/${forma}.webp`]} alt="" width={size} height={size} />
+      <img {...ostre(forma, FORMY[`../assets/z8/${forma}.webp`], size)} alt="" width={size} height={size} />
       <MinaZ8 forma={forma} mina={mina} />
     </span>
   );
@@ -28,7 +36,7 @@ export function Forma({ sciezka, poziom, size, mina = 'spokojny' }: { sciezka: S
 export function Z8({ mina, stan, size = 72, ruch }: { mina: Mina; stan?: Z8Teraz; size?: number; ruch?: Ruch }) {
   const robot = stan?.sciezka && stan.poziom
     ? <Forma sciezka={stan.sciezka} poziom={stan.poziom} size={size} mina={mina} />
-    : <img className="z8" src={MINY[mina]} alt="" width={size} height={size} data-mina={mina} />;
+    : <img className="z8" {...ostre(mina, MINY[mina], size)} alt="" width={size} height={size} data-mina={mina} />;
   return ruch ? <span className={`z8-ruch ${ruch}`}>{robot}</span> : robot;
 }
 
