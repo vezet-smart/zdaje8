@@ -1,6 +1,7 @@
 // Magazyn postępu: localStorage jako szybka pamięć podręczna, zapisy są też wysyłane do Firestore (sync.ts).
 // WAŻNE przy Firebase: wyniki liczy i zapisuje serwer, nie przeglądarka (inaczej uczeń może dopisać punkty).
 
+import { dayKey, EXAM_DATE } from './daty';
 import type { AnswerMap } from '../data/types';
 import type { DailySet, TaskLog } from './daily';
 import type { Zdobyte } from './odznaki';
@@ -8,14 +9,8 @@ import type { Zakupy } from './krysztaly';
 import type { StanZ8, ZapisXp } from './xp';
 import { kontekstAktywny, zapiszZdalnie } from './sync';
 
-/** Data lokalna RRRR-MM-DD (nie UTC: wieczorem w Polsce UTC to już inny dzień). */
-export function dayKey(d = new Date()): string {
-  const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-  return z.toISOString().slice(0, 10);
-}
+export { dayKey, EXAM_DATE };
 
-/** Egzamin z matematyki 2027, termin główny (harmonogram CKE z 24.08.2026). */
-export const EXAM_DATE = '2027-05-11';
 
 export interface SheetProgress {
   sheetId: string;

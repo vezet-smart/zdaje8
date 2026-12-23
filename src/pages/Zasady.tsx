@@ -1,6 +1,6 @@
 import { useLayoutEffect, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Brand } from '../components/Brand';
+import { Brand } from '../components/Logo';
 import { LinkiPrawne } from '../components/LinkiPrawne';
 import { PRAWNE, prawneGotowe } from '../data/prawne';
 

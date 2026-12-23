@@ -1,6 +1,6 @@
 // Przykładowy tydzień ucznia na stronie startowej (B-36, B-39). XP i próg liczy ta sama mechanika co w aplikacji.
 import type { DailySet } from './daily';
-import { stanZ8, xpZestawu, type Z8Teraz, type ZapisXp } from './xp';
+import { stanZ8, xpZestawu, type Z8Teraz, type ZapisXp } from './z8';
 
 const zestaw = (date: string, wyniki: number[]): DailySet => {
   const keys = [1, 2, 3, 4, 5, 6].map((n) => `przyklad#${n}`);

@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { LinkiPrawne } from '../components/LinkiPrawne';
 import { wylogujSie, zalogujSie, zarejestrujRodzica } from '../lib/auth';
 import { startSesji } from '../lib/sesja';
-import { Brand } from '../components/Brand';
+import { Brand } from '../components/Logo';
 
 const BLAD: Record<string, string> = {
   'auth/invalid-credential': 'Nieprawidłowy e-mail albo hasło.',

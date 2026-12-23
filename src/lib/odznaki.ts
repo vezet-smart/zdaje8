@@ -1,6 +1,7 @@
 // Odznaki ucznia (B-30, B-33): 12 osiągnięć liczonych z danych, które aplikacja i tak zapisuje.
 // Raz zdobyta odznaka nie znika, choć dział może spaść z „opanowany”, a zestawy pamiętamy tylko z 60 dni.
 // Dlatego zapisujemy datę zdobycia, a nie liczymy za każdym razem od nowa.
+import { poniedzialek } from './daty';
 import { PROBNE_IDS, getSheet, isProbny } from '../data/sheets';
 import type { OpenAnswer } from '../data/types';
 import type { DailySet, TaskLog } from './daily';
@@ -33,11 +34,6 @@ const POPRAWIONE_DUZO = 30;
 const DOBRE_TYGODNIE = 4;
 const DZIALY_DUZO = 4;
 
-export function poniedzialek(date: string): string {
-  const d = new Date(date + 'T12:00:00');
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return dayKey(d);
-}
 
 /** Odpowiedź w co najmniej połowie zadań. „Nie mam rozwiązania” to nie odpowiedź. */
 export function rozwiazany(a: Attempt): boolean {

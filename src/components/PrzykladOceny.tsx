@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import type { OpenTask } from '../data/types';
-import { getSheet } from '../data/sheets';
+import { OCENIANE_ZADANIE as task } from '../data/demo';
 import type { GradeResult } from '../lib/aiClient';
 import { GradeView } from './questions/Open';
 import { Tex } from './Tex';
-
-export const OCENIANE = { arkusz: 'cke-2023-maj', numer: 16 };
 
 /** Wymyślone rozwiązanie z typowym błędem: dobre równanie, ale odpowiedź na inne pytanie. */
 const KARTKA = ['x – bilet do kina', '4(x + 64) + 5x = 400', '9x + 256 = 400', '9x = 144', 'x = 16', 'Odp. Bilet kosztuje 16 zł.'];
@@ -27,7 +24,6 @@ export const OCENA: GradeResult = {
 
 export function PrzykladOceny() {
   const [ocenione, setOcenione] = useState(false);
-  const task = getSheet(OCENIANE.arkusz)!.tasks.find((t) => t.number === OCENIANE.numer) as OpenTask;
   return (
     <figure className="card ocena-przyklad">
       <figcaption><span className="muted">Przykład, zadanie CKE z maja 2023:</span> {task.intro.map((p) => <Tex key={p}>{p}</Tex>)} Ile kosztuje bilet do teatru?</figcaption>

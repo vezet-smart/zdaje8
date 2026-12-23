@@ -6,8 +6,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KROK_MS } from '../src/components/DrzewoZ8';
-import { DEMO } from '../src/components/WyprobujZadanie';
-import { OCENA, OCENIANE } from '../src/components/PrzykladOceny';
+import { OCENA } from '../src/components/PrzykladOceny';
+import { BAZA, DEMO, DEMO_ZADANIE, OCENIANE, OCENIANE_ZADANIE } from '../src/data/demo';
+import { WRONG_WHY } from '../src/data/bledy';
 import { napisStart, OFERTA, zl } from '../src/data/oferta';
 import { getSheet, isProbny, SHEETS } from '../src/data/sheets';
 import { ustawPrzyklad } from '../src/lib/demoData';
@@ -98,10 +99,11 @@ describe('strona startowa', () => {
 
 describe('demo na stronie startowej (B-39)', () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-  const otworz = () => {
+  const otworz = async () => {
     const box = document.body.appendChild(document.createElement('div'));
     const root = createRoot(box);
     act(() => root.render(createElement(MemoryRouter, null, createElement(Landing))));
+    await act(async () => { await vi.dynamicImportSettled(); });
     const klik = (tekst: string) => act(() => {
       [...box.querySelectorAll('button')].find((b) => b.textContent!.includes(tekst))!.click();
     });
@@ -109,12 +111,12 @@ describe('demo na stronie startowej (B-39)', () => {
   };
   const zadanie = getSheet(DEMO.arkusz)!.tasks.find((t) => t.number === DEMO.numer)!;
 
-  it.each([['1875', '+10 XP', '256 z 400 XP', 'radosc'], ['1800', '+2 XP', '248 z 400 XP', 'spokojny']])('odpowiedź %s: %s, bez zapisu i bez sieci', (odp, xp, stan, mina) => {
+  it.each([['1875', '+10 XP', '256 z 400 XP', 'radosc'], ['1800', '+2 XP', '248 z 400 XP', 'spokojny']])('odpowiedź %s: %s, bez zapisu i bez sieci', async (odp, xp, stan, mina) => {
     const siec = globalThis.fetch;
     let zapytania = 0;
     globalThis.fetch = (() => { zapytania++; return Promise.reject(new Error('sieć')); }) as typeof fetch;
     const przed = JSON.stringify({ ...localStorage });
-    const { box, klik, koniec } = otworz();
+    const { box, klik, koniec } = await otworz();
     const demo = box.querySelector('#wyprobuj')!;
     expect(demo.textContent).not.toContain('Wyjaśnienie');
     expect(demo.textContent).not.toContain('Rozpocznij własną ścieżkę');
@@ -129,8 +131,8 @@ describe('demo na stronie startowej (B-39)', () => {
     globalThis.fetch = siec;
   });
 
-  it('przykład oceny pokazuje się po kliknięciu, a jego punkty zgadzają się z zadaniem CKE', () => {
-    const { box, klik, koniec } = otworz();
+  it('przykład oceny pokazuje się po kliknięciu, a jego punkty zgadzają się z zadaniem CKE', async () => {
+    const { box, klik, koniec } = await otworz();
     const ocena = box.querySelector('.ocena')!;
     expect(ocena.textContent).toContain('wkrótce');
     expect(ocena.textContent).not.toContain('1/2 pkt');
@@ -141,6 +143,16 @@ describe('demo na stronie startowej (B-39)', () => {
     expect(t.points).toBe(OCENA.maxPoints);
     expect(t.kind === 'open' && t.finalAnswer).toBe('80 zł');
     koniec();
+  });
+
+  it('kopie zadań i liczby na stronie są takie same jak w banku arkuszy', () => {
+    const { bledy, ...reszta } = DEMO_ZADANIE;
+    expect(reszta).toEqual(zadanie);
+    expect(bledy).toEqual(WRONG_WHY[zadanie.id]);
+    expect(OCENIANE_ZADANIE).toEqual(getSheet(OCENIANE.arkusz)!.tasks.find((t) => t.number === OCENIANE.numer));
+    expect(DEMO.nazwa).toBe(getSheet(DEMO.arkusz)!.name.replace(/^E/, 'e'));
+    const lata = SHEETS.map((s) => Number(s.date.slice(0, 4)));
+    expect(BAZA).toEqual({ arkusze: SHEETS.length, zadania: SHEETS.reduce((n, s) => n + s.tasks.length, 0), od: Math.min(...lata), do: Math.max(...lata) });
   });
 
   it('oba zadania są spoza egzaminów próbnych', () => {

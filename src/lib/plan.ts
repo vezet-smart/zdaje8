@@ -11,7 +11,10 @@ import { PROBNE_IDS, TRENINGOWE, getSheet } from '../data/sheets';
 import type { Dzial, Sheet } from '../data/types';
 import { allTasks, type TaskLog } from './daily';
 import { najslabszyDzial } from './najslabszy';
-import { dayKey, type Attempt } from './store';
+import { addDays, dayKey, diffDays, terminProbnego, toDate } from './daty';
+import type { Attempt } from './store';
+
+export { dataPl } from './daty';
 
 export type Faza = 'diagnoza' | 'podstawy' | 'mieszanie' | 'finisz' | 'po-egzaminie';
 
@@ -46,8 +49,6 @@ export const FAZY: Record<Faza, { nazwa: string; uczen: string; rodzic: string }
 /** Kolejność działów tygodnia, gdy żaden nie jest wyraźnie słaby: od największej liczby punktów na egzaminie. */
 export const KOLEJNOSC_DZIALOW: Dzial[] = ['figury-plaskie', 'wyrazenia-rownania', 'procenty-proporcje', 'bryly', 'liczby', 'potegi-pierwiastki', 'dane-prawdopodobienstwo'];
 
-/** Ile dni przed egzaminem wypadają kolejne próbne (przesuwane na poprzednią sobotę). */
-const PROBNE_DNI_PRZED = [73, 52, 31, 10];
 const MIESZANIE_OD = 70; // dni przed egzaminem
 const FINISZ_OD = 21;
 /** Szacunek: tyle nowych zadań uczeń robi w tygodniu (ok. 4 dziennie, 5 dni). */
@@ -92,24 +93,6 @@ export interface PlanInput {
   activity?: Record<string, number>;
 }
 
-const DAY = 86400000;
-const toDate = (d: string) => new Date(d + 'T12:00:00');
-function addDays(d: string, n: number): string {
-  const x = toDate(d);
-  x.setDate(x.getDate() + n);
-  return dayKey(x);
-}
-const diffDays = (a: string, b: string) => Math.round((toDate(b).getTime() - toDate(a).getTime()) / DAY);
-/** Sobota w tym samym tygodniu albo wcześniej (dla soboty: ten sam dzień). */
-function saturdayOnOrBefore(d: string): string {
-  const day = toDate(d).getDay(); // 0 nd … 6 sob
-  return addDays(d, -((day + 1) % 7));
-}
-function nextSaturday(d: string): string {
-  const day = toDate(d).getDay();
-  return addDays(d, (6 - day + 7) % 7);
-}
-
 export function buildPlan({ examDate, today = dayKey(), attempts, wyniki = attempts, log, activity = {} }: PlanInput): Plan {
   const daysLeft = Math.max(0, diffDays(today, examDate));
   const fin = addDays(examDate, -FINISZ_OD);
@@ -146,8 +129,7 @@ export function buildPlan({ examDate, today = dayKey(), attempts, wyniki = attem
       probne.push({ sheet, date: a.finishedAt.slice(0, 10), status: 'zrobiony', wynik: { total: a.total, max: a.max } });
       return;
     }
-    let date = saturdayOnOrBefore(addDays(examDate, -PROBNE_DNI_PRZED[i]));
-    if (date < najwczesniej) date = nextSaturday(najwczesniej);
+    const date = terminProbnego(examDate, i, najwczesniej);
     najwczesniej = addDays(date, 7);
     probne.push({ sheet, date, status: date === today ? 'dzis' : 'zaplanowany' });
   });
@@ -217,7 +199,3 @@ export function dataKrotka(d: string): string {
   return toDate(d).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
 }
 
-/** Data po polsku, np. „sobota, 27 lutego”. */
-export function dataPl(d: string, withDay = true): string {
-  return toDate(d).toLocaleDateString('pl-PL', withDay ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long' });
-}

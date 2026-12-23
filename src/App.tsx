@@ -1,5 +1,6 @@
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Landing from './pages/Landing';
+import { zapamietajKonto } from './lib/wejscie';
 import StudentHome from './pages/StudentHome';
 import Postepy from './pages/Postepy';
 import SheetList from './pages/SheetList';
@@ -73,6 +74,7 @@ export default function App() {
       } catch (err) {
         console.warn('Nie udało się wczytać konta:', err);
       }
+      zapamietajKonto(Boolean(user));
       // Dawny przycisk na stronie startowej zostawiał dane Oli albo Tomka na stronie ucznia (B-27).
       if (!DEMO && !kontekstAktywny() && hasDemo()) clearDemo();
       setGotowe(true);
@@ -110,7 +112,7 @@ export default function App() {
     {pathname !== '/' && !pathname.startsWith('/przyklad') && <StanKonta onPonow={ponow} />}
     {podglad && <p className="stan-konta" style={{ margin: 0 }}>Podgląd widoku ucznia. To, co tu klikniesz, nie zapisze się w wynikach dziecka.</p>}
     <Routes>
-      <Route path="/" element={<Landing />} />
+      <Route path="/" element={<Landing rola={kontoAktywne()?.rola} />} />
       <Route path="/uczen" element={<StudentHome />} />
       <Route path="/postepy" element={<Postepy />} />
       <Route path="/arkusze" element={<SheetList />} />

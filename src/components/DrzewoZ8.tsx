@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ograniczRuch, useWidoczny } from '../lib/widoczny';
-import { SCIEZKI } from '../lib/xp';
+import { SCIEZKI } from '../lib/z8';
 import { Forma, grafika, Z8 } from './Z8';
 
 const FORM = 5;

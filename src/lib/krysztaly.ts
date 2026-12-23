@@ -1,26 +1,16 @@
 // Kryształy i wygląd Z8 (B-34; liczby w `mechanika-nagrod.md`). Kupuje się za nie tylko wygląd robota, nigdy naukę.
 // Suma zdobytych wynika z zapisu XP, a zapisujemy same zakupy. Dlatego kryształów nie da się policzyć podwójnie.
+import { KOLORY, TLA, type Kolor, type Tlo } from './z8';
 import { ZESTAWY_W_TYGODNIU, bezZestawu, mojZ8, najlepszeWTygodniu, polaczone, stanZ8, type ZapisXp } from './xp';
 import { dayKey, store } from './store';
+
+export { ileKrysztalow, KOLORY, TLA, type Kolor, type Tlo } from './z8';
 
 const ZA_TYDZIEN = 10;
 const ZA_ARKUSZ = 20;
 const ZA_DZIAL = 30;
 const ZA_FORME = 50;
 
-export const KOLORY = [
-  { id: 'blekit', nazwa: 'Błękit', cena: 60 },
-  { id: 'zielen', nazwa: 'Zieleń', cena: 60 },
-  { id: 'roz', nazwa: 'Róż', cena: 60 },
-] as const;
-export const TLA = [
-  { id: 'kratka', nazwa: 'Kratka', cena: 150 },
-  { id: 'kropki', nazwa: 'Kropki', cena: 150 },
-  { id: 'promienie', nazwa: 'Promienie', cena: 150 },
-  { id: 'noc', nazwa: 'Noc', cena: 150 },
-] as const;
-export type Kolor = (typeof KOLORY)[number]['id'];
-export type Tlo = (typeof TLA)[number]['id'];
 export type Rzecz = Kolor | Tlo;
 /** Rzecz → dzień zakupu (RRRR-MM-DD). */
 export type Zakupy = Partial<Record<Rzecz, string>>;
@@ -70,10 +60,4 @@ export function kup(rzecz: Rzecz, today = dayKey()): boolean {
 /** Zmienia wygląd. `undefined` wraca do żółtego albo zdejmuje tło. */
 export function zaloz(co: { kolor?: Kolor } | { tlo?: Tlo }) {
   store.setZ8({ ...store.getZ8(), ...co, ubrano: new Date().toISOString() });
-}
-
-/** „1 kryształ”, „3 kryształy”, „12 kryształów”. */
-export function ileKrysztalow(n: number): string {
-  const d = n % 10, dd = n % 100;
-  return `${n} ${n === 1 ? 'kryształ' : d >= 2 && d <= 4 && (dd < 12 || dd > 14) ? 'kryształy' : 'kryształów'}`;
 }

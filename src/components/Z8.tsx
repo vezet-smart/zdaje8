@@ -5,8 +5,7 @@ import odpoczynek from '../assets/z8/odpoczynek.webp';
 import radosc from '../assets/z8/radosc.webp';
 import spokojny from '../assets/z8/spokojny.webp';
 import { MinaZ8, type Mina } from './MinaZ8';
-import { ileKrysztalow, type Kolor } from '../lib/krysztaly';
-import { nazwaZ8, opisXp, type Sciezka, type Z8Teraz } from '../lib/xp';
+import { ileKrysztalow, nazwaZ8, opisXp, type Kolor, type Sciezka, type Z8Teraz } from '../lib/z8';
 
 const MINY: Record<Mina, string> = { spokojny, radosc, komplet, odpoczynek };
 const FORMY = import.meta.glob<string>('../assets/z8/*-[1-5].webp', { eager: true, import: 'default' });

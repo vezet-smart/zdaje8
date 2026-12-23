@@ -240,6 +240,8 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .wyprobuj, .rodzic-pytania { padding-top: 56px; }
 .wyprobuj { display: grid; grid-template-columns: 1fr 1.6fr; gap: 18px 40px; align-items: start; }
 .demo-zadanie { min-width: 0; }
+.demo-miejsce { min-height: 420px; }
+.ocena-miejsce { min-height: 440px; }
 .demo-zadanie > .btn, .demo-dalej .btn { width: 100%; min-height: 54px; }
 .demo-dalej { margin-top: 14px; }
 .demo-stopka { margin: 12px 0 0; font-size: 14px; }

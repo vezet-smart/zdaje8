@@ -4,7 +4,7 @@ import { LinkiPrawne } from '../components/LinkiPrawne';
 import { auth } from '../lib/firebase';
 import { pobierzProfil, zalozKontoDziecka } from '../lib/auth';
 import { kontoAktywne, startSesji } from '../lib/sesja';
-import { Brand } from '../components/Brand';
+import { Brand } from '../components/Logo';
 
 /** Rodzic zakłada konto dziecka: e-mail i hasło, które dziecko będzie wpisywać przy logowaniu. */
 export default function ZalozDziecko() {

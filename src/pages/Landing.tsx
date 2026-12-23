@@ -1,20 +1,18 @@
-import { useEffect, type MouseEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { DemoKid } from '../lib/demoData';
 import { LinkiPrawne } from '../components/LinkiPrawne';
-import { Brand } from '../components/Brand';
-import { PrzykladOceny } from '../components/PrzykladOceny';
-import { WyprobujZadanie } from '../components/WyprobujZadanie';
+import { Brand } from '../components/Logo';
+import { Granica } from '../components/Granica';
 import { DrzewoZ8 } from '../components/DrzewoZ8';
 import { grafika, PasekXp, Z8 } from '../components/Z8';
-import { kontoAktywne } from '../lib/sesja';
 import { OFERTA, napisStart, zl } from '../data/oferta';
-import { SHEETS } from '../data/sheets';
-import { buildPlan, dataPl } from '../lib/plan';
-import { dayKey, EXAM_DATE } from '../lib/store';
+import { BAZA } from '../data/demo';
+import { dataPl, dayKey, diffDays, EXAM_DATE, terminyProbnych } from '../lib/daty';
+import type { Rola } from '../lib/konto';
 import { W_TRAKCIE, Z8_PRZYKLAD } from '../lib/przykladZ8';
 import { useWidoczny } from '../lib/widoczny';
-import { opisXp, ZESTAWY_W_TYGODNIU } from '../lib/xp';
+import { opisXp, ZESTAWY_W_TYGODNIU } from '../lib/z8';
 
 // Na stronie obiecujemy tylko to, co działa na produkcji. Ocena zdjęć ma dopisek „wkrótce” do czasu B-22,
 // a okres próbny i zakup wrócą razem z płatnościami. Ceny i przełączniki są w src/data/oferta.ts (B-39).
@@ -72,6 +70,24 @@ const FAQ: [string, string][] = [
   ['Skąd są zadania?', 'Z prawdziwych arkuszy egzaminu ósmoklasisty publikowanych przez CKE. Część ćwiczeń układamy sami, w stylu egzaminu i z nowymi liczbami. Wyjaśnienia też są nasze.'],
 ];
 
+// Zadania ciągną za sobą KaTeX, więc pobierają się osobno, gdy ktoś się do nich zbliża.
+const WyprobujZadanie = lazy(() => import('../components/WyprobujZadanie').then((m) => ({ default: m.WyprobujZadanie })));
+const PrzykladOceny = lazy(() => import('../components/PrzykladOceny').then((m) => ({ default: m.PrzykladOceny })));
+
+/** Trzyma miejsce na stronie i dociąga zawartość ok. ekran wcześniej. Bez IntersectionObserver pobiera od razu. */
+function Pozniej({ miejsce, children }: { miejsce: string; children: ReactNode }) {
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const [blisko, setBlisko] = useState(typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    if (!el || blisko) return;
+    const o = new IntersectionObserver((w) => { if (w.some((x) => x.isIntersecting)) setBlisko(true); }, { rootMargin: '800px 0px' });
+    o.observe(el);
+    return () => o.disconnect();
+  }, [el, blisko]);
+  const puste = <div ref={setEl} className={`card ${miejsce}`} aria-busy="true" />;
+  return blisko ? <Granica><Suspense fallback={puste}>{children}</Suspense></Granica> : puste;
+}
+
 function Metody({ lista }: { lista: typeof METODY }) {
   return (
     <div className="method-grid">
@@ -86,15 +102,12 @@ function Metody({ lista }: { lista: typeof METODY }) {
   );
 }
 
-export default function Landing() {
-  const konto = kontoAktywne();
+export default function Landing({ rola = null }: { rola?: Rola | null }) {
   const [koniec, koniecWidac] = useWidoczny<HTMLSpanElement>();
-  const dom = konto?.rola === 'uczen' ? '/uczen' : '/rodzic';
+  const dom = rola === 'uczen' ? '/uczen' : '/rodzic';
   // Terminy jak u nowego ucznia, który zaczyna dziś.
-  const plan = buildPlan({ examDate: EXAM_DATE, today: dayKey(), attempts: [], log: {}, activity: {} });
-  const probne = plan.probne.map((p) => p.date);
-  const zadan = SHEETS.reduce((n, s) => n + s.tasks.length, 0);
-  const lata = SHEETS.map((s) => Number(s.date.slice(0, 4)));
+  const probne = terminyProbnych(EXAM_DATE, dayKey());
+  const dni = diffDays(dayKey(), EXAM_DATE);
   const egzamin = dataPl(EXAM_DATE, false);
 
   // Strona rysuje się dopiero po sprawdzeniu konta, więc przeglądarka sama nie trafi do sekcji z adresu.
@@ -102,7 +115,7 @@ export default function Landing() {
     if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, []);
 
-  const doKonta = (napis: string) => konto
+  const doKonta = (napis: string) => rola
     ? <Link to={dom} className="btn btn-primary">Moje konto</Link>
     : <Link to={REJESTRACJA} className="btn btn-primary">{napis}</Link>;
   // Prawda, dopóki płatności nie ruszyły. Przy płatnym pakiecie zostaje „Załóż konto”, żeby napis nie kłócił się z ceną.
@@ -117,7 +130,7 @@ export default function Landing() {
             {SEKCJE.map(([id, nazwa]) => <Kotwica key={id} id={id}>{nazwa}</Kotwica>)}
           </nav>
           <div className="spacer" />
-          {konto
+          {rola
             ? <Link to={dom} className="btn btn-ghost-light">Moje konto</Link>
             : <Link to="/logowanie" className="btn btn-ghost-light">Zaloguj się</Link>}
         </div>
@@ -126,7 +139,7 @@ export default function Landing() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div>
-            <p className="hero-data">Matematyka, egzamin ósmoklasisty {egzamin}{plan.daysLeft > 0 && `. Zostało ${plan.daysLeft} dni.`}</p>
+            <p className="hero-data">Matematyka, egzamin ósmoklasisty {egzamin}{dni > 0 && `. Zostało ${dni} dni.`}</p>
             <h1>20 minut dziennie. <span className="red">I wiesz, gdzie uciekają punkty.</span></h1>
             <p className="lead">Dziecko ćwiczy matematykę według własnego planu do egzaminu. Z8, wirtualny towarzysz nauki, rozwija się razem z nim i zachęca do regularności. Ty widzisz postępy.</p>
             <div className="hero-btns">
@@ -170,7 +183,7 @@ export default function Landing() {
           <h2>Wypróbuj Zdaje8</h2>
           <p className="lead-dark">Jedno zadanie z egzaminu, bez konta. Tak wygląda codzienna nauka.</p>
         </div>
-        <WyprobujZadanie cta={doKonta('Rozpocznij własną ścieżkę')} />
+        <Pozniej miejsce="demo-miejsce"><WyprobujZadanie cta={doKonta('Rozpocznij własną ścieżkę')} /></Pozniej>
       </section>
 
       <section id="jak-to-dziala" className="wrap steps">
@@ -181,7 +194,7 @@ export default function Landing() {
           <li><strong>Błędy wracają same</strong> Zadanie z błędem pojawia się znowu po kilku dniach, aż wyjdzie dobrze.</li>
           <li><strong>{probne.length} egzaminy próbne</strong> W soboty, od {dataPl(probne[0], false)} do {dataPl(probne[probne.length - 1], false)}. Na arkuszach, których dziecko wcześniej u nas nie widziało.</li>
         </ol>
-        <p className="lead-dark steps-baza">W środku: {ile(SHEETS.length, 'arkusze', 'arkuszy')} CKE z lat {Math.min(...lata)}–{Math.max(...lata)}, razem {ile(zadan, 'zadania', 'zadań')} z 7 działów. Czas jest taki, jaki CKE dała na dany arkusz: 100 albo 125 minut.</p>
+        <p className="lead-dark steps-baza">W środku: {ile(BAZA.arkusze, 'arkusze', 'arkuszy')} CKE z lat {BAZA.od}–{BAZA.do}, razem {ile(BAZA.zadania, 'zadania', 'zadań')} z 7 działów. Czas jest taki, jaki CKE dała na dany arkusz: 100 albo 125 minut.</p>
       </section>
 
       <section id="poznaj-z8" className="z8-band">
@@ -206,7 +219,7 @@ export default function Landing() {
           <p className="lead-dark">Dziecko rozwiązuje na papierze i robi zdjęcie. AI sprawdza je według kryteriów CKE i pokazuje, za co są punkty, a gdzie jest błąd.</p>
           <p className="muted">Do tego czasu punkty za zadania otwarte wpisuje się ręcznie. Zamknięte sprawdzają się same już dziś.</p>
         </div>
-        <PrzykladOceny />
+        <Pozniej miejsce="ocena-miejsce"><PrzykladOceny /></Pozniej>
       </section>
 
       <section id="dla-rodzica" className="wrap rodzic-pytania">
