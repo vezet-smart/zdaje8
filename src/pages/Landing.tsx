@@ -5,14 +5,16 @@ import { LinkiPrawne } from '../components/LinkiPrawne';
 import { Brand } from '../components/Brand';
 import { PrzykladOceny } from '../components/PrzykladOceny';
 import { WyprobujZadanie } from '../components/WyprobujZadanie';
-import { Forma, grafika, PasekXp, Z8 } from '../components/Z8';
+import { DrzewoZ8 } from '../components/DrzewoZ8';
+import { grafika, PasekXp, Z8 } from '../components/Z8';
 import { kontoAktywne } from '../lib/sesja';
 import { OFERTA, napisStart, zl } from '../data/oferta';
 import { SHEETS } from '../data/sheets';
 import { buildPlan, dataPl } from '../lib/plan';
 import { dayKey, EXAM_DATE } from '../lib/store';
 import { W_TRAKCIE, Z8_PRZYKLAD } from '../lib/przykladZ8';
-import { opisXp, SCIEZKI, ZESTAWY_W_TYGODNIU } from '../lib/xp';
+import { useWidoczny } from '../lib/widoczny';
+import { opisXp, ZESTAWY_W_TYGODNIU } from '../lib/xp';
 
 // Na stronie obiecujemy tylko to, co działa na produkcji. Ocena zdjęć ma dopisek „wkrótce” do czasu B-22,
 // a okres próbny i zakup wrócą razem z płatnościami. Ceny i przełączniki są w src/data/oferta.ts (B-39).
@@ -80,6 +82,7 @@ function Metody({ lista }: { lista: typeof METODY }) {
 
 export default function Landing() {
   const konto = kontoAktywne();
+  const [koniec, koniecWidac] = useWidoczny<HTMLSpanElement>();
   const dom = konto?.rola === 'uczen' ? '/uczen' : '/rodzic';
   // Terminy jak u nowego ucznia, który zaczyna dziś.
   const plan = buildPlan({ examDate: EXAM_DATE, today: dayKey(), attempts: [], log: {}, activity: {} });
@@ -128,7 +131,7 @@ export default function Landing() {
           <figure className="wycinek hero-uczen start">
             <div className="card">
               <div className="hero-dzis">
-                <img {...grafika('spokojny', 104)} alt="Robot Z8 z emblematem ósemki" width={104} height={104} fetchPriority="high" />
+                <span className="z8-ruch czesc"><img {...grafika('spokojny', 104)} alt="Robot Z8 z emblematem ósemki" width={104} height={104} fetchPriority="high" /></span>
                 <div>
                   <h3>Dzisiejsze 20 minut</h3>
                   <p>Zrobione 3 z 6 zadań</p>
@@ -139,7 +142,7 @@ export default function Landing() {
               </div>
               <div className="hero-xp">
                 <span className="z8-pasek-opis"><strong>Mój Z8</strong><span className="muted">{opisXp(Z8_PRZYKLAD)}</span></span>
-                <PasekXp stan={Z8_PRZYKLAD} />
+                <PasekXp stan={Z8_PRZYKLAD} od={0} />
                 <span className="muted hero-xp-opis">XP to punkty doświadczenia za naukę</span>
               </div>
             </div>
@@ -185,21 +188,7 @@ export default function Landing() {
             <li><strong>XP</strong> Za wykonaną pracę, więcej za dobre odpowiedzi.</li>
             <li><strong>Rozwój Z8</strong> Nowe formy za XP, kolory i tła za kryształy.</li>
           </ol>
-          <div className="drzewo">
-            <div className="drzewo-start">
-              <Z8 mina="radosc" size={132} />
-              <strong>Z8 na start</strong>
-            </div>
-            <ul>
-              {SCIEZKI.map((x) => (
-                <li key={x.id}>
-                  <Forma sciezka={x.id} poziom={1} size={150} loading="lazy" />
-                  <h3>{x.nazwa}</h3>
-                  <span>{x.opis}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <DrzewoZ8 />
           <p className="drzewo-opis">Ścieżka to tylko wygląd. Można ją zmienić w każdej chwili.</p>
           <p className="card z8-rodzic"><strong>Dla rodzica:</strong> Z8 rozwija się za rozwiązane zadania, a nie za czas przed ekranem. Do XP liczy się najwyżej {ZESTAWY_W_TYGODNIU} zestawów w tygodniu, a kryształów nie można kupić za pieniądze.</p>
         </div>
@@ -304,7 +293,7 @@ export default function Landing() {
             <p>Pierwsze 20 minut może być już dziś.</p>
             {start}
           </div>
-          <Z8 mina="spokojny" size={120} />
+          <span ref={koniec}><Z8 mina={koniecWidac ? 'radosc' : 'spokojny'} size={120} ruch={koniecWidac ? 'czesc' : undefined} /></span>
         </div>
       </section>
 

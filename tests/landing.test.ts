@@ -4,7 +4,8 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { KROK_MS } from '../src/components/DrzewoZ8';
 import { DEMO } from '../src/components/WyprobujZadanie';
 import { OCENA, OCENIANE } from '../src/components/PrzykladOceny';
 import { napisStart, OFERTA, zl } from '../src/data/oferta';
@@ -132,5 +133,54 @@ describe('demo na stronie startowej (B-39)', () => {
   it('oba zadania są spoza egzaminów próbnych', () => {
     expect(zadanie.kind).toBe('choice');
     expect([DEMO.arkusz, OCENIANE.arkusz].some(isProbny)).toBe(false);
+  });
+});
+
+describe('animacje Z8 na stronie startowej (B-40)', () => {
+  const formy = (box: Element) => [...box.querySelectorAll('.drzewo li')].map((li) => [...li.querySelectorAll('[data-forma]')].at(-1)!.getAttribute('data-forma'));
+  let odslon = () => {};
+  const otworz = (ogranicz: boolean) => {
+    vi.useFakeTimers();
+    const wejscia: (() => void)[] = [];
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(f: (w: { isIntersecting: boolean }[]) => void) { wejscia.push(() => f([{ isIntersecting: true }])); }
+      observe() {}
+      disconnect() {}
+    });
+    vi.stubGlobal('matchMedia', () => ({ matches: ogranicz }));
+    odslon = () => wejscia.forEach((f) => f());
+    const box = document.body.appendChild(document.createElement('div'));
+    const root = createRoot(box);
+    act(() => root.render(createElement(MemoryRouter, null, createElement(Landing))));
+    return { box, koniec: () => { act(() => root.unmount()); box.remove(); } };
+  };
+  const minelo = async (ms: number) => { for (let t = 0; t < ms; t += 100) await act(async () => { await vi.advanceTimersByTimeAsync(100); }); };
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it('ewolucja rusza dopiero na ekranie, kończy się na formie 5 i da się ją powtórzyć', async () => {
+    const { box, koniec } = otworz(false);
+    await minelo(8000);
+    expect(formy(box)).toEqual(['orbit-1', 'lumi-1', 'neo-1']);
+    act(() => odslon());
+    await minelo(2500 + 4 * KROK_MS + 500);
+    expect(formy(box)).toEqual(['orbit-5', 'lumi-5', 'neo-5']);
+    await minelo(5000);
+    expect(box.querySelector('.drzewo-formy')!.textContent).toBe('Forma 5 z 5Zobacz jeszcze raz');
+    act(() => box.querySelector<HTMLButtonElement>('.drzewo-formy button')!.click());
+    expect(formy(box)).toEqual(['orbit-1', 'lumi-1', 'neo-1']);
+    koniec();
+  });
+  it('przy „ogranicz ruch” nic nie rusza samo, ale przycisk działa', async () => {
+    const { box, koniec } = otworz(true);
+    act(() => odslon());
+    await minelo(8000);
+    expect(formy(box)).toEqual(['orbit-1', 'lumi-1', 'neo-1']);
+    act(() => box.querySelector<HTMLButtonElement>('.drzewo-formy button')!.click());
+    await minelo(8000);
+    expect(formy(box)[0]).toBe('orbit-5');
+    koniec();
+  });
+  it('od pojawienia się pierwszej zmiany do końca mija mniej niż 5 s', () => {
+    expect(300 + 3 * KROK_MS + 1000).toBeLessThan(5000);
   });
 });

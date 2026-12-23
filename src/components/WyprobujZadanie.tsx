@@ -30,7 +30,7 @@ export function WyprobujZadanie({ cta }: { cta: ReactNode }) {
       <div role="status">
         {po && (
           <div className="card dark demo-wynik">
-            <Z8 mina={dobrze ? 'radosc' : 'spokojny'} size={104} ruch={dobrze ? 'podskok' : undefined} />
+            <Z8 mina={dobrze ? 'radosc' : 'spokojny'} size={104} ruch={dobrze ? 'podskok-wysoki' : 'czesc'} />
             <div>
               <h3>{dobrze ? 'Dobrze!' : 'Teraz wiadomo, skąd ten błąd'}</h3>
               <p>{dobrze ? 'Z8 rośnie z każdym rozwiązanym zadaniem.' : 'W aplikacji to zadanie wróci za 3 dni. XP jest też za samą próbę.'}</p>

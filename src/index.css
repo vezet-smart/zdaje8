@@ -231,6 +231,9 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .drzewo li::before { content: ''; height: 22px; border-left: var(--kreska); }
 .drzewo li h3 { font-size: 20px; color: var(--ink); }
 .drzewo li .z8 { max-width: 100%; height: auto; }
+.drzewo .ewolucja { width: 100%; max-width: 150px; aspect-ratio: 1; }
+.drzewo-formy { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0 14px; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.drzewo-formy .linklike { min-height: 44px; }
 .drzewo-opis { margin: 18px auto 0; max-width: 560px; text-align: center; line-height: 1.5; }
 .hero-dzis { display: flex; align-items: center; gap: 14px; }
 .hero-dzis img { flex: none; margin: -6px 0; }
@@ -604,6 +607,7 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
   .ewolucja-stara { animation: ewolucja-stara 1.2s 0.3s ease-in both; }
   .ewolucja-nowa { animation: ewolucja-nowa 1.2s 0.3s ease-out both; }
   .ewolucja-blysk { animation: ewolucja-blysk 1.2s 0.3s ease-in-out both; }
+  .drzewo .ewolucja > span { animation-duration: 1s; animation-delay: 0s; }
 }
 @keyframes z8-podskok { 0%, 100% { transform: none; } 15% { transform: scale(1.06, 0.92); } 45% { transform: translateY(var(--skok)); } 75% { transform: scale(1.04, 0.95); } }
 @keyframes z8-unosi { 50% { transform: translateY(-8px); } }
