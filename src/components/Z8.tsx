@@ -10,8 +10,8 @@ const MINY = { spokojny, radosc, komplet, odpoczynek };
 const FORMY = import.meta.glob<string>('../assets/z8/*-[1-5].webp', { eager: true, import: 'default' });
 
 /** Forma 1–5 na ścieżce (B-31). Też tylko ozdoba. */
-export function Forma({ sciezka, poziom, size }: { sciezka: Sciezka; poziom: number; size: number }) {
-  return <img className="z8" src={FORMY[`../assets/z8/${sciezka}-${poziom}.webp`]} alt="" width={size} height={size} data-forma={`${sciezka}-${poziom}`} />;
+export function Forma({ sciezka, poziom, size, loading }: { sciezka: Sciezka; poziom: number; size: number; loading?: 'lazy' }) {
+  return <img className="z8" src={FORMY[`../assets/z8/${sciezka}-${poziom}.webp`]} alt="" loading={loading} width={size} height={size} data-forma={`${sciezka}-${poziom}`} />;
 }
 
 /**

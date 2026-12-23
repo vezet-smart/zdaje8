@@ -9,6 +9,7 @@ import { ustawPrzyklad } from '../src/lib/demoData';
 import { najslabszyDzial } from '../src/lib/najslabszy';
 import { store } from '../src/lib/store';
 import { opisWynikow } from '../src/lib/wynikiOpis';
+import { progi, SCIEZKI } from '../src/lib/xp';
 import Landing, { WYCINEK } from '../src/pages/Landing';
 
 afterEach(() => ustawPrzyklad(null));
@@ -30,5 +31,21 @@ describe('strona startowa', () => {
   it('nie obiecuje tygodnia próbnego, a ocenę zdjęć opisuje jako przyszłą', () => {
     expect(html()).not.toMatch(/tydzień (za darmo|próbny)/i);
     expect(html()).toContain('wkrótce');
+  });
+  it('Z8 (B-36): trzy ścieżki z aplikacji, bez kryształów, których jeszcze nie ma', () => {
+    for (const s of SCIEZKI) expect(html()).toContain(`${s.nazwa}</h3><span>${s.opis}`);
+    expect(html()).not.toMatch(/kryszta(ły|łów)|garaż/i);
+  });
+  it('przykładowe XP wynikają z mechaniki: 4 z 6 dobrze i pierwszy próg', () => {
+    expect(html()).toContain('+56 XP');
+    expect(html()).toContain(`280 z ${progi()[0]} XP`);
+  });
+  it('panel rodzica na stronie nie pokazuje XP, a linki do sekcji mają dokąd prowadzić', () => {
+    const dom = new DOMParser().parseFromString(html(), 'text/html');
+    expect(dom.querySelector('#dla-rodzica')!.textContent).not.toMatch(/XP|Z8/);
+    const kotwice = [...dom.querySelectorAll('a[href^="#"]')];
+    expect(kotwice.length).toBe(5);
+    for (const a of kotwice) expect(dom.querySelector(a.getAttribute('href')!)).not.toBeNull();
+    expect(dom.querySelectorAll('h1').length).toBe(1);
   });
 });
