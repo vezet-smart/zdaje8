@@ -474,3 +474,17 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .nastepne { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .nastepne p { margin: 4px 0; line-height: 1.5; }
 .nastepne a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+
+/* Robot Z8 i odznaki (B-30) */
+.z8 { display: block; flex: none; }
+.powitanie { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* Robot nie może zepchnąć czerwonego przycisku: wystaje w odstępy, zamiast podwyższać nagłówek. */
+.powitanie .z8 { margin: -20px 0; }
+.po-zestawie { display: flex; align-items: center; gap: 16px; margin: 16px 0; }
+.nowa-odznaka { margin: 0; line-height: 1.5; color: var(--mustard); }
+.card > .nowa-odznaka { margin-top: 14px; }
+.odznaki { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.odznaki li { display: flex; gap: 12px; align-items: flex-start; }
+.odznaki li > span:last-child { display: grid; gap: 2px; line-height: 1.4; }
+.odznaki .znak { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px dashed var(--muted); display: grid; place-items: center; font-weight: 800; }
+.odznaki .ma .znak { border: 0; background: var(--mustard); color: var(--ink); }

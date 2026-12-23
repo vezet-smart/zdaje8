@@ -12,6 +12,8 @@ import { formatTime, isAnswered, pointsSplit, scoreSheet } from '../lib/grading'
 import { buildAttempt } from '../lib/attempt';
 import { store } from '../lib/store';
 import { recordSheet } from '../lib/practice';
+import { NoweOdznaki } from '../components/Odznaki';
+import { dopiszOdznaki, type OdznakaId } from '../lib/odznaki';
 import { doOceny, doZapisu, maOtwarte, ocenWszystkie } from '../lib/autoOcena';
 import { OcenaOtwartych, type StanAuto } from '../components/OcenaOtwartych';
 import { gradeOpen } from '../lib/aiClient';
@@ -69,6 +71,8 @@ function Solver({ sheet }: { sheet: Sheet }) {
   const [stan, setStan] = useState<Record<number, StanAuto>>({});
   // Jeden moment startu na całe podejście (nie nowy przy każdym zapisie).
   const [startedAt] = useState(() => saved?.startedAt ?? new Date().toISOString());
+
+  const [noweOdznaki, setNoweOdznaki] = useState<OdznakaId[]>([]);
 
   // Wpisane rozwiązania zadań otwartych AI sprawdza samo zaraz po oddaniu arkusza (B-05).
   const runAuto = useCallback(
@@ -147,11 +151,13 @@ function Solver({ sheet }: { sheet: Sheet }) {
   /** Wynik widoczny: zapis do powtórek i historii sesji, koniec postępu. */
   const showResult = useCallback(
     (ans: AnswerMap, id: string) => {
+      dopiszOdznaki(); // starsze po cichu: pod wynikiem ogłaszamy tylko te z tego arkusza
       const attempt = { ...buildAttempt(sheet, ans, spentSec, onPaper), id };
       store.updateAttempt(attempt);
       recordSheet(sheet, ans);
       store.addEvent({ k: 'arkusz', at: new Date().toISOString(), sheetId: sheet.id, total: attempt.total, max: attempt.max, spentSec: Math.max(0, spentSec) });
       store.clearProgress(sheet.id);
+      setNoweOdznaki(dopiszOdznaki()); // po wyczyszczeniu postępu, bo dopiero wtedy wynik jest pełny
       setPhase('result');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -344,6 +350,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
             <div style={{ marginTop: 12 }}>
               <PointsGrid sure={split.sure} near={split.near} max={result.max} dark />
             </div>
+            <NoweOdznaki ids={noweOdznaki} />
           </div>
         )}
         {reveal && (

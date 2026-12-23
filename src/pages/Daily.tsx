@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
@@ -11,6 +11,9 @@ import { WorkedExample } from '../components/WorkedExample';
 import { isAnswered, scoreClosed } from '../lib/grading';
 import { markDone, todaySet } from '../lib/practice';
 import { store } from '../lib/store';
+import { NoweOdznaki } from '../components/Odznaki';
+import { Z8 } from '../components/Z8';
+import { dopiszOdznaki, type OdznakaId } from '../lib/odznaki';
 
 /** Dzisiejsze 20 minut: jedno zadanie na ekranie, sprawdzenie, dalej. */
 export default function Daily() {
@@ -31,6 +34,15 @@ export default function Daily() {
   });
   const [naWejsciu] = useState(() => store.getTaskLog()); // podpis „powtórka” nie może się pojawić dopiero po odpowiedzi
   const [exampleSeen, setExampleSeen] = useState<Record<string, boolean>>({});
+
+  // Na wejściu po cichu zapisujemy starsze odznaki, żeby na końcu ogłosić tylko te z dzisiejszego zestawu.
+  useEffect(() => { dopiszOdznaki(); }, []);
+  const [nowe, setNowe] = useState<OdznakaId[]>([]);
+  const poOdpowiedzi = () => {
+    setSet(todaySet());
+    const o = dopiszOdznaki();
+    if (o.length) setNowe((n) => [...n, ...o]);
+  };
 
   const doneCount = Object.keys(set.done).length;
   const oryginal = items[idx];
@@ -61,6 +73,10 @@ export default function Daily() {
                 ? 'Komplet. Te zadania wrócą za kilka tygodni, żeby sprawdzić, czy zostały w głowie.'
                 : `Zadania z błędem (${wrong.length}) wrócą za 3 dni. Wtedy pójdą łatwiej.`}
             </p>
+            <div className="po-zestawie">
+              <Z8 mina={wrong.length === 0 ? 'komplet' : 'radosc'} size={96} />
+              <NoweOdznaki ids={nowe} />
+            </div>
             <Link to="/uczen" className="btn btn-primary">Wróć na start</Link>
           </section>
         </main>
@@ -80,7 +96,7 @@ export default function Daily() {
     if (cur.task.kind === 'open') return;
     setReveal(true);
     markDone(cur.key, scoreClosed(cur.task, answer as never) / cur.task.points, undefined, podpowiedz || pierwszyRaz); // po przykładzie wraca już za 7 dni
-    setSet(todaySet());
+    poOdpowiedzi();
   };
 
   return (
@@ -116,7 +132,7 @@ export default function Daily() {
               setAnswer(a);
               setReveal(true);
               markDone(cur.key, awarded / cur.task.points, undefined, zPodpowiedzia);
-              setSet(todaySet());
+              poOdpowiedzi();
             }}
           />
         ) : (

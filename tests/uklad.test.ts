@@ -5,11 +5,12 @@ import { createRoot, type Root } from 'react-dom/client';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import ParentPanel, { PrzykladowyPanel } from '../src/pages/ParentPanel';
+import Daily from '../src/pages/Daily';
 import Postepy from '../src/pages/Postepy';
 import StudentHome from '../src/pages/StudentHome';
 import { loadDemo, ustawPrzyklad } from '../src/lib/demoData';
 import { najslabszyDzial } from '../src/lib/najslabszy';
-import { currentPlan } from '../src/lib/practice';
+import { currentPlan, markDone, todaySet } from '../src/lib/practice';
 import { store } from '../src/lib/store';
 import { ustawWlasciciela } from '../src/lib/zaleglosci';
 
@@ -21,6 +22,7 @@ function otworz(path: string) {
     createElement(Link, { to: '/uczen', id: 'dalej' }, 'dalej'),
     createElement(Routes, null,
       createElement(Route, { path: '/uczen', element: createElement(StudentHome) }),
+      createElement(Route, { path: '/dzis', element: createElement(Daily) }),
       createElement(Route, { path: '/postepy', element: createElement(Postepy) }),
       createElement(Route, { path: '/przyklad/:widok?', element: createElement(PrzykladowyPanel) }),
       createElement(Route, { path: '/rodzic/:widok?', element: createElement(ParentPanel) }),
@@ -126,5 +128,38 @@ describe('uczeń', () => {
   it('plan u rodzica nadal ma listę egzaminów próbnych', () => {
     loadDemo('tomek');
     expect(otworz('/rodzic/arkusze') + otworz('/rodzic/dzialy') + otworz('/rodzic/historia')).toContain('Egzaminy próbne');
+  });
+});
+
+describe('robot i odznaki (B-30)', () => {
+  const mina = () => box.querySelector('.z8')?.getAttribute('data-mina');
+  const zrob = (score: number) => todaySet().keys.forEach((k) => markDone(k, score));
+  it('na Starcie robot odpoczywa po skończonym zestawie', () => {
+    otworz('/uczen');
+    expect(mina()).toBe('spokojny');
+    act(() => root.unmount());
+    root = createRoot(box);
+    zrob(0);
+    otworz('/uczen');
+    expect(mina()).toBe('odpoczynek');
+  });
+  it.each([[1, 'komplet'], [0, 'radosc']])('po zestawie z wynikiem %s robot ma minę %s', (score, m) => {
+    zrob(score);
+    otworz('/dzis');
+    expect(mina()).toBe(m);
+    expect(box.textContent!.indexOf('dobrze')).toBeGreaterThan(-1);
+  });
+  it('w trakcie zadania nie ma robota', () => {
+    otworz('/dzis');
+    expect(mina()).toBeUndefined();
+  });
+  it('Postępy liczą odznaki, panel rodzica ich nie pokazuje', () => {
+    expect(otworz('/postepy')).toContain('Odznaki: 0 z 6');
+    act(() => root.unmount());
+    root = createRoot(box);
+    zrob(1);
+    expect(otworz('/postepy')).toMatch(/Odznaki: [1-6] z 6/);
+    expect(otworz('/rodzic')).not.toContain('Odznaki');
+    expect(mina()).toBeUndefined();
   });
 });

@@ -3,6 +3,7 @@
 
 import type { AnswerMap } from '../data/types';
 import type { DailySet, TaskLog } from './daily';
+import type { Zdobyte } from './odznaki';
 import { zapiszZdalnie } from './sync';
 
 /** Data lokalna RRRR-MM-DD (nie UTC: wieczorem w Polsce UTC to już inny dzień). */
@@ -59,6 +60,7 @@ const K = {
   taskLog: 'zdaje8:tasklog',
   daily: 'zdaje8:daily', // { "2026-12-18": DailySet }
   events: 'zdaje8:events', // Zdarzenie[] (sesje nauki)
+  odznaki: 'zdaje8:odznaki', // { odznaka: dzień zdobycia }
 };
 
 /**
@@ -204,6 +206,12 @@ export const store = {
   },
   setTaskLog(l: TaskLog) {
     write(K.taskLog, l);
+  },
+  getOdznaki(): Zdobyte {
+    return read<Zdobyte>(K.odznaki, {});
+  },
+  setOdznaki(o: Zdobyte) {
+    write(K.odznaki, o);
   },
   getDailyAll(): Record<string, DailySet> {
     return read<Record<string, DailySet>>(K.daily, {});

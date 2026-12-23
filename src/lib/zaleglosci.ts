@@ -91,7 +91,7 @@ export const zaleglosci = (uid: string): Mapa => czytaj<Mapa>(schowek(uid), {});
 export const wyczyscZaleglosci = (uid: string) => usun(schowek(uid));
 
 export const PODEJSCIA = 'zdaje8:attempts';
-const K = { events: 'zdaje8:events', attempts: 'zdaje8:attempts', activity: 'zdaje8:activity', log: 'zdaje8:tasklog', daily: 'zdaje8:daily', progress: 'zdaje8:progress:' };
+const K = { events: 'zdaje8:events', attempts: 'zdaje8:attempts', activity: 'zdaje8:activity', log: 'zdaje8:tasklog', daily: 'zdaje8:daily', odznaki: 'zdaje8:odznaki', progress: 'zdaje8:progress:' };
 
 /** Te same limity co w store.ts, żeby łączenie nie przywracało starych danych bez końca. */
 const MAX_ZDARZEN = 3000;
@@ -159,6 +159,12 @@ export function scal(zdalne: Record<string, string>, zalegle: Mapa): Mapa {
   lacz<Record<string, number>>(K.activity, {}, (z, l) => {
     const o = { ...z };
     for (const [d, m] of Object.entries(l)) o[d] = Math.max(o[d] ?? 0, m);
+    return o;
+  });
+  // Odznaka zdobyta na dowolnym urządzeniu zostaje, z wcześniejszą datą.
+  lacz<Record<string, string>>(K.odznaki, {}, (z, l) => {
+    const o = { ...z };
+    for (const [id, d] of Object.entries(l)) if (!o[id] || d < o[id]) o[id] = d;
     return o;
   });
   for (const [k, raw] of Object.entries(zalegle)) {

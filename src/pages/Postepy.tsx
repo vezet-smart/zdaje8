@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { MapaDzialow } from '../components/MapaDzialow';
+import { ListaOdznak } from '../components/Odznaki';
 import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
 import { KiedyWroca, SzczegolyZadan } from '../components/SheetReportView';
 import { TrendChart } from '../components/TrendChart';
@@ -9,6 +10,7 @@ import { SHEETS, getSheet } from '../data/sheets';
 import { keyOf } from '../lib/daily';
 import { buildMapa } from '../lib/mapa';
 import { slabeDzialy, type NajslabszyDzial } from '../lib/najslabszy';
+import { ODZNAKI, dopiszOdznaki, mojeOdznaki } from '../lib/odznaki';
 import { currentPlan, zestawUrl } from '../lib/practice';
 import { DZIAL_TIPS, buildReport, podobne, shortName } from '../lib/report';
 import { store } from '../lib/store';
@@ -31,6 +33,8 @@ function Wiersz({ tytul, children }: { tytul: string; children: ReactNode }) {
  * Co zrobić dziś, mówi Start, więc przy danych nie ma tu czerwonego przycisku. Reszta jest zwinięta.
  */
 export default function Postepy() {
+  useEffect(() => { dopiszOdznaki(); }, []);
+  const odznaki = mojeOdznaki();
   const wyniki = store.getWyniki();
   const plan = currentPlan();
   const log = store.getTaskLog();
@@ -104,6 +108,9 @@ export default function Postepy() {
           )}
           <Wiersz tytul="Wszystkie działy">
             <MapaDzialow mapa={buildMapa(log)} who="uczen" focus={plan.focus} />
+          </Wiersz>
+          <Wiersz tytul={`Odznaki: ${Object.keys(odznaki).length} z ${ODZNAKI.length}`}>
+            <ListaOdznak zdobyte={odznaki} />
           </Wiersz>
           <Wiersz tytul="Plan do egzaminu">
             <PlanDoEgzaminu plan={plan} who="uczen" />
