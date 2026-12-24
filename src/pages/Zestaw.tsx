@@ -11,6 +11,8 @@ import { jestSzablonem } from '../lib/blizniaki';
 import { findTask } from '../lib/daily';
 import { isAnswered, scoreClosed } from '../lib/grading';
 import { recordOne } from '../lib/practice';
+import { zapiszPomoc } from '../lib/proby';
+import type { Ocena } from '../lib/store';
 import { NoweXp } from '../components/Z8';
 import { dopiszXp, mojZ8 } from '../lib/xp';
 
@@ -80,8 +82,8 @@ export default function Zestaw() {
     );
   }
 
-  const zapisz = (score: number, zPodpowiedzia = podpowiedz) => {
-    recordOne(cur.key, score, undefined, zPodpowiedzia);
+  const zapisz = (score: number, zPodpowiedzia = podpowiedz, ocena?: Ocena) => {
+    recordOne(cur.key, score, undefined, zPodpowiedzia, ocena);
     dopiszXp();
     setWyniki((w) => [...w, score]);
   };
@@ -118,7 +120,7 @@ export default function Zestaw() {
             onOcena={(a, awarded, zPodpowiedzia) => {
               setAnswer(a);
               setReveal(true);
-              zapisz(awarded / cur.task.points, zPodpowiedzia);
+              zapisz(awarded / cur.task.points, zPodpowiedzia, a.source);
             }}
           />
         ) : (
@@ -138,7 +140,7 @@ export default function Zestaw() {
             >
               Sprawdź
             </button>
-            {wskazowka(cur.task) && <Podpowiedz tekst={wskazowka(cur.task)!} otwarta={podpowiedz} onPokaz={() => setPodpowiedz(true)} />}
+            {wskazowka(cur.task) && <Podpowiedz tekst={wskazowka(cur.task)!} otwarta={podpowiedz} onPokaz={() => { setPodpowiedz(true); zapiszPomoc(cur.key, { podpowiedz: true }); }} />}
             </>
           ) : (
             <button

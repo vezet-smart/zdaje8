@@ -12,7 +12,7 @@ import { formatTime, isAnswered, pointsSplit, scoreSheet } from '../lib/grading'
 import { buildAttempt } from '../lib/attempt';
 import { store } from '../lib/store';
 import { currentPlan, recordSheet } from '../lib/practice';
-import { widzianeWArkuszu } from '../lib/proby';
+import { widzianeWArkuszu, zapiszPorzucony } from '../lib/proby';
 import { dataPl, probnyNaPozniej } from '../lib/plan';
 import { NoweOdznaki } from '../components/Odznaki';
 import { dopiszOdznaki, type OdznakaId } from '../lib/odznaki';
@@ -294,6 +294,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
                 <button
                   className="btn btn-ghost"
                   onClick={() => {
+                    zapiszPorzucony(store.getProgress(sheet.id));
                     store.clearProgress(sheet.id);
                     setAnswers({});
                     setSecondsLeft(sheet.durationMin * 60);

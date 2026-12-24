@@ -2,7 +2,7 @@
 // WAŻNE przy Firebase: wyniki liczy i zapisuje serwer, nie przeglądarka (inaczej uczeń może dopisać punkty).
 
 import { dayKey, EXAM_DATE } from './daty';
-import type { AnswerMap } from '../data/types';
+import type { AnswerMap, OpenAnswer } from '../data/types';
 import type { DailySet, TaskLog } from './daily';
 import type { Zdobyte } from './odznaki';
 import type { Zakupy } from './krysztaly';
@@ -68,17 +68,26 @@ const K = {
 /** nowe: pierwsza taka treść, wariant: znany typ z nowymi liczbami, powtorka: dokładnie ta sama treść. */
 export type RodzajProby = 'nowe' | 'wariant' | 'powtorka';
 
+/** Skąd punkty za zadanie otwarte, jak w `OpenAnswer.source`. */
+export type Ocena = NonNullable<OpenAnswer['source']>;
+
 /**
  * Zdarzenia, z których składamy sesje nauki (B-02).
  * - `widok`: aplikacja otwarta i widoczna od `at` do `until` (bez odpowiedzi to jeszcze nie nauka),
  * - `odp`: odpowiedź na zadanie (ćwiczenia, zestaw dzienny), `score` 0–1; `cw`: poza zestawem dziennym (XP za ćwiczenia),
  *   Od etapu 2 (starsze zapisy tych pól nie mają): `tresc` to zadanie faktycznie pokazane na ekranie (proby.ts), `proba` jej
  *   rodzaj w chwili odpowiedzi, `podpowiedz`: uczeń ją otworzył, `przyklad`: treść rozwiązanego przykładu pokazanego przed zadaniem,
- * - `arkusz`: oddany arkusz; `spentSec` to czas pod zegarem.
+ *   `ocena`: kto przyznał punkty za zadanie otwarte (`reczne` to samoocena ucznia, `brak`: nie miał rozwiązania),
+ * - `arkusz`: oddany arkusz; `spentSec` to czas pod zegarem,
+ * - `pomoc`: uczeń zobaczył przykład (`przyklad`: jego treść) albo podpowiedź do zadania `key`. Zapisuje się w chwili pokazania,
+ *   więc zostaje także wtedy, gdy zamknie aplikację bez odpowiedzi,
+ * - `porzucony`: arkusz zaczęty od nowa; `zadania`: numery, na które uczeń zdążył odpowiedzieć.
  */
 export type Zdarzenie =
   | { k: 'widok'; at: string; until: string }
-  | { k: 'odp'; at: string; key: string; score: number; cw?: true; tresc?: string; proba?: RodzajProby; podpowiedz?: true; przyklad?: string }
+  | { k: 'odp'; at: string; key: string; score: number; cw?: true; tresc?: string; proba?: RodzajProby; podpowiedz?: true; przyklad?: string; ocena?: Ocena }
+  | { k: 'pomoc'; at: string; key: string; przyklad?: string; podpowiedz?: true }
+  | { k: 'porzucony'; at: string; sheetId: string; zadania: number[] }
   | { k: 'arkusz'; at: string; sheetId: string; total: number; max: number; spentSec: number };
 
 const SEEN_JOIN_MS = 2 * 60000;
@@ -222,10 +231,13 @@ export const store = {
   /** Aplikacja jest widoczna: przedłuża ostatni „widok” albo zaczyna nowy. */
   seen(now = new Date()) {
     const ev = this.getEvents();
-    const last = ev[ev.length - 1];
+    // Pokazana pomoc nie dzieli „widoku” na dwa: czas przy aplikacji ma się liczyć tak samo jak bez niej.
+    let i = ev.length - 1;
+    while (ev[i]?.k === 'pomoc' || ev[i]?.k === 'porzucony') i--;
+    const last = ev[i];
     const t = now.toISOString();
     if (last?.k === 'widok' && now.getTime() - new Date(last.until).getTime() <= SEEN_JOIN_MS) {
-      ev[ev.length - 1] = { ...last, until: t };
+      ev[i] = { ...last, until: t };
       write(K.events, ev);
     } else this.addEvent({ k: 'widok', at: t, until: t });
   },

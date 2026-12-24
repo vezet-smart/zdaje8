@@ -10,6 +10,7 @@ import type { AnswerMap } from '../data/types';
 import { DZIALY } from '../data/types';
 import { isAnswered, scoreClosed } from '../lib/grading';
 import { recordOne } from '../lib/practice';
+import { zapiszPomoc } from '../lib/proby';
 import { keyOf } from '../lib/daily';
 
 /** Nowe zadanie w adresie = czysty stan, bez odpowiedzi i wzorca z poprzedniego. */
@@ -49,7 +50,7 @@ function Cwiczenie({ sheetId, num }: { sheetId: string; num: string }) {
             onOcena={(a, awarded, zPodpowiedzia) => {
               setAnswer(a);
               setReveal(true);
-              recordOne(keyOf(sheet.id, task.number), awarded / task.points, undefined, zPodpowiedzia);
+              recordOne(keyOf(sheet.id, task.number), awarded / task.points, undefined, zPodpowiedzia, a.source);
             }}
           />
         ) : (
@@ -68,7 +69,7 @@ function Cwiczenie({ sheetId, num }: { sheetId: string; num: string }) {
             >
               Sprawdź
             </button>
-            {wskazowka(task) && <Podpowiedz tekst={wskazowka(task)!} otwarta={podpowiedz} onPokaz={() => setPodpowiedz(true)} />}
+            {wskazowka(task) && <Podpowiedz tekst={wskazowka(task)!} otwarta={podpowiedz} onPokaz={() => { setPodpowiedz(true); zapiszPomoc(keyOf(sheet.id, task.number), { podpowiedz: true }); }} />}
             </>
           ) : null}
           {/* Bez „następnego z działu”: zadania jednego typu pod rząd uczą słabiej niż przemieszane (Rohrer i in. 2020). */}

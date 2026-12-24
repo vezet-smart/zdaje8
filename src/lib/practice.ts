@@ -4,7 +4,7 @@ import { kluczPowtorki } from './blizniaki';
 import { buildDaily, findTask, keyOf, record, type DailySet, type TaskKey } from './daily';
 import { scoreClosed, isAnswered } from './grading';
 import { opisProby, type Pokaz } from './proby';
-import { dayKey, store } from './store';
+import { dayKey, store, type Ocena } from './store';
 import { buildPlan, type Plan } from './plan';
 import { buildSessions, mergeActivity } from './sesje';
 
@@ -34,18 +34,18 @@ export function todaySet(date = dayKey()): DailySet {
 }
 
 /** Wynik zadania z zestawu dziennego (score 0–1). `pokaz` opisuje próbę i nie wpływa na powtórki ani nagrody. */
-export function markDone(key: TaskKey, score: number, date = dayKey(), zPodpowiedzia = false, pokaz?: Pokaz) {
+export function markDone(key: TaskKey, score: number, date = dayKey(), zPodpowiedzia = false, pokaz?: Omit<Pokaz, 'key'>) {
   const set = todaySet(date);
-  const opis = pokaz && opisProby(pokaz);
+  const opis = pokaz && opisProby({ key, ...pokaz });
   if (set.done[key] === undefined) store.setTaskLog(record(store.getTaskLog(), key, score, date, zPodpowiedzia));
   store.addEvent({ k: 'odp', at: new Date().toISOString(), key, score, ...opis });
   store.saveDaily({ ...set, done: { ...set.done, [key]: score } });
 }
 
 /** Wynik pojedynczego zadania poza zestawem (tryb „Rozwiąż jeszcze raz”). */
-export function recordOne(key: TaskKey, score: number, date = dayKey(), zPodpowiedzia = false) {
+export function recordOne(key: TaskKey, score: number, date = dayKey(), zPodpowiedzia = false, ocena?: Ocena) {
   const zadanie = findTask(key);
-  const opis = zadanie && opisProby({ zadanie, podpowiedz: zPodpowiedzia });
+  const opis = zadanie && opisProby({ key, zadanie, podpowiedz: zPodpowiedzia, ocena });
   store.setTaskLog(record(store.getTaskLog(), kluczPowtorki(key), score, date, zPodpowiedzia));
   store.addEvent({ k: 'odp', at: new Date().toISOString(), key, score, cw: true, ...opis });
 }

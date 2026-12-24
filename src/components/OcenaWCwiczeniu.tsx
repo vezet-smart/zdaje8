@@ -3,6 +3,8 @@ import type { OpenAnswer, OpenTask } from '../data/types';
 import { gradeOpen, GradeError } from '../lib/aiClient';
 import { doZapisu } from '../lib/autoOcena';
 import { czytajSzkic, zapiszSzkic, zapiszZdjecie } from '../lib/zdjecie';
+import { keyOf } from '../lib/daily';
+import { zapiszPomoc } from '../lib/proby';
 import { normalizeForAI } from '../lib/mathInput';
 import { OcenaZadania } from './OcenaOtwartych';
 import { Podpowiedz } from './Podpowiedz';
@@ -54,7 +56,7 @@ export function OcenaWCwiczeniu({ task, sheetId, title, onOcena }: {
     <>
       <OcenaZadania task={task} sheetId={sheetId} title={title} value={{}} onChange={gotowe} onRetry={() => undefined} />
       <div style={{ margin: '14px 0' }}>
-        <Podpowiedz tekst={task.hint} otwarta={podpowiedz} onPokaz={() => setPodpowiedz(true)} />
+        <Podpowiedz tekst={task.hint} otwarta={podpowiedz} onPokaz={() => { setPodpowiedz(true); zapiszPomoc(keyOf(sheetId, task.number), { podpowiedz: true }); }} />
       </div>
       <details className="card" open={otwarty || undefined}>
         <summary>Wolę wpisać rozwiązanie</summary>

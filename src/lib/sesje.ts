@@ -27,7 +27,9 @@ const T = (iso: string) => new Date(iso).getTime();
 /** Składa zdarzenia w sesje, od najstarszej. */
 export function buildSessions(events: Zdarzenie[]): Sesja[] {
   // Każde zdarzenie to przedział czasu. Arkusz trwa od (oddanie − czas pod zegarem) do oddania.
+  // `pomoc` i `porzucony` to nie nauka: nie zaczynają sesji i nie zmieniają jej czasu.
   const items = events
+    .filter((e) => e.k === 'widok' || e.k === 'odp' || e.k === 'arkusz')
     .map((e) => {
       if (e.k === 'widok') return { e, from: T(e.at), to: T(e.until) };
       if (e.k === 'arkusz') return { e, from: T(e.at) - e.spentSec * 1000, to: T(e.at) };

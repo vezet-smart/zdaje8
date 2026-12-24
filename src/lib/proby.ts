@@ -1,18 +1,22 @@
 // Rodzaj próby (Learning Engine 2.0, etap 2): czy uczeń widział tę treść pierwszy raz, dostał ją z nowymi liczbami,
 // czy powtarza dokładnie to samo. Dobór zadań, powtórki, XP i ekrany z tego nie korzystają. Służy pomiarowi z etapu 3.
-import type { ChoiceTask, Task } from '../data/types';
+import type { ChoiceTask, OpenAnswer, Task } from '../data/types';
 import { SHEETS } from '../data/sheets';
 import { blizniak, jestSzablonem, SZABLONY, zKlucza } from './blizniaki';
 import { keyOf, type Pool, type TaskLog } from './daily';
-import { dayKey, store, type Attempt, type RodzajProby, type SheetProgress, type Zdarzenie } from './store';
+import { dayKey, store, type Attempt, type Ocena, type RodzajProby, type SheetProgress, type Zdarzenie } from './store';
 
 /** Co uczeń miał na ekranie przy odpowiedzi. */
 export interface Pokaz {
+  /** Klucz, pod którym zapisuje się odpowiedź (przy wariancie: klucz oryginału). */
+  key: string;
   /** Zadanie, które faktycznie widział: oryginał albo wariant z nowymi liczbami. */
   zadanie: Pool;
   podpowiedz?: boolean;
   /** `idTresci` przykładu z rozwiązaniem pokazanego tuż przed zadaniem. */
   przyklad?: string;
+  /** Zadanie otwarte: kto przyznał punkty. */
+  ocena?: Ocena;
 }
 
 const PREFIKS = 'szablon-';
@@ -68,6 +72,7 @@ function dodaj(w: Widziane, tresc: string) {
 }
 
 type Odpowiedz = Extract<Zdarzenie, { k: 'odp' }>;
+type Pomoc = Extract<Zdarzenie, { k: 'pomoc' }>;
 
 function dodajZdarzenie(w: Widziane, e: Odpowiedz) {
   if (e.przyklad) dodaj(w, e.przyklad);
@@ -83,6 +88,13 @@ function dodajZdarzenie(w: Widziane, e: Odpowiedz) {
   if (wariant) dodaj(w, idTresci(wariant));
 }
 
+/** Dowolne zdarzenie, po którym jakaś treść przestaje być nowa. */
+function dodajInne(w: Widziane, e: Zdarzenie) {
+  if (e.k === 'odp') dodajZdarzenie(w, e);
+  else if (e.k === 'pomoc' && e.przyklad) dodaj(w, e.przyklad);
+  else if (e.k === 'porzucony') for (const n of e.zadania) dodaj(w, keyOf(e.sheetId, n));
+}
+
 const dodajArkusz = (w: Widziane, sheetId: string) => SHEETS.find((s) => s.id === sheetId)?.tasks.forEach((t) => dodaj(w, keyOf(sheetId, t.number)));
 
 /** Co uczeń widział do tej chwili, ze wszystkich źródeł. `bez`: arkusz, który właśnie oddaje. */
@@ -92,7 +104,7 @@ export function widziane(dane: { log: TaskLog; zdarzenia: Zdarzenie[]; podejscia
     if (jestSzablonem(k)) w.szablony.add(idSzablonu(k)!);
     else dodaj(w, k);
   }
-  for (const e of dane.zdarzenia) if (e.k === 'odp') dodajZdarzenie(w, e);
+  for (const e of dane.zdarzenia) dodajInne(w, e);
   for (const a of dane.podejscia) dodajArkusz(w, a.sheetId);
   for (const p of dane.rozpoczete) if (p.sheetId !== bez) for (const n of Object.keys(p.answers)) dodaj(w, keyOf(p.sheetId, Number(n)));
   return w;
@@ -112,17 +124,54 @@ const zeStore = (bez?: string) => widziane({
   rozpoczete: SHEETS.map((s) => store.getProgress(s.id)).filter((p): p is SheetProgress => p !== null),
 }, bez);
 
+/** Pomoc do zadania `key` pokazana od ostatniej odpowiedzi na nie. */
+function pomocPrzed(key: string, zdarzenia: Zdarzenie[]): Pick<Pomoc, 'przyklad' | 'podpowiedz'> {
+  const o: Pick<Pomoc, 'przyklad' | 'podpowiedz'> = {};
+  for (let i = zdarzenia.length - 1; i >= 0; i--) {
+    const e = zdarzenia[i];
+    if (e.k === 'odp' && e.key === key) break;
+    if (e.k !== 'pomoc' || e.key !== key) continue;
+    if (e.przyklad) o.przyklad ??= e.przyklad;
+    if (e.podpowiedz) o.podpowiedz = true;
+  }
+  return o;
+}
+
+/**
+ * Uczeń właśnie zobaczył przykład albo podpowiedź. Zapis w chwili pokazania, a nie przy odpowiedzi, bo aplikację można
+ * zamknąć pomiędzy. Ponowne wejście przed odpowiedzią nie dopisuje tego samego drugi raz.
+ */
+export function zapiszPomoc(key: string, pomoc: { przyklad: Pool } | { podpowiedz: true }) {
+  const byla = pomocPrzed(key, store.getEvents());
+  const at = new Date().toISOString();
+  if ('podpowiedz' in pomoc) {
+    if (!byla.podpowiedz) store.addEvent({ k: 'pomoc', at, key, podpowiedz: true });
+    return;
+  }
+  const przyklad = idTresci(pomoc.przyklad);
+  if (byla.przyklad !== przyklad) store.addEvent({ k: 'pomoc', at, key, przyklad });
+}
+
+/** Uczeń zaczyna arkusz od nowa: postęp znika, ale zadania z odpowiedzią już widział. */
+export function zapiszPorzucony(p: SheetProgress | null) {
+  const zadania = Object.keys(p?.answers ?? {}).map(Number);
+  if (p && zadania.length) store.addEvent({ k: 'porzucony', at: new Date().toISOString(), sheetId: p.sheetId, zadania });
+}
+
 /** Pola do zdarzenia „odpowiedź”. Wywołaj przed zapisem odpowiedzi, bo potem treść jest już widziana. */
-export function opisProby(pokaz: Pokaz): Pick<Odpowiedz, 'tresc' | 'proba' | 'podpowiedz' | 'przyklad'> {
+export function opisProby(pokaz: Pokaz): Pick<Odpowiedz, 'tresc' | 'proba' | 'podpowiedz' | 'przyklad' | 'ocena'> {
   const tresc = idTresci(pokaz.zadanie);
+  const byla = pomocPrzed(pokaz.key, store.getEvents());
+  const przyklad = pokaz.przyklad ?? byla.przyklad;
   const w = zeStore();
   // Przykład z tą samą treścią co zadanie pokazuje gotowe rozwiązanie.
-  if (pokaz.przyklad) dodaj(w, pokaz.przyklad);
+  if (przyklad) dodaj(w, przyklad);
   return {
     tresc,
     proba: rodzajProby(tresc, w),
-    ...(pokaz.podpowiedz && { podpowiedz: true as const }),
-    ...(pokaz.przyklad && { przyklad: pokaz.przyklad }),
+    ...((pokaz.podpowiedz || byla.podpowiedz) && { podpowiedz: true as const }),
+    ...(przyklad && { przyklad }),
+    ...(pokaz.ocena && { ocena: pokaz.ocena }),
   };
 }
 
@@ -144,7 +193,11 @@ export interface Proba {
   podpowiedz: boolean;
   przyklad: boolean;
   zrodlo: 'zestaw' | 'cwiczenie' | 'arkusz';
+  /** Kto ustalił wynik. `klucz`: zadanie zamknięte, `nieznana`: otwarte, ale nie wiemy. */
+  ocena: Ocena | 'klucz' | 'nieznana';
 }
+
+const otwarte = (key: string) => (jestSzablonem(key) ? false : ZADANIA.get(key)?.kind === 'open');
 
 /**
  * Historia prób od najstarszej. Rodzaj zapisany na urządzeniu to tylko wskazówka: dwa telefony bez internetu mogą zapisać
@@ -153,7 +206,7 @@ export interface Proba {
 export function historiaProb(zdarzenia: Zdarzenie[], podejscia: Attempt[]): Proba[] {
   const w = puste();
   const wpisy = [
-    ...zdarzenia.filter((e): e is Odpowiedz => e.k === 'odp').map((e) => ({ at: e.at, e, a: undefined })),
+    ...zdarzenia.map((e) => ({ at: e.at, e, a: undefined })),
     ...podejscia.map((a) => ({ at: a.finishedAt, e: undefined, a })),
   ].sort((x, y) => x.at.localeCompare(y.at));
   const obniz = (zapisany: RodzajProby | undefined, tresc: string): Proba['rodzaj'] => {
@@ -161,12 +214,22 @@ export function historiaProb(zdarzenia: Zdarzenie[], podejscia: Attempt[]): Prob
     const teraz = rodzajProby(tresc, w);
     return zapisany === 'powtorka' || teraz === 'powtorka' ? 'powtorka' : zapisany === 'wariant' || teraz === 'wariant' ? 'wariant' : 'nowe';
   };
+  // Pomoc mogła zostać pokazana na innym urządzeniu niż odpowiedź, więc sprawdzamy ją jeszcze raz.
+  const pomoce = new Map<string, Pick<Pomoc, 'przyklad' | 'podpowiedz'>>();
   return wpisy.flatMap(({ at, e, a }): Proba[] => {
+    if (e?.k === 'pomoc') pomoce.set(e.key, { ...pomoce.get(e.key), ...(e.przyklad && { przyklad: e.przyklad }), ...(e.podpowiedz && { podpowiedz: true }) });
+    if (e && e.k !== 'odp') {
+      dodajInne(w, e);
+      return [];
+    }
     if (e) {
       if (e.przyklad) dodaj(w, e.przyklad);
+      const pomoc = pomoce.get(e.key);
+      pomoce.delete(e.key);
       const p: Proba = {
         at, key: e.key, tresc: e.tresc, rodzaj: e.tresc ? obniz(e.proba, e.tresc) : 'nieznany', wynik: e.score,
-        podpowiedz: !!e.podpowiedz, przyklad: !!e.przyklad, zrodlo: e.cw ? 'cwiczenie' : 'zestaw',
+        podpowiedz: !!(e.podpowiedz || pomoc?.podpowiedz), przyklad: !!(e.przyklad || pomoc?.przyklad), zrodlo: e.cw ? 'cwiczenie' : 'zestaw',
+        ocena: otwarte(e.key) ? e.ocena ?? 'nieznana' : 'klucz',
       };
       dodajZdarzenie(w, e);
       return [p];
@@ -174,7 +237,12 @@ export function historiaProb(zdarzenia: Zdarzenie[], podejscia: Attempt[]): Prob
     const proby = Object.entries(a!.perTask).map(([n, [got, max]]): Proba => {
       const tresc = keyOf(a!.sheetId, Number(n));
       const zapisany = a!.widziane && (a!.widziane.includes(Number(n)) ? 'powtorka' : 'nowe');
-      return { at, key: tresc, tresc, rodzaj: obniz(zapisany, tresc), wynik: max ? got / max : 0, podpowiedz: false, przyklad: false, zrodlo: 'arkusz' };
+      const pomoc = pomoce.get(tresc); // podpowiedź otwarta w ćwiczeniu, a zadanie zrobione dopiero w arkuszu
+      const odp = a!.answers?.[Number(n)] as OpenAnswer | undefined;
+      return {
+        at, key: tresc, tresc, rodzaj: obniz(zapisany, tresc), wynik: max ? got / max : 0, podpowiedz: !!pomoc?.podpowiedz, przyklad: !!pomoc?.przyklad, zrodlo: 'arkusz',
+        ocena: otwarte(tresc) ? odp?.source ?? 'nieznana' : 'klucz',
+      };
     });
     dodajArkusz(w, a!.sheetId);
     return proby;
@@ -186,3 +254,6 @@ export function historiaProb(zdarzenia: Zdarzenie[], podejscia: Attempt[]): Prob
  * Zapisy sprzed etapu 2 nigdy. Ile takich prób potrzeba i w jakich odstępach, ustali etap 3.
  */
 export const mozeBycSamodzielna = (p: Proba): boolean => (p.rodzaj === 'nowe' || p.rodzaj === 'wariant') && !p.podpowiedz && !p.przyklad;
+
+/** Czy wynikowi można wierzyć. Samoocena i nieznane pochodzenie punktów to nie dowód; „nie mam rozwiązania” to wiarygodne zero. */
+export const wiarygodnyWynik = (p: Proba): boolean => p.ocena === 'klucz' || p.ocena === 'ai' || p.ocena === 'brak';

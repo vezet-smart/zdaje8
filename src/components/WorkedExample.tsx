@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { Task } from '../data/types';
 import { FigureView } from './TaskView';
 import { Tex } from './Tex';
@@ -17,7 +18,9 @@ function answerText(t: Task): string {
  * Barbieri i in. 2023: przykłady rozwiązane krok po kroku poprawiają wyniki z matematyki.
  * Bez dodatkowych pytań „wyjaśnij własnymi słowami” – w tej metaanalizie dawały słabsze wyniki.
  */
-export function WorkedExample({ task, onDone }: { task: Task; onDone: () => void }) {
+export function WorkedExample({ task, onPokaz, onDone }: { task: Task; /** Przykład jest na ekranie. */ onPokaz: () => void; onDone: () => void }) {
+  const pokaz = useRef(onPokaz);
+  useEffect(() => pokaz.current(), []);
   const steps = task.kind === 'open' ? task.solutions[0]?.steps ?? [] : task.explanation;
   return (
     <article className="task worked">
