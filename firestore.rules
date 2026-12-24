@@ -28,6 +28,19 @@ service cloud.firestore {
             && profil(request.auth.uid).rodzinaId == rodzinaId);
     }
 
+    // Pomiar (Learning Engine 2.0, etap 3): osoba z listy czyta historię nauki tylko wskazanych rodzin.
+    // Dokument uprawnieni/{uid} = { rodziny: [identyfikatory] } wpisuje administrator w konsoli Firebase.
+    function mierzy(rodzinaId) {
+      return zalogowany()
+        && exists(/databases/$(database)/documents/uprawnieni/$(request.auth.uid))
+        && rodzinaId in get(/databases/$(database)/documents/uprawnieni/$(request.auth.uid)).data.rodziny;
+    }
+
+    match /uprawnieni/{uid} {
+      allow get: if zalogowany() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
     match /users/{uid} {
       // Własny profil albo profil dziecka z rodziny rodzica (imię w powitaniu i w panelu).
       allow read: if zalogowany()
@@ -50,6 +63,7 @@ service cloud.firestore {
 
     match /rodziny/{rodzinaId} {
       allow read: if czlonek(rodzinaId);
+      allow get: if mierzy(rodzinaId); // lista dzieci, bez imion
       // Najwyżej 2 dzieci w rodzinie (pakiet rodzinny, B-09).
       allow create, update: if rodzic(rodzinaId)
         && (!('dzieci' in request.resource.data) || request.resource.data.dzieci.size() <= 2);
@@ -58,6 +72,7 @@ service cloud.firestore {
       match /dzieci/{dzieckoUid}/dane/{klucz} {
         // Rodzic i to dziecko czytają, zapisuje tylko dziecko ze swojej rodziny.
         allow read: if rodzic(rodzinaId) || (zalogowany() && request.auth.uid == dzieckoUid);
+        allow get: if klucz in ['events', 'attempts'] && mierzy(rodzinaId);
         // Aplikacja zapisuje tylko jedno pole tekstowe `json` i niczego nie kasuje.
         allow create, update: if zalogowany()
           && request.auth.uid == dzieckoUid

@@ -16,6 +16,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Strona pomiaru nie trafia do zwykłego builda
+        run: "! grep -rlE 'uprawnieni|za-malo-zadan' dist"
   reguly:
     runs-on: ubuntu-latest
     steps:

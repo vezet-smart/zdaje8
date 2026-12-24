@@ -11,7 +11,7 @@
     "test": "vitest run",
     "typecheck": "tsc -b && tsc -p tsconfig.api.json",
     "build:demo": "VITE_DEMO=1 vite build --outDir dist-demo",
-    "test:reguly": "npx -y firebase-tools@16 emulators:exec --only firestore --project demo-zdaje8 \"vitest run tests/reguly.test.ts tests/synchronizacja.test.ts\"",
+    "test:reguly": "npx -y firebase-tools@16 emulators:exec --only firestore --project demo-zdaje8 \"vitest run tests/reguly.test.ts tests/synchronizacja.test.ts tests/pomiarDostep.test.ts\"",
     "test:ocena": "node scripts/matryca-oceny.mjs"
   },
   "dependencies": {

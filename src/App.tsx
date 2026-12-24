@@ -35,6 +35,16 @@ const TEST_AI =
   (import.meta.env.DEV || import.meta.env.VITE_TEST_AI === '1');
 const TestAI = TEST_AI ? lazy(() => import('./pages/TestAI')) : null;
 
+/**
+ * Strona techniczna pomiaru (Learning Engine 2.0, etap 3): tylko lokalnie albo z VITE_POMIAR=1. Nigdy na produkcji ani w demo.
+ * Przełącznik to nie ochrona: danych pilnują reguły Firestore (lista `uprawnieni`).
+ */
+const POMIAR =
+  import.meta.env.VITE_DEMO !== '1' &&
+  import.meta.env.VITE_VERCEL_ENV !== 'production' &&
+  (import.meta.env.DEV || import.meta.env.VITE_POMIAR === '1');
+const Pomiar = POMIAR ? lazy(() => import('./pages/Pomiar')) : null;
+
 /** /rodzic: niezalogowany idzie na logowanie, dziecko na stronę ucznia, rodzic widzi panel. */
 function StronaRodzica() {
   const trasa = trasaRodzica(kontoAktywne()?.rola ?? null, DEMO);
@@ -132,6 +142,7 @@ export default function App() {
       <Route path="/dzial/:id?" element={<Dzial />} />
       <Route path="/z8" element={<MojZ8 />} />
       {TestAI && <Route path="/test-ai" element={<Suspense fallback={null}><TestAI /></Suspense>} />}
+      {Pomiar && <Route path="/pomiar" element={<Suspense fallback={null}><Pomiar /></Suspense>} />}
       <Route
         path="*"
         element={

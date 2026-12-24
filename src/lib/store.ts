@@ -91,7 +91,8 @@ export type Zdarzenie =
   | { k: 'arkusz'; at: string; sheetId: string; total: number; max: number; spentSec: number };
 
 const SEEN_JOIN_MS = 2 * 60000;
-const MAX_EVENTS = 3000;
+/** Tyle ostatnich zdarzeń pamiętamy. Ta sama liczba obowiązuje przy łączeniu urządzeń (zaleglosci.ts). */
+export const MAX_EVENTS = 3000;
 
 /**
  * Piaskownica przykładowego panelu (B-27): gdy jest otwarta, store czyta i pisze tylko w pamięci.
