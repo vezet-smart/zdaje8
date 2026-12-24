@@ -61,7 +61,7 @@ export default function Zestaw() {
               {good} / {items.length} <span style={{ fontSize: 20, color: 'var(--muted-on-dark)' }}>dobrze</span>
             </div>
             <p style={{ lineHeight: 1.5, color: 'var(--muted-on-dark)' }}>
-              {good === items.length ? 'Komplet.' : 'Zadania z błędem wrócą w „Dzisiejszych 20 minutach” za 3 dni.'}
+              {good === items.length ? 'Komplet.' : 'Zadania z błędem wrócą w „Dzisiejszych 20 minutach”, najwcześniej za 3 dni.'}
             </p>
             <div className="po-cwiczeniu">
               {xp > 0

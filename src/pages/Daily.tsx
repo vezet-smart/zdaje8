@@ -81,8 +81,8 @@ export default function Daily() {
             <div style={{ fontSize: 44, fontWeight: 800, margin: '6px 0' }}>{good} / {items.length} <span style={{ fontSize: 20, color: 'var(--muted-on-dark)' }}>dobrze</span></div>
             <p style={{ lineHeight: 1.5, color: '#E8E3DB' }}>
               {wrong.length === 0
-                ? 'Komplet. Te zadania wrócą za kilka tygodni, żeby sprawdzić, czy zostały w głowie.'
-                : `Zadania z błędem (${wrong.length}) wrócą za 3 dni. Wtedy pójdą łatwiej.`}
+                ? 'Komplet. Część tych zadań wróci później, żeby sprawdzić, czy zostały w głowie.'
+                : `Zadania z błędem (${wrong.length}) wrócą w powtórkach, najwcześniej za 3 dni. Wtedy pójdą łatwiej.`}
             </p>
             <div className="po-zestawie">
               {swiezo && z8.sciezka && z8.poziom > z8Przed.poziom

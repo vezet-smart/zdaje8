@@ -42,10 +42,12 @@ function addDays(date: string, n: number): string {
 /**
  * Zapisuje wynik zadania i ustala termin następnej powtórki.
  * Dobra odpowiedź po podpowiedzi liczy się, ale zadanie wraca już po 7 dniach, żeby sprawdzić je bez pomocy.
+ * Dobra odpowiedź drugi raz tego samego dnia niczego nie zmienia: uczeń przed chwilą widział rozwiązanie (B-49).
  */
 export function record(log: TaskLog, key: TaskKey, score: number, date: string, zPodpowiedzia = false): TaskLog {
   const ok = score >= 0.99;
   const prev = log[key];
+  if (ok && prev?.last === date) return log;
   let box: 1 | 2 | 3;
   if (!ok) box = 1;
   else if (zPodpowiedzia) box = 2;
@@ -100,17 +102,28 @@ function chance(p: Pool, acc: ReturnType<typeof accuracy>): number {
 
 /**
  * Układa zestaw na dziś:
- *  1. do 2 zadań, których termin powtórki minął (najdawniej zaległe najpierw),
- *  2. reszta: nowe zadania z różnych działów (bez arkuszy próbnych), z szansą powodzenia blisko 80%,
+ *  1. powtórki błędów, których termin minął (najdawniej zaległe najpierw): 2, a przy zaległościach 3 albo 4,
+ *  2. nowe zadania z różnych działów (bez arkuszy próbnych), z szansą powodzenia blisko 80%,
  *     z 2 zadaniami z działu tygodnia (gdy plan go podaje) albo z jednym z najsłabszego działu,
- *  3. kolejność tak, żeby dwa kolejne nie były z tego samego działu.
+ *  3. gdy nowych brakuje: zadania zrobione dawno, od tych po terminie 21 dni,
+ *  4. kolejność tak, żeby dwa kolejne nie były z tego samego działu.
  */
 export interface DailyOptions {
   /** Dział tygodnia z planu: do 2 nowych zadań z tego działu zamiast jednego z najsłabszego. */
   focus?: Dzial;
   /** Dołóż nowe zadanie z tematu, którego nie ma w arkuszach do ćwiczeń (co kilka dni jedno). */
   zLuk?: boolean;
+  /** Finisz: tylko zadania, które uczeń już zna. Nowe dopiero, gdy znanych nie wystarcza na zestaw. */
+  bezNowych?: boolean;
 }
+
+/** Ile powtórek w zestawie: więcej, gdy zaległości rosną, ale zawsze zostają co najmniej 2 miejsca na inne zadania. */
+export const ilePowtorek = (zalegle: number) => (zalegle > 12 ? 4 : zalegle > 5 ? 3 : 2);
+
+const MAX_Z_DZIALU = 2;
+const MAX_OTWARTYCH = 2;
+/** Zadanie sprzed terminu powtórki może wypełnić zestaw najwcześniej po tylu dniach. */
+const ODPOCZYNEK = 7;
 
 export function buildDaily(log: TaskLog, date: string, pool: Pool[] = [...allTasks(), ...cwiczoneSzablony(log)], opts: DailyOptions = {}): DailySet {
   const rnd = seeded(date);
@@ -118,43 +131,70 @@ export function buildDaily(log: TaskLog, date: string, pool: Pool[] = [...allTas
   const chosen: Pool[] = [];
   const used = new Set<TaskKey>();
   const take = (p: Pool) => { chosen.push(p); used.add(p.key); };
+  const zDzialu = (d: Dzial) => chosen.filter((c) => c.task.dzialy[0] === d).length;
+  const otwarte = () => chosen.filter((c) => c.task.kind === 'open').length;
+  const zaDuzoOtwartych = (p: Pool) => p.task.kind === 'open' && otwarte() >= MAX_OTWARTYCH;
 
-  // 1. Powtórki
-  pool
-    .filter((p) => log[p.key] && log[p.key].box < 3 && log[p.key].due <= date)
-    .sort((a, b) => log[a.key].due.localeCompare(log[b.key].due))
-    .slice(0, 2)
-    .forEach(take);
+  // 1. Powtórki. Najwyżej 2 otwarte i 2 z jednego działu, żeby zestaw nadal trwał ok. 20 minut i był mieszany.
+  const poTerminie = pool.filter((p) => log[p.key] && log[p.key].due <= date).sort((a, b) => log[a.key].due.localeCompare(log[b.key].due));
+  const bledy = poTerminie.filter((p) => log[p.key].box < 3);
+  const limit = ilePowtorek(bledy.length);
+  for (const p of bledy) {
+    if (chosen.length >= limit) break;
+    if (zDzialu(p.task.dzialy[0]) >= MAX_Z_DZIALU || zaDuzoOtwartych(p)) continue;
+    take(p);
+  }
+  // Trzecia powtórka dawnego błędu (po 21 dniach), gdy nie ma pilniejszych.
+  const trzecia = poTerminie.find((p) => log[p.key].box === 3 && log[p.key].correct < log[p.key].seen && zDzialu(p.task.dzialy[0]) < MAX_Z_DZIALU && !zaDuzoOtwartych(p));
+  if (trzecia && chosen.length < limit) take(trzecia);
 
   // 1a. Temat bez zadań CKE w ćwiczeniach, np. koło: sam by tu nie trafił.
   const luka = opts.zLuk ? nowyZLuk(log, date) : undefined;
   if (luka) take(luka);
 
-  // 2. Nowe zadania (jeszcze nierozwiązane), potem dawno opanowane. Bez arkuszy próbnych:
+  // 2. Nowe zadania, a po nich dawno opanowane: stare nie mogą wypierać nowych, dopóki te są (B-49). Bez arkuszy próbnych:
   //    te uczeń ma zobaczyć pierwszy raz na egzaminie próbnym (powtórki błędów z nich zostają).
-  const fresh = pool.filter((p) => !used.has(p.key) && !isProbny(p.sheet.id) && (!log[p.key] || (log[p.key].box === 3 && log[p.key].due <= date)));
-  const best = (d: Dzial) => fresh.filter((p) => p.task.dzialy[0] === d && !used.has(p.key)).sort((a, b) => Math.abs(chance(a, acc) - 0.8) - Math.abs(chance(b, acc) - 0.8));
+  const nowe = (p: Pool) => !log[p.key];
+  const fresh = pool.filter((p) => !isProbny(p.sheet.id) && (nowe(p) ? !opts.bezNowych : log[p.key].box === 3 && log[p.key].due <= date));
+  const najpierwNowe = (a: Pool, b: Pool) => Number(nowe(b)) - Number(nowe(a));
+  const best = (d: Dzial) => fresh.filter((p) => p.task.dzialy[0] === d && !used.has(p.key)).sort((a, b) => najpierwNowe(a, b) || Math.abs(chance(a, acc) - 0.8) - Math.abs(chance(b, acc) - 0.8));
   if (opts.focus) {
-    for (const p of best(opts.focus).slice(0, 2)) if (chosen.length < DAILY_SIZE && chosen.filter((c) => c.task.dzialy[0] === opts.focus).length < 2) take(p);
+    for (const p of best(opts.focus)) if (chosen.length < DAILY_SIZE && zDzialu(opts.focus) < MAX_Z_DZIALU && !zaDuzoOtwartych(p)) take(p);
   } else {
     const weak = Object.entries(acc.byDzial).sort((a, b) => a[1] - b[1])[0]?.[0] as Dzial | undefined;
-    const weakTask = weak && acc.overall < 0.95 ? fresh.filter((p) => p.task.dzialy[0] === weak && !used.has(p.key)).sort((a, b) => chance(b, acc) - chance(a, acc))[0] : undefined;
+    const weakTask = weak && acc.overall < 0.95 ? fresh.filter((p) => p.task.dzialy[0] === weak && !used.has(p.key) && !zaDuzoOtwartych(p)).sort((a, b) => najpierwNowe(a, b) || chance(b, acc) - chance(a, acc))[0] : undefined;
     if (weakTask && chosen.length < DAILY_SIZE) take(weakTask);
   }
 
   // Słabszy uczeń (poniżej 60%): bez zadań za 3 pkt i najwyżej jedno otwarte.
   const weakStudent = acc.overall < 0.6;
-  const maxOpen = weakStudent ? 1 : 2;
-  const scored = fresh
-    .filter((p) => !used.has(p.key) && !(weakStudent && p.task.kind === 'open' && p.task.points >= 3))
+  const maxOpen = weakStudent ? 1 : MAX_OTWARTYCH;
+  const zaTrudne = (p: Pool) => weakStudent && p.task.kind === 'open' && p.task.points >= 3;
+  const dobierz = (list: Pool[], naDzial = MAX_Z_DZIALU) => {
+    for (const p of list) {
+      if (chosen.length >= DAILY_SIZE) return;
+      if (used.has(p.key) || zaTrudne(p)) continue;
+      if (p.task.kind === 'open' && otwarte() >= maxOpen) continue;
+      if (zDzialu(p.task.dzialy[0]) >= naDzial) continue;
+      take(p);
+    }
+  };
+  const wedlugSzansy = (list: Pool[]) => list
     .map((p) => ({ p, s: Math.abs(chance(p, acc) - 0.8) + rnd() * 0.25 }))
-    .sort((a, b) => a.s - b.s);
-  for (const { p } of scored) {
-    if (chosen.length >= DAILY_SIZE) break;
-    if (p.task.kind === 'open' && chosen.filter((c) => c.task.kind === 'open').length >= maxOpen) continue;
-    // nie więcej niż 2 zadania z jednego działu
-    if (chosen.filter((c) => c.task.dzialy[0] === p.task.dzialy[0]).length >= 2) continue;
-    take(p);
+    .sort((a, b) => najpierwNowe(a.p, b.p) || a.s - b.s)
+    .map((x) => x.p);
+  dobierz(wedlugSzansy(fresh));
+
+  // 3. Zestaw nadal niepełny: znane zadania sprzed terminu (od najdawniejszych), w finiszu na końcu nowe,
+  //    a gdy i to nie wystarcza, bez limitu na dział. Pusty zestaw wyglądałby jak błąd aplikacji.
+  if (chosen.length < DAILY_SIZE) {
+    const treningowe = pool.filter((p) => !isProbny(p.sheet.id));
+    const znane = treningowe.filter((p) => log[p.key] && log[p.key].last < date).sort((a, b) => log[a.key].last.localeCompare(log[b.key].last));
+    const odpoczete = znane.filter((p) => addDays(log[p.key].last, ODPOCZYNEK) <= date);
+    const noweNaKoniec = wedlugSzansy(treningowe.filter(nowe));
+    dobierz(odpoczete);
+    dobierz(noweNaKoniec);
+    dobierz([...odpoczete, ...noweNaKoniec, ...znane], DAILY_SIZE);
   }
 
   return { date, keys: interleave(chosen).map((p) => p.key), done: {} };

@@ -11,7 +11,8 @@ import { getSheet } from '../data/sheets';
 import { formatTime, isAnswered, pointsSplit, scoreSheet } from '../lib/grading';
 import { buildAttempt } from '../lib/attempt';
 import { store } from '../lib/store';
-import { recordSheet } from '../lib/practice';
+import { currentPlan, recordSheet } from '../lib/practice';
+import { dataPl, probnyNaPozniej } from '../lib/plan';
 import { NoweOdznaki } from '../components/Odznaki';
 import { dopiszOdznaki, type OdznakaId } from '../lib/odznaki';
 import { Ewolucja, NoweXp } from '../components/Z8';
@@ -250,6 +251,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
 
   if (phase === 'intro') {
     const closed = sheet.tasks.filter((t) => t.kind !== 'open').length;
+    const termin = saved ? undefined : probnyNaPozniej(currentPlan(), sheet.id);
     return (
       <>
         <Topbar links={STUDENT_LINKS} />
@@ -271,6 +273,11 @@ function Solver({ sheet }: { sheet: Sheet }) {
                 : 'Ocena AI jeszcze nie działa, więc punkty za te zadania wpisuje się ręcznie po oddaniu.'}</li>
               <li>Możesz wracać do zadań aż do oddania arkusza. Postęp zapisuje się sam.</li>
             </ul>
+            {termin && (
+              <p className="feedback info">
+                <strong>To egzamin próbny z planu, termin: {dataPl(termin)}.</strong> Najwięcej powie wtedy, gdy zobaczysz go pierwszy raz. Do ćwiczeń lepiej wybrać <Link to="/arkusze">inny arkusz</Link>.
+              </p>
+            )}
             <label style={{ display: 'flex', gap: 10, alignItems: 'center', margin: '14px 0' }}>
               <input type="checkbox" checked={onPaper} onChange={(e) => setOnPaper(e.target.checked)} />
               Rozwiązuję na wydrukowanym arkuszu (wpiszę tylko odpowiedzi)
@@ -280,7 +287,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
                 className="btn btn-primary"
                 onClick={() => setPhase('solving')}
               >
-                {saved ? `Wróć do arkusza (${formatTime(secondsLeft)})` : 'Rozpocznij arkusz'}
+                {saved ? `Wróć do arkusza (${formatTime(secondsLeft)})` : termin ? 'Rozpocznij mimo to' : 'Rozpocznij arkusz'}
               </button>
               {saved && (
                 <button

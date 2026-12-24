@@ -191,6 +191,12 @@ export function arkuszNaWeekend(plan: Plan, ostatni?: string): Sheet | undefined
   return ostatni && diffDays(ostatni.slice(0, 10), plan.today) >= PRZERWA_MIEDZY_ARKUSZAMI ? p.sheet : undefined;
 }
 
+/** Termin egzaminu próbnego, jeśli ten arkusz czeka w planie na później. Otwarty wcześniej nie pokaże, ile uczeń umie przed egzaminem. */
+export function probnyNaPozniej(plan: Plan, sheetId: string): string | undefined {
+  const p = plan.probne.find((x) => x.sheet.id === sheetId);
+  return p?.status === 'zaplanowany' && plan.faza !== 'po-egzaminie' ? p.date : undefined;
+}
+
 export const jestWeekend = (d: string) => [0, 6].includes(toDate(d).getDay());
 export const dniDo = (plan: Plan, d: string) => diffDays(plan.today, d);
 
