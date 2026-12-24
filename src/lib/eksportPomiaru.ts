@@ -2,7 +2,7 @@
 // Bez imion, kont, dat, kluczy i treści zadań. Nowe pole wymaga zmiany planu, pilnuje tego tests/opanowanie.test.ts.
 import { dniMiedzy, PROG, przebieg, zPrzyszlosci, type NazwaStanu, type Pomiar, type Prog } from './opanowanie';
 
-export const KOLUMNY = ['uczen', 'umiejetnosc', 'rodzina', 'dzien', 'dobrze', 'trudnosc', 'zrodlo', 'pochodzenie', 'nowosc', 'stanPrzed'] as const;
+export const KOLUMNY = ['uczen', 'umiejetnosc', 'rodzina', 'dzien', 'dobrze', 'trudnosc', 'zrodlo', 'pochodzenie', 'nowosc', 'stanPrzed', 'metryka'] as const;
 export interface Wiersz {
   /** Losowy numer, inny przy każdym eksporcie. */
   uczen: number;
@@ -17,6 +17,8 @@ export interface Wiersz {
   nowosc: string;
   /** Stan umiejętności tuż przed tą odpowiedzią. */
   stanPrzed: NazwaStanu;
+  /** Wersja przypisań, z której policzono umiejętność, rodzinę i stan. */
+  metryka: number;
 }
 
 const losowa = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
@@ -41,7 +43,7 @@ export function wiersze(pomiary: Pomiar[], teraz: Date, prog: Prog = PROG, los: 
       const stany = przebieg(u.dowody, prog);
       return u.dowody.flatMap((d, j): Wiersz[] => (zPrzyszlosci(d.at, teraz) ? [] : [{
         uczen: nr[i], umiejetnosc: u.skillId, rodzina: d.familyId, dzien: dniMiedzy(pierwszy!, d.dzien), dobrze: d.dobrze ? 1 : 0,
-        trudnosc: d.trudnosc, zrodlo: d.zrodlo, pochodzenie: d.pochodzenie, nowosc: d.nowosc, stanPrzed: j ? stany[j - 1].stan : 'brak-danych',
+        trudnosc: d.trudnosc, zrodlo: d.zrodlo, pochodzenie: d.pochodzenie, nowosc: d.nowosc, stanPrzed: j ? stany[j - 1].stan : 'brak-danych', metryka: p.wersjaMetryki,
       }]));
     });
   }).sort((a, b) => a.uczen - b.uczen); // sortowanie jest stabilne: kolejność dowodów w umiejętności zostaje

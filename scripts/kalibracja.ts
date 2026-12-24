@@ -2,7 +2,7 @@
 //   npx tsx scripts/kalibracja.ts symulator [uczniów na profil]   krok A: znamy prawdziwą umiejętność, więc widać błędy reguły
 //   npx tsx scripts/kalibracja.ts pilotaz eksport.csv             krok B: czy stan przewiduje następne niezależne zadanie
 import { readFileSync } from 'node:fs';
-import { METRYKA } from '../src/data/metryka.ts';
+import { METRYKA, WERSJA_METRYKI } from '../src/data/metryka.ts';
 import type { Dowod, Prog } from '../src/lib/opanowanie.ts';
 import { obserwacje, podsumuj, zCsv } from './pilotaz.ts';
 
@@ -13,6 +13,7 @@ if (process.argv[2] === 'pilotaz') {
   const w = zCsv(readFileSync(process.argv[3], 'utf8'));
   const o = obserwacje(w);
   const uczniow = new Set(o.map((x) => x.uczen)).size;
+  console.log(`Metryka w wersji ${w[0]?.metryka ?? '–'}.${w.length && w[0].metryka !== WERSJA_METRYKI ? ` UWAGA: w kodzie jest już wersja ${WERSJA_METRYKI}, zrób eksport jeszcze raz.` : ''}`);
   console.log(`Dowodów ${w.length}, obserwacji ${o.length}, uczniów ${uczniow}.${o.length < 100 || uczniow < 10 ? ' Za mało na pilotaż (100 obserwacji od 10 uczniów).' : ' Kalibracja pilotażowa: może odrzucić próg, nie potwierdzi go.'}\n`);
   const wiersz = (opis: string, x: typeof o) => { const s = podsumuj(x); return [opis, s.n, s.uczniow, pr(s.odsetek), s.przedzial ? `${pr(s.przedzial[0])}–${pr(s.przedzial[1])}` : '–', pr(s.najwiecejOdJednego)]; };
   const stany = ['kandydat', 'w-trakcie', 'za-malo-danych'] as const;
@@ -159,6 +160,7 @@ if (process.argv[2] === 'pilotaz') {
     return { ...k, wg };
   }
   const n = Number(process.argv[3] ?? 20);
+  console.log(`Metryka w wersji ${WERSJA_METRYKI}.\n`);
   for (const [tytul, f] of [['Prawdziwy silnik i dzisiejszy bank', uczen], ['Bank bez limitu: 30 dowodów na umiejętność', bezLimitu]] as const) {
     const slady = PROFILE.flatMap((p) => Array.from({ length: n }, (_, i) => f(p, i)));
     console.log(`## ${tytul} (${slady.length} uczniów)\n`);

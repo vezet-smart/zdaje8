@@ -1,17 +1,18 @@
 // Etap 3: pomiar w tle. Numery w nazwach testów to kryteria akceptacji z planu 3.1.
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { METRYKA } from '../src/data/metryka';
+import { METRYKA, WERSJA_METRYKI } from '../src/data/metryka';
 import { RODZINY } from '../src/data/rodziny';
 import { getSheet, isProbny, SHEETS } from '../src/data/sheets';
 import { SUFIT_SZABLONOW } from '../src/data/sufitSzablonow';
 import { kluczSzablonu, SZABLONY, zKlucza } from '../src/lib/blizniaki';
-import { keyOf } from '../src/lib/daily';
+import { findTask, keyOf } from '../src/lib/daily';
 import { doCsv, KOLUMNY, wiersze } from '../src/lib/eksportPomiaru';
 import { seeded } from '../src/lib/los';
 import { dniMiedzy, dowodyZHistorii, dzienPl, PROG, pokrycie, przebieg, przedzial, stanUmiejetnosci, zmierz, type Dowod, type PomiarUmiejetnosci } from '../src/lib/opanowanie';
 import { idTresci } from '../src/lib/proby';
-import { MAX_EVENTS, type Attempt, type Zdarzenie } from '../src/lib/store';
+import { markDone } from '../src/lib/practice';
+import { MAX_EVENTS, otworzPiaskownice, store, type Attempt, type Zdarzenie } from '../src/lib/store';
 import { scal } from '../src/lib/zaleglosci';
 import { obserwacje, podsumuj, zCsv } from '../scripts/pilotaz';
 
@@ -41,12 +42,18 @@ describe('co jest dowodem (1)', () => {
     ];
     const u = um(z, 'podzielnosc');
     expect([u.n, u.dobre]).toEqual([2, 1]);
-    expect(u.odrzucone).toEqual({ identyczne: 2, identyczneDobre: 2, zPomoca: 3, otwarte: 0, stare: 1 });
+    expect(u.odrzucone).toEqual({ identyczne: 2, identyczneDobre: 2, zPomoca: 3, otwarte: 0, stare: 1, niejednoznaczne: 0 });
   });
   it.each(['ai', 'reczne', 'brak', undefined] as const)('zadanie otwarte nigdy nie jest dowodem (ocena: %s)', (ocena) => {
     const k = OTWARTE[0];
     const u = um([odp(k, at(0), 1, ocena && { ocena })], METRYKA[k].skillId);
     expect([u.stan, u.n, u.odrzucone.otwarte]).toEqual(['brak-danych', 0, 1]);
+  });
+  it('zadanie niejednoznaczne nie jest dowodem i nie liczy się do banku', () => {
+    const k = 'cke-2026-grudzien#15';
+    const u = um([odp(k, at(0)), odp(k, at(1))], METRYKA[k].skillId);
+    expect([u.stan, u.n, u.odrzucone.niejednoznaczne, u.odrzucone.identyczne]).toEqual(['brak-danych', 0, 1, 1]);
+    expect(u.pokrycie.sufitBanku.probne).toBe(zamkniete(METRYKA[k].skillId, true).length - 1);
   });
   it('arkusz: zamknięte są dowodami, otwarte i znane wcześniej nie', () => {
     const s = getSheet('cke-2024-maj')!;
@@ -55,6 +62,44 @@ describe('co jest dowodem (1)', () => {
     const suma = (f: (u: PomiarUmiejetnosci) => number) => m.umiejetnosci.reduce((x, u) => x + f(u), 0);
     const zam = s.tasks.filter((t) => t.kind !== 'open').length;
     expect([suma((u) => u.n), suma((u) => u.odrzucone.identyczne), suma((u) => u.odrzucone.otwarte)]).toEqual([zam - 1, 1, s.tasks.length - zam]);
+  });
+});
+
+describe('historia bez migracji: stan liczy się z bieżącej metryki', () => {
+  const [A, B] = ['podzielnosc', 'nawiasy'];
+  const z = L.slice(0, 10).map((k, i) => odp(k, at(i * 2)));
+  const zPodmiana = <T,>(klucz: string, m: (typeof METRYKA)[string], f: () => T): T => {
+    const bylo = METRYKA[klucz];
+    METRYKA[klucz] = m;
+    try { return f(); } finally { METRYKA[klucz] = bylo; }
+  };
+  it('zmiana przypisania przenosi stary dowód, a historia zostaje bajt w bajt ta sama', () => {
+    const przed = JSON.stringify(z);
+    const wynik = () => { const m = mierz(z); return [A, B].map((s) => m.umiejetnosci.find((u) => u.skillId === s)!).map((u) => [u.n, u.stan]); };
+    expect(wynik()).toEqual([[10, 'kandydat'], [0, 'brak-danych']]);
+    const inna = METRYKA[zamkniete(B)[0]];
+    expect(zPodmiana(L[4], inna, wynik)).toEqual([[9, 'za-malo-danych'], [1, 'za-malo-danych']]);
+    expect(JSON.stringify(z)).toBe(przed);
+    expect(wynik()).toEqual([[10, 'kandydat'], [0, 'brak-danych']]);
+  });
+  it('nowe oznaczenie „niejednoznaczne” działa też na stare próby', () => {
+    expect(zPodmiana(L[4], { ...METRYKA[L[4]], niejednoznaczne: 'test' }, () => um(z, A).n)).toBe(9);
+  });
+  it('w zapisanej próbie nie ma umiejętności, rodziny ani trudności', () => {
+    otworzPiaskownice([]);
+    const p = findTask(L[0])!;
+    markDone(L[0], 1, '2027-01-04', false, { zadanie: p });
+    const [e] = store.getEvents().filter((x) => x.k === 'odp');
+    expect(e).toBeDefined();
+    for (const pole of ['skillId', 'familyId', 'umiejetnosc', 'rodzina', 'trudnosc', 'metryka']) expect(e).not.toHaveProperty(pole);
+    expect(idTresci(p)).toBe(L[0]);
+  });
+  it('wersja metryki jest w pomiarze i w każdym wierszu eksportu, a plik z dwóch wersji jest odrzucany', () => {
+    const m = mierz(z);
+    expect(m.wersjaMetryki).toBe(WERSJA_METRYKI);
+    const csv = doCsv(wiersze([m], TERAZ));
+    expect(zCsv(csv).map((w) => w.metryka)).toEqual(z.map(() => WERSJA_METRYKI));
+    expect(() => zCsv(csv.replace(new RegExp(`;${WERSJA_METRYKI}$`), ';1'))).toThrow(/wersje metryki/);
   });
 });
 
@@ -150,7 +195,7 @@ describe('pokrycie banku (4, 5)', () => {
   it('stan i pokrycie są niezależne: dobre dowody z nawiasów to nadal za mało zadań', () => {
     const N = zamkniete('nawiasy');
     const u = um(N.map((k, i) => odp(k, at(i))), 'nawiasy');
-    expect([u.stan, u.pokrycie.status, u.pokrycie.pozostale, u.pokrycie.maksDowodow, u.pokrycie.sufitBanku]).toEqual(['za-malo-danych', 'za-malo-zadan', 0, 3, { cwiczenia: 3, probne: 2, generowane: 0 }]);
+    expect([u.stan, u.pokrycie.status, u.pokrycie.pozostale, u.pokrycie.maksDowodow, u.pokrycie.sufitBanku]).toEqual(['za-malo-danych', 'za-malo-zadan', 0, 4, { cwiczenia: 4, probne: 2, generowane: 0 }]);
   });
   it('zadania obejrzane jako przykład zmniejszają liczbę pozostałych', () => {
     expect(um([{ k: 'pomoc', at: at(0), key: L[1], przyklad: L[0] }], 'podzielnosc').pokrycie.pozostale).toBe(L.length - 1);
@@ -279,7 +324,7 @@ describe('eksport (14)', () => {
   const p = { id: 'cke-2024-maj-1790000000000', sheetId: s.id, sheetName: 'Wiktor', finishedAt: at(30), total: 1, max: 1, perTask: { 1: [1, 1] }, answers: { 20: { text: 'tajne rozwiązanie' } }, widziane: [] } as unknown as Attempt;
   it('ma tylko uzgodnione pola, bez dat, kont, kluczy i treści', () => {
     const csv = doCsv(wiersze([mierz(z, [p]), mierz(z.slice(0, 3))], TERAZ));
-    expect(csv.split('\n')[0]).toBe('uczen;umiejetnosc;rodzina;dzien;dobrze;trudnosc;zrodlo;pochodzenie;nowosc;stanPrzed');
+    expect(csv.split('\n')[0]).toBe('uczen;umiejetnosc;rodzina;dzien;dobrze;trudnosc;zrodlo;pochodzenie;nowosc;stanPrzed;metryka');
     expect(csv).not.toMatch(/20\d\d|cke-|szablon-|#|@|Wiktor|tajne|T\d\d:/);
     for (const l of csv.split('\n').slice(1)) {
       const w = Object.fromEntries(l.split(';').map((v, i) => [KOLUMNY[i], v]));

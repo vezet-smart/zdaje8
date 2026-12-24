@@ -1,7 +1,7 @@
 // Pomiar w tle (Learning Engine 2.0, etap 3). Liczy, co wiemy o 30 umiejętnościach ucznia, z zapisanej historii prób.
 // Tylko do pomiaru: nie korzystają z niego ani dobór zadań, ani nagrody, ani żaden ekran ucznia lub rodzica.
 // Stan `kandydat` to hipoteza do sprawdzenia, a nie potwierdzone opanowanie. Zasady: claude/plan-etap-3.md w projekcie.
-import { METRYKA, type Trudnosc } from '../data/metryka';
+import { METRYKA, WERSJA_METRYKI, type Trudnosc } from '../data/metryka';
 import { RODZINY, type RodzinaId } from '../data/rodziny';
 import { SUFIT_SZABLONOW } from '../data/sufitSzablonow';
 import { isProbny, SHEETS } from '../data/sheets';
@@ -43,10 +43,12 @@ interface Opis {
   trudnosc: Trudnosc;
   zrodlo: ZrodloTrudnosci;
   pochodzenie: Pochodzenie;
+  /** Wynik nie mówi, która z kilku umiejętności zawiodła, więc próba nie jest dowodem. */
+  niejednoznaczne?: true;
 }
 
 /** Samodzielna próba zadania zamkniętego. */
-export interface Dowod extends Opis {
+export interface Dowod extends Omit<Opis, 'niejednoznaczne'> {
   at: string;
   /** Dzień w Polsce, bez względu na strefę urządzenia. */
   dzien: string;
@@ -60,12 +62,12 @@ const OPIS_SZABLONU = new Map(SZABLONY.map((s): [string, Opis] => [
 ]));
 const idSzablonu = (tresc: string) => /^szablon-([^#:]+)/.exec(tresc)?.[1];
 
-/** Umiejętność, rodzina i trudność treści (`idTresci` z proby.ts). */
+/** Umiejętność, rodzina i trudność treści (`idTresci` z proby.ts). Zawsze z bieżącej metryki: historia trzyma tylko klucz treści. */
 export function opisTresci(tresc: string): Opis | undefined {
   const s = idSzablonu(tresc);
   if (s) return OPIS_SZABLONU.get(s);
   const m = METRYKA[tresc];
-  return m && { skillId: m.skillId, familyId: m.familyId, trudnosc: m.trudnosc, zrodlo: m.zrodlo, pochodzenie: tresc.startsWith('cke-') ? 'cke' : 'wlasne' };
+  return m && { skillId: m.skillId, familyId: m.familyId, trudnosc: m.trudnosc, zrodlo: m.zrodlo, pochodzenie: tresc.startsWith('cke-') ? 'cke' : 'wlasne', ...(m.niejednoznaczne !== undefined && { niejednoznaczne: true as const }) };
 }
 
 const FORMAT_DNIA = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -113,8 +115,10 @@ export interface Odrzucone {
   otwarte: number;
   /** Zapis sprzed etapu 2: nie wiemy, co było na ekranie. */
   stare: number;
+  /** Zadanie łączy kilka umiejętności (pole `niejednoznaczne` w metryce). */
+  niejednoznaczne: number;
 }
-const zero = (): Odrzucone => ({ identyczne: 0, identyczneDobre: 0, zPomoca: 0, otwarte: 0, stare: 0 });
+const zero = (): Odrzucone => ({ identyczne: 0, identyczneDobre: 0, zPomoca: 0, otwarte: 0, stare: 0, niejednoznaczne: 0 });
 
 const dobrze = (p: Proba) => p.wynik >= 1;
 
@@ -143,6 +147,7 @@ function podzielProby(zdarzenia: Zdarzenie[], podejscia: Attempt[]) {
       r.identyczne++;
       if (dobrze(p)) r.identyczneDobre++;
     } else if (!mozeBycSamodzielna(p)) r.zPomoca++;
+    else if (o.niejednoznaczne) r.niejednoznaczne++;
     else {
       dowody.push({
         ...o, at: p.at, dzien: dzienPl(p.at), tresc: p.tresc!, dobrze: dobrze(p),
@@ -277,7 +282,7 @@ const BANK = new Map<string, TrescBanku[]>();
 for (const s of SHEETS) for (const t of s.tasks) {
   const tresc = keyOf(s.id, t.number);
   const m = METRYKA[tresc];
-  if (t.kind === 'open' || !m) continue;
+  if (t.kind === 'open' || !m || m.niejednoznaczne !== undefined) continue;
   if (!BANK.has(m.skillId)) BANK.set(m.skillId, []);
   BANK.get(m.skillId)!.push({ tresc, familyId: m.familyId, probna: isProbny(s.id) });
 }
@@ -354,6 +359,8 @@ export interface PomiarUmiejetnosci extends StanUmiejetnosci {
   dowody: Dowod[];
 }
 export interface Pomiar {
+  /** Z której wersji przypisań zadań pochodzi ten wynik. */
+  wersjaMetryki: number;
   umiejetnosci: PomiarUmiejetnosci[];
   /** Wszystkie wpisy w historii, także bez odpowiedzi. */
   wpisow: number;
@@ -384,6 +391,7 @@ export function zmierz(dane: { zdarzenia: Zdarzenie[]; podejscia: Attempt[]; log
         podzialy: podzialy(d), odrzucone: odrzucone.get(id) ?? zero(), pokrycie: pokrycie(id, d, tresci, prog, s), dowody: d,
       };
     }),
+    wersjaMetryki: WERSJA_METRYKI,
     wpisow: dane.zdarzenia.length,
     historiaUcieta: dane.zdarzenia.length >= MAX_EVENTS,
     bliskoLimitu: dane.zdarzenia.length >= OSTRZEZENIE_WPISOW,

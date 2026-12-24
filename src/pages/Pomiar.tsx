@@ -32,7 +32,7 @@ function Szczegoly({ u }: { u: PomiarUmiejetnosci }) {
       {w('Czas', [['Ostatni dowód', data(u.ostatniDowodAt)], ['Ostatni poprawny', data(u.ostatniPoprawnyDowodAt)], ['Dni od ostatniego', String(u.dniOdOstatniegoDowodu ?? '–')], ['Kandydat od', data(u.kandydatOd)], ['Ostatnia utrata', data(u.ostatniaUtrataAt)]])}
       {w(`Ostatnie ${u.ostatnie.length}`, [['Dobre', `${u.ostatnie.filter(Boolean).length} z ${u.ostatnie.length}`], ['Przedział 95%', przedzialTekst(u.przedzialOkna)], ['Rodziny', String(u.rodziny.length)], ['Różne dni', String(u.dni)], ['Rozpiętość', `${u.rozpietosc} dni`]])}
       {w('Bank zadań', [['Ćwiczenia / próbne / generowane', `${p.sufitBanku.cwiczenia} / ${p.sufitBanku.probne} / ${p.sufitBanku.generowane}`], ['Jeszcze niewidziane', String(p.pozostale)], ['Najwięcej dowodów', String(p.maksDowodow)], ['Osiągalne rodziny', String(p.rodzinyOsiagalne)], ['Kandydat osiągalny', p.kandydatOsiagalny ? 'tak' : 'nie']])}
-      {w('Próby, które nie są dowodem', [['Identyczna treść', String(o.identyczne)], ['Z pomocą', String(o.zPomoca)], ['Zadania otwarte', String(o.otwarte)], ['Stary zapis', String(o.stare)]])}
+      {w('Próby, które nie są dowodem', [['Identyczna treść', String(o.identyczne)], ['Z pomocą', String(o.zPomoca)], ['Zadania otwarte', String(o.otwarte)], ['Stary zapis', String(o.stare)], ['Zadanie łączy umiejętności', String(o.niejednoznaczne)]])}
     </div>
   );
 }
@@ -42,7 +42,7 @@ function Tabela({ pomiar }: { pomiar: Wynik }) {
   return (
     <>
       <p>
-        Wpisów w historii: {pomiar.wpisow} z {MAX_EVENTS}.
+        Metryka w wersji {pomiar.wersjaMetryki}. Wpisów w historii: {pomiar.wpisow} z {MAX_EVENTS}.
         {pomiar.historiaUcieta ? ' Historia jest ucięta: najstarsze dowody zniknęły, ucznia nie ma w eksporcie.' : pomiar.bliskoLimitu ? ` Blisko limitu (ostrzeżenie od ${OSTRZEZENIE_WPISOW}).` : ''}
         {pomiar.zlyZegar > 0 && ` Dowody z datą z przyszłości: ${pomiar.zlyZegar}, pominięte w eksporcie.`}
       </p>

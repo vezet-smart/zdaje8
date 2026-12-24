@@ -5,8 +5,11 @@ import { seeded } from '../src/lib/los.ts';
 export function zCsv(csv: string): Wiersz[] {
   const [naglowek, ...linie] = csv.trim().split(/\r?\n/);
   if (naglowek !== KOLUMNY.join(';')) throw new Error('To nie jest eksport ze strony pomiaru albo ma inną wersję');
-  const liczby = new Set(['uczen', 'dzien', 'dobrze', 'trudnosc']);
-  return linie.map((l) => Object.fromEntries(l.split(';').map((v, i) => [KOLUMNY[i], liczby.has(KOLUMNY[i]) ? Number(v) : v])) as unknown as Wiersz);
+  const liczby = new Set(['uczen', 'dzien', 'dobrze', 'trudnosc', 'metryka']);
+  const w = linie.map((l) => Object.fromEntries(l.split(';').map((v, i) => [KOLUMNY[i], liczby.has(KOLUMNY[i]) ? Number(v) : v])) as unknown as Wiersz);
+  // Dane z dwóch wersji metryki mają różne umiejętności i rodziny, więc nie wolno ich liczyć razem.
+  if (new Set(w.map((x) => x.metryka)).size > 1) throw new Error('Plik łączy różne wersje metryki. Zrób eksport jeszcze raz.');
+  return w;
 }
 
 /** Pierwszy następny dowód w umiejętności, z innego dnia niż poprzedni. Najwyżej jeden dziennie na umiejętność. */
