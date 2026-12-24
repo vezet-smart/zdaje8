@@ -296,6 +296,21 @@ function osiagalny(dowody: DaneDowodu[], pozostale: Map<RodzinaId, number>, prog
   return false;
 }
 
+const PAMIEC_SZABLONOW = new WeakMap<Set<string>, Map<string, number>>();
+/** Ile różnych zadań z każdego szablonu uczeń już widział. Liczone raz dla wszystkich 30 umiejętności. */
+function widzianeZSzablonow(tresci: Set<string>): Map<string, number> {
+  let m = PAMIEC_SZABLONOW.get(tresci);
+  if (!m) {
+    m = new Map();
+    for (const t of tresci) {
+      const s = idSzablonu(t);
+      if (s) m.set(s, (m.get(s) ?? 0) + 1);
+    }
+    PAMIEC_SZABLONOW.set(tresci, m);
+  }
+  return m;
+}
+
 /** `widzianeTresci`: wszystko, co uczeń miał na ekranie, także przykłady. */
 export function pokrycie(skillId: string, dowody: Dowod[], widzianeTresci: Set<string>, prog: Prog = PROG, stan = stanUmiejetnosci(dowody, prog)): Pokrycie {
   const bank = BANK.get(skillId) ?? [];
@@ -305,7 +320,7 @@ export function pokrycie(skillId: string, dowody: Dowod[], widzianeTresci: Set<s
     const m = new Map<RodzinaId, number>();
     const dodaj = (f: RodzinaId, n: number) => n > 0 && m.set(f, (m.get(f) ?? 0) + n);
     for (const b of doCwiczen) if (!widzianeTresci.has(b.tresc)) dodaj(b.familyId, 1);
-    if (zGeneratorami) for (const s of szablony) dodaj(s.rodzina, SUFIT_SZABLONOW[s.id] - [...widzianeTresci].filter((t) => idSzablonu(t) === s.id).length);
+    if (zGeneratorami) for (const s of szablony) dodaj(s.rodzina, SUFIT_SZABLONOW[s.id] - (widzianeZSzablonow(widzianeTresci).get(s.id) ?? 0));
     return m;
   };
   const suma = (m: Map<RodzinaId, number>) => [...m.values()].reduce((a, b) => a + b, 0);

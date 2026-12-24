@@ -128,6 +128,7 @@ if (process.argv[2] === 'pilotaz') {
     ['8 z 10, utrata przy 6', { ...PROG, dobre: 8, utrata: 6 }], ['8 z 10, utrata przy 7', { ...PROG, dobre: 8, utrata: 7 }],
     ['9 z 10, utrata przy 6', { ...PROG, utrata: 6 }], ['**9 z 10, utrata przy 7**', PROG], ['9 z 10, utrata przy 8', { ...PROG, utrata: 8 }],
     ['10 z 10, utrata przy 8', { ...PROG, dobre: 10, utrata: 8 }], ['10 z 12, utrata przy 8', { ...PROG, okno: 12, dobre: 10, utrata: 8 }], ['11 z 12, utrata przy 9', { ...PROG, okno: 12, dobre: 11, utrata: 9 }],
+    ['14 z 15, utrata przy 12', { ...PROG, okno: 15, dobre: 14, utrata: 12 }], ['18 z 20, utrata przy 16', { ...PROG, okno: 20, dobre: 18, utrata: 16 }], ['19 z 20, utrata przy 17', { ...PROG, okno: 20, dobre: 19, utrata: 17 }],
   ];
   const pasmo = (okno: Dowod[]) => { const s = okno.reduce((a, d) => a + d.trudnosc, 0) / okno.length; return s < 1.75 ? 'łatwiejsze' : s <= 2.25 ? 'średnie' : 'trudniejsze'; };
 
