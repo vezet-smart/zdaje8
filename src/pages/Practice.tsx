@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
+import { Podpowiedz } from '../components/Podpowiedz';
+import { wskazowka } from '../data/wskazowki';
 import { TaskView } from '../components/TaskView';
 import { getSheet } from '../data/sheets';
 import type { AnswerMap } from '../data/types';
@@ -22,6 +24,7 @@ function Cwiczenie({ sheetId, num }: { sheetId: string; num: string }) {
   const task = sheet?.tasks.find((t) => t.number === Number(num));
   const [answer, setAnswer] = useState<AnswerMap[number]>(undefined);
   const [reveal, setReveal] = useState(false);
+  const [podpowiedz, setPodpowiedz] = useState(false);
 
   if (!sheet || !task) {
     return (
@@ -54,16 +57,19 @@ function Cwiczenie({ sheetId, num }: { sheetId: string; num: string }) {
         )}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
           {!reveal && task.kind !== 'open' ? (
+            <>
             <button
               className="btn btn-primary"
               disabled={!isAnswered(task, answer)}
               onClick={() => {
                 setReveal(true);
-                recordOne(keyOf(sheet.id, task.number), scoreClosed(task, answer as never) / task.points);
+                recordOne(keyOf(sheet.id, task.number), scoreClosed(task, answer as never) / task.points, undefined, podpowiedz);
               }}
             >
               Sprawdź
             </button>
+            {wskazowka(task) && <Podpowiedz tekst={wskazowka(task)!} otwarta={podpowiedz} onPokaz={() => setPodpowiedz(true)} />}
+            </>
           ) : null}
           {/* Bez „następnego z działu”: zadania jednego typu pod rząd uczą słabiej niż przemieszane (Rohrer i in. 2020). */}
           <Link className="btn btn-dark" to="/dzis">Dzisiejsze 20 minut →</Link>

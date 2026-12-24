@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
 import { Podpowiedz } from '../components/Podpowiedz';
+import { wskazowka } from '../data/wskazowki';
 import { TaskView } from '../components/TaskView';
 import { TEMATY } from '../data/tematy';
 import { DZIALY, type AnswerMap, type Dzial } from '../data/types';
@@ -137,7 +138,7 @@ export default function Zestaw() {
             >
               Sprawdź
             </button>
-            {cur.task.podpowiedz && <Podpowiedz tekst={cur.task.podpowiedz} otwarta={podpowiedz} onPokaz={() => setPodpowiedz(true)} />}
+            {wskazowka(cur.task) && <Podpowiedz tekst={wskazowka(cur.task)!} otwarta={podpowiedz} onPokaz={() => setPodpowiedz(true)} />}
             </>
           ) : (
             <button

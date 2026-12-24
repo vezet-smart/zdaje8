@@ -44,7 +44,7 @@ function Kotwica({ id, className, children }: { id: string; className?: string; 
 }
 
 const FAQ: [string, string][] = [
-  ['Co jeśli moje dziecko jest słabe z matematyki?', 'Zdaje8 jest też dla takich uczniów. Zestaw dopasowuje się do odpowiedzi: gdy sporo z nich jest błędnych, dziecko dostaje łatwiejsze zadania i mniej otwartych. Po błędzie widzi rozwiązanie krok po kroku, a do działu, w którym traci najwięcej punktów, plan wraca najczęściej.'],
+  ['Co jeśli moje dziecko jest słabe z matematyki?', 'Zdaje8 jest też dla takich uczniów. Zestaw dopasowuje się do odpowiedzi: gdy sporo z nich jest błędnych, jest w nim mniej zadań otwartych, zwłaszcza tych najdłuższych. Po błędzie dziecko widzi rozwiązanie krok po kroku, a do działu, w którym traci najwięcej punktów, plan wraca najczęściej.'],
   ['Arkusze CKE są darmowe. Za co płacę?', 'Teraz za nic, a arkusze zostaną darmowe. Płatny będzie plan: codzienne zestawy dobrane do dziecka, powtórki błędów, raport z wyjaśnieniami, Z8 i panel rodzica. Sam arkusz pokazuje wynik, a plan mówi, co z nim zrobić dalej.'],
   ['Czy Zdaje8 zastąpi korepetycje?', 'Nie zawsze. Daje plan, codzienne ćwiczenia i wyjaśnienia błędów, ale nie uczy tematu od zera ani nie odpowiada na pytania dziecka. Przy dużych zaległościach przyda się też nauczyciel albo korepetytor. W panelu zobaczysz, nad którym działem warto z nim popracować.'],
   ['Czy Zdaje8 gwarantuje lepszy wynik egzaminu?', 'Nie, i nikt uczciwie nie może tego obiecać. Wynik zależy od tego, z jakiego poziomu dziecko zaczyna i jak regularnie ćwiczy. Korzystamy z metod opisanych w badaniach, a w panelu sprawdzisz, czy wyniki kolejnych arkuszy rosną.'],

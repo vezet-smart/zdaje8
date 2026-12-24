@@ -5,6 +5,7 @@ import { CtaDemo } from '../components/CtaDemo';
 import { useDemo } from '../components/Tryb';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
 import { Podpowiedz } from '../components/Podpowiedz';
+import { wskazowka } from '../data/wskazowki';
 import { TaskView } from '../components/TaskView';
 import { DZIALY, type AnswerMap } from '../data/types';
 import { blizniak, jestSzablonem } from '../lib/blizniaki';
@@ -166,7 +167,7 @@ export default function Daily() {
             <button className="btn btn-primary" disabled={!isAnswered(cur.task, answer)} onClick={check}>
               Sprawdź
             </button>
-            {cur.task.podpowiedz && <Podpowiedz tekst={cur.task.podpowiedz} otwarta={podpowiedz} onPokaz={() => setPodpowiedz(true)} />}
+            {wskazowka(cur.task) && <Podpowiedz tekst={wskazowka(cur.task)!} otwarta={podpowiedz} onPokaz={() => setPodpowiedz(true)} />}
             </>
           ) : (
             <button
