@@ -128,7 +128,7 @@ describe('demo ucznia na ekranie', () => {
     expect(box.textContent).toContain('Po zebraniu pierwszego progu XP');
     expect(box.querySelectorAll('.formy .zamknieta')).toHaveLength(15);
     expect(box.querySelectorAll('.sciezka button')).toHaveLength(0);
-    expect([...box.querySelectorAll('#wyglad button')].map((b) => b.textContent)).toEqual(['Kup za 60', 'Kup za 60', 'Kup za 60']);
+    expect([...box.querySelectorAll('#wyglad button')].map((b) => b.textContent)).toEqual(Array(3).fill('Kup za 60 kryształów'));
     act(() => { kup('blekit'); });
     expect(store.getZ8().kolor).toBe('blekit');
     tylkoDemo();

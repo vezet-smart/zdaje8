@@ -25,16 +25,18 @@ export function Topbar({ links, right, brandTo = '/uczen' }: { links: { to: stri
   );
 }
 
+/** „Mój Z8” na końcu (B-48): najpierw nauka, potem nagroda. Bez kropki i liczby kryształów, żeby nie odciągał od zestawu. */
 export const STUDENT_LINKS = [
   { to: '/uczen', label: 'Start' },
   { to: '/arkusze', label: 'Arkusze' },
   { to: '/postepy', label: 'Postępy' },
+  { to: '/z8', label: 'Mój Z8' },
 ];
 
 const DEMO_LINKS = [
   { to: '/demo', label: 'Start' },
-  { to: '/demo/z8', label: 'Mój Z8' },
   { to: '/demo/postepy', label: 'Postępy' },
+  { to: '/demo/z8', label: 'Mój Z8' },
 ];
 
 /** W przykładach (panel rodzica i demo ucznia): założenie konta albo powrót na swoje. */

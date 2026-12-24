@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { TopbarUcznia } from '../components/Brand';
 import { useAdres } from '../components/Tryb';
 import { Ewolucja, Forma, PasekXp, Z8 } from '../components/Z8';
+import { IleKrysztalow } from '../components/Krysztal';
 import { WygladZ8 } from '../components/WygladZ8';
+import { saldo } from '../lib/krysztaly';
 import { SCIEZKI, ZESTAWY_W_TYGODNIU, dopiszXp, mojZ8, nazwaZ8, opisXp, wybierzSciezke } from '../lib/xp';
 
 const tygodnie = (n: number) => {
@@ -22,7 +24,12 @@ export default function MojZ8() {
     <>
       <TopbarUcznia />
       <main className="narrow start" style={{ padding: '16px 16px 60px' }}>
-        <Link to={adres('/uczen')} className="start-link" style={{ margin: 0 }}>← Start</Link>
+        <div className="z8-gora">
+          <Link to={adres('/uczen')} className="start-link" style={{ margin: 0 }}>← Start</Link>
+          <button className="saldo" onClick={() => document.getElementById('wyglad')?.scrollIntoView()}>
+            <IleKrysztalow n={saldo()} /><span className="sr-only">, przejdź do wyglądu Z8</span>
+          </button>
+        </div>
         <section className="card moj-z8">
           <span className="scena" data-tlo={stan.tlo}><span className="z8-ruch unosi">
             {poprzedni ? <Ewolucja key={stan.sciezka} z={poprzedni} na={stan} size={168} /> : <Z8 mina="spokojny" stan={stan} size={168} />}
