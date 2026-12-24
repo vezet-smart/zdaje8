@@ -3,6 +3,7 @@
 // Klucz `szablon-<id>#<ziarno>` wystarcza, żeby odtworzyć zadanie, więc nic poza kluczem nie zapisujemy.
 // W powtórkach cały szablon ma jeden wpis, `szablon-<id>#0`: liczy się umiejętność, a nie konkretne liczby.
 import { ALGEBRA } from '../data/blizniaki/algebra';
+import { MODELE } from '../data/blizniaki/modele';
 import { KOLO } from '../data/blizniaki/kolo';
 import { POTEGI } from '../data/blizniaki/potegi';
 import type { Szablon } from '../data/blizniaki/typy';
@@ -16,7 +17,9 @@ import { GENERATORY } from './generatory';
 import { potasuj, seeded } from './los';
 
 /** Szablony fali A (B-53). */
-export const FALA_A: Szablon[] = [...ALGEBRA, ...ZMIANA_PROCENT];
+export const FALA_A: Szablon[] = [...ALGEBRA, ...MODELE, ...ZMIANA_PROCENT];
+/** Tylko te wchodzą na miejsce w zestawie dnia i do limitu. Zadania ćwiczebne zostają w powtórkach i w „Poćwicz wybrany dział”. */
+export const POMIAROWE: Szablon[] = FALA_A.filter((s) => !s.cwiczebny);
 /** Wszystkie znane szablony: także wyłączone, bo historia ucznia musi się dalej odczytywać. */
 export const SZABLONY: Szablon[] = [...POTEGI, ...KOLO, ...FALA_A];
 /** Szablony, z których układamy nowe zadania. */
@@ -109,7 +112,7 @@ export function nowyZLuk(log: TaskLog, date: string): Pool | undefined {
 }
 
 const umiejetnosc = (s: Szablon) => RODZINY[s.rodzina].skillId;
-const UMIEJETNOSCI_FALI = [...new Set(FALA_A.map(umiejetnosc))].map((id) => FALA_A.filter((s) => umiejetnosc(s) === id));
+const UMIEJETNOSCI_FALI = [...new Set(POMIAROWE.map(umiejetnosc))].map((id) => POMIAROWE.filter((s) => umiejetnosc(s) === id));
 
 /**
  * Zadanie z szablonu na jedno miejsce w zestawie dnia (B-53): umiejętność najdawniej ćwiczona na szablonach, a w niej najdawniej ćwiczony szablon.

@@ -39,6 +39,8 @@ export interface Szablon {
   trudnosc: Trudnosc;
   /** Zadania CKE, które ten szablon zastępuje w powtórkach. */
   dla: string[];
+  /** Dobra odpowiedź nie mówi, jaką umiejętnością uczeń ją zdobył (np. zadanie tekstowe z równaniem albo bez). Zadanie uczy, ale nie jest dowodem i nie wchodzi na miejsce w zestawie dnia. */
+  cwiczebny?: true;
   losuj: (los: Los) => Losowanie;
   /** Wszystkie dopuszczalne zestawy danych, po jednym zadaniu na każdy. Testy sprawdzają je po kolei, a nie losowo. */
   przestrzen?: () => ((los: Los) => Losowanie)[];

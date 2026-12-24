@@ -58,7 +58,7 @@ export interface Dowod extends Omit<Opis, 'niejednoznaczne'> {
 }
 
 const OPIS_SZABLONU = new Map(SZABLONY.map((s): [string, Opis] => [
-  s.id, { skillId: RODZINY[s.rodzina].skillId, familyId: s.rodzina, trudnosc: s.trudnosc, zrodlo: 'szacunek', pochodzenie: 'generowane' },
+  s.id, { skillId: RODZINY[s.rodzina].skillId, familyId: s.rodzina, trudnosc: s.trudnosc, zrodlo: 'szacunek', pochodzenie: 'generowane', ...(s.cwiczebny && { niejednoznaczne: true as const }) },
 ]));
 const idSzablonu = (tresc: string) => /^szablon-([^#:]+)/.exec(tresc)?.[1];
 
@@ -115,7 +115,7 @@ export interface Odrzucone {
   otwarte: number;
   /** Zapis sprzed etapu 2: nie wiemy, co było na ekranie. */
   stare: number;
-  /** Zadanie łączy kilka umiejętności (pole `niejednoznaczne` w metryce). */
+  /** Z wyniku nie wiadomo, co uczeń umie: pole `niejednoznaczne` w metryce albo szablon `cwiczebny`. */
   niejednoznaczne: number;
 }
 const zero = (): Odrzucone => ({ identyczne: 0, identyczneDobre: 0, zPomoca: 0, otwarte: 0, stare: 0, niejednoznaczne: 0 });
@@ -319,7 +319,7 @@ function widzianeZSzablonow(tresci: Set<string>): Map<string, number> {
 /** `widzianeTresci`: wszystko, co uczeń miał na ekranie, także przykłady. */
 export function pokrycie(skillId: string, dowody: Dowod[], widzianeTresci: Set<string>, prog: Prog = PROG, stan = stanUmiejetnosci(dowody, prog)): Pokrycie {
   const bank = BANK.get(skillId) ?? [];
-  const szablony = SZABLONY.filter((s) => RODZINY[s.rodzina].skillId === skillId);
+  const szablony = SZABLONY.filter((s) => !s.cwiczebny && RODZINY[s.rodzina].skillId === skillId);
   const doCwiczen = bank.filter((b) => !b.probna);
   const zostalo = (zGeneratorami: boolean) => {
     const m = new Map<RodzinaId, number>();

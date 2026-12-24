@@ -137,7 +137,7 @@ const oIleProcent = zPrzestrzeni({ id: 'o-ile-procent', dzial: D, skill: 'O ile 
       const a = b + zmiana(b, p), r = a - b;
       const zWiekszej = (100 * r) / a;
       const [x, y, co] = zListy(los, [['W sobotę bibliotekę odwiedziło', 'w piątek', ['osoba', 'osoby', 'osób']], ['W maju wypożyczono', 'w kwietniu', ['rower', 'rowery', 'rowerów']], ['Na wycieczkę do Krakowa zapisało się', 'do Gdańska', ['osoba', 'osoby', 'osób']]] as const);
-      const wiecej = x.startsWith('W sobotę') ? 'W sobotę osób było więcej niż w piątek o' : x.startsWith('W maju') ? 'W maju wypożyczono więcej niż w kwietniu o' : 'Chętnych na Kraków było więcej niż na Gdańsk o';
+      const wiecej = x.startsWith('W sobotę') ? 'Liczba osób w sobotę była większa niż w piątek o' : x.startsWith('W maju') ? 'Liczba rowerów wypożyczonych w maju była większa niż w kwietniu o' : 'Liczba osób zapisanych do Krakowa jest większa niż do Gdańska o';
       return {
         intro: [`${x} $${a}$ ${odm(a, co)}, a ${y} $${b}$ ${odm(b, co)}.`],
         stem: wiecej,
@@ -201,7 +201,7 @@ const cenaPrzedZmiana = zPrzestrzeni({ id: 'cena-przed-zmiana', dzial: D, skill:
       const r = zmiana(a, p);
       const [wiecej, mniej, dop] = zListy(los, [['róż', 'tulipanów', 'tulipanów'], ['sosen', 'brzóz', 'brzóz'], ['kaczek', 'gęsi', 'gęsi']] as const);
       return {
-        intro: [`Liczba ${wiecej} jest o $${p}\\%$ większa od liczby ${mniej}. To o $${r}$ więcej.`],
+        intro: [`Liczba ${wiecej} jest o $${p}\\%$ większa od liczby ${mniej}. ${wiecej[0].toUpperCase()}${wiecej.slice(1)} jest o $${r}$ więcej niż ${mniej}.`],
         stem: `Liczba ${dop} jest równa`,
         dobra: licz(a),
         zle: [
@@ -220,7 +220,7 @@ const cenaPrzedZmiana = zPrzestrzeni({ id: 'cena-przed-zmiana', dzial: D, skill:
 
 const PARY = [[10, 10], [10, 20], [20, 10], [20, 20], [25, 20], [20, 25], [30, 10], [10, 30], [50, 10], [10, 50], [50, 20], [20, 50], [40, 10], [10, 40], [30, 20], [20, 30], [40, 25], [25, 40], [50, 40], [40, 50], [60, 50], [30, 30], [40, 20], [20, 40]];
 const po2 = (s: number, p: number, t: number, q: number) => ((100 + s * p) * (100 + t * q)) / 100; // procent ceny początkowej
-const dwieZmiany = zPrzestrzeni({ id: 'dwie-zmiany', dzial: D, skill: 'Procent od procentu', rodzina: 'wielokrotna-zmiana-procentowa', trudnosc: 3, dla: [] }, {
+const dwieZmiany = zPrzestrzeni({ id: 'dwie-zmiany', dzial: D, skill: 'Procent od procentu', rodzina: 'wielokrotna-zmiana-procentowa', trudnosc: 2, dla: [] }, {
   cena: typ({
     dane: () => [100, 200, 300, 400, 500, 600, 800].flatMap((a) => PARY.flatMap(([p, q]) => [[-1, -1], [1, -1], [-1, 1]].map(([s, t]) => [a, s, p, t, q])))
       .filter(([a, s, p, t, q]) => { const k = (a * po2(s, p, t, q)) / 100; return calkowita(k) && 100 + s * p + t * q > 0 && rozne(k, [(a * (100 + s * p + t * q)) / 100, (a * (100 + s * p)) / 100, (a * po2(s, p, -t, q)) / 100]) === 3; }).filter((_, i) => i % 2 === 0),

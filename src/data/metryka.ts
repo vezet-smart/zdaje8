@@ -14,8 +14,9 @@ export type Trudnosc = 1 | 2 | 3;
  * historia prób trzyma tylko klucz zadania, więc po zmianie ten sam uczeń może mieć inny wynik z tych samych danych.
  * 1: etap 2 (24.12.2026). 2: poprawki po walidacji 66 zadań i przeglądzie pozostałych 376. 3: poprawki po ślepej walidacji 40 zadań.
  * 4: dochodzą szablony fali A (B-53). Przypisania zadań CKE bez zmian.
+ * 5: po ślepej walidacji fali A. Zadania tekstowe z liczbą w odpowiedzi nie są dowodem układania równań (szablony ćwiczebne, 2022-czerwiec#2, 2020-marzec#6), trzy szablony mają poziom 2.
  */
-export const WERSJA_METRYKI = 4;
+export const WERSJA_METRYKI = 5;
 
 export interface Metryka {
   /** Umiejętność dominująca: identyfikator tematu z tematy.ts. */
@@ -258,7 +259,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2023-maj#19': cke('objetosc-z-siatki-lub-rysunku', 42),
   // cke-2022-czerwiec
   'cke-2022-czerwiec#1': sza('diagram-slupkowy', 2),
-  'cke-2022-czerwiec#2': sza('rownanie-suma-czesci', 1),
+  'cke-2022-czerwiec#2': { ...sza('rownanie-suma-czesci', 1), niejednoznaczne: 'Wynik da się policzyć równaniem albo zwykłym rachunkiem: z jednej liczby nie wiadomo, czy uczeń umie ułożyć równanie.' },
   'cke-2022-czerwiec#3': sza('dzialania-na-ujemnych', 2),
   'cke-2022-czerwiec#4': sza('rownanie-liniowe', 2),
   'cke-2022-czerwiec#5': sza('obliczenia-zegarowe', 2),
@@ -406,7 +407,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2020-marzec#3': sza('kolejnosc-dzialan-ulamki', 1),
   'cke-2020-marzec#4': sza('droga-lub-czas-z-predkosci', 2),
   'cke-2020-marzec#5': sza('obliczenia-zegarowe', 2),
-  'cke-2020-marzec#6': sza('rownanie-suma-czesci', 1),
+  'cke-2020-marzec#6': { ...sza('rownanie-suma-czesci', 1), niejednoznaczne: 'Wynik da się policzyć równaniem albo zwykłym rachunkiem: z jednej liczby nie wiadomo, czy uczeń umie ułożyć równanie.' },
   'cke-2020-marzec#7': sza('potegi-i-znak', 2),
   'cke-2020-marzec#8': sza('pole-w-ukladzie', 3),
   'cke-2020-marzec#9': sza('skracanie-stosunku', 1),

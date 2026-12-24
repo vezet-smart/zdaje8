@@ -5,13 +5,13 @@ import { calkowita, odm, rozne, typ, zakres, zPrzestrzeni } from './przestrzen';
 import type { Opcja, Szablon, ZlaOpcja } from './typy';
 
 const D = 'wyrazenia-rownania' as const;
-const m = (x: string | number) => `$${x}$`;
+export const m = (x: string | number) => `$${x}$`;
 /** Równanie w całości w jednym wierszu: na telefonie nie rozpada się w połowie. */
-const ciag = (x: string) => `${'$'}{${x}}$`;
+export const ciag = (x: string) => `${'$'}{${x}}$`;
 const naw = (n: number) => (n < 0 ? `(${n})` : String(n));
 
 /** Wielomian od najwyższej potęgi: [2, -3, 5] → 2x^2 - 3x + 5. */
-function w(...wsp: number[]): string {
+export function w(...wsp: number[]): string {
   let s = '';
   wsp.forEach((a, i) => {
     if (!a) return;
@@ -25,7 +25,7 @@ function w(...wsp: number[]): string {
 /** Wartość do porównywania opcji: dwa różne wyrażenia mają różną wartość dla x = 97. */
 const X = 97;
 const wyr = (...wsp: number[]): Opcja => ({ text: m(w(...wsp)), v: wsp.reduce((s, a) => s * X + a, 0) });
-const zle = (o: Opcja, why: string): ZlaOpcja => ({ ...o, why });
+export const zle = (o: Opcja, why: string): ZlaOpcja => ({ ...o, why });
 const liczba = (n: number, jedn = ''): Opcja => ({ text: `${m(n)}${jedn}`, v: n });
 
 /** Ostatni krok równania: „3x = 6$, więc $x = 2”, a przy samym x bez powtórzenia. */
@@ -85,8 +85,8 @@ const nawiasWyraz = zPrzestrzeni({ id: 'nawias-wyraz', dzial: D, skill: 'Mnożen
     grupa: 'abc',
     dane: () => [-6, -5, -4, -3, -2, 3, 4, 5, 6].flatMap((a) => [2, 3, 4, 5].flatMap((b) => [-7, -5, -4, -3, 3, 4, 5, 7].map((c) => [a, b, c]))).filter(([a, b, c]) => rozne(a, [-a, a * b - b, a * c - c]) >= 3),
     zadanie: ([a, b, c]) => ({
-      intro: [`Nawias $(${w(b, c)})$ pomnożono przez pewną liczbę i otrzymano $${w(a * b, a * c)}$.`],
-      stem: 'Liczba, przez którą pomnożono nawias, jest równa',
+      intro: [`Wyrażenie $${w(b, c)}$ pomnożono przez pewną liczbę i otrzymano $${w(a * b, a * c)}$.`],
+      stem: 'Liczba, przez którą pomnożono to wyrażenie, jest równa',
       dobra: liczba(a),
       zle: [
         zle(liczba(-a), `Sprawdź znak: $${naw(-a)} \\cdot ${b} = ${-a * b}$, a przy $x$ ma być $${a * b}$.`),
@@ -126,7 +126,7 @@ const dwaNawiasy = zPrzestrzeni({ id: 'dwa-nawiasy', dzial: D, skill: 'Mnożenie
     dane: () => [1, 2, 3].flatMap((k) => NIEZEROWE(6).flatMap((a) => NIEZEROWE(6).map((b) => [k, a, b]))).filter(([k, a, b]) => k * b + a !== 0 && rozne(k * b + a, [a * b, k * b - a, k * b, a]) >= 3),
     zadanie: ([k, a, b]) => ({
       intro: [`Wyrażenie $(${w(k, a)})(${w(1, b)})$ zapisano bez nawiasów i zredukowano wyrazy podobne.`],
-      stem: 'Liczba stojąca przy $x$ (w pierwszej potędze) jest równa',
+      stem: 'Współczynnik przy $x$ jest równy',
       dobra: liczba(k * b + a),
       zle: [
         zle(liczba(a * b), `$${a * b}$ to wyraz bez $x$. Przy $x$ stoi suma $${k * b} + ${naw(a)}$.`),
@@ -134,7 +134,7 @@ const dwaNawiasy = zPrzestrzeni({ id: 'dwa-nawiasy', dzial: D, skill: 'Mnożenie
         zle(liczba(k * b), `Wyraz z $x$ powstaje dwa razy: $${w(k, 0)} \\cdot ${naw(b)}$ i $${naw(a)} \\cdot x$.`),
         zle(liczba(a), `Wyraz z $x$ powstaje dwa razy: $${naw(a)} \\cdot x$ i $${w(k, 0)} \\cdot ${naw(b)}$.`),
       ],
-      podpowiedz: 'Znajdź dwa iloczyny, w których $x$ występuje dokładnie raz, i dodaj je.',
+      podpowiedz: 'Współczynnik przy $x$ to liczba, która po redukcji stoi przed $x$. Znajdź dwa iloczyny, w których $x$ występuje dokładnie raz, i dodaj je.',
       explanation: [`Wyrazy z $x$: $${w(k, 0)} \\cdot ${naw(b)} = ${w(k * b, 0)}$ oraz $${naw(a)} \\cdot x = ${w(a, 0)}$.`, `Przy $x$ stoi $${k * b} + ${naw(a)} = ${k * b + a}$.`],
     }),
   }),
@@ -177,7 +177,7 @@ const dwaNawiasy = zPrzestrzeni({ id: 'dwa-nawiasy', dzial: D, skill: 'Mnożenie
   }),
 });
 
-const minusPrzedNawiasem = zPrzestrzeni({ id: 'minus-przed-nawiasem', dzial: D, skill: 'Mnożenie nawiasów i redukcja', rodzina: 'wyraz-razy-nawias', trudnosc: 3, dla: ['cke-2024-maj#9'] }, {
+const minusPrzedNawiasem = zPrzestrzeni({ id: 'minus-przed-nawiasem', dzial: D, skill: 'Mnożenie nawiasów i redukcja', rodzina: 'wyraz-razy-nawias', trudnosc: 2, dla: ['cke-2024-maj#9'] }, {
   dwaIloczyny: typ({
     dane: () => [-5, -3, 2, 3, 5, 6].flatMap((a) => [2, 3, 4].flatMap((b) => [1, 2, 3].flatMap((c) => [-6, -5, -4, 2, 3, 5].map((d) => [a, b, c, d])))).filter(([a, b, c]) => a !== b * c),
     zadanie: ([a, b, c, d]) => ({
@@ -240,7 +240,7 @@ const daneNawiasu = () => [2, 3, 4, 5].flatMap((a) => NIEZEROWE(6).flatMap((b) =
   .filter((p) => { const e = bledyNawiasu(p); return e.d !== 0 && Math.abs(e.d) <= 40 && rozne(p[3], [e.bezMnozenia, e.zlyZnak, e.bezDzielenia, -p[3]].filter(calkowita)) >= 3 && [e.bezMnozenia, e.zlyZnak].every(calkowita); });
 const lewa = (a: number, b: number) => `${a}(${w(1, b)})`;
 
-const rownanieNawias = zPrzestrzeni({ id: 'rownanie-nawias', dzial: D, skill: 'Równanie z nawiasami', rodzina: 'rownanie-liniowe', trudnosc: 1, dla: ['cke-2022-czerwiec#4'] }, {
+const rownanieNawias = zPrzestrzeni({ id: 'rownanie-nawias', dzial: D, skill: 'Równanie z nawiasami', rodzina: 'rownanie-liniowe', trudnosc: 2, dla: ['cke-2022-czerwiec#4'] }, {
   rozwiazanie: typ({
     grupa: 'abkx',
     dane: daneNawiasu,
@@ -296,7 +296,7 @@ const rownanieNawias = zPrzestrzeni({ id: 'rownanie-nawias', dzial: D, skill: 'R
       const r2 = gdzie === 1 ? b : a * b;
       const r3 = gdzie === 2 ? d + a * b : d - r2;
       const linie = [`${lewa(a, b)} = ${w(k, d)}`, `${w(a, r2)} = ${w(k, d)}`, `${w(n, 0)} = ${r3}`, `x = ${r3 / n}`];
-      const opis = ['nigdzie, rozwiązanie jest poprawne', 'między wierszami (1) i (2)', 'między wierszami (2) i (3)', 'między wierszami (3) i (4)'];
+      const opis = ['nie ma błędu', 'jest błąd w przejściu z (1) do (2)', 'jest błąd w przejściu z (2) do (3)', 'jest błąd w przejściu z (3) do (4)'];
       const dlaczego = [
         gdzie === 1 ? `Porównaj (1) i (2): czy liczbę $${b}$ też pomnożono przez $${a}$?` : `Porównaj (2) i (3): czy $${a * b}$ zmieniło znak po przeniesieniu?`,
         `Nawias wymnożono dobrze: $${a} \\cdot ${naw(b)} = ${a * b}$.`,
@@ -305,7 +305,7 @@ const rownanieNawias = zPrzestrzeni({ id: 'rownanie-nawias', dzial: D, skill: 'R
       ];
       return {
         intro: ['Oto rozwiązanie równania zapisane w czterech wierszach.', ...linie.map((l, i) => `(${i + 1}) $${l}$`)],
-        stem: 'W tym rozwiązaniu błąd popełniono',
+        stem: 'W tym rozwiązaniu',
         dobra: { text: opis[gdzie], v: gdzie },
         zle: [0, 1, 2, 3].filter((i) => i !== gdzie).map((i) => zle({ text: opis[i], v: i }, dlaczego[i])),
         podpowiedz: 'Sprawdzaj wiersz po wierszu: czy nawias wymnożono w całości i czy po przeniesieniu zmienił się znak?',
@@ -486,13 +486,14 @@ const rownanieBoki = zPrzestrzeni({ id: 'rownanie-boki', dzial: D, skill: 'Równ
   }),
 });
 
-// ---------- równania z treści ----------
+// ---------- zadania tekstowe z liczbą w odpowiedzi ----------
+// Uczeń może je rozwiązać równaniem albo bez niego, więc uczą, ale nie są dowodem układania równań. Do pomiaru jest modele.ts.
 const RZECZY = [['naklejka', 'naklejki', 'naklejek'], ['karta', 'karty', 'kart'], ['moneta', 'monety', 'monet'], ['kartka', 'kartki', 'kartek'], ['kulka', 'kulki', 'kulek'], ['pocztówka', 'pocztówki', 'pocztówek']] as const;
-const PARY = [['Ola', 'Kuba'], ['Maja', 'Igor'], ['Tomek', 'Ania'], ['Zosia', 'Filip'], ['Adam', 'Hania']] as const;
-const ile = (n: number, r: readonly [string, string, string]) => `$${n}$ ${odm(n, r)}`;
-const kto = (los: Los) => ({ r: zListy(los, RZECZY), p: zListy(los, PARY) });
+export const PARY = [['Ola', 'Kuba'], ['Maja', 'Igor'], ['Tomek', 'Ania'], ['Zosia', 'Filip'], ['Adam', 'Hania']] as const;
+export const ile = (n: number, r: readonly [string, string, string]) => `$${n}$ ${odm(n, r)}`;
+export const kto = (los: Los) => ({ r: zListy(los, RZECZY), p: zListy(los, PARY) });
 
-const sumaCzesci = zPrzestrzeni({ id: 'suma-czesci', dzial: D, skill: 'Równanie z jedną niewiadomą w zadaniu tekstowym', rodzina: 'rownanie-suma-czesci', trudnosc: 1, dla: ['cke-2020-marzec#6', 'cke-2022-czerwiec#2'] }, {
+const sumaCzesci = zPrzestrzeni({ id: 'suma-czesci', cwiczebny: true, dzial: D, skill: 'Równanie z jedną niewiadomą w zadaniu tekstowym', rodzina: 'rownanie-suma-czesci', trudnosc: 1, dla: ['cke-2020-marzec#6', 'cke-2022-czerwiec#2'] }, {
   razy: typ({
     grupa: 'razy',
     dane: () => zakres(2, 6).flatMap((k) => zakres(4, 20).map((x) => [k, x])).filter(([k, x]) => k !== x),
@@ -556,34 +557,13 @@ const sumaCzesci = zPrzestrzeni({ id: 'suma-czesci', dzial: D, skill: 'Równanie
       };
     },
   }),
-  rownanieRazy: typ({
-    grupa: 'razy',
-    dane: () => zakres(2, 6).flatMap((k) => zakres(4, 20).map((x) => [k, x])).filter(([k, x]) => k !== x),
-    zadanie: ([k, x], los) => {
-      const { r, p: [A, B] } = kto(los);
-      const S = (k + 1) * x;
-      return {
-        intro: [`${A} ma $${k}$ razy więcej ${r[2]} niż ${B}. Razem mają ${ile(S, r)}.`],
-        stem: `Jeżeli przez $x$ oznaczymy liczbę ${r[2]}, które ma ${B}, to sytuację opisuje równanie`,
-        dobra: { text: m(`x + ${k}x = ${S}`), v: x },
-        zle: [
-          zle({ text: m(`${k}x = ${S}`), v: S / k }, `To mówi tylko o tym, co ma ${A}. Razem to także $x$.`),
-          zle({ text: m(`x + x + ${k} = ${S}`), v: (S - k) / 2 }, `Tak zapisujemy „o $${k}$ więcej”, a w treści jest „$${k}$ razy więcej”.`),
-          zle({ text: m(`x + \\frac{x}{${k}} = ${S}`), v: (S * k) / (k + 1) }, `Tu $x$ byłoby większą liczbą, a oznacza to, co ma ${B}, czyli mniejszą.`),
-          zle({ text: m(`${k}x - x = ${S}`), v: S / (k - 1) }, 'To różnica, a w treści podana jest suma.'),
-        ],
-        podpowiedz: `Zapisz za pomocą $x$, ile ma ${A}. Potem dodaj obie liczby.`,
-        explanation: [`${B}: $x$, ${A}: $${k}x$.`, `Razem mają $${S}$, więc $x + ${k}x = ${S}$.`],
-      };
-    },
-  }),
 });
 
-const MIEJSCA = [['kina', 'normalny', 'ulgowy'], ['muzeum', 'normalny', 'ulgowy'], ['teatru', 'normalny', 'ulgowy'], ['zoo', 'normalny', 'ulgowy']] as const;
+export const MIEJSCA = [['kina', 'normalny', 'ulgowy'], ['muzeum', 'normalny', 'ulgowy'], ['teatru', 'normalny', 'ulgowy'], ['zoo', 'normalny', 'ulgowy']] as const;
 const BILET = ['bilet', 'bilety', 'biletów'] as const;
-const ZAKUPY = [['zeszyt', 'zeszyty', 'zeszytów', 'Blok', 'bloki', 'bloków'], ['długopis', 'długopisy', 'długopisów', 'Notes', 'notesy', 'notesów'], ['jogurt', 'jogurty', 'jogurtów', 'Sok', 'soki', 'soków'], ['znaczek', 'znaczki', 'znaczków', 'Album', 'albumy', 'albumów']] as const;
+export const ZAKUPY = [['zeszyt', 'zeszyty', 'zeszytów', 'Blok', 'bloki', 'bloków', 'zeszytu'], ['długopis', 'długopisy', 'długopisów', 'Notes', 'notesy', 'notesów', 'długopisu'], ['jogurt', 'jogurty', 'jogurtów', 'Sok', 'soki', 'soków', 'jogurtu'], ['znaczek', 'znaczki', 'znaczków', 'Album', 'albumy', 'albumów', 'znaczka']] as const;
 
-const liczbaRazyCena = zPrzestrzeni({ id: 'liczba-razy-cena', dzial: D, skill: 'Układanie równania z treści', rodzina: 'rownanie-liczba-razy-cena', trudnosc: 2, dla: ['cke-2020-marzec#10'] }, {
+const liczbaRazyCena = zPrzestrzeni({ id: 'liczba-razy-cena', cwiczebny: true, dzial: D, skill: 'Układanie równania z treści', rodzina: 'rownanie-liczba-razy-cena', trudnosc: 2, dla: [] }, {
   bilety: typ({
     dane: () => [[20, 12], [25, 15], [18, 10], [30, 20], [24, 16], [16, 10]].flatMap(([p, q]) => [10, 12, 15, 20, 24, 25].flatMap((N) => zakres(3, N - 3).filter((u) => u !== N - u && u % 2 === 0).map((u) => [p, q, N, u]))).filter((_, i) => i % 2 === 0)
       .filter(([p, q, N, u]) => { const T = p * (N - u) + q * u; return rozne(u, [N - u, N / 2, T / (p + q), N * p - T].filter(calkowita)) >= 3; }),
@@ -609,23 +589,23 @@ const liczbaRazyCena = zPrzestrzeni({ id: 'liczba-razy-cena', dzial: D, skill: '
       };
     },
   }),
-  rownanie: typ({
+  roznica: typ({
     dane: () => [[20, 12], [25, 15], [18, 10], [30, 20], [24, 16]].flatMap(([p, q]) => [3, 5, 8, 10, 12].flatMap((d) => [4, 6, 7, 9, 11, 15].map((x) => [p, q, d, x]))),
     zadanie: ([p, q, d, x], los) => {
       const [gdzie] = zListy(los, MIEJSCA);
       const T = p * x + q * (x + d);
       return {
         intro: [`Kasa ${gdzie} sprzedała bilety normalne po $${p}$ zł i ulgowe po $${q}$ zł, razem za $${T}$ zł. Ulgowych było o $${d}$ więcej niż normalnych.`],
-        stem: 'Jeżeli przez $x$ oznaczymy liczbę biletów normalnych, to sytuację opisuje równanie',
-        dobra: { text: m(`${p}x + ${q}(x + ${d}) = ${T}`), v: x },
+        stem: 'Liczba sprzedanych biletów normalnych jest równa',
+        dobra: liczba(x),
         zle: [
-          zle({ text: m(`${p}x + ${q}(x - ${d}) = ${T}`), v: (T + q * d) / (p + q) }, 'Ulgowych jest więcej niż normalnych, więc do $x$ dodajemy.'),
-          zle({ text: m(`${p}(x + ${d}) + ${q}x = ${T}`), v: (T - p * d) / (p + q) }, 'Tu więcej byłoby biletów normalnych. W treści więcej jest ulgowych.'),
-          zle({ text: m(`${p}x + ${q}x + ${d} = ${T}`), v: (T - d) / (p + q) }, `$${d}$ to liczba biletów, a nie kwota. Trzeba ją pomnożyć przez cenę biletu ulgowego.`),
-          zle({ text: m(`${p}x + ${q} \\cdot ${d}x = ${T}`), v: T / (p + q * d) }, `„O $${d}$ więcej” zapisujemy jako $x + ${d}$, a nie $${d}x$.`),
+          zle(liczba(x + d), 'To liczba biletów ulgowych. Pytanie jest o normalne.'),
+          zle(liczba(2 * x + d), 'To liczba wszystkich biletów. Pytanie jest tylko o normalne.'),
+          zle(liczba(T - q * d), `$${T - q * d}$ zł to kwota za bilety po odjęciu $${d}$ dodatkowych ulgowych. Trzeba ją jeszcze podzielić.`),
+          ...((T - d) % (p + q) === 0 ? [zle(liczba((T - d) / (p + q)), `$${d}$ to liczba biletów, a nie złotych. Najpierw policz, ile kosztują.`)] : []),
         ],
-        podpowiedz: 'Zapisz liczbę biletów ulgowych za pomocą $x$. Potem każdą liczbę biletów pomnóż przez cenę.',
-        explanation: [`Normalnych jest $x$, ulgowych $x + ${d}$.`, `Normalne kosztują $${p}x$, ulgowe $${q}(x + ${d})$, a razem $${T}$ zł.`],
+        podpowiedz: `Gdyby ulgowych było tyle samo co normalnych, ile zapłacono by za wszystkie? Odejmij koszt $${d}$ dodatkowych biletów.`,
+        explanation: [`Dodatkowe ulgowe: $${d} \\cdot ${q} = ${d * q}$ zł. Zostaje $${T} - ${d * q} = ${T - q * d}$ zł.`, `Jeden normalny i jeden ulgowy: $${p} + ${q} = ${p + q}$ zł, więc par jest $${T - q * d} : ${p + q} = ${x}$.`, `Można też równaniem: $${p}x + ${q}(x + ${d}) = ${T}$.`],
       };
     },
   }),
@@ -637,7 +617,7 @@ const liczbaRazyCena = zPrzestrzeni({ id: 'liczba-razy-cena', dzial: D, skill: '
       const T = a * c + b * (c + d);
       return {
         intro: [`Za ${ile(a, [z[0], z[1], z[2]])} i ${ile(b, [z[3], z[4], z[5]])} zapłacono razem $${T}$ zł. ${z[3]} jest o $${d}$ zł droższy niż ${z[0]}.`],
-        stem: `Cena jednego ${z[0] === 'zeszyt' ? 'zeszytu' : z[0] === 'długopis' ? 'długopisu' : z[0] === 'jogurt' ? 'jogurtu' : 'znaczka'} jest równa`,
+        stem: `Cena jednego ${z[6]} jest równa`,
         dobra: liczba(c, ' zł'),
         zle: [
           zle(liczba(c + d, ' zł'), `To cena droższej rzeczy. ${z[0][0].toUpperCase()}${z[0].slice(1)} jest o $${d}$ zł tańszy.`),
@@ -652,10 +632,10 @@ const liczbaRazyCena = zPrzestrzeni({ id: 'liczba-razy-cena', dzial: D, skill: '
   }),
 });
 
-const SPRZET = ['roweru', 'kajaka', 'hulajnogi', 'deski'] as const;
-const TOWAR = [['zeszyty', 'zeszytów', 'zeszytu'], ['pączki', 'pączków', 'pączka'], ['flamastry', 'flamastrów', 'flamastra'], ['batony', 'batonów', 'batona']] as const;
+export const SPRZET = ['roweru', 'kajaka', 'hulajnogi', 'deski'] as const;
+export const TOWAR = [['zeszyty', 'zeszytów', 'zeszytu'], ['pączki', 'pączków', 'pączka'], ['flamastry', 'flamastrów', 'flamastra'], ['batony', 'batonów', 'batona']] as const;
 
-const dwaOpisy = zPrzestrzeni({ id: 'dwa-opisy', dzial: D, skill: 'Porównanie cenników i równanie', rodzina: 'rownanie-dwa-opisy', trudnosc: 3, dla: [] }, {
+const dwaOpisy = zPrzestrzeni({ id: 'dwa-opisy', cwiczebny: true, dzial: D, skill: 'Porównanie cenników i równanie', rodzina: 'rownanie-dwa-opisy', trudnosc: 3, dla: [] }, {
   cenniki: typ({
     dane: () => zakres(2, 9).flatMap((h) => zakres(3, 9).flatMap((b) => zakres(1, 5).flatMap((r) => [4, 6, 10, 15].map((c) => [c + r * h, b, c, b + r, h]))))
       .filter(([a, b, c, d, h]) => a <= 45 && rozne(h, [a - c, (a + c) / (b + d), (a - c) / b, d - b].filter(calkowita)) >= 3),

@@ -72,14 +72,15 @@ describe('metryka zadań', () => {
     const zadania = Object.entries(METRYKA).sort(([a], [b]) => (a < b ? -1 : 1))
       .map(([k, m]) => [k, m.skillId, m.familyId, m.trudnosc, !!m.niejednoznaczne]);
     // Od wersji 4 odcisk obejmuje też szablony, bo ich rodzina i poziom tak samo wpływają na dowody.
-    const odcisk = skrot([zadania, SZABLONY.map((s) => [s.id, s.rodzina, s.trudnosc])]);
+    const odcisk = skrot([zadania, SZABLONY.map((s) => [s.id, s.rodzina, s.trudnosc, !!s.cwiczebny])]);
     // Nie zgadza się? Podnieś WERSJA_METRYKI i dopisz nowy odcisk. Starych nie zmieniaj.
-    const ODCISKI: Record<number, string> = { 2: 'bcebdbc09a346ad2', 3: 'abca83530b0c8a5b', 4: '3ab600bca4699e2e' };
-    expect(skrot(zadania)).toBe(ODCISKI[3]); // fala A nie ruszyła przypisań zadań CKE
+    const ODCISKI: Record<number, string> = { 2: 'bcebdbc09a346ad2', 3: 'abca83530b0c8a5b', 4: '3ab600bca4699e2e', 5: '780cc48bb72f26d6' };
+    // Wersja 5 zmieniła w zadaniach CKE tylko jedno: dwa zadania z liczbą w odpowiedzi nie są dowodem układania równań.
+    expect(skrot(zadania.map((z) => (['cke-2022-czerwiec#2', 'cke-2020-marzec#6'].includes(z[0] as string) ? [...z.slice(0, 4), false] : z)))).toBe(ODCISKI[3]);
     expect(ODCISKI[WERSJA_METRYKI]).toBe(odcisk);
   });
   it('zadania niejednoznaczne są wypisane i mają powód', () => {
-    expect(Object.entries(METRYKA).filter(([, m]) => m.niejednoznaczne !== undefined).map(([k]) => k)).toEqual(['cke-2026-grudzien#15', 'cke-2019-czerwiec#7']);
+    expect(Object.entries(METRYKA).filter(([, m]) => m.niejednoznaczne !== undefined).map(([k]) => k)).toEqual(['cke-2026-grudzien#15', 'cke-2022-czerwiec#2', 'cke-2020-marzec#6', 'cke-2019-czerwiec#7']);
     for (const m of Object.values(METRYKA)) if (m.niejednoznaczne !== undefined) expect(m.niejednoznaczne.length).toBeGreaterThan(25);
   });
   it('źródło CKE tylko przy arkuszach ze sprawozdaniem, a szacunek bez procentu', () => {

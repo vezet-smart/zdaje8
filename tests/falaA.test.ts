@@ -5,9 +5,10 @@ import { METRYKA } from '../src/data/metryka';
 import { RODZINY } from '../src/data/rodziny';
 import type { Losowanie, Szablon } from '../src/data/blizniaki/typy';
 import type { ChoiceTask, Task } from '../src/data/types';
-import { blizniak, cwiczoneSzablony, FALA_A, kluczSzablonu, SZABLONY_Z_LUK, zMiejsca, zSzablonu } from '../src/lib/blizniaki';
+import { blizniak, cwiczoneSzablony, FALA_A, kluczSzablonu, POMIAROWE, SZABLONY_Z_LUK, zMiejsca, zSzablonu } from '../src/lib/blizniaki';
 import { buildDaily, findTask, record, type TaskLog } from '../src/lib/daily';
 import { GENERATORY } from '../src/lib/generatory';
+import { opisTresci } from '../src/lib/opanowanie';
 import { idTresci } from '../src/lib/proby';
 import { zestawZTematu } from '../src/lib/tematy';
 
@@ -29,6 +30,22 @@ const pierw = (r: string) => { const [l, p] = strony(r); const f = (x: number) =
 const liczby = (t: string) => wzory(t).filter((w) => /^-?\d+(\{,\}\d+)?(\\%)?$/.test(w)).map((w) => wart(w));
 const szukaj = (warunek: (n: number) => boolean) => { const o = []; for (let n = 1; n <= 2000; n++) if (warunek(n)) o.push(n); expect(o).toHaveLength(1); return o[0]; };
 
+/** Równanie ułożone od nowa z historyjki w odpowiedzi. x to wielkość nazwana w treści. */
+function zHistoryjki(i: string, o: string): string {
+  const n = wzory(o);
+  if (/^Iga/.test(i)) {
+    const [a, b] = o.split(/, a | i na /).map((c) => { const [ile, zl] = wzory(c); return `${ile}x ${/brakuje/.test(c) ? '-' : '+'} ${zl}`; });
+    return `${a} = ${b}`;
+  }
+  if (/^Bilet normalny/.test(i)) {
+    const [p, q] = wzory(i), u = /razy więcej/.test(o) ? `${n[0]}x` : /mniej/.test(o) ? `(x - ${n[0]})` : `(x + ${n[0]})`;
+    if (/wszystkich biletów było/.test(o)) return `x + ${u} = ${n[1]}`;
+    return `${/za same ulgowe/.test(o) ? '' : `${p}x + `}${q}*${u} = ${n[1]}`;
+  }
+  const druga = /razy więcej/.test(o) ? `${n[0]}x` : /razy mniej/.test(o) ? `\\frac{x}{${n[0]}}` : `(x + ${n[0]})`;
+  return `${/razem mają/.test(o) ? 'x + ' : ''}${druga} = ${n[1]}`;
+}
+
 /** Jedyna poprawna liczba albo sprawdzenie opcji: wszystko z treści zadania. */
 function prawdziwa(t: ChoiceTask, opcja: string): boolean {
   const i = t.intro.join(' '), q = t.stem!, o = wzory(opcja)[0] ?? '', wi = wzory(i), wq = wzory(q), n = liczby(i);
@@ -36,19 +53,19 @@ function prawdziwa(t: ChoiceTask, opcja: string): boolean {
   // nawiasy
   if (/^Wyrażenie .*(postać|postaci|jest równe)$/.test(q)) return rowneWyr(o, (x) => wart(wq[0], x));
   if (/^Jeden bok prostokąta/.test(i) || /^Boki prostokąta/.test(i)) return rowneWyr(o, (x) => wart(wi[0], x) * wart(wi[1], x));
+  if (/^Wyrażenie .* pomnożono/.test(i)) return PUNKTY.every((x) => blisko(wart(o) * wart(wi[0], x), wart(wi[1], x)));
   if (/^Od wyrażenia/.test(i)) return rowneWyr(o, (x) => wart(wi[0], x) - wart(wi[1], x));
-  if (/^Nawias/.test(i)) return PUNKTY.every((x) => blisko(wart(o) * wart(wi[0], x), wart(wi[1], x)));
-  if (/^Liczba stojąca przy/.test(q)) return liczba((wart(wi[0], 1) - wart(wi[0], -1)) / 2);
+  if (/^Współczynnik przy/.test(q)) return liczba((wart(wi[0], 1) - wart(wi[0], -1)) / 2);
   // równania
   if (/^Rozwiązaniem równania/.test(q)) return liczba(pierw(wq[0]));
   if (/^Wyrażenia .* taką samą wartość/.test(q)) return liczba(pierw(`${wq[0]}=${wq[1]}`));
   if (/^Suma .* jest równa/.test(q)) return liczba(pierw(`${wq[0]}=${wq[1]}`));
   if (/^Po opuszczeniu nawiasu/.test(q)) return blisko(pierw(o), pierw(wq[0]));
   if (/^Po pomnożeniu obu stron/.test(q)) { const [a, b] = [strony(o), strony(wq[0])]; return [0, 1].every((s) => rowneWyr(a[s], (x) => wart(wq[1]) * wart(b[s], x))); }
-  if (/^W tym rozwiązaniu/.test(q)) {
+  if (/^W tym rozwiązaniu$/.test(q)) {
     const r = t.intro.slice(1).map((w) => pierw(wzory(w)[0]));
     const zle = r.findIndex((x, k) => k > 0 && !blisko(x, r[k - 1]));
-    return zle < 0 ? /^nigdzie/.test(opcja) : opcja.includes(`(${zle}) i (${zle + 1})`);
+    return zle < 0 ? /^nie ma błędu/.test(opcja) : opcja.includes(`(${zle}) do (${zle + 1})`);
   }
   if (/^Trójkąt równoramienny/.test(i)) { const r = wart(wi[1], pierw(`${wi[1]}=${wi[2]}`)); expect(2 * r).toBeGreaterThan(n[0]); return liczba(/^Obwód/.test(q) ? 2 * r + n[0] : r); }
   if (/^Dwa przeciwległe boki/.test(i)) { const L = wart(wi[0], pierw(`${wi[0]}=${wi[1]}`)); return liczba(/^Pole/.test(q) ? L * n[0] : 2 * (L + n[0])); }
@@ -58,21 +75,22 @@ function prawdziwa(t: ChoiceTask, opcja: string): boolean {
     expect(b[0] > 0 && b[0] + b[1] > b[2]).toBe(true);
     return liczba(b[2]);
   }
+  if (/opisuje sytuację, w której$/.test(q)) return blisko(pierw(zHistoryjki(i, opcja)), pierw(wq[0]));
   // równania z treści: szukamy liczb całkowitych, które spełniają warunki
   const sprawdz = (v: number) => (/opisuje równanie$/.test(q) ? blisko(wart(strony(o)[0], v), wart(strony(o)[1], v)) : liczba(v));
-  if (/^Ala, Bartek i Celina/.test(i)) return liczba(szukaj((x) => x + (x + n[1]) + n[2] * x === n[0]));
+  if (/^Ala, Bartek i Celina/.test(i)) return sprawdz(szukaj((x) => x + (x + n[1]) + n[2] * x === n[0]));
   if (/razy więcej .* niż .*Razem mają/.test(i) || /mają razem .* ma o /.test(i)) {
     const raz = /razy więcej/.test(i), [k, S] = raz ? n : [n[1], n[0]];
     const A = i.match(raz ? /^(\p{L}+) ma/u : /(?:^|\. )(\p{L}+) ma o/u)![1];
     const mniej = szukaj((x) => (raz ? x * k : x + k) + x === S);
     return sprawdz(new RegExp(`ma ${A}(,|$)`).test(q) ? S - mniej : mniej);
   }
-  if (/^Bilet normalny/.test(i)) return liczba(szukaj((u) => u < n[2] && u * n[1] + (n[2] - u) * n[0] === n[3]));
-  if (/^Kasa /.test(i)) return sprawdz(szukaj((x) => x * n[0] + (x + n[3]) * n[1] === n[2]));
-  if (/zapłacono razem/.test(i)) return liczba(szukaj((c) => n[0] * c + n[1] * (c + n[3]) === n[2]));
-  if (/wypożyczalnia pobiera/.test(i)) return liczba(szukaj((h) => n[0] + n[1] * h === n[2] + n[3] * h));
-  if (/^Iga ma/.test(i)) { const c = szukaj((x) => n[0] * x - n[1] === n[2] * x + n[3]); return liczba(/^Cena/.test(q) ? c : n[0] * c - n[1]); }
-  if (/^W sali/.test(i)) { const r = szukaj((x) => n[0] * x + n[1] === n[2] * x - n[3]); return liczba(/osób/.test(q) ? n[0] * r + n[1] : r); }
+  if (/^Bilet normalny/.test(i)) return sprawdz(szukaj((u) => u < n[2] && u * n[1] + (n[2] - u) * n[0] === n[3]));
+  if (/^Kasa /.test(i)) return sprawdz(szukaj((x) => x * n[0] + (x + n[3]) * n[1] === n[2]) + (/liczbę biletów ulgowych/.test(q) ? n[3] : 0));
+  if (/zapłacono razem/.test(i)) return sprawdz(szukaj((c) => n[0] * c + n[1] * (c + n[3]) === n[2]));
+  if (/wypożyczalnia pobiera/.test(i)) return sprawdz(szukaj((h) => n[0] + n[1] * h === n[2] + n[3] * h));
+  if (/^Iga ma/.test(i)) { const c = szukaj((x) => n[0] * x - n[1] === n[2] * x + n[3]); return sprawdz(/^Kwota/.test(q) ? n[0] * c - n[1] : c); }
+  if (/^W sali/.test(i)) { const r = szukaj((x) => n[0] * x + n[1] === n[2] * x - n[3]); return sprawdz(/osób/.test(q) ? n[0] * r + n[1] : r); }
   // procenty
   const wDol = /[Oo]bniż/;
   if (/^Aby jednym działaniem/.test(q)) return liczba(1 + (wDol.test(q) ? -1 : 1) * liczby(q)[0] / 100);
@@ -109,7 +127,12 @@ describe.each(FALA_A.map((s) => [s.id, s] as const))('wszystkie warianty: %s', (
       if (cz.some((c) => !c.trim())) throw new Error(w);
       for (let i = 1; i < cz.length; i++) if (!cz[i - 1].includes('x') && !cz[i].includes('x')) { ile++; expect(blisko(wart(cz[i - 1]), wart(cz[i])), `${w} (${t.stem})`).toBe(true); }
     }
-    expect(ile).toBeGreaterThan(20);
+    if (!s.id.startsWith('model-')) return expect(ile).toBeGreaterThan(20);
+    // Układanie równań: każde pełne równanie z x w wyjaśnieniu ma to samo rozwiązanie co równanie poprawne.
+    for (const t of zadania) {
+      const wzor = [t.options.find((o) => o.label === t.answer)!.text, t.stem!].flatMap(wzory).find((w) => w.includes('='))!;
+      for (const w of t.explanation.flatMap(wzory)) if (w.includes('=')) expect(blisko(pierw(w), pierw(wzor)), `${w} ${wzor}`).toBe(true);
+    }
   }, 60_000);
   it('tekst jest czysty: bez podwójnych znaków, pustych miejsc i ujemnych cen, odpowiedzi się różnią', () => {
     for (const t of zadania) {
@@ -123,7 +146,7 @@ describe.each(FALA_A.map((s) => [s.id, s] as const))('wszystkie warianty: %s', (
   it('ma co najmniej 30 różnych zestawów danych, 3 sposoby pytania i 4 typowe błędy', () => {
     expect(new Set(zadania.map((t) => t.rdzen)).size).toBeGreaterThanOrEqual(30);
     const wzorzec = (x: string) => x.replace(/\$[^$]+\$/g, '#').replace(/„[^”]*”/g, '#');
-    expect(new Set(s.przestrzen!().map((f) => f(() => 0.5)).map((z: Losowanie) => wzorzec(z.stem) + (z.intro ? wzorzec(z.intro[0]).split(' ')[0] : ''))).size).toBeGreaterThanOrEqual(3);
+    expect(new Set(s.przestrzen!().map((f) => f(() => 0.5)).map((z: Losowanie) => `${z.rdzen!.split('|')[0]} ${wzorzec(z.stem)}`)).size).toBeGreaterThanOrEqual(3);
     expect(new Set(zadania.flatMap((t) => Object.values(t.bledy!).map(wzorzec))).size).toBeGreaterThanOrEqual(4);
   });
   it('treść rozpoznajemy po danych, a nie po ziarnie, słowach i kolejności odpowiedzi', () => {
@@ -135,6 +158,8 @@ describe.each(FALA_A.map((s) => [s.id, s] as const))('wszystkie warianty: %s', (
   });
   it('ma rodzinę z metryki, a zastępowane zadania CKE sprawdzają tę samą rodzinę', () => {
     for (const k of s.dla) expect(METRYKA[k].familyId, k).toBe(s.rodzina);
+    if (s.cwiczebny) expect(s.dla.every((k) => METRYKA[k].niejednoznaczne)).toBe(true); // ćwiczebny zastępuje tylko zadanie tego samego rodzaju
+    else expect(s.dla.every((k) => !METRYKA[k].niejednoznaczne)).toBe(true);
     expect(['nawiasy', 'rownania', 'rownania-tresc', 'zmiana-procent']).toContain(RODZINY[s.rodzina].skillId);
   });
 });
@@ -167,8 +192,46 @@ const DZIS = '2027-01-11';
 const klucze = new Set(FALA_A.map((s) => kluczSzablonu(s)));
 const opts = { zLuk: true };
 const poKole = (): TaskLog => SZABLONY_Z_LUK.reduce((l, s) => record(l, kluczSzablonu(s), 1, '2026-12-01'), {} as TaskLog);
+const findTematy = () => zestawZTematu('wyrazenia-rownania', 'rownania-tresc', {}, '2026-12-01', [], undefined, 99);
 const wZestawie = (log: TaskLog, date = DZIS, o: object = opts) => buildDaily(log, date, undefined, o).keys.filter((k) => klucze.has(k) && !(log[k]?.box < 3 && log[k].due <= date));
 const USTAWIENIA = { ...GENERATORY };
+
+describe('układanie równań osobno od zadań tekstowych z liczbą (metryka 5)', () => {
+  const zTresci = FALA_A.filter((s) => RODZINY[s.rodzina].skillId === 'rownania-tresc');
+  const [pomiar, cwiczenia] = [zTresci.filter((s) => !s.cwiczebny), zTresci.filter((s) => s.cwiczebny)];
+  it('zadanie pomiarowe pyta o cały model: równanie do historyjki albo historyjkę do równania, nigdy o liczbę, samo x ani jedno wyrażenie', () => {
+    expect(pomiar).toHaveLength(3);
+    for (const s of pomiar) for (const t of wszystkie(s)) {
+      const rownania = t.options.every((o) => /^\$[^$]*=[^$]*\$$/.test(o.text) && o.text.includes('x'));
+      const historyjki = /^Równanie \$[^$]*x[^$]*=[^$]*\$ opisuje sytuację, w której$/.test(t.stem!);
+      expect(rownania || historyjki, t.stem).toBe(true);
+      if (rownania) expect(t.stem).toMatch(/^Jeżeli przez \$x\$ oznaczymy .*, to sytuację opisuje równanie$/);
+      // Odpowiedzi różnią się też po przekształceniu, więc nie da się wybrać „innej niż reszta” bez czytania treści.
+      if (rownania) expect(new Set(t.options.map((o) => pierw(wzory(o.text)[0]).toFixed(6))).size).toBe(4);
+    }
+  });
+  it('zadanie ćwiczebne pyta o liczbę, nie jest dowodem i nie wchodzi na miejsce w zestawie dnia', () => {
+    expect(cwiczenia).toHaveLength(3);
+    for (const s of cwiczenia) {
+      for (const t of wszystkie(s)) for (const o of t.options) expect(o.text).toMatch(/^\$-?\d+\$( zł)?$/);
+      expect(POMIAROWE).not.toContain(s);
+      expect(opisTresci(`szablon-${s.id}:x`)!.niejednoznaczne).toBe(true);
+    }
+    for (const s of pomiar) expect(opisTresci(`szablon-${s.id}:x`)!.niejednoznaczne).toBeUndefined();
+  });
+  it('zadania ćwiczebne uczą dalej: są w temacie i w powtórkach zadań CKE, a limitu nie zużywają', () => {
+    let log = poKole();
+    for (const p of findTematy()) log = record(log, p, 1, '2026-12-01');
+    const temat = zestawZTematu('wyrazenia-rownania', 'rownania-tresc', log, DZIS);
+    expect(temat.some((k) => cwiczenia.some((s) => k.includes(`szablon-${s.id}#`)))).toBe(true);
+    expect(temat.some((k) => pomiar.some((s) => k.includes(`szablon-${s.id}#`)))).toBe(true);
+    for (const k of ['cke-2020-marzec#6', 'cke-2022-czerwiec#2']) expect(blizniak(k, DZIS)!.sheet.id).toBe('szablon-suma-czesci');
+    const l = poKole();
+    for (const s of POMIAROWE) if (!pomiar.includes(s)) l[kluczSzablonu(s)] = { box: 3, due: '2027-03-01', last: '2027-01-08', seen: 8, correct: 8 };
+    for (const s of cwiczenia) l[kluczSzablonu(s)] = { box: 3, due: '2027-03-01', last: '2027-01-08', seen: 20, correct: 20 };
+    expect(pomiar.map((s) => kluczSzablonu(s))).toContain(zMiejsca(l, DZIS, () => true)!.key);
+  });
+});
 
 describe('miejsce w zestawie dnia', () => {
   afterEach(() => { Object.assign(GENERATORY, USTAWIENIA); });

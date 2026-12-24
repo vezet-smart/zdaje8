@@ -32,7 +32,7 @@ function Szczegoly({ u }: { u: PomiarUmiejetnosci }) {
       {w('Czas', [['Ostatni dowód', data(u.ostatniDowodAt)], ['Ostatni poprawny', data(u.ostatniPoprawnyDowodAt)], ['Dni od ostatniego', String(u.dniOdOstatniegoDowodu ?? '–')], ['Kandydat od', data(u.kandydatOd)], ['Ostatnia utrata', data(u.ostatniaUtrataAt)]])}
       {w(`Ostatnie ${u.ostatnie.length}`, [['Dobre', `${u.ostatnie.filter(Boolean).length} z ${u.ostatnie.length}`], ['Przedział 95%', przedzialTekst(u.przedzialOkna)], ['Rodziny', String(u.rodziny.length)], ['Różne dni', String(u.dni)], ['Rozpiętość', `${u.rozpietosc} dni`]])}
       {w('Bank zadań', [['Ćwiczenia / próbne / generowane', `${p.sufitBanku.cwiczenia} / ${p.sufitBanku.probne} / ${p.sufitBanku.generowane}`], ['Jeszcze niewidziane', String(p.pozostale)], ['Najwięcej dowodów', String(p.maksDowodow)], ['Osiągalne rodziny', String(p.rodzinyOsiagalne)], ['Kandydat osiągalny', p.kandydatOsiagalny ? 'tak' : 'nie']])}
-      {w('Próby, które nie są dowodem', [['Identyczna treść', String(o.identyczne)], ['Z pomocą', String(o.zPomoca)], ['Zadania otwarte', String(o.otwarte)], ['Stary zapis', String(o.stare)], ['Zadanie łączy umiejętności', String(o.niejednoznaczne)]])}
+      {w('Próby, które nie są dowodem', [['Identyczna treść', String(o.identyczne)], ['Z pomocą', String(o.zPomoca)], ['Zadania otwarte', String(o.otwarte)], ['Stary zapis', String(o.stare)], ['Nie mierzy jednej umiejętności', String(o.niejednoznaczne)]])}
     </div>
   );
 }
