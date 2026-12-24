@@ -31,7 +31,8 @@ describe('próg działu', () => {
     expect(statusDzialu(20, 20, 20, 17)).toBe('opanowany');
     expect(statusDzialu(20, 20, 24, 20)).toBe('w-toku'); // 83%
     const log = zrob('liczby', 10, 1, '2027-01-07', zrob('liczby', 10, 0, '2027-01-04'));
-    expect(buildMapa(log).liczby).toMatchObject({ ok: 10, status: 'w-toku' });
+    expect(buildMapa(log).liczby).toMatchObject({ ok: 10, status: 'w-toku', poPowtorkach: true });
+    expect(buildMapa(zrob('liczby', 9, 1, '2027-01-04')).liczby.poPowtorkach).toBe(false);
   });
   it('ostatnie próby też muszą być dobre, a pozostałe stany się nie zmieniły', () => {
     expect(statusDzialu(12, 9, 100, 95)).toBe('w-toku');

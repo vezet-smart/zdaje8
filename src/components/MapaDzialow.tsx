@@ -27,7 +27,7 @@ export function MapaDzialow({ mapa, who, childName, focus }: Props) {
       </div>
       {who === 'rodzic' && (
         <p className="muted mapa-note">
-          Stan liczymy z ostatniej próby każdego zadania: z arkuszy, „Dzisiejszych 20 minut” i ćwiczeń.
+          Pasek pokazuje ostatnią próbę każdego zadania: z arkuszy, „Dzisiejszych 20 minut” i ćwiczeń. „Opanowany” to co najmniej 10 zadań i 85% dobrych odpowiedzi ze wszystkich prób.
           {childName ? ` Tę samą mapę widzi ${childName}.` : ' Tę samą mapę widzi dziecko.'}
         </p>
       )}
@@ -51,7 +51,7 @@ export function MapaDzialow({ mapa, who, childName, focus }: Props) {
                   {s.tried > 0 && (
                     <>
                       <div className="bar kafel-bar" aria-hidden="true"><span style={{ width: `${(s.ok / s.tried) * 100}%` }} /></div>
-                      <div className="kafel-liczby">{s.ok} z {s.tried} zadań dobrze</div>
+                      <div className="kafel-liczby">{s.ok} z {s.tried} zadań dobrze{s.poPowtorkach ? ', część dopiero w powtórce' : ''}</div>
                     </>
                   )}
                   {who === 'rodzic' && s.weakSkills.length > 0 && (

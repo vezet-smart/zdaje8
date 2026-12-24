@@ -21,6 +21,8 @@ export interface DzialStan {
   tried: number;
   /** Z nich ostatnio rozwiązane dobrze. */
   ok: number;
+  /** Ostatnie próby wystarczyłyby na „opanowany”, ale za dużo zadań wyszło dopiero w powtórce. */
+  poPowtorkach: boolean;
   /** Wszystkie zadania z działu w bazie. */
   total: number;
   /** Umiejętności z zadań, które ostatnio poszły źle (do 3). */
@@ -70,12 +72,14 @@ export function buildMapa(log: TaskLog, sheets: Sheet[] = SHEETS): Record<Dzial,
     const bad = tried
       .filter((p) => !lastOk(log, p.key))
       .sort((a, b) => (log[b.key].last < log[a.key].last ? -1 : 1));
+    const status = statusDzialu(tried.length, ok.length, suma('seen'), suma('correct'));
     out[d] = {
       dzial: d,
       label: DZIALY[d],
-      status: statusDzialu(tried.length, ok.length, suma('seen'), suma('correct')),
+      status,
       tried: tried.length,
       ok: ok.length,
+      poPowtorkach: status === 'w-toku' && tried.length >= PROG_DZIALU.minZadan && ok.length / tried.length >= PROG.opanowany,
       total: mine.length,
       weakSkills: [...new Set(bad.map((p) => p.task.skill).filter((s): s is string => !!s))].slice(0, 3),
     };
