@@ -71,13 +71,13 @@ export default function MojZ8() {
             <li>„Dzisiejsze 20 minut”: od 24 do 72 XP. Im więcej dobrych odpowiedzi, tym więcej.</li>
             <li>„Poćwicz wybrany dział” i „Ćwicz teraz”: 2 XP za dobrą odpowiedź, do 10 XP dziennie, 3 dni w tygodniu.</li>
             <li>Pełny arkusz, każdy liczony raz: od 30 do 90 XP, zależnie od wyniku.</li>
-            <li>Opanowany dział: 40 XP.</li>
+            <li>Opanowany dział: 40 XP, każdy dział raz. Potrzeba co najmniej 10 zadań i 85% dobrych odpowiedzi.</li>
           </ul>
           <p><strong>Kryształy</strong> zmieniają wygląd Z8:</p><ul>
             <li>Dobra odpowiedź w „Dzisiejszych 20 minutach”: 1.</li>
             <li>5 zestawów w tygodniu: 10.</li>
             <li>Pełny arkusz, każdy liczony raz: 20.</li>
-            <li>Opanowany dział: 30.</li>
+            <li>Opanowany dział, każdy raz: 30.</li>
             <li>Nowa forma Z8: 50.</li>
           </ul>
           <p>W tygodniu liczy się 5 najlepszych zestawów, więc weekend możesz mieć wolny.</p></div>
