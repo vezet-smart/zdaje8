@@ -711,7 +711,7 @@ const dwaOpisy = zPrzestrzeni({ id: 'dwa-opisy', dzial: D, skill: 'Porównanie c
       const osoby = los() < 0.4;
       const N = a * n + br;
       return {
-        intro: [`W sali rzędy krzeseł są jednakowe. Jeśli w każdym rzędzie usiądzie $${a}$ osób, dla $${br}$ ${odm(br, ['osoby', 'osób', 'osób'])} zabraknie miejsc. Jeśli w każdym rzędzie usiądzie $${b}$ osób, zostanie $${wol}$ ${odm(wol, ['wolne miejsce', 'wolne miejsca', 'wolnych miejsc'])}.`],
+        intro: [`W sali ustawiono krzesła w jednakowych rzędach. Gdy w każdym rzędzie jest $${a}$ krzeseł, dla $${br}$ ${odm(br, ['osoby', 'osób', 'osób'])} brakuje miejsc. Gdy w każdym z tych rzędów jest $${b}$ krzeseł, zostaje $${wol}$ ${odm(wol, ['wolne miejsce', 'wolne miejsca', 'wolnych miejsc'])}.`],
         stem: osoby ? 'Liczba osób jest równa' : 'Liczba rzędów jest równa',
         dobra: liczba(osoby ? N : n),
         zle: osoby ? [
@@ -722,7 +722,7 @@ const dwaOpisy = zPrzestrzeni({ id: 'dwa-opisy', dzial: D, skill: 'Porównanie c
         ] : [
           zle(liczba(br + wol), `$${br} + ${wol} = ${br + wol}$ to różnica dla wszystkich rzędów. Podziel ją przez $${b - a}$.`),
           zle(liczba(N), 'To liczba osób. Pytanie jest o rzędy.'),
-          zle(liczba(b - a), `O $${b - a}$ osoby więcej siadają w jednym rzędzie. To jeszcze nie liczba rzędów.`),
+          zle(liczba(b - a), `O $${b - a}$ krzesła więcej jest w każdym rzędzie. To jeszcze nie liczba rzędów.`),
           ...(br !== wol && Math.abs(br - wol) % (b - a) === 0 ? [zle(liczba(Math.abs(br - wol) / (b - a)), 'Osoby bez miejsc i wolne miejsca trzeba dodać, a nie odjąć.')] : []),
         ],
         podpowiedz: 'Oznacz przez $x$ liczbę rzędów. Liczbę osób da się zapisać na dwa sposoby.',
