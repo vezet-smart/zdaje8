@@ -46,13 +46,14 @@ function Tabela({ pomiar }: { pomiar: Wynik }) {
         {pomiar.historiaUcieta ? ' Historia jest ucięta: najstarsze dowody zniknęły, ucznia nie ma w eksporcie.' : pomiar.bliskoLimitu ? ` Blisko limitu (ostrzeżenie od ${OSTRZEZENIE_WPISOW}).` : ''}
         {pomiar.zlyZegar > 0 && ` Dowody z datą z przyszłości: ${pomiar.zlyZegar}, pominięte w eksporcie.`}
       </p>
+      {pomiar.umiejetnosci.filter((u) => u.skillId === otwarta).map((u) => <section key={u.skillId} className="card" style={{ marginBottom: 16 }}><h2>{u.nazwa}</h2><Szczegoly u={u} /></section>)}
       <div style={{ overflowX: 'auto' }}>
         <table>
           <thead><tr><th>Umiejętność</th><th>Stan</th><th>Dobre</th><th>Przedział 95%</th><th>Dni od</th><th>Bank</th></tr></thead>
           <tbody>
             {pomiar.umiejetnosci.map((u) => (
               <tr key={u.skillId}>
-                <td><button type="button" className="btn btn-ghost btn-sm" aria-expanded={otwarta === u.skillId} onClick={() => setOtwarta(otwarta === u.skillId ? null : u.skillId)}>{u.nazwa}</button></td>
+                <td><button type="button" className="btn btn-ghost btn-sm" aria-expanded={otwarta === u.skillId} onClick={() => { setOtwarta(otwarta === u.skillId ? null : u.skillId); window.scrollTo(0, 0); }}>{u.nazwa}</button></td>
                 <td>{u.stan}</td>
                 <td>{u.dobre} z {u.n}</td>
                 <td>{przedzialTekst(u.przedzial)}</td>
@@ -63,7 +64,6 @@ function Tabela({ pomiar }: { pomiar: Wynik }) {
           </tbody>
         </table>
       </div>
-      {pomiar.umiejetnosci.filter((u) => u.skillId === otwarta).map((u) => <section key={u.skillId} className="card" style={{ marginTop: 16 }}><h2>{u.nazwa}</h2><Szczegoly u={u} /></section>)}
     </>
   );
 }

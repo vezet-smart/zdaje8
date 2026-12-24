@@ -69,8 +69,16 @@ export function opisTresci(tresc: string): Opis | undefined {
 }
 
 const FORMAT_DNIA = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' });
+const DZIEN_GODZINY = new Map<string, string>();
 /** Dzień w Polsce, `2026-12-24`. */
-export const dzienPl = (d: Date | string): string => FORMAT_DNIA.format(typeof d === 'string' ? new Date(d) : d);
+export function dzienPl(d: Date | string): string {
+  const iso = typeof d === 'string' ? d : d.toISOString();
+  // Północ w Polsce wypada zawsze o pełnej godzinie UTC, więc wystarczy policzyć raz na godzinę. Formatowanie dat jest wolne.
+  const godzina = iso.slice(0, 13);
+  let dzien = DZIEN_GODZINY.get(godzina);
+  if (!dzien) DZIEN_GODZINY.set(godzina, (dzien = FORMAT_DNIA.format(new Date(iso))));
+  return dzien;
+}
 const DOBA = 86_400_000;
 /** Pełne dni kalendarzowe między dwoma dniami. */
 export const dniMiedzy = (od: string, doDnia: string): number => Math.round((Date.parse(doDnia) - Date.parse(od)) / DOBA);
@@ -82,7 +90,8 @@ const porownaj = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 function uporzadkuj(zdarzenia: Zdarzenie[], podejscia: Attempt[]): { zdarzenia: Zdarzenie[]; podejscia: Attempt[] } {
   const z = new Map<string, Zdarzenie>();
   // `widok` i `arkusz` nie są próbami. Wyniki arkusza są w podejściach.
-  for (const e of zdarzenia) if (e.k !== 'widok' && e.k !== 'arkusz') z.set(kanon(e), e);
+  // Zdarzenia są płaskie, więc wystarczy ustalić kolejność pól.
+  for (const e of zdarzenia) if (e.k !== 'widok' && e.k !== 'arkusz') z.set(JSON.stringify(e, Object.keys(e).sort()), e);
   const p = new Map<string, { a: Attempt; k: string }>();
   for (const a of podejscia) {
     const k = kanon(a);
