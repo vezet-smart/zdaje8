@@ -1,6 +1,7 @@
 // Metryka zadań i katalog rodzin (Learning Engine 2.0, etap 2).
 import { describe, expect, it } from 'vitest';
-import { METRYKA, poziomZWykonania, SPRAWOZDANIA_CKE } from '../src/data/metryka';
+import { createHash } from 'node:crypto';
+import { METRYKA, poziomZWykonania, SPRAWOZDANIA_CKE, WERSJA_METRYKI } from '../src/data/metryka';
 import { RODZINY, type RodzinaId } from '../src/data/rodziny';
 import { SHEETS, TRENINGOWE } from '../src/data/sheets';
 import { TEMATY, tematZadania } from '../src/data/tematy';
@@ -18,10 +19,13 @@ const rodziny = Object.entries(RODZINY);
 const INNA_NIZ_TEMAT: Record<string, string> = {
   'cke-2026-grudzien#12': 'proporcje', 'cke-2026-czerwiec#2': 'proporcje', 'cke-2026-czerwiec#4': 'potegi-dzialania',
   'cke-2026-styczen#8': 'ujemne-os', 'cke-2026-styczen#11': 'proporcje', 'cke-2026-styczen#12': 'zapis', 'cke-2026-styczen#19': 'pola-obwody',
-  'cke-2024-maj#13': 'proporcje', 'cke-2024-maj#18': 'procent', 'cke-2023-maj#2': 'podzielnosc', 'cke-2023-maj#13': 'zapis',
-  'cke-2022-czerwiec#17': 'rownania-tresc', 'cke-2022-maj#18': 'pitagoras', 'cke-2021-czerwiec#1': 'procent', 'cke-2021-marzec#1': 'procent',
-  'cke-2020-lipiec#13': 'pitagoras', 'cke-2020-lipiec#15': 'rownania', 'cke-2020-marzec#13': 'zapis', 'cke-2020-marzec#17': 'tekstowe',
+  'cke-2024-maj#18': 'procent', 'cke-2023-maj#2': 'podzielnosc', 'cke-2023-maj#13': 'zapis',
+  'cke-2022-czerwiec#17': 'rownania-tresc', 'cke-2022-maj#18': 'pitagoras', 'cke-2021-czerwiec#1': 'procent',
+  'cke-2020-lipiec#15': 'rownania', 'cke-2020-marzec#13': 'zapis', 'cke-2020-marzec#17': 'tekstowe',
   'cke-2019-kwiecien#6': 'procent', 'cke-2019-kwiecien#19': 'ulamki',
+  // Wersja 2: w tych zadaniach temat był przepisany z aplikacji, choć rozwiązuje się je inną metodą.
+  'cke-2026-maj#1': 'diagramy', 'cke-2025-maj#2': 'ulamki', 'cke-2024-maj#2': 'ulamki', 'cke-2021-maj#6': 'zapis', 'cke-2021-marzec#16': 'zapis',
+  'cke-2020-lipiec#10': 'procent', 'cke-2020-czerwiec#17': 'tekstowe', 'cke-2018-grudzien#8': 'nawiasy', 'cke-2018-grudzien#17': 'tekstowe',
 };
 
 describe('katalog rodzin', () => {
@@ -61,6 +65,17 @@ describe('metryka zadań', () => {
       expect(['CKE', 'szacunek'], k).toContain(m.zrodlo);
     }
   });
+  it('zmiana przypisań wymaga nowej wersji metryki', () => {
+    const odcisk = createHash('sha256').update(JSON.stringify(Object.entries(METRYKA).sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([k, m]) => [k, m.skillId, m.familyId, m.trudnosc, !!m.niejednoznaczne]))).digest('hex').slice(0, 16);
+    // Nie zgadza się? Podnieś WERSJA_METRYKI i dopisz nowy odcisk. Starych nie zmieniaj.
+    const ODCISKI: Record<number, string> = { 2: 'bcebdbc09a346ad2' };
+    expect(ODCISKI[WERSJA_METRYKI]).toBe(odcisk);
+  });
+  it('zadania niejednoznaczne są wypisane i mają powód', () => {
+    expect(Object.entries(METRYKA).filter(([, m]) => m.niejednoznaczne !== undefined).map(([k]) => k)).toEqual(['cke-2026-grudzien#15']);
+    expect(METRYKA['cke-2026-grudzien#15'].niejednoznaczne!.length).toBeGreaterThan(25);
+  });
   it('źródło CKE tylko przy arkuszach ze sprawozdaniem, a szacunek bez procentu', () => {
     for (const [k, m] of Object.entries(METRYKA)) {
       const zeSprawozdania = k.split('#')[0] in SPRAWOZDANIA_CKE;
@@ -96,6 +111,10 @@ describe('szablony', () => {
     }
   });
   it('zastępują w powtórkach tylko zadania z tej samej rodziny', () => {
-    for (const s of SZABLONY) for (const k of s.dla) expect(METRYKA[k].familyId, `${s.id} → ${k}`).toBe(s.rodzina);
+    // Te dwa zadania tylko w jednej części mają od razu wspólną podstawę. Bliźniak ćwiczy tę część, a dobór powtórek ma zostać bez zmian.
+    const czesciowe = ['cke-2025-czerwiec#4', 'cke-2024-maj#7'];
+    const inne = SZABLONY.flatMap((s) => s.dla.filter((k) => METRYKA[k].familyId !== s.rodzina));
+    expect(inne).toEqual(czesciowe);
+    for (const s of SZABLONY) for (const k of s.dla) expect(METRYKA[k].skillId, `${s.id} → ${k}`).toBe(RODZINY[s.rodzina as RodzinaId].skillId);
   });
 });

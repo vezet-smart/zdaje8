@@ -17,25 +17,25 @@ export const RODZINY = {
   'podzielnosc-sumy-iloczynu': { skillId: 'podzielnosc', nazwa: 'Podzielność sumy i iloczynu', metoda: 'Rozkłada sumę albo iloczyn na składniki i czynniki: parzystość, wielokrotności, kolejne liczby.' },
   'dzielenie-z-reszta': { skillId: 'podzielnosc', nazwa: 'Dzielenie z resztą', metoda: 'Zapisuje liczbę jako dzielnik · iloraz + reszta i pilnuje, że reszta jest mniejsza od dzielnika.' },
   'nwd-nww': { skillId: 'podzielnosc', nazwa: 'NWD i NWW', metoda: 'Wypisuje dzielniki lub wielokrotności albo rozkłada na czynniki i wybiera wspólne.' },
-  'zasada-szufladkowa': { skillId: 'podzielnosc', nazwa: 'Zasada szufladkowa', metoda: 'Sprawdza najgorszy przypadek: po równo w każdej szufladce i co się stanie z następnym elementem.' },
   // tekstowe
   'zaokraglanie': { skillId: 'tekstowe', nazwa: 'Zaokrąglanie', metoda: 'Patrzy na cyfrę za rzędem zaokrąglenia; także wstecz: jakie liczby dają podane zaokrąglenie.' },
   'koszt-i-cena-jednostkowa': { skillId: 'tekstowe', nazwa: 'Koszt i cena jednostkowa', metoda: 'Wyznacza cenę jednej sztuki, dnia albo kilograma, mnoży przez liczbę sztuk i sumuje.' },
   'suma-i-roznica': { skillId: 'tekstowe', nazwa: 'Suma i różnica', metoda: 'Z sumy i różnicy (albo z sum par) wyznacza składniki, bez równania.' },
   'ile-razy-o-ile': { skillId: 'tekstowe', nazwa: 'Ile razy i o ile więcej', metoda: 'Odróżnia porównanie ilorazowe od różnicowego i liczy oba.' },
-  'wypisywanie-i-przypadki': { skillId: 'tekstowe', nazwa: 'Wypisywanie i skrajne przypadki', metoda: 'Wypisuje możliwości po kolei albo sprawdza przypadek najmniejszy i największy.' },
+  'wypisywanie-i-przypadki': { skillId: 'tekstowe', nazwa: 'Wypisywanie i skrajne przypadki', metoda: 'Wypisuje możliwości po kolei (także pary spełniające warunki) albo sprawdza przypadek najmniejszy i największy. Bez liczenia szansy.' },
   'wymiary-i-warunki': { skillId: 'tekstowe', nazwa: 'Wymiary i warunki', metoda: 'Odczytuje wymiary lub masę i sprawdza po kolei, czy spełniają warunki.' },
   'szacowanie-wyrazen': { skillId: 'tekstowe', nazwa: 'Szacowanie wartości wyrażeń', metoda: 'Porównuje wyrażenia z liczbą przez zaokrąglenie czynników, bez dokładnego liczenia.' },
+  'zasada-szufladkowa': { skillId: 'tekstowe', nazwa: 'Zasada szufladkowa', metoda: 'Sprawdza najgorszy przypadek: po równo w każdej szufladce i co się stanie z następnym elementem.' },
   // ulamki
-  'dzialania-na-ulamkach-roznych': { skillId: 'ulamki', nazwa: 'Działania na ułamkach zwykłych i dziesiętnych', metoda: 'Zamienia liczby na jedną postać (zwykłą albo dziesiętną) i wykonuje działanie.' },
+  'dzialania-na-ulamkach-roznych': { skillId: 'ulamki', nazwa: 'Działania na ułamkach zwykłych i dziesiętnych', metoda: 'Zamienia liczby na jedną postać (zwykłą albo dziesiętną) i wykonuje działania, także gdy po drodze pojawia się minus.' },
   'kolejnosc-dzialan-ulamki': { skillId: 'ulamki', nazwa: 'Kolejność działań z ułamkami', metoda: 'Najpierw potęga i mnożenie, potem dodawanie; kreska ułamkowa działa jak nawias.' },
-  'wspolny-mianownik': { skillId: 'ulamki', nazwa: 'Wspólny mianownik', metoda: 'Sprowadza ułamki do wspólnego mianownika, żeby dodać, odjąć albo porównać.' },
+  'wspolny-mianownik': { skillId: 'ulamki', nazwa: 'Wspólny mianownik', metoda: 'Sprowadza ułamki do wspólnego mianownika, żeby dodać, odjąć, porównać albo wskazać ułamki między dwiema liczbami.' },
   'ulamek-z-liczby': { skillId: 'ulamki', nazwa: 'Ułamek z liczby i liczba z ułamka', metoda: 'Oblicza ułamek danej liczby albo całość, gdy znana jest wartość ułamka.' },
   'ulamek-z-reszty': { skillId: 'ulamki', nazwa: 'Ułamek z tego, co zostało', metoda: 'Liczy resztę po pierwszym kroku i dopiero z niej bierze kolejny ułamek.' },
   // ujemne-os
   'wartosc-dzialki-na-osi': { skillId: 'ujemne-os', nazwa: 'Wartość działki na osi', metoda: 'Dzieli różnicę dwóch znanych punktów przez liczbę działek i odlicza działki do szukanego punktu.' },
-  'ulamki-na-osi': { skillId: 'ujemne-os', nazwa: 'Ułamki między dwiema liczbami', metoda: 'Rozszerza ułamki do wspólnego mianownika i wskazuje te, które leżą między podanymi.' },
-  'dzialania-na-ujemnych': { skillId: 'ujemne-os', nazwa: 'Działania na liczbach ujemnych', metoda: 'Ustala znak wyniku i wykonuje działanie, także na ułamkach.' },
+  'ulamki-na-osi': { skillId: 'ujemne-os', nazwa: 'Ułamki ujemne na osi', metoda: 'Rozszerza ułamki ujemne do wspólnego mianownika i ustala ich kolejność na osi.' },
+  'dzialania-na-ujemnych': { skillId: 'ujemne-os', nazwa: 'Działania na liczbach ujemnych', metoda: 'Ustala znak wyniku i wykonuje działanie; o wyniku decyduje znak, a nie zamiana ułamków.' },
   'odleglosc-ujemnych': { skillId: 'ujemne-os', nazwa: 'Porównywanie i odległość liczb ujemnych', metoda: 'Porządkuje liczby ujemne i liczy różnicę większej i mniejszej.' },
   'znak-wyniku': { skillId: 'ujemne-os', nazwa: 'Znak sumy i iloczynu', metoda: 'Wnioskuje o znaku bez znajomości liczb.' },
   // czas-jednostki
@@ -48,9 +48,9 @@ export const RODZINY = {
   'wartosci-pierwiastkow': { skillId: 'pierwiastki', nazwa: 'Działania na wartościach pierwiastków', metoda: 'Oblicza każdy pierwiastek osobno i wykonuje działania na wynikach.' },
   'mnozenie-i-wlaczanie-pierwiastkow': { skillId: 'pierwiastki', nazwa: 'Mnożenie i włączanie pod pierwiastek', metoda: 'Traktuje pierwiastek jak czynnik: mnoży pod jednym znakiem, włącza, wyłącza, dodaje podobne.' },
   // potegi-dzialania
-  'potegi-ta-sama-podstawa': { skillId: 'potegi-dzialania', nazwa: 'Potęgi o tej samej podstawie', metoda: 'Przy mnożeniu dodaje wykładniki, przy dzieleniu odejmuje.' },
-  'potegi-sprowadzanie-podstawy': { skillId: 'potegi-dzialania', nazwa: 'Sprowadzanie do jednej podstawy', metoda: 'Zapisuje liczby jako potęgi tej samej podstawy (9 = 3², 8 = 2³) i dopiero działa na wykładnikach.' },
-  'potega-potegi-i-iloczynu': { skillId: 'potegi-dzialania', nazwa: 'Potęga potęgi i iloczynu', metoda: 'Mnoży wykładniki, a iloczyn podnosi do potęgi czynnik po czynniku.' },
+  'potegi-ta-sama-podstawa': { skillId: 'potegi-dzialania', nazwa: 'Potęgi o tej samej podstawie', metoda: 'Podstawa jest od początku ta sama: przy mnożeniu dodaje wykładniki, przy dzieleniu odejmuje.' },
+  'potegi-sprowadzanie-podstawy': { skillId: 'potegi-dzialania', nazwa: 'Sprowadzanie do jednej podstawy', metoda: 'Zapisuje liczby jako potęgi tej samej podstawy (9 = 3², 8 = 2³) i dopiero działa na wykładnikach. Tu trafia też zadanie, w którym tylko jedna część tego wymaga.' },
+  'potega-potegi-i-iloczynu': { skillId: 'potegi-dzialania', nazwa: 'Potęga potęgi i iloczynu', metoda: 'Mnoży wykładniki, a iloczyn podnosi do potęgi czynnik po czynniku. Nie musi zmieniać podstawy.' },
   'potegi-ten-sam-wykladnik': { skillId: 'potegi-dzialania', nazwa: 'Potęgi o tym samym wykładniku', metoda: 'Mnoży lub dzieli podstawy, gdy wykładniki są równe, albo rozkłada podstawę na czynniki.' },
   // potegi-wartosc
   'wartosc-potegi-i-kolejnosc': { skillId: 'potegi-wartosc', nazwa: 'Wartość potęgi i kolejność działań', metoda: 'Oblicza potęgi (i pierwiastki), potem resztę działań we właściwej kolejności.' },
@@ -75,26 +75,26 @@ export const RODZINY = {
   'rownanie-liniowe': { skillId: 'rownania', nazwa: 'Równanie z nawiasem lub ułamkiem', metoda: 'Pozbywa się nawiasów i mianowników, zbiera niewiadome po jednej stronie.' },
   'rownanie-z-figury': { skillId: 'rownania', nazwa: 'Równanie z własności figury', metoda: 'Przyrównuje boki lub obwód opisane wyrażeniami.' },
   // zapis
-  'wyrazenie-z-zaleznosci': { skillId: 'zapis', nazwa: 'Wyrażenie z opisu zależności', metoda: 'Zapisuje „o tyle więcej”, „tyle razy mniej” i kolejne czynności jednym wyrażeniem.' },
+  'wyrazenie-z-zaleznosci': { skillId: 'zapis', nazwa: 'Wyrażenie z opisu zależności', metoda: 'Zapisuje „o tyle więcej”, „tyle razy mniej”, kolejne czynności albo podaną regułę jednym wyrażeniem, bez obliczania wyniku.' },
   'uzasadnianie-wyrazeniem': { skillId: 'zapis', nazwa: 'Uzasadnianie wyrażeniem', metoda: 'Zapisuje ogólny przypadek literą i z postaci wyrażenia wyciąga wniosek.' },
-  'regula-w-ciagu-figur': { skillId: 'zapis', nazwa: 'Reguła w ciągu figur', metoda: 'Sprawdza, co przybywa w każdym kroku, i przewiduje dalszy numer.' },
+  'regula-w-ciagu-figur': { skillId: 'zapis', nazwa: 'Reguła w ciągu figur', metoda: 'Sprawdza, co przybywa w każdym kroku albo co ile kroków wzór się powtarza, i przewiduje dalszy numer.' },
   // wzory
   'przeksztalcanie-wzoru': { skillId: 'wzory', nazwa: 'Przekształcanie wzoru', metoda: 'Wyznacza wskazaną literę działaniami odwrotnymi po obu stronach.' },
   'wartosc-wyrazenia': { skillId: 'wzory', nazwa: 'Wartość wyrażenia i podstawianie', metoda: 'Podstawia liczby (także ujemne) do wyrażenia lub wzoru i liczy.' },
   'wlasnosci-liczb-ze-wzoru': { skillId: 'wzory', nazwa: 'Własności liczb ze wzoru', metoda: 'Z postaci wzoru odczytuje parzystość lub różnicę, bez podstawiania wszystkich liczb.' },
   // procent
-  'procent-z-liczby': { skillId: 'procent', nazwa: 'Procent danej liczby', metoda: 'Zamienia procent na ułamek i mnoży przez liczbę.' },
+  'procent-z-liczby': { skillId: 'procent', nazwa: 'Procent danej liczby', metoda: 'Zamienia procent (lub ułamek) na część liczby i mnoży. Diagram jest co najwyżej w odpowiedziach.' },
   'jaki-to-procent': { skillId: 'procent', nazwa: 'Jakim procentem lub jaką częścią jest liczba', metoda: 'Dzieli część przez całość i zapisuje wynik jako ułamek lub procent.' },
   'calosc-z-procentu': { skillId: 'procent', nazwa: 'Całość z podanego procentu', metoda: 'Ustala, ile to 1% (albo wygodna część), i wraca do 100%.' },
   // zmiana-procent
   'wartosc-po-obnizce': { skillId: 'zmiana-procent', nazwa: 'Wartość po obniżce', metoda: 'Od 100% odejmuje obniżkę i liczy pozostały procent ceny.' },
-  'odtworzenie-wartosci-poczatkowej': { skillId: 'zmiana-procent', nazwa: 'Odtworzenie wartości początkowej', metoda: 'Wie, że cena po zmianie to np. 80% początkowej, i cofa się do 100%.' },
+  'odtworzenie-wartosci-poczatkowej': { skillId: 'zmiana-procent', nazwa: 'Odtworzenie wartości początkowej', metoda: 'Wie, jakim procentem wartości początkowej jest wartość po zmianie albo sama różnica, i cofa się do 100%.' },
   'o-ile-procent': { skillId: 'zmiana-procent', nazwa: 'O ile procent wzrosła lub zmalała', metoda: 'Różnicę dzieli przez wartość początkową, a nie końcową.' },
   'wielokrotna-zmiana-procentowa': { skillId: 'zmiana-procent', nazwa: 'Wielokrotna zmiana procentowa', metoda: 'Drugi procent liczy od wyniku pierwszej zmiany.' },
   'porownanie-promocji': { skillId: 'zmiana-procent', nazwa: 'Porównanie promocji', metoda: 'Sprowadza oferty do tej samej podstawy (cena za jednostkę albo procent ceny) i porównuje.' },
   // proporcje
   'skala-dlugosci': { skillId: 'proporcje', nazwa: 'Skala i odległość', metoda: 'Mnoży lub dzieli długość przez skalę i zamienia jednostki.' },
-  'skala-i-pole': { skillId: 'proporcje', nazwa: 'Skala i pole', metoda: 'Najpierw przelicza oba wymiary, dopiero z nich liczy pole.' },
+  'skala-i-pole': { skillId: 'proporcje', nazwa: 'Skala i pole', metoda: 'Najpierw przelicza długości przez skalę (także tylko jednej z figur), dopiero z nich liczy pole lub obwód.' },
   'podzial-w-stosunku': { skillId: 'proporcje', nazwa: 'Podział w stosunku', metoda: 'Sumuje części, liczy wartość jednej części i mnoży.' },
   'skracanie-stosunku': { skillId: 'proporcje', nazwa: 'Równość i skracanie stosunków', metoda: 'Dzieli oba wyrazy stosunku przez to samo i porównuje.' },
   'wprost-proporcjonalne': { skillId: 'proporcje', nazwa: 'Wielkości wprost proporcjonalne', metoda: 'Ile razy rośnie jedna wielkość, tyle razy druga.' },
@@ -109,7 +109,7 @@ export const RODZINY = {
   'katy-rownanie': { skillId: 'katy', nazwa: 'Kąty opisane jedną niewiadomą', metoda: 'Zapisuje kąty przez jeden z nich i układa równanie z sumy kątów.' },
   'katy-trojkat-rownoramienny': { skillId: 'katy', nazwa: 'Kąty w trójkącie równoramiennym', metoda: 'Rozpoznaje równe ramiona i równe kąty przy podstawie, potem korzysta z sumy kątów.' },
   'katy-proste-rownolegle': { skillId: 'katy', nazwa: 'Kąty przy prostych równoległych', metoda: 'Przenosi kąty naprzemianległe i odpowiadające, w trapezie i równoległoboku sumuje do 180°.' },
-  'trojkat-30-60-90': { skillId: 'katy', nazwa: 'Trójkąt 30°, 60°, 90°', metoda: 'Korzysta ze stałych zależności boków: a, 2a, a√3.' },
+  'trojkat-30-60-90': { skillId: 'katy', nazwa: 'Trójkąt 30°, 60°, 90°', metoda: 'Korzysta ze stałych zależności boków a, 2a, a√3, wynikających z kątów. Gdy dane są boki, a nie kąty, to rodzina z Pitagorasa.' },
   // uklad
   'punkty-w-ukladzie': { skillId: 'uklad', nazwa: 'Odczyt i przesuwanie punktów', metoda: 'Odczytuje współrzędne, przesuwa punkt i uzupełnia wierzchołki figury.' },
   'pole-w-ukladzie': { skillId: 'uklad', nazwa: 'Pole figury w układzie współrzędnych', metoda: 'Wybiera podstawę równoległą do osi i odczytuje wysokość z kratek.' },
@@ -123,13 +123,15 @@ export const RODZINY = {
   'pole-przez-podzial': { skillId: 'pola-obwody', nazwa: 'Pole przez podział lub odejmowanie', metoda: 'Rozcina figurę na znane części albo odejmuje je od całości.' },
   'wysokosc-z-dwoch-pol': { skillId: 'pola-obwody', nazwa: 'Wysokość z dwóch wzorów na pole', metoda: 'To samo pole zapisuje na dwa sposoby i wyznacza wysokość.' },
   'obwod-figury-zlozonej': { skillId: 'pola-obwody', nazwa: 'Obwód figury złożonej', metoda: 'Sumuje tylko boki zewnętrzne, a wspólny odcinek liczy dwa razy lub wcale.' },
-  'prostokat-z-malych-czesci': { skillId: 'pola-obwody', nazwa: 'Prostokąt z jednakowych części', metoda: 'Bok dużej figury wyraża przez bok małej i układa zależność.' },
+  'prostokat-z-malych-czesci': { skillId: 'pola-obwody', nazwa: 'Prostokąt z jednakowych części', metoda: 'Bok dużej figury wyraża przez bok małej i z podanej miary (pola, obwodu, długości) liczy wymiary.' },
   'prostokat-pole-i-obwod': { skillId: 'pola-obwody', nazwa: 'Pole i obwód prostokąta', metoda: 'Ustala brakujące boki z danych lub rysunku i liczy pole albo obwód.' },
   // wlasnosci
   'nierownosc-trojkata': { skillId: 'wlasnosci', nazwa: 'Nierówność trójkąta', metoda: 'Trzeci bok jest dłuższy od różnicy i krótszy od sumy dwóch pozostałych.' },
   'osie-symetrii': { skillId: 'wlasnosci', nazwa: 'Osie symetrii', metoda: 'Sprawdza, czy po złożeniu wzdłuż prostej obie części się pokryją.' },
   'przystawanie-trojkatow': { skillId: 'wlasnosci', nazwa: 'Przystawanie trójkątów', metoda: 'Uzupełnia trzeci kąt i sprawdza cechę: bok, kąty przy nim lub kąt między bokami.' },
   'romb-60': { skillId: 'wlasnosci', nazwa: 'Romb z kątem 60°', metoda: 'Zauważa, że krótsza przekątna dzieli romb na dwa trójkąty równoboczne.' },
+  'dlugosci-w-podziale-na-kwadraty': { skillId: 'wlasnosci', nazwa: 'Długości w podziale na kwadraty', metoda: 'Z równości boków kwadratów wyraża wszystkie odcinki przez jeden i porównuje je; nie zna żadnej długości.' },
+  'trapez-z-trojkatow-rownoramiennych': { skillId: 'wlasnosci', nazwa: 'Figura z trójkątów 45°, 45°, 90°', metoda: 'Z równych boków i kątów 45° ustala, które odcinki są równe, bez liczenia z Pitagorasa.' },
   // kolo
   'dlugosc-okregu': { skillId: 'kolo', nazwa: 'Długość okręgu', metoda: 'Podstawia promień lub średnicę do 2πr.' },
   'pole-kola': { skillId: 'kolo', nazwa: 'Pole koła', metoda: 'Podstawia promień do πr², a średnicę najpierw dzieli przez 2.' },
@@ -142,7 +144,7 @@ export const RODZINY = {
   'pitagoras-rownoramienny': { skillId: 'pitagoras', nazwa: 'Pitagoras w trójkącie równoramiennym', metoda: 'Wysokość dzieli podstawę (lub cięciwę) na pół i tworzy trójkąt prostokątny.' },
   'trojkat-rownoboczny-wysokosc': { skillId: 'pitagoras', nazwa: 'Wysokość trójkąta równobocznego', metoda: 'Dzieli trójkąt na dwa prostokątne i liczy wysokość a√3/2.' },
   'pitagoras-w-rombie': { skillId: 'pitagoras', nazwa: 'Pitagoras w rombie', metoda: 'Połowy przekątnych i bok tworzą trójkąt prostokątny.' },
-  'trojkat-prostokatny-rownoramienny': { skillId: 'pitagoras', nazwa: 'Trójkąt 45°, 45°, 90° i przekątna kwadratu', metoda: 'Korzysta z równych przyprostokątnych i przekątnej a√2.' },
+  'trojkat-prostokatny-rownoramienny': { skillId: 'pitagoras', nazwa: 'Trójkąt 45°, 45°, 90° i przekątna kwadratu', metoda: 'Korzysta z równych przyprostokątnych i liczy przekątną a√2 z Pitagorasa.' },
   // objetosc
   'objetosc-prostopadloscianu': { skillId: 'objetosc', nazwa: 'Objętość prostopadłościanu', metoda: 'Mnoży trzy wymiary, bierze część lub procent objętości, dopełnia do bryły.' },
   'wymiar-z-objetosci-lub-pola': { skillId: 'objetosc', nazwa: 'Wymiar z objętości lub pola powierzchni', metoda: 'Cofa się do krawędzi i dopiero liczy szukaną wielkość.' },
@@ -161,8 +163,8 @@ export const RODZINY = {
   'pitagoras-w-bryle': { skillId: 'siatki', nazwa: 'Pitagoras w bryle', metoda: 'Znajduje trójkąt prostokątny w ścianie bryły i liczy brakującą krawędź.' },
   'szescian-pociety': { skillId: 'siatki', nazwa: 'Sześcian pocięty na małe', metoda: 'Liczy małe sześciany według miejsca: narożnik, krawędź, środek ściany.' },
   // diagramy
-  'diagram-slupkowy': { skillId: 'diagramy', nazwa: 'Odczyt diagramu słupkowego', metoda: 'Odczytuje wartości, sumuje je i porównuje: o ile, ile razy, jaka część.' },
-  'diagram-kolowy': { skillId: 'diagramy', nazwa: 'Diagram kołowy i procent z liczby', metoda: 'Brakującą część uzupełnia do 100% i przelicza procenty na liczby.' },
+  'diagram-slupkowy': { skillId: 'diagramy', nazwa: 'Odczyt diagramu słupkowego', metoda: 'Odczytuje wartości, sumuje je i porównuje: o ile, ile razy, jaka część lub jaki procent.' },
+  'diagram-kolowy': { skillId: 'diagramy', nazwa: 'Odczyt diagramu kołowego', metoda: 'Odczytuje udziały, sumuje je lub uzupełnia do 100%, przelicza na liczby i ocenia, co wynika z diagramu.' },
   // srednia
   'suma-ze-sredniej': { skillId: 'srednia', nazwa: 'Suma ze średniej', metoda: 'Mnoży średnią przez liczbę danych i z sumy wyznacza brakującą wartość.' },
   'srednia-z-danych': { skillId: 'srednia', nazwa: 'Średnia z danych', metoda: 'Odczytuje dane, sumuje i dzieli przez ich liczbę.' },
