@@ -9,6 +9,13 @@ import { RODZINY, type RodzinaId } from './rodziny';
 
 export type Trudnosc = 1 | 2 | 3;
 
+/**
+ * Wersja przypisań. Podnieś ją przy każdej zmianie rodziny, umiejętności, poziomu albo pola `niejednoznaczne`:
+ * historia prób trzyma tylko klucz zadania, więc po zmianie ten sam uczeń może mieć inny wynik z tych samych danych.
+ * 1: etap 2 (24.12.2026). 2: poprawki po walidacji 66 zadań i przeglądzie pozostałych 376.
+ */
+export const WERSJA_METRYKI = 2;
+
 export interface Metryka {
   /** Umiejętność dominująca: identyfikator tematu z tematy.ts. */
   skillId: string;
@@ -17,6 +24,8 @@ export interface Metryka {
   zrodlo: 'CKE' | 'szacunek';
   /** Poziom wykonania w kraju (%), tylko dla źródła CKE. */
   wykonanie?: number;
+  /** Powód, dla którego z wyniku nie da się wnioskować o jednej umiejętności. Takie zadanie nie jest dowodem opanowania. */
+  niejednoznaczne?: string;
 }
 
 /** Sprawozdania, z których są procenty. Suma punktów ważona tymi procentami zgadza się ze średnim wynikiem w kraju. */
@@ -52,7 +61,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2026-grudzien#12': sza('skala-i-pole', 3),
   'cke-2026-grudzien#13': sza('nierownosc-trojkata', 2),
   'cke-2026-grudzien#14': sza('pole-figury-z-kolem', 2),
-  'cke-2026-grudzien#15': sza('objetosc-graniastoslupa', 3),
+  'cke-2026-grudzien#15': { ...sza('objetosc-graniastoslupa', 3), niejednoznaczne: 'Osobno objętość i osobno pole boczne z Pitagorasem: z jednego wyniku nie wiadomo, co uczeń umie.' },
   'cke-2026-grudzien#16': sza('wypisanie-wynikow', 2),
   'cke-2026-grudzien#17': sza('rownanie-suma-czesci', 2),
   'cke-2026-grudzien#18': sza('rownanie-dwa-opisy', 3),
@@ -81,7 +90,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2026-czerwiec#19': sza('pole-trapezu', 3),
   'cke-2026-czerwiec#20': sza('objetosc-graniastoslupa', 3),
   // cke-2026-maj
-  'cke-2026-maj#1': sza('procent-z-liczby', 1),
+  'cke-2026-maj#1': sza('diagram-kolowy', 1),
   'cke-2026-maj#2': sza('nwd-nww', 2),
   'cke-2026-maj#3': sza('pierwiastek-z-wyniku-dzialania', 2),
   'cke-2026-maj#4': sza('potegi-ta-sama-podstawa', 1),
@@ -126,7 +135,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2025-czerwiec#1': sza('suma-ze-sredniej', 2),
   'cke-2025-czerwiec#2': sza('ulamek-z-liczby', 1),
   'cke-2025-czerwiec#3': sza('zamiana-jednostek', 1),
-  'cke-2025-czerwiec#4': sza('potegi-ta-sama-podstawa', 2),
+  'cke-2025-czerwiec#4': sza('potegi-sprowadzanie-podstawy', 2),
   'cke-2025-czerwiec#5': sza('podzielnosc-sumy-iloczynu', 2),
   'cke-2025-czerwiec#6': sza('prawdopodobienstwo-klasyczne', 2),
   'cke-2025-czerwiec#7': sza('ulamek-z-liczby', 2),
@@ -146,7 +155,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2025-czerwiec#21': sza('objetosc-ostroslupa', 2),
   // cke-2025-maj
   'cke-2025-maj#1': cke('jaki-to-procent', 59),
-  'cke-2025-maj#2': cke('dzialania-na-ujemnych', 46),
+  'cke-2025-maj#2': cke('dzialania-na-ulamkach-roznych', 46),
   'cke-2025-maj#3': cke('dzielenie-z-reszta', 79),
   'cke-2025-maj#4': cke('suma-ze-sredniej', 64),
   'cke-2025-maj#5': cke('przeksztalcanie-wzoru', 57),
@@ -188,18 +197,18 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2024-czerwiec#19': sza('objetosc-z-siatki-lub-rysunku', 3),
   // cke-2024-maj
   'cke-2024-maj#1': cke('diagram-slupkowy', 66),
-  'cke-2024-maj#2': cke('ulamki-na-osi', 52),
+  'cke-2024-maj#2': cke('wspolny-mianownik', 52),
   'cke-2024-maj#3': cke('suma-ze-sredniej', 62),
   'cke-2024-maj#4': cke('dzialania-na-ujemnych', 48),
   'cke-2024-maj#5': cke('katy-proste-rownolegle', 64),
   'cke-2024-maj#6': cke('przeksztalcanie-wzoru', 46),
-  'cke-2024-maj#7': cke('potegi-ta-sama-podstawa', 49),
+  'cke-2024-maj#7': cke('potegi-sprowadzanie-podstawy', 49),
   'cke-2024-maj#8': cke('prawdopodobienstwo-po-zmianie', 61),
   'cke-2024-maj#9': cke('wyraz-razy-nawias', 66),
   'cke-2024-maj#10': cke('obliczenia-zegarowe', 67),
   'cke-2024-maj#11': cke('wprost-proporcjonalne', 65),
   'cke-2024-maj#12': cke('punkty-w-ukladzie', 70),
-  'cke-2024-maj#13': cke('skracanie-stosunku', 66),
+  'cke-2024-maj#13': cke('dlugosci-w-podziale-na-kwadraty', 66),
   'cke-2024-maj#14': cke('pole-trojkata', 31),
   'cke-2024-maj#15': cke('sciany-ostroslupa', 51),
   'cke-2024-maj#16': cke('rownanie-ulamek-calosci', 35),
@@ -312,7 +321,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2021-maj#3': cke('wspolny-mianownik', 71),
   'cke-2021-maj#4': cke('potega-potegi-i-iloczynu', 71),
   'cke-2021-maj#5': cke('podzielnosc-sumy-iloczynu', 47),
-  'cke-2021-maj#6': cke('procent-z-liczby', 34),
+  'cke-2021-maj#6': cke('wyrazenie-z-zaleznosci', 34),
   'cke-2021-maj#7': cke('szacowanie-wyrazenia-z-pierwiastkiem', 44),
   'cke-2021-maj#8': cke('wlasnosci-liczb-ze-wzoru', 41),
   'cke-2021-maj#9': cke('wartosc-wyrazenia', 34),
@@ -327,7 +336,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2021-maj#18': cke('rownanie-dwa-opisy', 29),
   'cke-2021-maj#19': cke('wysokosc-z-dwoch-pol', 29),
   // cke-2021-marzec
-  'cke-2021-marzec#1': sza('calosc-z-procentu', 3),
+  'cke-2021-marzec#1': sza('diagram-kolowy', 3),
   'cke-2021-marzec#2': sza('cechy-podzielnosci', 2),
   'cke-2021-marzec#3': sza('wspolny-mianownik', 2),
   'cke-2021-marzec#4': sza('dzialania-na-ulamkach-roznych', 2),
@@ -342,7 +351,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2021-marzec#13': sza('prostokat-pole-i-obwod', 2),
   'cke-2021-marzec#14': sza('pitagoras-w-rombie', 2),
   'cke-2021-marzec#15': sza('pole-powierzchni-prostopadloscianu', 3),
-  'cke-2021-marzec#16': sza('rownanie-ulamek-calosci', 2),
+  'cke-2021-marzec#16': sza('uzasadnianie-wyrazeniem', 2),
   'cke-2021-marzec#17': sza('droga-z-pitagorasa', 3),
   'cke-2021-marzec#18': sza('rownanie-po-zmianie', 3),
   'cke-2021-marzec#19': sza('obwod-figury-zlozonej', 3),
@@ -356,10 +365,10 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2020-lipiec#7': sza('przeksztalcanie-wzoru', 2),
   'cke-2020-lipiec#8': sza('potegi-ta-sama-podstawa', 1),
   'cke-2020-lipiec#9': sza('pierwiastek-z-wyniku-dzialania', 1),
-  'cke-2020-lipiec#10': sza('diagram-kolowy', 2),
+  'cke-2020-lipiec#10': sza('procent-z-liczby', 2),
   'cke-2020-lipiec#11': sza('skladanie-siatki', 3),
   'cke-2020-lipiec#12': sza('suma-i-roznica', 2),
-  'cke-2020-lipiec#13': sza('trojkat-prostokatny-rownoramienny', 3),
+  'cke-2020-lipiec#13': sza('trapez-z-trojkatow-rownoramiennych', 3),
   'cke-2020-lipiec#14': sza('trojkat-30-60-90', 3),
   'cke-2020-lipiec#15': sza('rownanie-z-figury', 2),
   'cke-2020-lipiec#16': sza('katy-trojkat-rownoramienny', 3),
@@ -385,7 +394,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2020-czerwiec#14': sza('trojkat-rownoboczny-wysokosc', 2),
   'cke-2020-czerwiec#15': sza('pole-trojkata', 3),
   'cke-2020-czerwiec#16': sza('katy-rownanie', 3),
-  'cke-2020-czerwiec#17': sza('wypisanie-wynikow', 3),
+  'cke-2020-czerwiec#17': sza('wypisywanie-i-przypadki', 3),
   'cke-2020-czerwiec#18': sza('rownanie-ulamek-calosci', 3),
   'cke-2020-czerwiec#19': sza('obliczenia-kalendarzowe', 2),
   'cke-2020-czerwiec#20': sza('pole-i-zuzycie', 3),
@@ -413,7 +422,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2020-marzec#20': sza('pole-trapezu', 3),
   'cke-2020-marzec#21': sza('objetosc-prostopadloscianu', 3),
   // cke-2019-czerwiec
-  'cke-2019-czerwiec#1': sza('diagram-kolowy', 2),
+  'cke-2019-czerwiec#1': sza('diagram-slupkowy', 2),
   'cke-2019-czerwiec#2': sza('diagram-kolowy', 2),
   'cke-2019-czerwiec#3': sza('zaokraglanie', 1),
   'cke-2019-czerwiec#4': sza('droga-lub-czas-z-predkosci', 2),
@@ -464,7 +473,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2018-grudzien#5': sza('prostokat-pole-i-obwod', 2),
   'cke-2018-grudzien#6': sza('zamiana-jednostek-predkosci', 3),
   'cke-2018-grudzien#7': sza('zaokraglanie', 1),
-  'cke-2018-grudzien#8': sza('mnozenie-i-wlaczanie-pierwiastkow', 2),
+  'cke-2018-grudzien#8': sza('wyraz-razy-nawias', 2),
   'cke-2018-grudzien#9': sza('suma-ze-sredniej', 2),
   'cke-2018-grudzien#10': sza('prawdopodobienstwo-klasyczne', 2),
   'cke-2018-grudzien#11': sza('rownanie-ulamek-calosci', 2),

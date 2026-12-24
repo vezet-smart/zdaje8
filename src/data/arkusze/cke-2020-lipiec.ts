@@ -271,7 +271,8 @@ const sheet: Sheet = {
       ],
       explanation: [
         'Górny trójkąt ma przyprostokątne: wysokość i krótszą podstawę. Jest równoramienny, więc są równe (oznaczmy $h$).',
-        'Przekątna ma kąty $45°$, więc drugi trójkąt też ma kąt prosty i dwa kąty $45°$. Jego przeciwprostokątna to dłuższa podstawa, równa $2h$. Wysokość to połowa dłuższej podstawy.',
+        'Przekątna tworzy z dłuższą podstawą kąt $45°$, więc drugi trójkąt ma kąty $45°$, $90°$, $45°$, a dłuższa podstawa to jego najdłuższy bok.',
+        'Z wierzchołka kąta prostego opuść na dłuższą podstawę wysokość. Jest równa $h$, bo to też wysokość trapezu. Dzieli trójkąt na dwa mniejsze, też z kątami $45°$, więc każdy z nich ma dwa boki równe $h$. Dłuższa podstawa to $h + h = 2h$, czyli wysokość to jej połowa.',
       ],
     },
     {

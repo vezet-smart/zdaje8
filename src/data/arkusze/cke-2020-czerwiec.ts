@@ -100,15 +100,18 @@ const TROJKAT_15 = (() => {
 })();
 
 // Zad. 17: przedział ośmioosobowy, okno po prawej, pociąg jedzie „w górę”.
+// Ciemny pasek przy fotelu to oparcie: górny rząd siedzi tyłem do kierunku jazdy, dolny przodem.
+const OPARCIE = (x: number, y: number) => `<rect x="${x}" y="${y}" width="44" height="7" rx="3" fill="${INK}"/>`;
 const PRZEDZIAL_17 = (() => {
   let g = `<rect x="60" y="20" width="230" height="110" fill="#fff" stroke="${INK}" stroke-width="2.4"/>`;
   g += `<rect x="52" y="62" width="16" height="26" fill="#fff" stroke="none"/>` + seg([52, 62], [68, 62], 'stroke-width="2.4"') + seg([52, 88], [68, 88], 'stroke-width="2.4"') + txt(44, 80, 'drzwi', 'text-anchor="end" font-size="12"');
   g += seg([290, 55], [290, 95], 'stroke-width="5"') + txt(298, 80, 'okno', 'font-size="12"');
   const gora = ['41', '43', '47', '45'], dol = ['42', '48', '44', '46'];
-  gora.forEach((n, i) => { g += `<rect x="${78 + i * 52}" y="32" width="40" height="26" fill="${SOFT}" stroke="${INK}"/>` + txt(98 + i * 52, 50, n, 'text-anchor="middle" font-weight="700" font-size="12"'); });
-  dol.forEach((n, i) => { g += `<rect x="${78 + i * 52}" y="92" width="40" height="26" fill="${SOFT}" stroke="${INK}"/>` + txt(98 + i * 52, 110, n, 'text-anchor="middle" font-weight="700" font-size="12"'); });
+  gora.forEach((n, i) => { g += `<rect x="${78 + i * 52}" y="32" width="40" height="26" fill="${SOFT}" stroke="${INK}"/>` + OPARCIE(76 + i * 52, 26) + txt(98 + i * 52, 50, n, 'text-anchor="middle" font-weight="700" font-size="12"'); });
+  dol.forEach((n, i) => { g += `<rect x="${78 + i * 52}" y="92" width="40" height="26" fill="${SOFT}" stroke="${INK}"/>` + OPARCIE(76 + i * 52, 117) + txt(98 + i * 52, 110, n, 'text-anchor="middle" font-weight="700" font-size="12"'); });
   g += seg([380, 120], [380, 40], 'stroke-width="2.4"') + `<polygon points="380,30 374,44 386,44" fill="${INK}"/>` + txt(380, 140, 'kierunek jazdy pociągu', 'text-anchor="middle" font-size="11"');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 150" font-family="DM Sans, sans-serif">${g}</svg>`;
+  g += OPARCIE(78, 141) + txt(128, 148, '– oparcie fotela', 'font-size="12"');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 156" font-family="DM Sans, sans-serif">${g}</svg>`;
 })();
 
 // Zad. 21: siatka ostrosłupa o podstawie kwadratu 5 cm, wierzchołek nad wierzchołkiem podstawy (H = 12).
@@ -340,7 +343,7 @@ const sheet: Sheet = {
     {
       id: 'cke-2020-czerwiec-17', skill: 'Wypisywanie wszystkich możliwości', number: 17, points: 2, kind: 'open', dzialy: ['dane-prawdopodobienstwo'], tagi: ['tekstowe'],
       intro: ['Na rysunku przedstawiono układ miejsc w przedziale ośmioosobowym wagonu kolejowego i zaznaczono kierunek jazdy pociągu.', 'Edyta z Agnieszką planują zakup biletów na wspólną podróż. Wszystkie miejsca w przedziale są wolne. Edyta chce siedzieć przy oknie, natomiast Agnieszka chce siedzieć przodem do kierunku jazdy.'],
-      figure: { src: PRZEDZIAL_17, alt: 'Przedział: drzwi po lewej, okno po prawej. Górny rząd foteli: 41, 43, 47, 45. Dolny rząd: 42, 48, 44, 46. Strzałka kierunku jazdy skierowana w górę.', width: 440 },
+      figure: { src: PRZEDZIAL_17, alt: 'Przedział: drzwi po lewej, okno po prawej. Górny rząd foteli: 41, 43, 47, 45. Dolny rząd: 42, 48, 44, 46. Oparcia górnych foteli są u góry, a dolnych na dole, więc oba rzędy są zwrócone do siebie. Strzałka kierunku jazdy skierowana w górę.', width: 440 },
       instruction: 'Podaj wszystkie możliwości wyboru miejsc spełniające jednocześnie powyższe warunki. Zapisz rozwiązanie.',
       hint: 'Wypisz osobno miejsca przy oknie i miejsca przodem do kierunku jazdy. Potem łącz je w pary.',
       grading: [
