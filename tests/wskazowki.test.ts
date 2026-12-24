@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
 // Wskazówki do zadań zamkniętych z arkuszy (B-46): pierwszy krok, bez odpowiedzi, tylko w ćwiczeniach.
+import katex from 'katex';
 import { act, createElement, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TaskView } from '../src/components/TaskView';
-import { WSKAZOWKI } from '../src/data/wskazowki';
+import { WSKAZOWKI, wskazowka } from '../src/data/wskazowki';
 import { findTask, keyOf } from '../src/lib/daily';
 import { zestawUrl } from '../src/lib/practice';
-import { SHEETS } from '../src/data/sheets';
+import { SHEETS, TRENINGOWE } from '../src/data/sheets';
 import { dayKey, store } from '../src/lib/store';
 import Daily from '../src/pages/Daily';
 import Practice from '../src/pages/Practice';
@@ -27,6 +28,13 @@ it('każda należy do zadania zamkniętego i nie podaje dobrej odpowiedzi', () =
       : t.kind === 'pair' ? t.pairs.map((p) => p.options.find((o) => o.label === p.answer)!.text) : [];
     for (const d of dobre) expect(tekst, id).not.toContain(d);
   }
+});
+
+it('ma ją każde zadanie zamknięte do ćwiczeń, a wzory się renderują', () => {
+  const zamkniete = TRENINGOWE.flatMap((s) => s.tasks).filter((t) => t.kind !== 'open');
+  expect(zamkniete.filter((t) => !wskazowka(t)).map((t) => t.id)).toEqual([]);
+  for (const [id, tekst] of Object.entries(WSKAZOWKI))
+    for (const [, wzor] of tekst.matchAll(/\$([^$]+)\$/g)) expect(() => katex.renderToString(wzor, { throwOnError: true, strict: 'error' }), id).not.toThrow();
 });
 
 const SHEET = 'cke-2023-maj';
