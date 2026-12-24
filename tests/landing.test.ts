@@ -47,7 +47,7 @@ describe('strona startowa', () => {
     expect(faq.size).toBe(12);
     expect(faq.get('Czy Zdaje8 gwarantuje lepszy wynik egzaminu?')).toMatch(/^Nie,/);
     expect(faq.get('Czy Zdaje8 zastąpi korepetycje?')).toContain('nie uczy tematu od zera');
-    expect(faq.get('Co jeśli moje dziecko jest słabe z matematyki?')).toContain('mniej zadań otwartych');
+    expect(faq.get('Co jeśli matematyka sprawia mojemu dziecku trudność?')).toContain('mniej zadań otwartych');
     // „Teraz za nic” przestaje być prawdą, gdy ruszą płatności.
     expect(faq.get('Arkusze CKE są darmowe. Za co płacę?')!.startsWith('Teraz za nic')).toBe(!OFERTA.platnosci);
     expect(dom.querySelector('#poznaj-z8')!.textContent).toContain('uczyć się regularnie');
