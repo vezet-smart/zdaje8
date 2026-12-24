@@ -101,6 +101,7 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .katex-display { margin: 8px 0 14px; overflow-x: auto; overflow-y: hidden; }
 
 .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.opts.jedna-kolumna { grid-template-columns: 1fr; }
 .opt { display: flex; align-items: center; gap: 10px; text-align: left; background: var(--white); border: 2px solid var(--line); border-radius: var(--radius); padding: 10px 14px; cursor: pointer; min-height: 52px; font-size: 16px; }
 .opt:hover:not(:disabled) { border-color: var(--ink); }
 .opt .letter { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--paper); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }

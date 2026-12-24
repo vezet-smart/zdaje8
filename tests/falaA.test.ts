@@ -16,7 +16,7 @@ const blisko = (a: number, b: number) => Math.abs(a - b) <= 1e-7 * Math.max(1, M
 
 /** Wartość wyrażenia z x. Osobny, prosty kalkulator, niezależny od kodu szablonów. */
 function wart(t: string, x = 0): number {
-  let s = t.replace(/\{,\}/g, '.').replace(/\\%/g, '').replace(/ : /g, '/').replace(/\\cdot/g, '*').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/x\^\{?2\}?/g, '(x*x)').replace(/\s/g, '');
+  let s = t.replace(/\{,\}/g, '.').replace(/\\%/g, '').replace(/ : /g, '/').replace(/\\cdot/g, '*').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/x\^\{?2\}?/g, '(x*x)').replace(/[{}]/g, '').replace(/\s/g, '');
   s = s.replace(/([\dx)])(?=[x(])/g, '$1*').replace(/([x)])(?=\d)/g, '$1*');
   if (!/^[-+*/().\dx]+$/.test(s)) throw new Error(`Nie umiem policzyć: ${t}`);
   return new Function('x', `return ${s}`)(x) as number;
@@ -156,7 +156,7 @@ describe('zabezpieczenia', () => {
     expect(wyrazenia.size).toBeGreaterThan(3);
     expect(liczbyProbnych.size).toBeGreaterThan(3);
     for (const s of FALA_A) for (const t of wszystkie(s)) {
-      for (const w of wzory(tekst(t))) expect(wyrazenia.has(w), w).toBe(false);
+      for (const w of wzory(tekst(t))) expect(wyrazenia.has(w.replace(/^\{(.*)\}$/, '$1')), w).toBe(false);
       const n = liczby(tekst(t));
       if (n.length >= 3) expect(liczbyProbnych.has(zestaw(n)), tekst(t)).toBe(false);
     }

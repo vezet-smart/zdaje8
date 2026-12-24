@@ -6,6 +6,8 @@ import type { Opcja, Szablon, ZlaOpcja } from './typy';
 
 const D = 'wyrazenia-rownania' as const;
 const m = (x: string | number) => `$${x}$`;
+/** Równanie w całości w jednym wierszu: na telefonie nie rozpada się w połowie. */
+const ciag = (x: string) => `${'$'}{${x}}$`;
 const naw = (n: number) => (n < 0 ? `(${n})` : String(n));
 
 /** Wielomian od najwyższej potęgi: [2, -3, 5] → 2x^2 - 3x + 5. */
@@ -246,7 +248,7 @@ const rownanieNawias = zPrzestrzeni({ id: 'rownanie-nawias', dzial: D, skill: 'R
       const e = bledyNawiasu([a, b, k, x0]);
       const [L, P] = [lewa(a, b), w(k, e.d)];
       return {
-        stem: k && los() < 0.5 ? `Wyrażenia $${L}$ i $${P}$ mają taką samą wartość, gdy $x$ jest równe` : `Rozwiązaniem równania $${L} = ${P}$ jest liczba`,
+        stem: k && los() < 0.5 ? `Wyrażenia $${L}$ i $${P}$ mają taką samą wartość, gdy $x$ jest równe` : `Rozwiązaniem równania ${ciag(`${L} = ${P}`)} jest liczba`,
         dobra: liczba(x0),
         zle: [
           zle(liczba(e.bezMnozenia), `Przez $${a}$ mnożymy cały nawias, więc także liczbę $${b}$.`),
@@ -256,7 +258,7 @@ const rownanieNawias = zPrzestrzeni({ id: 'rownanie-nawias', dzial: D, skill: 'R
         ].filter((o) => a - k !== 1 || o.v !== e.bezDzielenia),
         podpowiedz: `Najpierw pozbądź się nawiasu: pomnóż przez $${a}$ każdy jego składnik.`,
         explanation: [
-          `Po wymnożeniu: $${w(a, a * b)} = ${P}$.`,
+          `Po wymnożeniu: ${ciag(`${w(a, a * b)} = ${P}`)}.`,
           `Zbieramy $x$ po jednej stronie: ${krokX(a - k, e.d - a * b)}.`,
           `Sprawdzenie: $${a} \\cdot (${x0} ${b < 0 ? '-' : '+'} ${Math.abs(b)}) = ${a * (x0 + b)}$ oraz $${k ? `${k === 1 ? x0 : `${k} \\cdot ${naw(x0)}`} ${e.d < 0 ? '-' : '+'} ${Math.abs(e.d)}` : e.d} = ${k * x0 + e.d}$.`,
         ],
@@ -270,7 +272,7 @@ const rownanieNawias = zPrzestrzeni({ id: 'rownanie-nawias', dzial: D, skill: 'R
       const { d } = bledyNawiasu([a, b, k, x0]);
       const row = (l: number, p: number): Opcja => ({ text: m(`${w(l, 0)} = ${p}`), v: p / l });
       return {
-        stem: `Po opuszczeniu nawiasu i uporządkowaniu równanie $${lewa(a, b)} = ${w(k, d)}$ ma postać`,
+        stem: `Po opuszczeniu nawiasu i uporządkowaniu równanie ${ciag(`${lewa(a, b)} = ${w(k, d)}`)} ma postać`,
         dobra: row(a - k, d - a * b),
         zle: [
           zle(row(a - k, d - b), `Przez $${a}$ trzeba pomnożyć także liczbę $${b}$.`),
@@ -279,7 +281,7 @@ const rownanieNawias = zPrzestrzeni({ id: 'rownanie-nawias', dzial: D, skill: 'R
           zle(row(a - k, a * b - d), 'Po prawej stronie odjęto w odwrotnej kolejności.'),
         ].filter((o) => k || !o.why.startsWith('Sprawdź')),
         podpowiedz: 'Wymnóż nawias. Potem wyrazy z $x$ zbierz po lewej stronie, a liczby po prawej.',
-        explanation: [`Po wymnożeniu: $${w(a, a * b)} = ${w(k, d)}$.`, `$x$ na lewo, liczby na prawo: $${w(a - k, 0)} = ${d - a * b}$.`],
+        explanation: [`Po wymnożeniu: ${ciag(`${w(a, a * b)} = ${w(k, d)}`)}.`, `$x$ na lewo, liczby na prawo: $${w(a - k, 0)} = ${d - a * b}$.`],
       };
     },
   }),
@@ -310,8 +312,8 @@ const rownanieNawias = zPrzestrzeni({ id: 'rownanie-nawias', dzial: D, skill: 'R
         explanation: gdzie === 0
           ? [`(2): $${a} \\cdot ${naw(b)} = ${a * b}$, nawias wymnożony dobrze.`, `(3): po przeniesieniu wyrazy zmieniły znak. (4): $${naw(r3)} : ${n} = ${x0}$. Wszystko się zgadza.`]
           : gdzie === 1
-            ? [`W wierszu (2) powinno być $${w(a, a * b)} = ${w(k, d)}$, bo $${a} \\cdot ${naw(b)} = ${a * b}$.`, `Poprawne rozwiązanie to $x = ${x0}$.`]
-            : [`W wierszu (3) powinno być $${w(n, 0)} = ${d - a * b}$, bo $${a * b}$ po przeniesieniu zmienia znak.`, `Poprawne rozwiązanie to $x = ${x0}$.`],
+            ? [`W wierszu (2) powinno być ${ciag(`${w(a, a * b)} = ${w(k, d)}`)}, bo $${a} \\cdot ${naw(b)} = ${a * b}$.`, `Poprawne rozwiązanie to $x = ${x0}$.`]
+            : [`W wierszu (3) powinno być ${ciag(`${w(n, 0)} = ${d - a * b}`)}, bo $${a * b}$ po przeniesieniu zmienia znak.`, `Poprawne rozwiązanie to $x = ${x0}$.`],
       };
     },
   }),
@@ -334,7 +336,7 @@ const rownanieUlamek = zPrzestrzeni({ id: 'rownanie-ulamek', dzial: D, skill: 'R
       const e = bledyUlamka([a, b, c, x0]);
       const L = los() < 0.5 && c > 0 ? `${c} + ${ulamekX(a, b)}` : `${ulamekX(a, b)} ${c < 0 ? '-' : '+'} ${Math.abs(c)}`;
       return {
-        stem: `Rozwiązaniem równania $${L} = ${e.d}$ jest liczba`,
+        stem: `Rozwiązaniem równania ${ciag(`${L} = ${e.d}`)} jest liczba`,
         dobra: liczba(x0),
         zle: [
           zle(liczba(e.bezC), `Mnożąc obie strony przez $${b}$, trzeba pomnożyć także liczbę $${c}$.`),
@@ -361,7 +363,7 @@ const rownanieUlamek = zPrzestrzeni({ id: 'rownanie-ulamek', dzial: D, skill: 'R
         return { text: m(`${l} ${srodek < 0 ? '-' : '+'} ${Math.abs(srodek)} = ${prawa}`), v: (prawa - srodek) / mnoznik - a };
       };
       return {
-        stem: `Po pomnożeniu obu stron równania $${ulamekX(a, b)} ${c < 0 ? '-' : '+'} ${Math.abs(c)} = ${e.d}$ przez $${b}$ otrzymujemy równanie`,
+        stem: `Po pomnożeniu obu stron równania ${ciag(`${ulamekX(a, b)} ${c < 0 ? '-' : '+'} ${Math.abs(c)} = ${e.d}`)} przez $${b}$ otrzymujemy równanie`,
         dobra: row(b * c, b * e.d),
         zle: [
           zle(row(c, b * e.d), `Liczbę $${c}$ też trzeba pomnożyć przez $${b}$.`),
@@ -382,7 +384,7 @@ const rownanieUlamek = zPrzestrzeni({ id: 'rownanie-ulamek', dzial: D, skill: 'R
     zadanie: ([a, b, c], los) => {
       const x0 = (c * a * b) / (a + b), n = (a * b) / nwd(a, b);
       return {
-        stem: los() < 0.5 ? `Rozwiązaniem równania $\\frac{x}{${a}} + \\frac{x}{${b}} = ${c}$ jest liczba` : `Suma $\\frac{x}{${a}} + \\frac{x}{${b}}$ jest równa $${c}$, gdy $x$ jest równe`,
+        stem: los() < 0.5 ? `Rozwiązaniem równania ${ciag(`\\frac{x}{${a}} + \\frac{x}{${b}} = ${c}`)} jest liczba` : `Suma $\\frac{x}{${a}} + \\frac{x}{${b}}$ jest równa $${c}$, gdy $x$ jest równe`,
         dobra: liczba(x0),
         zle: [
           zle(liczba(c * (a + b)), 'Nie wolno dodać mianowników. Sprowadź ułamki do wspólnego mianownika.'),
