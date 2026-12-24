@@ -44,6 +44,15 @@ describe('co jest dowodem (1)', () => {
     expect([u.n, u.dobre]).toEqual([2, 1]);
     expect(u.odrzucone).toEqual({ identyczne: 2, identyczneDobre: 2, zPomoca: 3, otwarte: 0, stare: 1, niejednoznaczne: 0 });
   });
+  it.each([['podpowiedz', { podpowiedz: true }], ['przyklad', { przyklad: L[3] }]] as const)('pomoc o tej samej godzinie co odpowiedź należy do tej odpowiedzi, a nie do następnej: %s', (_n, jaka) => {
+    const pomoc = { k: 'pomoc', at: at(0), key: L[0], ...jaka } as Zdarzenie;
+    // Druga odpowiedź na ten sam klucz to nowa treść, więc bez pomocy jest dowodem.
+    const z = [pomoc, odp(L[0], at(0)), odp(L[0], at(5), 0, { tresc: L[1] })];
+    for (const kolejnosc of [z, [...z].reverse(), [z[1], z[0], z[2]], [z[2], z[1], z[0]]]) {
+      const u = um(kolejnosc, 'podzielnosc');
+      expect([u.n, u.dobre, u.odrzucone.zPomoca]).toEqual([1, 0, 1]);
+    }
+  });
   it.each(['ai', 'reczne', 'brak', undefined] as const)('zadanie otwarte nigdy nie jest dowodem (ocena: %s)', (ocena) => {
     const k = OTWARTE[0];
     const u = um([odp(k, at(0), 1, ocena && { ocena })], METRYKA[k].skillId);
@@ -184,18 +193,18 @@ describe('stan ucznia (4, 6, 7, 8)', () => {
 });
 
 describe('pokrycie banku (4, 5)', () => {
-  it('nowy uczeń: 13 umiejętności bez wystarczającej liczby zadań, 4 dzięki generatorom, 13 wystarcza', () => {
+  it('nowy uczeń: 9 umiejętności bez wystarczającej liczby zadań, 8 dzięki generatorom, 13 wystarcza', () => {
     const m = mierz([]);
     const ile = (s: string) => m.umiejetnosci.filter((u) => u.pokrycie.status === s).map((u) => u.skillId).sort();
-    expect(ile('za-malo-zadan')).toEqual(['czas-jednostki', 'diagramy', 'nawiasy', 'objetosc', 'pitagoras', 'pole-powierzchni', 'predkosc', 'proporcje', 'rownania', 'rownania-tresc', 'siatki', 'wlasnosci', 'zmiana-procent']);
-    expect(ile('dzieki-generatorom')).toEqual(['kolo', 'pierwiastki', 'potegi-wartosc', 'szacowanie']);
+    expect(ile('za-malo-zadan')).toEqual(['czas-jednostki', 'diagramy', 'objetosc', 'pitagoras', 'pole-powierzchni', 'predkosc', 'proporcje', 'siatki', 'wlasnosci']);
+    expect(ile('dzieki-generatorom')).toEqual(['kolo', 'nawiasy', 'pierwiastki', 'potegi-wartosc', 'rownania', 'rownania-tresc', 'szacowanie', 'zmiana-procent']);
     expect(ile('wystarczajace')).toHaveLength(13);
     expect(m.umiejetnosci).toHaveLength(30);
   });
-  it('stan i pokrycie są niezależne: dobre dowody z nawiasów to nadal za mało zadań', () => {
-    const N = zamkniete('nawiasy');
-    const u = um(N.map((k, i) => odp(k, at(i))), 'nawiasy');
-    expect([u.stan, u.pokrycie.status, u.pokrycie.pozostale, u.pokrycie.maksDowodow, u.pokrycie.sufitBanku]).toEqual(['za-malo-danych', 'za-malo-zadan', 0, 4, { cwiczenia: 4, probne: 2, generowane: 0 }]);
+  it('stan i pokrycie są niezależne: dobre dowody z objętości to nadal za mało zadań', () => {
+    const N = zamkniete('objetosc');
+    const u = um(N.map((k, i) => odp(k, at(i))), 'objetosc');
+    expect([u.stan, u.pokrycie.status, u.pokrycie.pozostale, u.pokrycie.maksDowodow, u.pokrycie.sufitBanku]).toEqual(['za-malo-danych', 'za-malo-zadan', 0, 4, { cwiczenia: 4, probne: 1, generowane: 0 }]);
   });
   it('zadania obejrzane jako przykład zmniejszają liczbę pozostałych', () => {
     expect(um([{ k: 'pomoc', at: at(0), key: L[1], przyklad: L[0] }], 'podzielnosc').pokrycie.pozostale).toBe(L.length - 1);

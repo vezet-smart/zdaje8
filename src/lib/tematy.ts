@@ -1,8 +1,8 @@
 // Ćwiczenie wybranego działu (B-28): stan tematów, temat polecany i zestaw zadań z tematu.
 import { isProbny } from '../data/sheets';
 import { TEMATY, tematZadania, type Temat } from '../data/tematy';
-import type { Dzial } from '../data/types';
-import { cwiczoneSzablony, kluczSzablonu, SZABLONY, zKlucza } from './blizniaki';
+import type { ChoiceTask, Dzial } from '../data/types';
+import { cwiczoneSzablony, czynneSzablony, kluczSzablonu, type SZABLONY, tresc as trescSzablonu, zKlucza } from './blizniaki';
 import { allTasks, type Pool, type TaskKey, type TaskLog } from './daily';
 import { statusOf, type Status } from './mapa';
 import { ZESTAW_SIZE } from './report';
@@ -77,7 +77,7 @@ export function zestawZTematu(dzial: Dzial, tematId: string, log: TaskLog, today
 function zadaniaZSzablonow(dzial: Dzial, temat: Temat, log: TaskLog, today: string, n: number): TaskKey[] {
   const stan = (s: (typeof SZABLONY)[number]) => log[kluczSzablonu(s)];
   const kolejnosc = (s: (typeof SZABLONY)[number]) => (!stan(s) ? 1 : stan(s).box === 1 ? 0 : 2);
-  const moje = SZABLONY.filter((s) => s.dzial === dzial && temat.skills.includes(s.skill))
+  const moje = czynneSzablony().filter((s) => s.dzial === dzial && temat.skills.includes(s.skill))
     .sort((a, b) => kolejnosc(a) - kolejnosc(b) || (stan(a)?.last ?? '').localeCompare(stan(b)?.last ?? ''));
   if (!moje.length) return [];
   const dzien = Number(today.replace(/-/g, ''));
@@ -87,9 +87,9 @@ function zadaniaZSzablonow(dzial: Dzial, temat: Temat, log: TaskLog, today: stri
     const s = moje[i % moje.length];
     const key = kluczSzablonu(s, dzien * 10000 + (stan(s)?.seen ?? 0) * 50 + i);
     const t = zKlucza(key)!.task;
-    const tresc = [...t.intro, t.kind === 'choice' ? t.stem : ''].join('|');
-    if (tresci.has(tresc)) continue;
-    tresci.add(tresc);
+    const id = trescSzablonu(t as ChoiceTask);
+    if (tresci.has(id)) continue;
+    tresci.add(id);
     out.push(key);
   }
   return out;

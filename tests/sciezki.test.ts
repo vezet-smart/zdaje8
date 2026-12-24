@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getSheet, SHEETS } from '../src/data/sheets';
 import type { AnswerMap, ChoiceTask, Sheet, Task } from '../src/data/types';
 import { buildAttempt } from '../src/lib/attempt';
-import { blizniak, kluczSzablonu, SZABLONY } from '../src/lib/blizniaki';
+import { blizniak, FALA_A, kluczSzablonu, SZABLONY } from '../src/lib/blizniaki';
 import { findTask, pickExample } from '../src/lib/daily';
 import { recordOne, zestawUrl } from '../src/lib/practice';
 import { historiaProb, idTresci, mozeBycSamodzielna, wiarygodnyWynik, widzianeWArkuszu, zapiszPomoc, zapiszPorzucony } from '../src/lib/proby';
@@ -244,6 +244,58 @@ describe('dwa urządzenia', () => {
     expect(lacz(razem, komp)).toEqual(razem);
     const h = historiaProb(razem, []);
     expect(h.map((p) => [p.key, p.rodzaj, p.przyklad, p.podpowiedz, mozeBycSamodzielna(p)])).toEqual([[KW, 'nowe', true, false, false], [OTW, 'nowe', false, true, false], [CKE, 'powtorka', false, false, false]]);
+  });
+});
+
+describe('pomoc i odpowiedź o tej samej godzinie, z dwóch urządzeń bez internetu', () => {
+  const E = 'zdaje8:events';
+  const lacz = (a: Zdarzenie[], b: Zdarzenie[]) => JSON.parse(scal({ [E]: JSON.stringify(a) }, { [E]: JSON.stringify(b) })[E]!) as Zdarzenie[];
+  const T = '2026-12-24T10:00:00.000Z', POTEM = '2026-12-24T18:00:00.000Z';
+  const odpow = (at: string, tresc: string): Zdarzenie => ({ k: 'odp', at, key: KW, score: 1, tresc, proba: 'nowe' });
+  it.each([['podpowiedź', { podpowiedz: true }], ['przykład', { przyklad: CKE }]] as const)('%s zostaje przy swojej próbie w każdej kolejności scalania', (_n, jaka) => {
+    const pomocT = { k: 'pomoc', at: T, key: KW, ...jaka } as Zdarzenie;
+    const [pierwsza, druga] = [odpow(T, KW), odpow(POTEM, 'cke-2024-maj#3')];
+    const uklady: [Zdarzenie[], Zdarzenie[]][] = [[[pomocT], [pierwsza, druga]], [[pierwsza, druga], [pomocT]], [[pierwsza], [pomocT, druga]], [[druga], [pierwsza, pomocT]], [[pierwsza, pomocT], [druga]]];
+    for (const [a, b] of uklady) for (const razem of [lacz(a, b), lacz(b, a), lacz(lacz(a, b), a)]) {
+      const h = historiaProb(razem, []);
+      expect(h.map((p) => [p.tresc, p.podpowiedz || p.przyklad, mozeBycSamodzielna(p)])).toEqual([[KW, true, false], ['cke-2024-maj#3', false, true]]);
+    }
+  });
+  it('w aplikacji pomoc i odpowiedź zapisane w tej samej milisekundzie też są jedną próbą', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(T));
+    zapiszPomoc(KW, { podpowiedz: true });
+    recordOne(KW, 1);
+    vi.setSystemTime(new Date(POTEM));
+    recordOne(KW, 1);
+    expect(historia().map((p) => p.podpowiedz)).toEqual([true, false]);
+  });
+});
+
+describe('zadania fali A w zestawie dnia (B-53)', () => {
+  const s = FALA_A[0], k = kluczSzablonu(s);
+  it('pierwsze zadanie jest bez przykładu, z podpowiedzią na życzenie', async () => {
+    await zestawDnia([k]);
+    const t = blizniak(k, dayKey())!.task as ChoiceTask;
+    expect(przycisk('Teraz Twoje zadanie')).toBeUndefined();
+    expect(box.textContent).not.toContain('nowy temat');
+    expect(pomoc()).toEqual([]);
+    await klik('Pokaż podpowiedź');
+    await zaznacz(t);
+    expect(ost()).toMatchObject({ key: k, score: 1, proba: 'nowe', podpowiedz: true });
+    expect(ost()).not.toHaveProperty('przyklad');
+    expect(store.getTaskLog()[k]).toMatchObject({ box: 2 }); // z podpowiedzią wraca szybciej, jak dotąd
+  });
+  it('bez podpowiedzi to samodzielna próba, a po błędzie wraca z przykładem', async () => {
+    await zestawDnia([k]);
+    await zaznacz(blizniak(k, dayKey())!.task);
+    expect(mozeBycSamodzielna(historia().at(-1)!)).toBe(true);
+    expect(store.getTaskLog()[k]).toMatchObject({ box: 3 });
+    zamknij();
+    localStorage.clear();
+    recordOne(k, 0, '2026-12-01');
+    await zestawDnia([k]);
+    expect(przycisk('Teraz Twoje zadanie')).toBeDefined();
   });
 });
 

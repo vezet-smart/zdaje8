@@ -8,7 +8,7 @@ import { isProbny, SHEETS } from '../data/sheets';
 import { TEMATY } from '../data/tematy';
 import { SZABLONY } from './blizniaki';
 import { keyOf, type TaskLog } from './daily';
-import { historiaProb, mozeBycSamodzielna, widziane, type Proba } from './proby';
+import { historiaProb, mozeBycSamodzielna, pomocNajpierw, widziane, type Proba } from './proby';
 import { MAX_EVENTS, type Attempt, type Zdarzenie } from './store';
 
 /** Reguła do kalibracji. Zmiana w jednym miejscu, wszystko przelicza się z historii. */
@@ -101,7 +101,7 @@ function uporzadkuj(zdarzenia: Zdarzenie[], podejscia: Attempt[]): { zdarzenia: 
     if (!b || a.total > b.a.total || (a.total === b.a.total && k > b.k)) p.set(a.id, { a, k });
   }
   return {
-    zdarzenia: [...z].sort(([ka, a], [kb, b]) => porownaj(a.at, b.at) || porownaj(a.k, b.k) || porownaj(ka, kb)).map(([, e]) => e),
+    zdarzenia: [...z].sort(([ka, a], [kb, b]) => porownaj(a.at, b.at) || pomocNajpierw(a, b) || porownaj(a.k, b.k) || porownaj(ka, kb)).map(([, e]) => e),
     podejscia: [...p.values()].map(({ a }) => a).sort((a, b) => porownaj(a.finishedAt, b.finishedAt) || porownaj(a.id, b.id)),
   };
 }

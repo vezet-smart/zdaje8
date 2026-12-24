@@ -8,7 +8,7 @@ import { Podpowiedz } from '../components/Podpowiedz';
 import { wskazowka } from '../data/wskazowki';
 import { TaskView } from '../components/TaskView';
 import { DZIALY, type AnswerMap } from '../data/types';
-import { blizniak, jestSzablonem } from '../lib/blizniaki';
+import { blizniak, jestSzablonem, zLuki } from '../lib/blizniaki';
 import { findTask, pickExample } from '../lib/daily';
 import { WorkedExample } from '../components/WorkedExample';
 import { isAnswered, scoreClosed } from '../lib/grading';
@@ -112,7 +112,8 @@ export default function Daily() {
   const logNow = store.getTaskLog();
   const isReview = !!logNow[cur.key] && logNow[cur.key].box === 1 && set.done[cur.key] === undefined;
   // Pierwsze spotkanie z tematem spoza arkuszy (np. koło): też najpierw przykład, bo w szkole mogło go jeszcze nie być.
-  const pierwszyRaz = jestSzablonem(cur.key) && !logNow[cur.key] && set.done[cur.key] === undefined;
+  // Pozostałe szablony ćwiczą to, co zadania CKE, więc pierwsze zadanie jest bez przykładu, z podpowiedzią na życzenie (B-53).
+  const pierwszyRaz = zLuki(cur.key) && !logNow[cur.key] && set.done[cur.key] === undefined;
   const example = (isReview || pierwszyRaz) && !exampleSeen[cur.key] ? (nowy ? oryginal : pickExample(cur, logNow, set.keys)) : undefined;
 
   const check = () => {
@@ -138,7 +139,7 @@ export default function Daily() {
         </div>
         <p className="muted" style={{ fontSize: 14, margin: '10px 0' }}>
           {DZIALY[cur.task.dzialy[0]]}
-          {naWejsciu[cur.key] ? ` · powtórka${nowy && !example ? ' · nowe liczby' : ''}` : jestSzablonem(cur.key) ? ' · nowy temat' : ''}
+          {naWejsciu[cur.key] ? ` · powtórka${nowy && !example ? ' · nowe liczby' : ''}` : zLuki(cur.key) ? ' · nowy temat' : ''}
         </p>
 
         {example ? (

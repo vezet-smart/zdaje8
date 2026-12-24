@@ -52,7 +52,8 @@ export function idTresci(p: Pool): string {
     const jego = ZADANIA.has(k) ? wzoryZadania(ZADANIA.get(k)!) : [];
     return moje.every((w) => jego.includes(w));
   }) : undefined;
-  return oryginal ?? `${PREFIKS}${id}:${skrot(`${tekst}|${t.figure?.alt ?? ''}`)}`;
+  // Ta sama matematyka w innej historyjce albo inaczej zapytana to nie jest nowa treść.
+  return oryginal ?? `${PREFIKS}${id}:${skrot(t.rdzen ?? `${tekst}|${t.figure?.alt ?? ''}`)}`;
 }
 
 /** Wszystko, co uczeń już widział. */
@@ -200,6 +201,12 @@ export interface Proba {
 const otwarte = (key: string) => (jestSzablonem(key) ? false : ZADANIA.get(key)?.kind === 'open');
 
 /**
+ * Pomoc i odpowiedź o tej samej godzinie: pomoc była pierwsza, bo po odpowiedzi nie da się jej już otworzyć.
+ * Bez tej reguły pomoc przeszłaby na następną próbę, a próba z pomocą liczyłaby się jako samodzielna.
+ */
+export const pomocNajpierw = (a?: Zdarzenie, b?: Zdarzenie) => Number(b?.k === 'pomoc') - Number(a?.k === 'pomoc');
+
+/**
  * Historia prób od najstarszej. Rodzaj zapisany na urządzeniu to tylko wskazówka: dwa telefony bez internetu mogą zapisać
  * to samo zadanie jako „nowe”, więc po połączeniu danych liczy się kolejność. Rodzaj można tu tylko obniżyć, nigdy podnieść.
  */
@@ -208,7 +215,7 @@ export function historiaProb(zdarzenia: Zdarzenie[], podejscia: Attempt[]): Prob
   const wpisy = [
     ...zdarzenia.map((e) => ({ at: e.at, e, a: undefined })),
     ...podejscia.map((a) => ({ at: a.finishedAt, e: undefined, a })),
-  ].sort((x, y) => x.at.localeCompare(y.at));
+  ].sort((x, y) => x.at.localeCompare(y.at) || pomocNajpierw(x.e, y.e));
   const obniz = (zapisany: RodzajProby | undefined, tresc: string): Proba['rodzaj'] => {
     if (!zapisany) return 'nieznany';
     const teraz = rodzajProby(tresc, w);

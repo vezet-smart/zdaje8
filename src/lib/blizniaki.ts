@@ -2,16 +2,25 @@
 //
 // Klucz `szablon-<id>#<ziarno>` wystarcza, żeby odtworzyć zadanie, więc nic poza kluczem nie zapisujemy.
 // W powtórkach cały szablon ma jeden wpis, `szablon-<id>#0`: liczy się umiejętność, a nie konkretne liczby.
+import { ALGEBRA } from '../data/blizniaki/algebra';
 import { KOLO } from '../data/blizniaki/kolo';
 import { POTEGI } from '../data/blizniaki/potegi';
 import type { Szablon } from '../data/blizniaki/typy';
+import { ZMIANA_PROCENT } from '../data/blizniaki/zmianaProcent';
 import { TRENINGOWE } from '../data/sheets';
 import { TEMATY, tematZadania } from '../data/tematy';
 import type { ChoiceTask, Sheet } from '../data/types';
+import { RODZINY } from '../data/rodziny';
 import type { Pool, TaskKey, TaskLog } from './daily';
+import { GENERATORY } from './generatory';
 import { potasuj, seeded } from './los';
 
-export const SZABLONY: Szablon[] = [...POTEGI, ...KOLO];
+/** Szablony fali A (B-53). */
+export const FALA_A: Szablon[] = [...ALGEBRA, ...ZMIANA_PROCENT];
+/** Wszystkie znane szablony: także wyłączone, bo historia ucznia musi się dalej odczytywać. */
+export const SZABLONY: Szablon[] = [...POTEGI, ...KOLO, ...FALA_A];
+/** Szablony, z których układamy nowe zadania. */
+export const czynneSzablony = (): Szablon[] => (GENERATORY.falaA ? SZABLONY : SZABLONY.filter((s) => !FALA_A.includes(s)));
 
 const PREFIKS = 'szablon-';
 const szablonZKlucza = (key: TaskKey) => (key.startsWith(PREFIKS) ? SZABLONY.find((s) => s.id === key.slice(PREFIKS.length).split('#')[0]) : undefined);
@@ -39,6 +48,7 @@ export function zSzablonu(s: Szablon, ziarno: string): ChoiceTask {
       bledy: Object.fromEntries(opcje.flatMap((o, i) => (o.why ? [[LITERY[i], o.why]] : []))),
       podpowiedz: z.podpowiedz,
       explanation: z.explanation,
+      ...(z.rdzen && { rdzen: z.rdzen }),
     };
   }
 }
@@ -57,11 +67,11 @@ export function zKlucza(key: TaskKey): Pool | undefined {
 
 /** Szablony, które uczeń już ćwiczył: wchodzą do powtórek i na mapę działów jak zwykłe zadania. */
 export const cwiczoneSzablony = (log: TaskLog): Pool[] =>
-  SZABLONY.map((s) => kluczSzablonu(s)).filter((k) => log[k]).map((k) => zKlucza(k)!);
+  czynneSzablony().map((s) => kluczSzablonu(s)).filter((k) => log[k]).map((k) => zKlucza(k)!);
 
 /** Bliźniak zadania do powtórki: ten sam przez cały dzień, przy następnej powtórce inne liczby. */
 export function blizniak(key: TaskKey, date: string): Pool | undefined {
-  const s = szablonZKlucza(key) ?? SZABLONY.find((x) => x.dla.includes(key));
+  const s = szablonZKlucza(key) ?? czynneSzablony().find((x) => x.dla.includes(key));
   if (!s) return undefined;
   // Zadanie #0 bywa przykładem przed bliźniakiem, więc bliźniak nie może mieć tych samych liczb.
   const wzor = tresc(zSzablonu(s, '0'));
@@ -70,7 +80,8 @@ export function blizniak(key: TaskKey, date: string): Pool | undefined {
     if (tresc(p.task as ChoiceTask) !== wzor) return p;
   }
 }
-const tresc = (t: ChoiceTask) => [...t.intro, t.stem].join('|');
+/** Co odróżnia jedno zadanie z szablonu od drugiego: dane matematyczne, a w starszych szablonach cała treść. */
+export const tresc = (t: ChoiceTask) => t.rdzen ?? [...t.intro, t.stem].join('|');
 
 /**
  * Szablony z tematów, do których nie mamy w ćwiczeniach żadnego zadania CKE (dziś „Koło i okrąg”).
@@ -80,6 +91,9 @@ export const SZABLONY_Z_LUK: Szablon[] = SZABLONY.filter((s) => {
   const temat = TEMATY[s.dzial].find((t) => t.skills.includes(s.skill));
   return !TRENINGOWE.some((a) => a.tasks.some((t) => t.dzialy[0] === s.dzial && tematZadania(t) === temat));
 });
+
+/** Czy to zadanie z tematu spoza arkuszy do ćwiczeń. */
+export const zLuki = (key: TaskKey) => SZABLONY_Z_LUK.some((s) => kluczSzablonu(s) === kluczPowtorki(key));
 
 /** Tyle dni przerwy między nowymi szablonami z luk, żeby nowy temat wchodził po trochu. */
 const PRZERWA_LUK = 3;
@@ -92,4 +106,27 @@ export function nowyZLuk(log: TaskLog, date: string): Pool | undefined {
   if (stany.some((x) => x?.seen === 1 && dni(x.last) < PRZERWA_LUK)) return undefined;
   const s = SZABLONY_Z_LUK.find((_, i) => !stany[i]);
   return s && zKlucza(kluczSzablonu(s));
+}
+
+const umiejetnosc = (s: Szablon) => RODZINY[s.rodzina].skillId;
+const UMIEJETNOSCI_FALI = [...new Set(FALA_A.map(umiejetnosc))].map((id) => FALA_A.filter((s) => umiejetnosc(s) === id));
+
+/**
+ * Zadanie z szablonu na jedno miejsce w zestawie dnia (B-53): umiejętność najdawniej ćwiczona na szablonach, a w niej najdawniej ćwiczony szablon.
+ * O wyborze decyduje tylko kolejność, a nie wyniki ucznia, stan opanowania ani trudność. `pasuje` pilnuje układu zestawu.
+ */
+export function zMiejsca(log: TaskLog, date: string, pasuje: (p: Pool) => boolean): Pool | undefined {
+  if (!GENERATORY.miejsce || !GENERATORY.falaA) return undefined;
+  const stan = (s: Szablon) => log[kluczSzablonu(s)];
+  const ostatnio = (xs: Szablon[]) => xs.reduce((m, s) => { const l = stan(s)?.last ?? ''; return l > m ? l : m; }, '');
+  const grupy = UMIEJETNOSCI_FALI
+    .filter((g) => g.reduce((n, s) => n + (stan(s)?.seen ?? 0), 0) < GENERATORY.limit)
+    .sort((a, b) => ostatnio(a).localeCompare(ostatnio(b)));
+  for (const g of grupy) {
+    // Szablon z błędem czeka na swoją powtórkę, a ten sam szablon nie wraca tego samego dnia.
+    const s = g.filter((x) => stan(x)?.box !== 1 && (stan(x)?.last ?? '') < date).sort((a, b) => (stan(a)?.last ?? '').localeCompare(stan(b)?.last ?? ''))[0];
+    const p = s && zKlucza(kluczSzablonu(s))!;
+    if (p && pasuje(p)) return p;
+  }
+  return undefined;
 }

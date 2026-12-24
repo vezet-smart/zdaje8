@@ -40,7 +40,8 @@ describe('identyfikator treści', () => {
   it('zadanie z arkusza ma swój klucz', () => expect(idTresci(zd(A))).toBe(A));
   it('to samo zadanie z innego ziarna i z odpowiedziami w innej kolejności to ta sama treść', () => {
     const wedlugTresci = new Map<string, { id: string; uklady: Set<string> }>();
-    for (const s of SZABLONY) for (let i = 0; i < 400; i++) {
+    // W fali A o treści decydują dane, a nie tekst: to sprawdza tests/falaA.test.ts.
+    for (const s of SZABLONY.filter((x) => !x.przestrzen)) for (let i = 0; i < 400; i++) {
       const p = zKlucza(kluczSzablonu(s, i))!;
       const t = p.task as ChoiceTask;
       const tekst = `${s.id}|${t.intro.join()}|${t.stem}|${t.figure?.alt ?? ''}`;

@@ -4,7 +4,7 @@
 //  - poziom trudności tak, żeby trafiać ok. 80% (Rosenshine 2012): słabszy uczeń dostaje łatwiejsze zadania.
 import { SHEETS, isProbny } from '../data/sheets';
 import type { Dzial, Sheet, Task } from '../data/types';
-import { cwiczoneSzablony, nowyZLuk, zKlucza } from './blizniaki';
+import { cwiczoneSzablony, nowyZLuk, zKlucza, zMiejsca } from './blizniaki';
 import { seeded } from './los';
 
 export type TaskKey = string; // "<sheetId>#<numer>"
@@ -103,6 +103,7 @@ function chance(p: Pool, acc: ReturnType<typeof accuracy>): number {
 /**
  * Układa zestaw na dziś:
  *  1. powtórki błędów, których termin minął (najdawniej zaległe najpierw): 2, a przy zaległościach 3 albo 4,
+ *  1a. najwyżej jedno zadanie z szablonu: z tematu spoza arkuszy (koło), a gdy go nie ma, z umiejętności fali A,
  *  2. nowe zadania z różnych działów (bez arkuszy próbnych), z szansą powodzenia blisko 80%,
  *     z 2 zadaniami z działu tygodnia (gdy plan go podaje) albo z jednym z najsłabszego działu,
  *  3. gdy nowych brakuje: zadania zrobione dawno, od tych po terminie 21 dni,
@@ -111,7 +112,7 @@ function chance(p: Pool, acc: ReturnType<typeof accuracy>): number {
 export interface DailyOptions {
   /** Dział tygodnia z planu: do 2 nowych zadań z tego działu zamiast jednego z najsłabszego. */
   focus?: Dzial;
-  /** Dołóż nowe zadanie z tematu, którego nie ma w arkuszach do ćwiczeń (co kilka dni jedno). */
+  /** Dołóż zadanie z szablonu: z tematu, którego nie ma w arkuszach do ćwiczeń (co kilka dni jedno), albo z miejsca etapu 4. */
   zLuk?: boolean;
   /** Finisz: tylko zadania, które uczeń już zna. Nowe dopiero, gdy znanych nie wystarcza na zestaw. */
   bezNowych?: boolean;
@@ -151,6 +152,11 @@ export function buildDaily(log: TaskLog, date: string, pool: Pool[] = [...allTas
   // 1a. Temat bez zadań CKE w ćwiczeniach, np. koło: sam by tu nie trafił.
   const luka = opts.zLuk ? nowyZLuk(log, date) : undefined;
   if (luka) take(luka);
+  // 1b. Inaczej jedno miejsce na zadanie z szablonu (B-53). Gdy nic nie pasuje, zestaw układa się jak dotąd.
+  else if (opts.zLuk && chosen.length < DAILY_SIZE) {
+    const generowane = zMiejsca(log, date, (p) => !used.has(p.key) && zDzialu(p.task.dzialy[0]) < MAX_Z_DZIALU);
+    if (generowane) take(generowane);
+  }
 
   // 2. Nowe zadania, a po nich dawno opanowane: stare nie mogą wypierać nowych, dopóki te są (B-49). Bez arkuszy próbnych:
   //    te uczeń ma zobaczyć pierwszy raz na egzaminie próbnym (powtórki błędów z nich zostają).

@@ -117,7 +117,8 @@ describe('kalkulator w teście', () => {
   });
 });
 
-describe.each(SZABLONY.map((s) => [s.id, s] as const))('szablon %s', (id, s) => {
+// Szablony z wypisaną przestrzenią (fala A) sprawdza w całości tests/falaA.test.ts.
+describe.each(SZABLONY.filter((s) => !s.przestrzen).map((s) => [s.id, s] as const))('szablon %s', (id, s) => {
   const zadania = Array.from({ length: 500 }, (_, i) => zSzablonu(s, String(i)));
   it('500 losowań: dokładnie jedna prawdziwa odpowiedź i to ona jest w kluczu', () => {
     for (const t of zadania) {
@@ -222,7 +223,7 @@ describe('szablony w aplikacji', () => {
 
 describe('tematy bez zadań CKE w ćwiczeniach', () => {
   const dzien = (i: number) => dayKey(new Date(2026, 11, 23 + i, 12));
-  const nowe = (keys: string[], log: TaskLog) => keys.filter((k) => k.startsWith('szablon-') && !log[k]);
+  const nowe = (keys: string[], log: TaskLog) => keys.filter((k) => KOLA.has(k.slice('szablon-'.length).split('#')[0]) && !log[k]);
   it('to dziś dokładnie szablony koła', () => {
     expect(new Set(SZABLONY_Z_LUK.map((s) => s.id))).toEqual(KOLA);
   });

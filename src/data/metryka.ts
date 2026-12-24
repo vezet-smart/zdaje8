@@ -13,8 +13,9 @@ export type Trudnosc = 1 | 2 | 3;
  * Wersja przypisań. Podnieś ją przy każdej zmianie rodziny, umiejętności, poziomu albo pola `niejednoznaczne`:
  * historia prób trzyma tylko klucz zadania, więc po zmianie ten sam uczeń może mieć inny wynik z tych samych danych.
  * 1: etap 2 (24.12.2026). 2: poprawki po walidacji 66 zadań i przeglądzie pozostałych 376. 3: poprawki po ślepej walidacji 40 zadań.
+ * 4: dochodzą szablony fali A (B-53). Przypisania zadań CKE bez zmian.
  */
-export const WERSJA_METRYKI = 3;
+export const WERSJA_METRYKI = 4;
 
 export interface Metryka {
   /** Umiejętność dominująca: identyfikator tematu z tematy.ts. */

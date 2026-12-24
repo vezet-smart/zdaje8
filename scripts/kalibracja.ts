@@ -31,7 +31,7 @@ if (process.argv[2] === 'pilotaz') {
   const { otworzPiaskownice, store } = await import('../src/lib/store.ts');
   const { currentPlan, markDone, recordSheet, todaySet } = await import('../src/lib/practice.ts');
   const { findTask, pickExample } = await import('../src/lib/daily.ts');
-  const { blizniak, jestSzablonem } = await import('../src/lib/blizniaki.ts');
+  const { blizniak, jestSzablonem, zLuki } = await import('../src/lib/blizniaki.ts');
   const { arkuszNaWeekend } = await import('../src/lib/plan.ts');
   const { buildAttempt } = await import('../src/lib/attempt.ts');
   const { addDays, diffDays } = await import('../src/lib/daty.ts');
@@ -94,13 +94,14 @@ if (process.argv[2] === 'pilotaz') {
         for (const k of zestaw.keys) {
           const p = findTask(k)!, s = log[k];
           const wariant = jestSzablonem(k) || (s && s.box < 3) ? blizniak(k, d) : undefined;
-          const zPrzykladem = s?.box === 1 || (jestSzablonem(k) && !s);
+          const zPrzykladem = s?.box === 1 || (zLuki(k) && !s);
           const przyklad = zPrzykladem ? (wariant ? p : pickExample(p, log, zestaw.keys)) : undefined;
           TERAZ += 180_000;
           if (przyklad) zapiszPomoc(k, { przyklad });
+          TERAZ += 1000;
           const zadanie = wariant ?? p;
           const ok = odpowiedz(idTresci(zadanie), p.task.kind === 'open', przyklad ? 0.5 : 0);
-          markDone(k, ok ? 1 : 0, d, jestSzablonem(k) && !s, { zadanie, ...(p.task.kind === 'open' && { ocena: 'ai' as const }) });
+          markDone(k, ok ? 1 : 0, d, zLuki(k) && !s, { zadanie, ...(p.task.kind === 'open' && { ocena: 'ai' as const }) });
         }
       }
       if (i % 7 === 6) for (const { id } of UMIEJETNOSCI) prawda.get(id)!.push(umie(id, th.get(id)!));

@@ -24,6 +24,8 @@ export interface Losowanie {
   /** Pierwszy krok, bez wyniku. */
   podpowiedz: string;
   explanation: string[];
+  /** Same dane matematyczne, bez historyjki i sformułowania. Dwa zadania o tym samym rdzeniu to dla ucznia ta sama treść. */
+  rdzen?: string;
 }
 
 export interface Szablon {
@@ -38,4 +40,6 @@ export interface Szablon {
   /** Zadania CKE, które ten szablon zastępuje w powtórkach. */
   dla: string[];
   losuj: (los: Los) => Losowanie;
+  /** Wszystkie dopuszczalne zestawy danych, po jednym zadaniu na każdy. Testy sprawdzają je po kolei, a nie losowo. */
+  przestrzen?: () => ((los: Los) => Losowanie)[];
 }

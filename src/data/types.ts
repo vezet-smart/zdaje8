@@ -59,6 +59,8 @@ export interface ChoiceTask extends TaskBase {
   stem?: string;
   options: Option[];
   answer: string;
+  /** Tylko zadania z szablonów: same dane matematyczne (patrz blizniaki/typy.ts). */
+  rdzen?: string;
 }
 
 /** Ocena prawdziwości zdań P/F. */

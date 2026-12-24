@@ -68,10 +68,14 @@ describe('metryka zadań', () => {
     }
   });
   it('zmiana przypisań wymaga nowej wersji metryki', () => {
-    const odcisk = createHash('sha256').update(JSON.stringify(Object.entries(METRYKA).sort(([a], [b]) => (a < b ? -1 : 1))
-      .map(([k, m]) => [k, m.skillId, m.familyId, m.trudnosc, !!m.niejednoznaczne]))).digest('hex').slice(0, 16);
+    const skrot = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
+    const zadania = Object.entries(METRYKA).sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([k, m]) => [k, m.skillId, m.familyId, m.trudnosc, !!m.niejednoznaczne]);
+    // Od wersji 4 odcisk obejmuje też szablony, bo ich rodzina i poziom tak samo wpływają na dowody.
+    const odcisk = skrot([zadania, SZABLONY.map((s) => [s.id, s.rodzina, s.trudnosc])]);
     // Nie zgadza się? Podnieś WERSJA_METRYKI i dopisz nowy odcisk. Starych nie zmieniaj.
-    const ODCISKI: Record<number, string> = { 2: 'bcebdbc09a346ad2', 3: 'abca83530b0c8a5b' };
+    const ODCISKI: Record<number, string> = { 2: 'bcebdbc09a346ad2', 3: 'abca83530b0c8a5b', 4: '3ab600bca4699e2e' };
+    expect(skrot(zadania)).toBe(ODCISKI[3]); // fala A nie ruszyła przypisań zadań CKE
     expect(ODCISKI[WERSJA_METRYKI]).toBe(odcisk);
   });
   it('zadania niejednoznaczne są wypisane i mają powód', () => {
