@@ -143,6 +143,20 @@ describe.each(FALA_A.map((s) => [s.id, s] as const))('wszystkie warianty: %s', (
       if (/zł/.test(t.options[0].text)) for (const o of t.options) expect(wart(wzory(o.text)[0]), `${t.stem} ${o.text}`).toBeGreaterThan(0);
     }
   });
+  it('rzeczowniki po liczbach mają dobrą odmianę („na 3 sztuki”, „na 7 sztuk”, „dla 1 osoby”)', () => {
+    const forma = (n: number, f: string[]) => (n === 1 ? f[0] : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? f[1] : f[2]);
+    const REGULY: [RegExp, string[]][] = [
+      [/\b(?:[Nn]a|[Zz]a) \$(\d+)\$ (sztuk\p{L}*)/gu, ['sztukę', 'sztuki', 'sztuk']],
+      [/= (\d+)\$ (sztuk\p{L}*)/gu, ['sztukę', 'sztuki', 'sztuk']],
+      [/kosztuj\p{L}+ \$(\d+)\$ (sztuk\p{L}*)/gu, ['sztuka', 'sztuki', 'sztuk']],
+      [/(?:kupieniu|zakupie|cena) \$(\d+)\$ (sztuk\p{L}*)/gu, ['sztuki', 'sztuk', 'sztuk']],
+      [/\bdla \$(\d+)\$ (os\p{L}+)/gu, ['osoby', 'osób', 'osób']],
+      [/\$(\d+)\$ (?:z nich )?((?:jest|są) woln\p{L}+)/gu, ['jest wolne', 'są wolne', 'jest wolnych']],
+      [/zostaje \$(\d+)\$ (woln\p{L}+ miejsc\p{L}*)/gu, ['wolne miejsce', 'wolne miejsca', 'wolnych miejsc']],
+    ];
+    for (const t of zadania) for (const x of [...t.intro, t.stem!, t.podpowiedz!, ...t.explanation, ...Object.values(t.bledy!), ...t.options.map((o) => o.text)])
+      for (const [r, f] of REGULY) for (const w of x.matchAll(r)) expect(w[2], x).toBe(forma(Number(w[1]), f));
+  });
   it('ma co najmniej 30 różnych zestawów danych, 3 sposoby pytania i 4 typowe błędy', () => {
     expect(new Set(zadania.map((t) => t.rdzen)).size).toBeGreaterThanOrEqual(30);
     const wzorzec = (x: string) => x.replace(/\$[^$]+\$/g, '#').replace(/„[^”]*”/g, '#');

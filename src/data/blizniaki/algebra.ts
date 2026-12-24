@@ -491,6 +491,10 @@ const rownanieBoki = zPrzestrzeni({ id: 'rownanie-boki', dzial: D, skill: 'Równ
 const RZECZY = [['naklejka', 'naklejki', 'naklejek'], ['karta', 'karty', 'kart'], ['moneta', 'monety', 'monet'], ['kartka', 'kartki', 'kartek'], ['kulka', 'kulki', 'kulek'], ['pocztówka', 'pocztówki', 'pocztówek']] as const;
 export const PARY = [['Ola', 'Kuba'], ['Maja', 'Igor'], ['Tomek', 'Ania'], ['Zosia', 'Filip'], ['Adam', 'Hania']] as const;
 export const ile = (n: number, r: readonly [string, string, string]) => `$${n}$ ${odm(n, r)}`;
+/** Biernik: „na 3 sztuki”, „na 7 sztuk”. Po „po kupieniu” jest dopełniacz, więc zawsze „sztuk”. */
+export const SZTUKI = ['sztukę', 'sztuki', 'sztuk'] as const;
+export const kosztuje = (n: number) => `${odm(n, ['kosztuje', 'kosztują', 'kosztuje'])} $${n}$ ${odm(n, ['sztuka', 'sztuki', 'sztuk'])}`;
+export const WOLNE = ['jest wolne', 'są wolne', 'jest wolnych'] as const;
 export const kto = (los: Los) => ({ r: zListy(los, RZECZY), p: zListy(los, PARY) });
 
 const sumaCzesci = zPrzestrzeni({ id: 'suma-czesci', cwiczebny: true, dzial: D, skill: 'Równanie z jedną niewiadomą w zadaniu tekstowym', rodzina: 'rownanie-suma-czesci', trudnosc: 1, dla: ['cke-2020-marzec#6', 'cke-2022-czerwiec#2'] }, {
@@ -671,11 +675,11 @@ const dwaOpisy = zPrzestrzeni({ id: 'dwa-opisy', cwiczebny: true, dzial: D, skil
           zle(liczba(br + z, ' zł'), `$${br} + ${z} = ${br + z}$ zł to cena $${n - k}$ sztuk. Podziel przez $${n - k}$.`),
           zle(liczba(ma, ' zł'), 'To kwota, którą ma Iga. Pytanie jest o cenę jednej sztuki.'),
           ...(calkowita((z - br) / (n - k)) && z > br ? [zle(liczba((z - br) / (n - k), ' zł'), 'Brakującą i pozostałą kwotę trzeba dodać, a nie odjąć.')] : []),
-          ...(calkowita((br + z) / k) ? [zle(liczba((br + z) / k, ' zł'), `Różnica to $${n} - ${k} = ${n - k}$ sztuk i przez tyle dzielimy.`)] : []),
-          ...(calkowita((br + z) / n) ? [zle(liczba((br + z) / n, ' zł'), `Różnica to $${n} - ${k} = ${n - k}$ sztuk i przez tyle dzielimy.`)] : []),
+          ...(calkowita((br + z) / k) ? [zle(liczba((br + z) / k, ' zł'), `Różnica to $${n} - ${k} = ${n - k}$ ${odm(n - k, SZTUKI)} i przez tyle dzielimy.`)] : []),
+          ...(calkowita((br + z) / n) ? [zle(liczba((br + z) / n, ' zł'), `Różnica to $${n} - ${k} = ${n - k}$ ${odm(n - k, SZTUKI)} i przez tyle dzielimy.`)] : []),
         ] : [
-          zle(liczba(n * c, ' zł'), `Tyle kosztuje $${n}$ sztuk, a Idze brakuje do tego $${br}$ zł.`),
-          zle(liczba(k * c, ' zł'), `Tyle zapłaci za $${k}$ sztuk. Zostanie jej jeszcze $${z}$ zł.`),
+          zle(liczba(n * c, ' zł'), `Tyle ${kosztuje(n)}, a Idze brakuje do tego $${br}$ zł.`),
+          zle(liczba(k * c, ' zł'), `Tyle zapłaci za ${ile(k, SZTUKI)}. Zostanie jej jeszcze $${z}$ zł.`),
           zle(liczba(n * c + br, ' zł'), 'Skoro pieniędzy zabraknie, brakującą kwotę trzeba odjąć, a nie dodać.'),
           zle(liczba(c, ' zł'), 'To cena jednej sztuki. Pytanie jest o całą kwotę.'),
         ],
@@ -697,7 +701,7 @@ const dwaOpisy = zPrzestrzeni({ id: 'dwa-opisy', cwiczebny: true, dzial: D, skil
         zle: osoby ? [
           zle(liczba(n), 'To liczba rzędów. Pytanie jest o liczbę osób.'),
           zle(liczba(a * n), `Do osób, które usiadły, trzeba dodać $${br}$, dla których zabrakło miejsc.`),
-          zle(liczba(b * n), `Tyle jest miejsc po $${b}$ w rzędzie, ale $${wol}$ z nich jest wolnych.`),
+          zle(liczba(b * n), `Tyle jest miejsc po $${b}$ w rzędzie, ale $${wol}$ z nich ${odm(wol, WOLNE)}.`),
           zle(liczba(b * n + wol), 'Wolne miejsca trzeba odjąć, a nie dodać.'),
         ] : [
           zle(liczba(br + wol), `$${br} + ${wol} = ${br + wol}$ to różnica dla wszystkich rzędów. Podziel ją przez $${b - a}$.`),

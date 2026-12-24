@@ -4,7 +4,7 @@
 // Znaczenie samego x ani jedno wyrażenie nie wystarczą. Nie pytamy też „które równanie nie pasuje”:
 // trzy równoważne równania zdradzają odpowiedź bez czytania treści.
 import { zListy, type Los } from '../../lib/los';
-import { ile, kto, m, MIEJSCA, SPRZET, TOWAR, ZAKUPY, zle } from './algebra';
+import { ile, kosztuje, kto, m, MIEJSCA, SPRZET, SZTUKI, TOWAR, WOLNE, ZAKUPY, zle } from './algebra';
 import { odm, typ, zakres, zPrzestrzeni } from './przestrzen';
 import type { Losowanie, Opcja, Szablon, ZlaOpcja } from './typy';
 
@@ -305,7 +305,7 @@ const modelDwa = zPrzestrzeni({ id: 'model-dwa-opisy', dzial: D, skill: 'Układa
     dane: daneKwoty,
     zadanie: ([n, k, c, br, z], los) => {
       const t = zListy(los, TOWAR);
-      const brakuje = (ile_: number, zl: number) => `na $${ile_}$ sztuk brakuje jej $${zl}$ zł`;
+      const brakuje = (ile_: number, zl: number) => `na ${ile(ile_, SZTUKI)} brakuje jej $${zl}$ zł`;
       const zostaje = (ile_: number, zl: number) => `po kupieniu $${ile_}$ sztuk zostaje jej $${zl}$ zł`;
       return historia({
         x: `Iga chce kupić ${t[0]}. Przez $x$ oznaczono cenę jednej sztuki w złotych.`,
@@ -317,7 +317,7 @@ const modelDwa = zPrzestrzeni({ id: 'model-dwa-opisy', dzial: D, skill: 'Układa
           zle(h(`${zostaje(n, br)}, a ${zostaje(k, z)}`, (z - br) / (n - k)), `Gdy po zakupie zostaje $${br}$ zł, Iga ma $${n}x + ${br}$. W równaniu jest $${n}x - ${br}$.`),
         ],
         podpowiedz: 'Każda strona równania to ta sama kwota Igi. Czy to więcej, czy mniej, niż kosztują zakupy?',
-        explanation: [`$${n}x - ${br}$: Iga ma o $${br}$ zł mniej, niż kosztuje $${n}$ sztuk, więc tyle jej brakuje.`, `$${k}x + ${z}$: Iga ma o $${z}$ zł więcej, niż kosztuje $${k}$ sztuk, więc tyle jej zostaje.`],
+        explanation: [`$${n}x - ${br}$: Iga ma o $${br}$ zł mniej, niż ${kosztuje(n)}, więc tyle jej brakuje.`, `$${k}x + ${z}$: Iga ma o $${z}$ zł więcej, niż ${kosztuje(k)}, więc tyle jej zostaje.`],
       });
     },
   }),
@@ -329,13 +329,13 @@ const modelDwa = zPrzestrzeni({ id: 'model-dwa-opisy', dzial: D, skill: 'Układa
       x: 'liczbę rzędów',
       dobre: row(`${a}x + ${br} = ${b}x - ${wol}`, n),
       bledne: [
-        zle(row(`${a}x - ${br} = ${b}x + ${wol}`, -n), `Oba znaki są odwrotne. Skoro dla $${br}$ osób brakuje miejsc, osób jest więcej niż $${a}x$.`),
+        zle(row(`${a}x - ${br} = ${b}x + ${wol}`, -n), `Oba znaki są odwrotne. Skoro dla $${br}$ ${odm(br, ['osoby', 'osób', 'osób'])} brakuje miejsc, osób jest więcej niż $${a}x$.`),
         zle(row(`${a}x + ${br} = ${b}x + ${wol}`, (br - wol) / (b - a)), 'Wolne miejsca oznaczają, że osób jest mniej niż krzeseł, więc trzeba je odjąć.'),
         zle(row(`${a}(x + ${br}) = ${b}(x - ${wol})`, (a * br + b * wol) / (b - a)), 'Dodajemy i odejmujemy osoby, a nie rzędy, więc nawias jest niepotrzebny.'),
         zle(row(`${a}x + ${b}x = ${br} + ${wol}`, (br + wol) / (a + b)), 'Nie dodajemy obu ustawień. Tę samą liczbę osób zapisujemy na dwa sposoby.'),
       ],
       podpowiedz: 'Zapisz liczbę osób na dwa sposoby. Czy osób jest więcej, czy mniej niż krzeseł?',
-      explanation: [`Krzeseł jest $${a}x$, a dla $${br}$ osób brakuje miejsc, więc osób jest $${a}x + ${br}$.`, `Przy $${b}x$ krzesłach $${wol}$ jest wolnych, więc osób jest $${b}x - ${wol}$. To ta sama liczba.`],
+      explanation: [`Krzeseł jest $${a}x$, a dla $${br}$ ${odm(br, ['osoby', 'osób', 'osób'])} brakuje miejsc, więc osób jest $${a}x + ${br}$.`, `Przy $${b}x$ krzesłach $${wol}$ ${odm(wol, WOLNE)}, więc osób jest $${b}x - ${wol}$. To ta sama liczba.`],
     }),
   }),
 });
