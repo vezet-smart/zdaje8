@@ -71,6 +71,7 @@ function rysBieznia(b: number, a: number) {
 export const KOLO: Szablon[] = [
   {
     id: 'dlugosc-okregu', dzial: D, skill: 'Długość okręgu',
+    rodzina: 'dlugosc-okregu', trudnosc: 1,
     dla: [],
     losuj: (los) => {
       const r = zListy(los, [3, 5, 6, 7, 8, 9, 10, 11, 12, 15]);
@@ -105,6 +106,7 @@ export const KOLO: Szablon[] = [
   },
   {
     id: 'pole-kola', dzial: D, skill: 'Pole koła',
+    rodzina: 'pole-kola', trudnosc: 1,
     dla: [],
     losuj: (los) => {
       const r = zListy(los, [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
@@ -139,6 +141,7 @@ export const KOLO: Szablon[] = [
   },
   {
     id: 'promien-z-dlugosci', dzial: D, skill: 'Promień i średnica z długości okręgu',
+    rodzina: 'promien-z-okregu-lub-kola', trudnosc: 2,
     dla: [],
     losuj: (los) => {
       const r = zListy(los, [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15]);
@@ -174,6 +177,7 @@ export const KOLO: Szablon[] = [
   },
   {
     id: 'promien-z-pola', dzial: D, skill: 'Promień i średnica z pola koła',
+    rodzina: 'promien-z-okregu-lub-kola', trudnosc: 2,
     dla: [],
     losuj: (los) => {
       const r = zListy(los, [3, 5, 6, 7, 8, 9, 10, 11, 12]);
@@ -210,6 +214,7 @@ export const KOLO: Szablon[] = [
   },
   {
     id: 'pole-figury-z-kolem', dzial: D, skill: 'Pole figury z kołem lub półkolem',
+    rodzina: 'pole-figury-z-kolem', trudnosc: 2,
     dla: [],
     losuj: (los) => {
       const typ = zListy(los, ['polkole', 'kwadrat', 'pierscien'] as const);
@@ -278,6 +283,7 @@ export const KOLO: Szablon[] = [
   },
   {
     id: 'obwod-figury-z-polokregiem', dzial: D, skill: 'Obwód figury z półokręgiem',
+    rodzina: 'obwod-figury-z-polokregiem', trudnosc: 3,
     dla: [],
     losuj: (los) => {
       const typ = zListy(los, ['polkole', 'bieznia', 'samo'] as const);
@@ -343,6 +349,7 @@ export const KOLO: Szablon[] = [
   },
   {
     id: 'kolo-w-praktyce', dzial: D, skill: 'Koło w praktyce, π ≈ 3,14',
+    rodzina: 'kolo-w-praktyce', trudnosc: 2,
     dla: [],
     losuj: (los) => {
       const okolo = (n: number) => dz(3.14 * n);

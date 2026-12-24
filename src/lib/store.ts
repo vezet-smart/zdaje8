@@ -41,6 +41,8 @@ export interface Attempt {
   onPaper: boolean;
   /** Odpowiedzi ucznia (do raportu błędów). Starsze podejścia mogą ich nie mieć. */
   answers?: AnswerMap;
+  /** Numery zadań widzianych przed tym podejściem. Bez tego pola (podejścia sprzed etapu 2) nie wiemy. */
+  widziane?: number[];
 }
 
 export interface Profile {
@@ -63,15 +65,20 @@ const K = {
   zakupy: 'zdaje8:zakupy', // { rzecz: dzień zakupu } (B-34)
 };
 
+/** nowe: pierwsza taka treść, wariant: znany typ z nowymi liczbami, powtorka: dokładnie ta sama treść. */
+export type RodzajProby = 'nowe' | 'wariant' | 'powtorka';
+
 /**
  * Zdarzenia, z których składamy sesje nauki (B-02).
  * - `widok`: aplikacja otwarta i widoczna od `at` do `until` (bez odpowiedzi to jeszcze nie nauka),
  * - `odp`: odpowiedź na zadanie (ćwiczenia, zestaw dzienny), `score` 0–1; `cw`: poza zestawem dziennym (XP za ćwiczenia),
+ *   Od etapu 2 (starsze zapisy tych pól nie mają): `tresc` to zadanie faktycznie pokazane na ekranie (proby.ts), `proba` jej
+ *   rodzaj w chwili odpowiedzi, `podpowiedz`: uczeń ją otworzył, `przyklad`: treść rozwiązanego przykładu pokazanego przed zadaniem,
  * - `arkusz`: oddany arkusz; `spentSec` to czas pod zegarem.
  */
 export type Zdarzenie =
   | { k: 'widok'; at: string; until: string }
-  | { k: 'odp'; at: string; key: string; score: number; cw?: true }
+  | { k: 'odp'; at: string; key: string; score: number; cw?: true; tresc?: string; proba?: RodzajProby; podpowiedz?: true; przyklad?: string }
   | { k: 'arkusz'; at: string; sheetId: string; total: number; max: number; spentSec: number };
 
 const SEEN_JOIN_MS = 2 * 60000;

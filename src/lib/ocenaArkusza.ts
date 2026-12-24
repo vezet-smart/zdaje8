@@ -9,7 +9,7 @@ const ZDARZENIE = 'zdaje8-ocena';
 export function przeliczPodejscie(sheet: Sheet, answers: AnswerMap, id: string) {
   const stare = store.getAttempts().find((a) => a.id === id);
   if (!stare) return undefined;
-  const nowe = { ...buildAttempt(sheet, answers, stare.timeSpentSec, stare.onPaper), id, finishedAt: stare.finishedAt };
+  const nowe = { ...buildAttempt(sheet, answers, stare.timeSpentSec, stare.onPaper), id, finishedAt: stare.finishedAt, ...(stare.widziane && { widziane: stare.widziane }) };
   store.updateAttempt(nowe);
   return nowe;
 }

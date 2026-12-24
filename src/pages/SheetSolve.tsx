@@ -12,6 +12,7 @@ import { formatTime, isAnswered, pointsSplit, scoreSheet } from '../lib/grading'
 import { buildAttempt } from '../lib/attempt';
 import { store } from '../lib/store';
 import { currentPlan, recordSheet } from '../lib/practice';
+import { widzianeWArkuszu } from '../lib/proby';
 import { dataPl, probnyNaPozniej } from '../lib/plan';
 import { NoweOdznaki } from '../components/Odznaki';
 import { dopiszOdznaki, type OdznakaId } from '../lib/odznaki';
@@ -182,7 +183,7 @@ function Solver({ sheet }: { sheet: Sheet }) {
   const finish = useCallback(() => {
     if (oddanyRef.current) return;
     oddanyRef.current = true;
-    const attempt = buildAttempt(sheet, answers, spentSec, onPaper);
+    const attempt = { ...buildAttempt(sheet, answers, spentSec, onPaper), widziane: widzianeWArkuszu(sheet.id) };
     store.addAttempt(attempt);
     setAttemptId(attempt.id);
     if (!maOtwarte(sheet)) {

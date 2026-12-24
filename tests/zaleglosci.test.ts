@@ -34,6 +34,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import { store, type SheetProgress } from '../src/lib/store';
 import { markDone, recordOne, todaySet } from '../src/lib/practice';
+import { historiaProb } from '../src/lib/proby';
 import { scal } from '../src/lib/zaleglosci';
 import { ustawPrzyklad } from '../src/lib/demoData';
 import { buildAttempt } from '../src/lib/attempt';
@@ -103,6 +104,24 @@ describe('ćwiczenia bez internetu', () => {
     siec.zapis = true;
     await login('ola');
     expect(odp().map((e) => (e as { key: string }).key).sort()).toEqual([A, B, C]);
+  });
+
+  it('pola opisujące próbę przechodzą przez tryb offline, chmurę i panel rodzica (etap 2)', async () => {
+    await login('ola');
+    recordOne(A, 1);
+    await chwila();
+    siec.zapis = false;
+    recordOne(B, 0, undefined, true);
+    recordOne(A, 1);
+    // Drugie urządzenie też zrobiło w tym czasie B i też uznało je za nowe.
+    baza.set('rodziny/mama/dzieci/ola/dane/events', { json: JSON.stringify([...wChmurze('ola', 'events'), { k: 'odp', at: '2026-12-01T10:00:00.000Z', key: B, score: 1, cw: true, tresc: B, proba: 'nowe' }]) });
+    siec.zapis = true;
+    await login('ola');
+    await chwila();
+    await login('mama');
+    expect(odp()).toHaveLength(4);
+    expect(odp()).toContainEqual(expect.objectContaining({ key: B, score: 0, tresc: B, proba: 'nowe', podpowiedz: true }));
+    expect(historiaProb(store.getEvents(), []).map((p) => [p.key, p.rodzaj])).toEqual([[B, 'nowe'], [A, 'nowe'], [B, 'powtorka'], [A, 'powtorka']]);
   });
 
   it('oba urządzenia online: telefon ze starymi danymi nie kasuje wyników z komputera', async () => {

@@ -1,8 +1,9 @@
 // Łączy logikę zestawu dziennego z zapisem postępu.
 import type { AnswerMap, OpenAnswer, Sheet } from '../data/types';
 import { kluczPowtorki } from './blizniaki';
-import { buildDaily, keyOf, record, type DailySet, type TaskKey } from './daily';
+import { buildDaily, findTask, keyOf, record, type DailySet, type TaskKey } from './daily';
 import { scoreClosed, isAnswered } from './grading';
+import { opisProby, type Pokaz } from './proby';
 import { dayKey, store } from './store';
 import { buildPlan, type Plan } from './plan';
 import { buildSessions, mergeActivity } from './sesje';
@@ -32,18 +33,21 @@ export function todaySet(date = dayKey()): DailySet {
   return set;
 }
 
-/** Wynik zadania z zestawu dziennego (score 0–1). */
-export function markDone(key: TaskKey, score: number, date = dayKey(), zPodpowiedzia = false) {
+/** Wynik zadania z zestawu dziennego (score 0–1). `pokaz` opisuje próbę i nie wpływa na powtórki ani nagrody. */
+export function markDone(key: TaskKey, score: number, date = dayKey(), zPodpowiedzia = false, pokaz?: Pokaz) {
   const set = todaySet(date);
+  const opis = pokaz && opisProby(pokaz);
   if (set.done[key] === undefined) store.setTaskLog(record(store.getTaskLog(), key, score, date, zPodpowiedzia));
-  store.addEvent({ k: 'odp', at: new Date().toISOString(), key, score });
+  store.addEvent({ k: 'odp', at: new Date().toISOString(), key, score, ...opis });
   store.saveDaily({ ...set, done: { ...set.done, [key]: score } });
 }
 
 /** Wynik pojedynczego zadania poza zestawem (tryb „Rozwiąż jeszcze raz”). */
 export function recordOne(key: TaskKey, score: number, date = dayKey(), zPodpowiedzia = false) {
+  const zadanie = findTask(key);
+  const opis = zadanie && opisProby({ zadanie, podpowiedz: zPodpowiedzia });
   store.setTaskLog(record(store.getTaskLog(), kluczPowtorki(key), score, date, zPodpowiedzia));
-  store.addEvent({ k: 'odp', at: new Date().toISOString(), key, score, cw: true });
+  store.addEvent({ k: 'odp', at: new Date().toISOString(), key, score, cw: true, ...opis });
 }
 
 /** Po arkuszu: każde ocenione zadanie trafia do historii, a błędne wrócą w powtórkach. */

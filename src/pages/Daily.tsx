@@ -13,6 +13,7 @@ import { findTask, pickExample } from '../lib/daily';
 import { WorkedExample } from '../components/WorkedExample';
 import { isAnswered, scoreClosed } from '../lib/grading';
 import { markDone, todaySet } from '../lib/practice';
+import { idTresci } from '../lib/proby';
 import { store } from '../lib/store';
 import { NoweOdznaki } from '../components/Odznaki';
 import { Ewolucja, NoweXp, Z8 } from '../components/Z8';
@@ -39,7 +40,7 @@ export default function Daily() {
       .map((k) => [k, blizniak(k, set.date)]));
   });
   const [naWejsciu] = useState(() => store.getTaskLog()); // podpis „powtórka” nie może się pojawić dopiero po odpowiedzi
-  const [exampleSeen, setExampleSeen] = useState<Record<string, boolean>>({});
+  const [exampleSeen, setExampleSeen] = useState<Record<string, string>>({}); // zadanie → treść obejrzanego przykładu
 
   // Na wejściu po cichu zapisujemy starsze odznaki, żeby na końcu ogłosić tylko te z dzisiejszego zestawu.
   useEffect(() => { dopiszOdznaki(); }, []);
@@ -117,7 +118,7 @@ export default function Daily() {
   const check = () => {
     if (cur.task.kind === 'open') return;
     setReveal(true);
-    markDone(cur.key, scoreClosed(cur.task, answer as never) / cur.task.points, set.date, podpowiedz || pierwszyRaz); // po przykładzie wraca już za 7 dni
+    markDone(cur.key, scoreClosed(cur.task, answer as never) / cur.task.points, set.date, podpowiedz || pierwszyRaz, { zadanie: cur, podpowiedz, przyklad: exampleSeen[cur.key] }); // po przykładzie wraca już za 7 dni
     poOdpowiedzi();
   };
 
@@ -141,7 +142,7 @@ export default function Daily() {
         </p>
 
         {example ? (
-          <WorkedExample task={example.task} onDone={() => { setExampleSeen((x) => ({ ...x, [cur.key]: true })); window.scrollTo({ top: 0 }); }} />
+          <WorkedExample task={example.task} onDone={() => { setExampleSeen((x) => ({ ...x, [cur.key]: idTresci(example) })); window.scrollTo({ top: 0 }); }} />
         ) : (
         <>
         {cur.task.kind === 'open' && !reveal ? (
@@ -153,7 +154,7 @@ export default function Daily() {
             onOcena={(a, awarded, zPodpowiedzia) => {
               setAnswer(a);
               setReveal(true);
-              markDone(cur.key, awarded / cur.task.points, set.date, zPodpowiedzia);
+              markDone(cur.key, awarded / cur.task.points, set.date, zPodpowiedzia, { zadanie: cur, podpowiedz: zPodpowiedzia, przyklad: exampleSeen[cur.key] });
               poOdpowiedzi();
             }}
           />

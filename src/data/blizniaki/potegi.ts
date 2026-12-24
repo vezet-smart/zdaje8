@@ -24,6 +24,7 @@ const TROJKI = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [1
 export const POTEGI: Szablon[] = [
   {
     id: 'ta-sama-podstawa', dzial: D, skill: 'Działania na potęgach',
+    rodzina: 'potegi-ta-sama-podstawa', trudnosc: 2,
     dla: ['cke-2025-czerwiec#4', 'cke-2024-maj#7', 'cke-2022-maj#5'],
     losuj: (los) => {
       const a = zListy(los, [2, 3, 5, 7, 10]);
@@ -49,6 +50,7 @@ export const POTEGI: Szablon[] = [
   },
   {
     id: 'potega-potegi', dzial: D, skill: 'Potęga iloczynu i potęga potęgi',
+    rodzina: 'potega-potegi-i-iloczynu', trudnosc: 2,
     dla: ['cke-2023-czerwiec#5', 'cke-2021-maj#4'],
     losuj: (los) => {
       const a = zListy(los, [2, 3, 5, 7, 10]);
@@ -73,6 +75,7 @@ export const POTEGI: Szablon[] = [
   },
   {
     id: 'zmiana-podstawy', dzial: D, skill: 'Działania na potęgach',
+    rodzina: 'potegi-sprowadzanie-podstawy', trudnosc: 2,
     dla: ['cke-2025-maj#8', 'cke-2022-czerwiec#10', 'cke-2020-czerwiec#7'],
     losuj: (los) => {
       const [a, p] = zListy(los, [[2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [5, 2], [10, 2], [10, 3]] as const);
@@ -98,6 +101,7 @@ export const POTEGI: Szablon[] = [
   },
   {
     id: 'rozne-podstawy', dzial: D, skill: 'Iloraz potęg o różnych podstawach',
+    rodzina: 'potegi-ten-sam-wykladnik', trudnosc: 2,
     dla: ['cke-2023-maj#7', 'cke-2021-czerwiec#5', 'cke-2021-marzec#7'],
     losuj: (los) => {
       const [a, b] = zListy(los, [[2, 3], [2, 5], [3, 2], [3, 5], [5, 2], [5, 3], [4, 3], [3, 4], [2, 7], [7, 2]] as const);
@@ -138,6 +142,7 @@ export const POTEGI: Szablon[] = [
   },
   {
     id: 'potega-i-znak', dzial: D, skill: 'Potęgi liczb ujemnych',
+    rodzina: 'potegi-i-znak', trudnosc: 2,
     dla: ['cke-2020-marzec#7'],
     losuj: (los) => {
       const nawias = los() < 0.6;
@@ -170,6 +175,7 @@ export const POTEGI: Szablon[] = [
   },
   {
     id: 'potega-ulamka', dzial: D, skill: 'Potęgi ułamków i liczb ujemnych',
+    rodzina: 'potegi-ulamkow', trudnosc: 1,
     dla: ['cke-2024-czerwiec#3'],
     losuj: (los) => {
       const [l, k] = zListy(los, [[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [2, 7], [3, 7], [5, 6], [3, 10], [2, 9], [4, 7], [5, 7]] as const);
@@ -194,6 +200,7 @@ export const POTEGI: Szablon[] = [
   },
   {
     id: 'najwiekszy-szescian', dzial: D, skill: 'Sześciany liczb',
+    rodzina: 'najwiekszy-szescian', trudnosc: 2,
     dla: ['cke-2019-kwiecien#14'],
     losuj: (los) => {
       const k = calk(los, 3, 7);
@@ -219,6 +226,7 @@ export const POTEGI: Szablon[] = [
   },
   {
     id: 'pierwiastek-sumy', dzial: D, skill: 'Pierwiastek z sumy',
+    rodzina: 'pierwiastek-z-wyniku-dzialania', trudnosc: 1,
     dla: ['cke-2020-lipiec#9'],
     losuj: (los) => {
       const [x, y, c] = zListy(los, TROJKI);
@@ -243,6 +251,7 @@ export const POTEGI: Szablon[] = [
   },
   {
     id: 'pierwiastek-mieszana', dzial: D, skill: 'Pierwiastek z liczby mieszanej',
+    rodzina: 'pierwiastek-z-ulamka', trudnosc: 2,
     dla: ['cke-2024-czerwiec#10', 'cke-2021-marzec#8'],
     losuj: (los) => {
       const [l, k] = zListy(los, [[3, 2], [5, 2], [7, 2], [9, 2], [4, 3], [5, 3], [7, 3], [8, 3], [10, 3], [5, 4], [7, 4], [9, 4], [11, 4], [6, 5], [7, 5], [8, 5], [9, 5]] as const);
@@ -266,6 +275,7 @@ export const POTEGI: Szablon[] = [
   },
   {
     id: 'dwa-pierwiastki', dzial: D, skill: 'Działania na pierwiastkach',
+    rodzina: 'wartosci-pierwiastkow', trudnosc: 1,
     dla: ['cke-2023-maj#5'],
     losuj: (los) => {
       const [a, b] = [calk(los, 5, 13), calk(los, 2, 5)];
@@ -290,6 +300,7 @@ export const POTEGI: Szablon[] = [
   },
   {
     id: 'wlaczanie', dzial: D, skill: 'Mnożenie i włączanie czynnika pod pierwiastek',
+    rodzina: 'mnozenie-i-wlaczanie-pierwiastkow', trudnosc: 2,
     dla: [],
     losuj: (los) => {
       const [k, n] = [calk(los, 2, 7), zListy(los, [2, 3, 5, 6, 7, 10, 11])];
@@ -310,6 +321,7 @@ export const POTEGI: Szablon[] = [
   },
   {
     id: 'miedzy-liczbami', dzial: D, skill: 'Szacowanie pierwiastków',
+    rodzina: 'pierwiastek-miedzy-liczbami', trudnosc: 1,
     dla: ['cke-2022-maj#8'],
     losuj: (los) => {
       const k = calk(los, 4, 12);
@@ -332,6 +344,7 @@ export const POTEGI: Szablon[] = [
   },
   {
     id: 'ile-liczb', dzial: D, skill: 'Szacowanie pierwiastków',
+    rodzina: 'pierwiastek-miedzy-liczbami', trudnosc: 3,
     dla: ['cke-2023-czerwiec#9'],
     losuj: (los) => {
       const k = calk(los, 3, 9);

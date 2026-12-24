@@ -1,0 +1,101 @@
+// Metryka zadań i katalog rodzin (Learning Engine 2.0, etap 2).
+import { describe, expect, it } from 'vitest';
+import { METRYKA, poziomZWykonania, SPRAWOZDANIA_CKE } from '../src/data/metryka';
+import { RODZINY, type RodzinaId } from '../src/data/rodziny';
+import { SHEETS, TRENINGOWE } from '../src/data/sheets';
+import { TEMATY, tematZadania } from '../src/data/tematy';
+import type { Task } from '../src/data/types';
+import { SZABLONY } from '../src/lib/blizniaki';
+import { allTasks } from '../src/lib/daily';
+
+const umiejetnosci = Object.values(TEMATY).flat().map((t) => t.id);
+const rodziny = Object.entries(RODZINY);
+
+/**
+ * Zadania, w których dominuje inna umiejętność niż temat, pod którym uczeń widzi je w aplikacji.
+ * Lista jest jawna, żeby nowa rozbieżność nie weszła przypadkiem.
+ */
+const INNA_NIZ_TEMAT: Record<string, string> = {
+  'cke-2026-grudzien#12': 'proporcje', 'cke-2026-czerwiec#2': 'proporcje', 'cke-2026-czerwiec#4': 'potegi-dzialania',
+  'cke-2026-styczen#8': 'ujemne-os', 'cke-2026-styczen#11': 'proporcje', 'cke-2026-styczen#12': 'zapis', 'cke-2026-styczen#19': 'pola-obwody',
+  'cke-2024-maj#13': 'proporcje', 'cke-2024-maj#18': 'procent', 'cke-2023-maj#2': 'podzielnosc', 'cke-2023-maj#13': 'zapis',
+  'cke-2022-czerwiec#17': 'rownania-tresc', 'cke-2022-maj#18': 'pitagoras', 'cke-2021-czerwiec#1': 'procent', 'cke-2021-marzec#1': 'procent',
+  'cke-2020-lipiec#13': 'pitagoras', 'cke-2020-lipiec#15': 'rownania', 'cke-2020-marzec#13': 'zapis', 'cke-2020-marzec#17': 'tekstowe',
+  'cke-2019-kwiecien#6': 'procent', 'cke-2019-kwiecien#19': 'ulamki',
+};
+
+describe('katalog rodzin', () => {
+  it('umiejętności jest 30, a ich identyfikatory nie powtarzają się między działami', () => {
+    expect(umiejetnosci).toHaveLength(30);
+    expect(new Set(umiejetnosci).size).toBe(30);
+  });
+  it('każda rodzina ma umiejętność z tematów, własną nazwę i opis metody', () => {
+    for (const [id, r] of rodziny) {
+      expect(umiejetnosci, id).toContain(r.skillId);
+      expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(r.metoda.length, id).toBeGreaterThan(25);
+      expect(r.metoda, id).toMatch(/[.]$/);
+    }
+    expect(new Set(rodziny.map(([, r]) => r.nazwa)).size).toBe(rodziny.length);
+    expect(new Set(rodziny.map(([, r]) => r.metoda)).size).toBe(rodziny.length);
+  });
+  it('każda umiejętność ma rodzinę, a każda rodzina zadanie albo szablon', () => {
+    for (const u of umiejetnosci) expect(rodziny.some(([, r]) => r.skillId === u), u).toBe(true);
+    const uzyte = new Set<string>([...Object.values(METRYKA).map((m) => m.familyId), ...SZABLONY.map((s) => s.rodzina)]);
+    expect(rodziny.map(([id]) => id).filter((id) => !uzyte.has(id))).toEqual([]);
+  });
+});
+
+describe('metryka zadań', () => {
+  const klucze = allTasks().map((p) => p.key);
+  it('ma ją dokładnie każde z 442 zadań: 361 do ćwiczeń i 81 z próbnych', () => {
+    expect(klucze).toHaveLength(442);
+    expect(TRENINGOWE.reduce((n, s) => n + s.tasks.length, 0)).toBe(361);
+    expect(Object.keys(METRYKA).sort()).toEqual([...klucze].sort());
+  });
+  it('wszystkie pola są prawidłowe', () => {
+    for (const [k, m] of Object.entries(METRYKA)) {
+      expect(RODZINY[m.familyId], k).toBeDefined();
+      expect(m.skillId, k).toBe(RODZINY[m.familyId].skillId);
+      expect([1, 2, 3], k).toContain(m.trudnosc);
+      expect(['CKE', 'szacunek'], k).toContain(m.zrodlo);
+    }
+  });
+  it('źródło CKE tylko przy arkuszach ze sprawozdaniem, a szacunek bez procentu', () => {
+    for (const [k, m] of Object.entries(METRYKA)) {
+      const zeSprawozdania = k.split('#')[0] in SPRAWOZDANIA_CKE;
+      expect(m.zrodlo, k).toBe(zeSprawozdania ? 'CKE' : 'szacunek');
+      if (zeSprawozdania) expect(m.trudnosc, k).toBe(poziomZWykonania(m.wykonanie!));
+      else expect(m.wykonanie, k).toBeUndefined();
+    }
+  });
+  it('procenty CKE ważone punktami dają ogłoszony średni wynik w kraju', () => {
+    for (const [id, s] of Object.entries(SPRAWOZDANIA_CKE)) {
+      const a = SHEETS.find((x) => x.id === id)!;
+      const srednia = a.tasks.reduce((n, t) => n + t.points * METRYKA[`${id}#${t.number}`].wykonanie!, 0) / a.maxPoints;
+      expect(Math.abs(srednia - s.sredniWynik), id).toBeLessThanOrEqual(0.6);
+    }
+  });
+  it('umiejętność różni się od tematu w aplikacji tylko w wypisanych zadaniach', () => {
+    const inne = Object.fromEntries(allTasks().filter((p) => METRYKA[p.key].skillId !== tematZadania(p.task)!.id).map((p) => [p.key, METRYKA[p.key].skillId]));
+    expect(inne).toEqual(INNA_NIZ_TEMAT);
+  });
+  it('w banku nie ma dwóch zadań o tej samej treści, więc klucz zadania jednoznacznie nazywa treść', () => {
+    const tresc = (t: Task) => [...t.intro, t.instruction, t.kind === 'choice' ? `${t.stem}${t.options.map((o) => o.text).sort().join()}` : '',
+      t.kind === 'truefalse' ? t.statements.map((s) => s.text).join() : '', t.kind === 'pair' ? t.pairs.map((s) => s.text).join() : ''].join('|').toLowerCase().replace(/\s+/g, ' ');
+    const wszystkie = allTasks().map((p) => tresc(p.task));
+    expect(new Set(wszystkie).size).toBe(442);
+  });
+});
+
+describe('szablony', () => {
+  it('mają rodzinę z umiejętności swojego tematu i trudność', () => {
+    for (const s of SZABLONY) {
+      expect(RODZINY[s.rodzina as RodzinaId].skillId, s.id).toBe(TEMATY[s.dzial].find((t) => t.skills.includes(s.skill))!.id);
+      expect([1, 2, 3], s.id).toContain(s.trudnosc);
+    }
+  });
+  it('zastępują w powtórkach tylko zadania z tej samej rodziny', () => {
+    for (const s of SZABLONY) for (const k of s.dla) expect(METRYKA[k].familyId, `${s.id} → ${k}`).toBe(s.rodzina);
+  });
+});

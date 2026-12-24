@@ -1,4 +1,6 @@
 import type { Los } from '../../lib/los';
+import type { Trudnosc } from '../metryka';
+import type { RodzinaId } from '../rodziny';
 import type { Dzial, Figure } from '../types';
 
 /** Odpowiedź do wyboru: tekst i wartość liczbowa (po niej odrzucamy powtórzone opcje). */
@@ -29,6 +31,10 @@ export interface Szablon {
   dzial: Dzial;
   /** Jedna z umiejętności z tematy.ts: z niej wynika temat. */
   skill: string;
+  /** Sposób rozwiązania z katalogu rodzin. */
+  rodzina: RodzinaId;
+  /** Nasz szacunek, jak w metryka.ts. */
+  trudnosc: Trudnosc;
   /** Zadania CKE, które ten szablon zastępuje w powtórkach. */
   dla: string[];
   losuj: (los: Los) => Losowanie;
