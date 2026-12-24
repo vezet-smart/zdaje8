@@ -635,7 +635,7 @@ const liczbaRazyCena = zPrzestrzeni({ id: 'liczba-razy-cena', cwiczebny: true, d
 export const SPRZET = ['roweru', 'kajaka', 'hulajnogi', 'deski'] as const;
 export const TOWAR = [['zeszyty', 'zeszytów', 'zeszytu'], ['pączki', 'pączków', 'pączka'], ['flamastry', 'flamastrów', 'flamastra'], ['batony', 'batonów', 'batona']] as const;
 
-const dwaOpisy = zPrzestrzeni({ id: 'dwa-opisy', cwiczebny: true, dzial: D, skill: 'Porównanie cenników i równanie', rodzina: 'rownanie-dwa-opisy', trudnosc: 3, dla: [] }, {
+const dwaOpisy = zPrzestrzeni({ id: 'dwa-opisy', cwiczebny: true, dzial: D, skill: 'Równanie z jedną niewiadomą w zadaniu tekstowym', rodzina: 'rownanie-dwa-opisy', trudnosc: 3, dla: [] }, {
   cenniki: typ({
     dane: () => zakres(2, 9).flatMap((h) => zakres(3, 9).flatMap((b) => zakres(1, 5).flatMap((r) => [4, 6, 10, 15].map((c) => [c + r * h, b, c, b + r, h]))))
       .filter(([a, b, c, d, h]) => a <= 45 && rozne(h, [a - c, (a + c) / (b + d), (a - c) / b, d - b].filter(calkowita)) >= 3),

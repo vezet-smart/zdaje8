@@ -278,7 +278,7 @@ function modelCenniki([a, b, c, d, h]: number[], los: Los): Model {
 }
 const daneKwoty = () => zakres(6, 12).flatMap((n) => zakres(3, n - 2).flatMap((k) => zakres(2, 9).flatMap((c) => zakres(1, (n - k) * c - 1).map((z) => [n, k, c, (n - k) * c - z, z]))))
       .filter(([, , , br, z]) => br !== z && br <= 12 && z <= 12).filter((_, i) => i % 3 === 0);
-const modelDwa = zPrzestrzeni({ id: 'model-dwa-opisy', dzial: D, skill: 'Ten sam koszt zapisany na dwa sposoby', rodzina: 'rownanie-dwa-opisy', trudnosc: 2, dla: [] }, {
+const modelDwa = zPrzestrzeni({ id: 'model-dwa-opisy', dzial: D, skill: 'Układanie równania z treści zadania', rodzina: 'rownanie-dwa-opisy', trudnosc: 2, dla: [] }, {
   cenniki: typ({ grupa: 'cenniki', dane: daneCennikow, zadanie: (p, los) => opisuje(modelCenniki(p, los)) }),
   brakujeZostaje: typ({
     grupa: 'kwota',
