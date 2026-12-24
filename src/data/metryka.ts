@@ -12,9 +12,9 @@ export type Trudnosc = 1 | 2 | 3;
 /**
  * Wersja przypisań. Podnieś ją przy każdej zmianie rodziny, umiejętności, poziomu albo pola `niejednoznaczne`:
  * historia prób trzyma tylko klucz zadania, więc po zmianie ten sam uczeń może mieć inny wynik z tych samych danych.
- * 1: etap 2 (24.12.2026). 2: poprawki po walidacji 66 zadań i przeglądzie pozostałych 376.
+ * 1: etap 2 (24.12.2026). 2: poprawki po walidacji 66 zadań i przeglądzie pozostałych 376. 3: poprawki po ślepej walidacji 40 zadań.
  */
-export const WERSJA_METRYKI = 2;
+export const WERSJA_METRYKI = 3;
 
 export interface Metryka {
   /** Umiejętność dominująca: identyfikator tematu z tematy.ts. */
@@ -233,7 +233,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2023-czerwiec#15': sza('pole-powierzchni-graniastoslupa', 3),
   'cke-2023-czerwiec#16': sza('koszt-i-cena-jednostkowa', 2),
   'cke-2023-czerwiec#17': sza('rownanie-suma-czesci', 2),
-  'cke-2023-czerwiec#18': sza('prostokat-pole-i-obwod', 2),
+  'cke-2023-czerwiec#18': sza('przystawanie-trojkatow', 2),
   'cke-2023-czerwiec#19': sza('objetosc-z-siatki-lub-rysunku', 2),
   // cke-2023-maj
   'cke-2023-maj#1': cke('wprost-proporcjonalne', 65),
@@ -428,7 +428,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2019-czerwiec#4': sza('droga-lub-czas-z-predkosci', 2),
   'cke-2019-czerwiec#5': sza('nawias-razy-nawias', 3),
   'cke-2019-czerwiec#6': sza('obwod-figury-zlozonej', 3),
-  'cke-2019-czerwiec#7': sza('wprost-proporcjonalne', 2),
+  'cke-2019-czerwiec#7': { ...sza('wprost-proporcjonalne', 2), niejednoznaczne: 'Osobno porównanie „ile razy więcej” i osobno mnożenie ułamka dziesiętnego: z jednego wyniku nie wiadomo, co uczeń umie.' },
   'cke-2019-czerwiec#8': sza('pierwiastek-miedzy-liczbami', 2),
   'cke-2019-czerwiec#9': sza('srodek-odcinka', 1),
   'cke-2019-czerwiec#10': sza('odleglosc-punktow', 2),

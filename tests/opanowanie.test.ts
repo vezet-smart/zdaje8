@@ -184,12 +184,12 @@ describe('stan ucznia (4, 6, 7, 8)', () => {
 });
 
 describe('pokrycie banku (4, 5)', () => {
-  it('nowy uczeń: 12 umiejętności bez zadań, 4 dzięki generatorom, 14 wystarcza', () => {
+  it('nowy uczeń: 13 umiejętności bez wystarczającej liczby zadań, 4 dzięki generatorom, 13 wystarcza', () => {
     const m = mierz([]);
     const ile = (s: string) => m.umiejetnosci.filter((u) => u.pokrycie.status === s).map((u) => u.skillId).sort();
-    expect(ile('za-malo-zadan')).toEqual(['czas-jednostki', 'diagramy', 'nawiasy', 'objetosc', 'pitagoras', 'pole-powierzchni', 'predkosc', 'rownania', 'rownania-tresc', 'siatki', 'wlasnosci', 'zmiana-procent']);
+    expect(ile('za-malo-zadan')).toEqual(['czas-jednostki', 'diagramy', 'nawiasy', 'objetosc', 'pitagoras', 'pole-powierzchni', 'predkosc', 'proporcje', 'rownania', 'rownania-tresc', 'siatki', 'wlasnosci', 'zmiana-procent']);
     expect(ile('dzieki-generatorom')).toEqual(['kolo', 'pierwiastki', 'potegi-wartosc', 'szacowanie']);
-    expect(ile('wystarczajace')).toHaveLength(14);
+    expect(ile('wystarczajace')).toHaveLength(13);
     expect(m.umiejetnosci).toHaveLength(30);
   });
   it('stan i pokrycie są niezależne: dobre dowody z nawiasów to nadal za mało zadań', () => {

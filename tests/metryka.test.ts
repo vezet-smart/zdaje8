@@ -26,6 +26,8 @@ const INNA_NIZ_TEMAT: Record<string, string> = {
   // Wersja 2: w tych zadaniach temat był przepisany z aplikacji, choć rozwiązuje się je inną metodą.
   'cke-2026-maj#1': 'diagramy', 'cke-2025-maj#2': 'ulamki', 'cke-2024-maj#2': 'ulamki', 'cke-2021-maj#6': 'zapis', 'cke-2021-marzec#16': 'zapis',
   'cke-2020-lipiec#10': 'procent', 'cke-2020-czerwiec#17': 'tekstowe', 'cke-2018-grudzien#8': 'nawiasy', 'cke-2018-grudzien#17': 'tekstowe',
+  // Wersja 3, po ślepej walidacji.
+  'cke-2023-czerwiec#18': 'wlasnosci',
 };
 
 describe('katalog rodzin', () => {
@@ -69,12 +71,12 @@ describe('metryka zadań', () => {
     const odcisk = createHash('sha256').update(JSON.stringify(Object.entries(METRYKA).sort(([a], [b]) => (a < b ? -1 : 1))
       .map(([k, m]) => [k, m.skillId, m.familyId, m.trudnosc, !!m.niejednoznaczne]))).digest('hex').slice(0, 16);
     // Nie zgadza się? Podnieś WERSJA_METRYKI i dopisz nowy odcisk. Starych nie zmieniaj.
-    const ODCISKI: Record<number, string> = { 2: 'bcebdbc09a346ad2' };
+    const ODCISKI: Record<number, string> = { 2: 'bcebdbc09a346ad2', 3: 'abca83530b0c8a5b' };
     expect(ODCISKI[WERSJA_METRYKI]).toBe(odcisk);
   });
   it('zadania niejednoznaczne są wypisane i mają powód', () => {
-    expect(Object.entries(METRYKA).filter(([, m]) => m.niejednoznaczne !== undefined).map(([k]) => k)).toEqual(['cke-2026-grudzien#15']);
-    expect(METRYKA['cke-2026-grudzien#15'].niejednoznaczne!.length).toBeGreaterThan(25);
+    expect(Object.entries(METRYKA).filter(([, m]) => m.niejednoznaczne !== undefined).map(([k]) => k)).toEqual(['cke-2026-grudzien#15', 'cke-2019-czerwiec#7']);
+    for (const m of Object.values(METRYKA)) if (m.niejednoznaczne !== undefined) expect(m.niejednoznaczne.length).toBeGreaterThan(25);
   });
   it('źródło CKE tylko przy arkuszach ze sprawozdaniem, a szacunek bez procentu', () => {
     for (const [k, m] of Object.entries(METRYKA)) {

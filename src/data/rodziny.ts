@@ -128,7 +128,7 @@ export const RODZINY = {
   // wlasnosci
   'nierownosc-trojkata': { skillId: 'wlasnosci', nazwa: 'Nierówność trójkąta', metoda: 'Trzeci bok jest dłuższy od różnicy i krótszy od sumy dwóch pozostałych.' },
   'osie-symetrii': { skillId: 'wlasnosci', nazwa: 'Osie symetrii', metoda: 'Sprawdza, czy po złożeniu wzdłuż prostej obie części się pokryją.' },
-  'przystawanie-trojkatow': { skillId: 'wlasnosci', nazwa: 'Przystawanie trójkątów', metoda: 'Uzupełnia trzeci kąt i sprawdza cechę: bok, kąty przy nim lub kąt między bokami.' },
+  'przystawanie-trojkatow': { skillId: 'wlasnosci', nazwa: 'Przystawanie trójkątów', metoda: 'Sprawdza cechę przystawania (bok, kąty przy nim lub kąt między bokami) albo dopasowuje odpowiadające sobie boki przystających trójkątów.' },
   'romb-60': { skillId: 'wlasnosci', nazwa: 'Romb z kątem 60°', metoda: 'Zauważa, że krótsza przekątna dzieli romb na dwa trójkąty równoboczne.' },
   'dlugosci-w-podziale-na-kwadraty': { skillId: 'wlasnosci', nazwa: 'Długości w podziale na kwadraty', metoda: 'Z równości boków kwadratów wyraża wszystkie odcinki przez jeden i porównuje je; nie zna żadnej długości.' },
   'trapez-z-trojkatow-rownoramiennych': { skillId: 'wlasnosci', nazwa: 'Figura z trójkątów 45°, 45°, 90°', metoda: 'Z równych boków i kątów 45° ustala, które odcinki są równe, bez liczenia z Pitagorasa.' },
