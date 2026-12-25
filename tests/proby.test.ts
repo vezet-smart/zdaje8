@@ -221,7 +221,7 @@ describe('nagrody', () => {
 describe('ekran „Dzisiejsze 20 minut”', () => {
   let root: Root;
   let box: HTMLDivElement;
-  const klik = (tekst: string) => act(() => { [...box.querySelectorAll('button')].find((b) => b.textContent!.trim().startsWith(tekst))!.click(); });
+  const klik = (tekst: string) => act(() => { [...box.querySelectorAll('button:not(.btn-brudnopis)')].find((b): b is HTMLButtonElement => b.textContent!.trim().startsWith(tekst))!.click(); });
   beforeEach(() => {
     (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
     window.scrollTo = () => undefined;

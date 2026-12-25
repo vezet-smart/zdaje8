@@ -385,7 +385,7 @@ describe('kryształy na ekranach (B-34)', () => {
     if (t.kind !== 'choice') throw new Error('brak zadania ABCD');
     const cwicz = () => {
       otworz(`/zestaw?k=cke-2025-maj%23${t.number}`);
-      act(() => { ([...box.querySelectorAll('main button, main input')] as HTMLElement[])['ABCD'.indexOf(t.answer)].click(); });
+      act(() => { ([...box.querySelectorAll('main [role=radio]')] as HTMLElement[])['ABCD'.indexOf(t.answer)].click(); });
       act(() => { [...box.querySelectorAll('button')].find((b) => b.textContent === 'Sprawdź')!.click(); });
       act(() => { [...box.querySelectorAll('button')].find((b) => b.textContent === 'Zakończ')!.click(); });
       return box.textContent!;

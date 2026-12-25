@@ -2,6 +2,7 @@
 // Zdjęcie kartki nie ginie po odświeżeniu, a znika, gdy przestaje być potrzebne (B-24).
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { OcenaZadania } from '../src/components/OcenaOtwartych';
 import { OcenaWCwiczeniu } from '../src/components/OcenaWCwiczeniu';
@@ -78,6 +79,6 @@ it('drugie dziecko nie widzi zdjęcia pierwszego, a zmiana konta je usuwa', () =
 it('ćwiczenie też przywraca zdjęcie', () => {
   box = document.body.appendChild(document.createElement('div'));
   root = createRoot(box);
-  act(() => root.render(createElement(OcenaWCwiczeniu, { task, sheetId: SHEET, onOcena: () => undefined })));
+  act(() => root.render(createElement(MemoryRouter, null, createElement(OcenaWCwiczeniu, { task, sheetId: SHEET, sesja: 'd', onOcena: () => undefined }))));
   expect(box.querySelector('img[alt^="Zdjęcie rozwiązania"]')).not.toBeNull();
 });
