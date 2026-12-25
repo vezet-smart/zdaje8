@@ -74,23 +74,23 @@ const prost = zPrzestrzeni({ id: 'pole-prostopadloscianu', dzial: D, skill: 'Pol
 const PODST = trojkiPit(20).filter(([a, b]) => b / a <= 2.5);
 const granDane = () => pary(PODST, [4, 5, 6, 7, 8, 9, 10, 12, 15]).filter(([[a, b, c], H]) => !(a === 9 && b === 12 && H === 10) && H !== a && H !== b && H !== c && !(a === 3 && H === 7));
 
-const gran = zPrzestrzeni({ id: 'pole-graniastoslupa', dzial: D, skill: 'Pole powierzchni graniastosłupa', rodzina: 'pole-powierzchni-graniastoslupa', trudnosc: 3, dla: ['cke-2023-czerwiec#15', 'cke-2021-czerwiec#15'] }, {
+const gran = zPrzestrzeni({ id: 'pole-graniastoslupa', dzial: D, skill: 'Pole powierzchni graniastosłupa', rodzina: 'pole-powierzchni-graniastoslupa', trudnosc: 3, dla: [] }, { // oba zadania CKE z tej rodziny wymagają Pitagorasa, a tu boki są podane, więc wracają bez zmian
   cale: typB({
     dane: granDane,
     zadanie: ([[a, b, c], H]) => {
       const P = (a + b + c) * H + a * b;
       return {
         intro: ['Podstawą graniastosłupa prostego jest trójkąt prostokątny. Długości podano na rysunku w centymetrach.'],
-        figure: graniastoslupP(b, a, H), stem: 'Pole powierzchni całkowitej tego graniastosłupa jest równe',
+        figure: graniastoslupP(b, a, H, c), stem: 'Pole powierzchni całkowitej tego graniastosłupa jest równe',
         dobra: op(P, cm2(P)),
         zle: [
           ...zla(P - (a * b) / 2, cm2, 'Policzono jedną podstawę, a graniastosłup ma dwie.'),
-          ...zla(P - c * H, cm2, 'Pominięto trzecią ścianę boczną, przy przeciwprostokątnej.'),
+          ...zla(P - c * H, cm2, 'Pominięto ścianę boczną przy najdłuższym boku podstawy.'),
           ...zla(P + a * b, cm2, 'Pominięto połowę we wzorze na pole trójkąta.'),
           ...zla((a * b * H) / 2, cm2, 'To objętość, a pytanie dotyczy pola powierzchni.'),
         ],
-        podpowiedz: 'Znajdź trzeci bok podstawy. Potem policz dwie podstawy i trzy ściany boczne.',
-        explanation: [`Trzeci bok podstawy: $\\sqrt{${a}^{2} + ${b}^{2}} = ${c}$ cm.`, `Dwie podstawy: $2 \\cdot \\frac{1}{2} \\cdot ${a} \\cdot ${b} = ${a * b}$ cm².`, `Ściany boczne: $(${a} + ${b} + ${c}) \\cdot ${H} = ${(a + b + c) * H}$ cm².`, `Razem: $${a * b} + ${(a + b + c) * H} = ${P}$ cm².`],
+        podpowiedz: 'Powierzchnia całkowita to dwie podstawy i trzy ściany boczne. Każda ściana boczna jest prostokątem.',
+        explanation: [`Dwie podstawy: $2 \\cdot \\frac{1}{2} \\cdot ${a} \\cdot ${b} = ${a * b}$ cm².`, `Ściany boczne: $(${a} + ${b} + ${c}) \\cdot ${H} = ${(a + b + c) * H}$ cm².`, `Razem: $${a * b} + ${(a + b + c) * H} = ${P}$ cm².`],
       };
     },
   }),

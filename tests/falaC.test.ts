@@ -203,7 +203,13 @@ function prawdziwa(t: ChoiceTask, o: string): boolean {
   if (/przedstawiono prostopadłościan\./.test(i)) { const [a, b, c] = r; return blisko(x, (a + b + c) ** 2 - a * a - b * b - c * c); }
   if (/bez górnej ściany/.test(i)) { const pion = napisy(svg).filter(numer).sort((a, b) => a.x - b.x)[0], [a, b] = napisy(svg).filter((y) => y !== pion && numer(y) && y.x !== pion.x).map((y) => licz(y.t)), h = licz(pion.t); return blisko(x, a * b + 2 * h * (a + b)); }
   if (/^Pole powierzchni całkowitej sześcianu/.test(i)) return blisko(6 * x * x, n[0]);
-  if (/trójkąt prostokątny\. Długości/.test(i)) { const [a, b, H] = r, P = a * b, B = H * (a + b + Math.hypot(a, b)); return blisko(x, /większe od pola jego powierzchni bocznej/.test(q) ? P : P + B); }
+  if (/trójkąt prostokątny\. Długości/.test(i)) {
+    const [a, b, H, c] = r, roznica = /większe od pola jego powierzchni bocznej/.test(q), P = a * b;
+    if (roznica) { expect(r).toHaveLength(3); return blisko(x, P); }
+    // Trzeci bok jest podany na rysunku, przy najdłuższym boku trójkąta, i pasuje do trójkąta prostokątnego.
+    expect([r.length, licz(podpis(svg, w[0][1], w[0][2]).t), a * a + b * b]).toEqual([4, c, c * c]);
+    return blisko(x, P + H * (a + b + c));
+  }
   if (/siatkę graniastosłupa prostego/.test(i)) {
     // Pole zmierzone wprost z siatki: trzy prostokąty i dwa trójkąty, w skali wysokości.
     expect(w.map((y) => y.length)).toEqual([4, 4, 4, 3, 3]);
@@ -337,11 +343,11 @@ describe.each(FALA_C.map((s) => [s.id, s] as const))('wszystkie warianty: %s', (
 });
 
 describe('zabezpieczenia', () => {
-  it('jest 18 szablonów, po 3 na umiejętność, 16 z rysunkiem i 17 zastępowanych zadań CKE', () => {
+  it('jest 18 szablonów, po 3 na umiejętność, 16 z rysunkiem i 15 zastępowanych zadań CKE', () => {
     expect(UMIEJETNOSCI.map((u) => FALA_C.filter((s) => RODZINY[s.rodzina].skillId === u).length)).toEqual([3, 3, 3, 3, 3, 3]);
     expect(FALA_C.filter((s) => wszystkie(s).some((t) => t.figure))).toHaveLength(16);
-    expect(FALA_C.flatMap((s) => s.dla)).toHaveLength(17);
-    expect(FALA_C.filter((s) => !s.dla.length).map((s) => s.id).sort()).toEqual(['nierownosc-trojkata', 'objetosc-graniastoslupa', 'objetosc-ostroslupa', 'osie-symetrii', 'pole-ostroslupa', 'slupkowy-wnioski']);
+    expect(FALA_C.flatMap((s) => s.dla)).toHaveLength(15);
+    expect(FALA_C.filter((s) => !s.dla.length).map((s) => s.id).sort()).toEqual(['nierownosc-trojkata', 'objetosc-graniastoslupa', 'objetosc-ostroslupa', 'osie-symetrii', 'pole-graniastoslupa', 'pole-ostroslupa', 'slupkowy-wnioski']);
   });
   it('celowo zepsuty klucz zostaje wykryty', () => {
     for (const s of FALA_C) for (const f of s.przestrzen!().slice(0, 3)) {
@@ -413,8 +419,8 @@ describe('fala C w aplikacji', () => {
       const p = blizniak(k, DZIS)!;
       expect([p.key, p.sheet.id]).toEqual([k, `szablon-${s.id}`]);
     }
-    // Te zadania pytają o procent, więc wracają bez zmian.
-    for (const k of ['cke-2022-czerwiec#1', 'cke-2024-maj#1', 'cke-2019-czerwiec#2']) expect(blizniak(k, DZIS)).toBeUndefined();
+    // Te zadania wymagają procentu albo Pitagorasa, więc wracają bez zmian.
+    for (const k of ['cke-2022-czerwiec#1', 'cke-2024-maj#1', 'cke-2019-czerwiec#2', 'cke-2023-czerwiec#15', 'cke-2021-czerwiec#15']) expect(blizniak(k, DZIS)).toBeUndefined();
   });
   it('„Poćwicz wybrany dział”: po zadaniach CKE są szablony z tematu', () => {
     for (const u of UMIEJETNOSCI) {
@@ -460,7 +466,7 @@ describe('wzorzec szablonów i rysunków', () => {
         "pitagoras-bok-figury": "35e0116b79af",
         "pitagoras-romb": "e0a38b3e0879",
         "pitagoras-rownoramienny": "a5b4adb51197",
-        "pole-graniastoslupa": "5eada2f3802c",
+        "pole-graniastoslupa": "57e60beea0dc",
         "pole-ostroslupa": "3cea79d24bb7",
         "pole-prostopadloscianu": "550d038813d3",
         "przystawanie-trojkatow": "04788f478070",

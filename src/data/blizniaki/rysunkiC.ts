@@ -124,12 +124,13 @@ export function graniastoslupT(a: number, h: number, H: number, bezH = false): R
     alt: `Graniastosłup prosty trójkątny leżący na ścianie bocznej. Bok podstawy ma ${a}, wysokość podstawy opuszczona na ten bok ma ${h}${bezH ? '' : `, wysokość graniastosłupa ma ${H}`}.` };
 }
 /** Graniastosłup leżący z trójkątem prostokątnym o przyprostokątnych a (poziomo) i b (pionowo). */
-export function graniastoslupP(a: number, b: number, H: number): Rys {
+/** Z podanym c podpisany jest też najdłuższy bok podstawy, w środku trójkąta, z dala od linii przerywanych. */
+export function graniastoslupP(a: number, b: number, H: number, c?: number): Rys {
   const k = Math.min(150 / a, 110 / b), z = Math.min(1, H / a) * 90 + 25, v: P = [z * 0.9, -z * 0.36], x = 34, y = 14 - v[1] + b * k;
   const A: P = [x, y], B: P = [x + a * k, y], S: P = [x, y - b * k], pr = (q: P): P => [q[0] + v[0], q[1] + v[1]], m = sr(B, pr(B));
   const W = pr(B)[0] + 22;
-  return { width: r1(W), src: svg(W, y + 28, L(A, pr(A), KR) + L(pr(A), pr(B), KR) + L(pr(A), pr(S), KR) + poly([A, B, S], SOFT) + rightAngle(A, B, S) + L(B, pr(B)) + L(S, pr(S)) + L(pr(B), pr(S)) + T(x + (a * k) / 2, y + 20, a) + T(x - 8, y - (b * k) / 2 + 5, b, 'end') + T(m[0] + 7, m[1] + 16, H, 'start')),
-    alt: `Graniastosłup prosty. Podstawą jest trójkąt prostokątny o przyprostokątnych ${a} i ${b}. Wysokość graniastosłupa ma ${H}.` };
+  return { width: r1(W), src: svg(W, y + 28, L(A, pr(A), KR) + L(pr(A), pr(B), KR) + L(pr(A), pr(S), KR) + poly([A, B, S], SOFT) + rightAngle(A, B, S) + L(B, pr(B)) + L(S, pr(S)) + L(pr(B), pr(S)) + T(x + (a * k) / 2, y + 20, a) + T(x - 8, y - (b * k) / 2 + 5, b, 'end') + T(m[0] + 7, m[1] + 16, H, 'start') + (c ? przy(B, S, pr(B), c, 13) : '')),
+    alt: `Graniastosłup prosty. Podstawą jest trójkąt prostokątny o przyprostokątnych ${a} i ${b}${c ? ` oraz przeciwprostokątnej ${c}` : ''}. Wysokość graniastosłupa ma ${H}.` };
 }
 const wielokat = (n: number, cx: number, cy: number, r: number, obr: number): P[] => Array.from({ length: n }, (_, i): P => [cx + r * Math.cos(obr + (2 * Math.PI * i) / n), cy + 0.36 * r * Math.sin(obr + (2 * Math.PI * i) / n)]);
 export function graniastoslupN(n: number, H: number, nazwa: string, bok?: number): Rys {
