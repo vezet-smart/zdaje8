@@ -17,20 +17,35 @@
 .b-gora { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; }
 .b-tresc { flex: none; background: var(--white); border-radius: var(--radius); padding: 6px 10px; line-height: 1.45; }
 .b-tresc p { margin: 0 0 6px; }
+.b-tresc { -webkit-tap-highlight-color: transparent; }
+.b-tresc:not(.b-cala) { cursor: pointer; }
 .b-figura figure { margin: 0; }
-.b-figura svg, .b-figura img { display: block; width: 100%; height: auto; max-height: clamp(64px, calc(100dvh - 650px), 200px); }
-.b-figura.duza svg, .b-figura.duza img { max-height: 30dvh; }
-.b-cala { max-height: 26dvh; overflow-y: auto; overscroll-behavior: contain; }
+.b-figura svg, .b-figura img { display: block; width: 100%; height: auto; max-height: clamp(92px, calc(100dvh - 620px), 200px); }
+/* Rysunek obok skrótu, nie nad nim: zostaje więcej wierszy na obliczenia. */
+.b-z-figura { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; align-items: center; }
+.b-z-figura .b-figura { grid-row: 1 / span 2; }
 .b-skrot { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+/* Czytanie: jedno przewijanie na całe zadanie, a pod nim ostatnie wiersze obliczeń. */
+.b-cala { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px; }
+.b-cala p { margin-bottom: 10px; }
+.b-cala figure { margin-block: 8px 12px; }
+.czyta .b-kartka { flex: 0 1 auto; min-height: 44px; max-height: 134px; }
+.czyta .b-linie { display: none; }
+.b-pisz { flex: none; min-height: 48px; }
+.b-dol[hidden] { display: none; }
+.b-opcje, .b-zdania { margin: 0; padding: 0; }
+.b-opcje { list-style: none; display: grid; gap: 6px; }
+.b-opcje li { display: flex; gap: 10px; }
+.b-zdania { padding-left: 22px; display: grid; gap: 10px; }
+.b-luka + .b-luka { margin-top: 14px; }
 .b-wyrazenia { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 10px; }
 .b-wstaw { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 2px 0; border: 0; background: none; text-align: left; font-size: 17px; }
 .b-wzor { min-width: 0; overflow-x: auto; padding: 4px 0; }
 .b-plus { flex: none; color: var(--red-ink); font-weight: 700; font-size: 14px; }
 /* Bez wyrażeń do wstawienia przycisk treści nie zabiera osobnego wiersza: zostaje go więcej na obliczenia. */
-.b-bez-wyrazen { position: relative; }
-.b-bez-wyrazen .b-skrot { -webkit-line-clamp: 2; padding-right: 92px; }
-.b-bez-wyrazen .b-wyrazenia { position: absolute; right: 8px; bottom: 2px; }
-.b-bez-wyrazen:has(.b-cala) { padding-bottom: 44px; }
+.b-bez-wyrazen:not(.b-z-figura) { position: relative; }
+.b-bez-wyrazen:not(.b-z-figura) .b-skrot { -webkit-line-clamp: 2; padding-right: 100px; }
+.b-bez-wyrazen:not(.b-z-figura) .b-wyrazenia { position: absolute; right: 8px; bottom: 2px; }
 .b-bez-wyrazen .b-rozwin { background: var(--white); }
 .b-rozwin { min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--muted); font-weight: 700; font-size: 14px; }
 
@@ -80,9 +95,14 @@
   .b-zarowka span { display: none; }
   .b-klawiatura { grid-auto-rows: 44px; gap: 4px; }
   .b-figura svg, .b-figura img { max-height: 24dvh; }
+  .czyta .b-gora, .czyta .b-naglowek { grid-column: 1 / -1; }
+  .brudnopis.czyta { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .czyta .b-kartka { max-height: 88px; }
+  .b-pisz { grid-column: 1 / -1; min-height: 44px; }
 }
 
 /* Na wysokim telefonie jest miejsce na całe zwykłe zadanie z treścią, więc danych nie trzeba szukać pod przyciskiem. */
-@media (min-height: 740px) { .b-bez-wyrazen .b-skrot { -webkit-line-clamp: 7; } }
+@media (min-height: 620px) { .b-bez-wyrazen:not(.b-z-figura) .b-skrot { -webkit-line-clamp: 4; } }
+@media (min-height: 740px) { .b-bez-wyrazen:not(.b-z-figura) .b-skrot { -webkit-line-clamp: 7; } }
 
 .b-nieoceniane { flex: none; margin: 0; padding: 0 6px; color: var(--muted); font-size: 13px; line-height: 1.3; }

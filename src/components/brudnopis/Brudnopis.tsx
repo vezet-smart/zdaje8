@@ -100,23 +100,45 @@ function PoleWiersza({ w, numer, podpis, onPole, onTekst, onAktywny, onWyjscie }
   );
 }
 
-function Tresc({ task, onWstaw }: { task: Task; onWstaw: (tex: string) => void }) {
+/** Zdania P/F, luki i odpowiedzi do przeczytania. Odpowiada się nadal w zadaniu, nie tutaj. */
+function DoOdpowiedzi({ task }: { task: Task }) {
+  const opcje = (o: { label: string; text: string }[]) => <ul className="b-opcje">{o.map((x) => <li key={x.label}><strong>{x.label}</strong><Tex>{x.text}</Tex></li>)}</ul>;
+  if (task.kind === 'choice') return opcje(task.options);
+  if (task.kind === 'truefalse') return <ol className="b-zdania">{task.statements.map((z, i) => <li key={i}><Tex>{z.text}</Tex></li>)}</ol>;
+  if (task.kind === 'pair') return <>{task.pairs.map((l, i) => <div key={i} className="b-luka"><Tex as="p">{l.text.replace('___', '…')}</Tex>{opcje(l.options)}</div>)}</>;
+  return null;
+}
+
+/** Przy pisaniu skrót zadania, przy czytaniu całe zadanie w tej samej kolejności co na jego stronie. */
+function Tresc({ task, czyta, onCzytaj, onWstaw }: { task: Task; czyta: boolean; onCzytaj: () => void; onWstaw: (tex: string) => void }) {
   const wyrazenia = useMemo(() => wyrazeniaZTresci(task), [task]);
-  const [cala, setCala] = useState(false);
-  const stem = task.kind === 'choice' ? task.stem : undefined;
-  const akapity = <>{task.intro.map((p, i) => <Tex key={i} as="p">{p}</Tex>)}{task.table && cala && <TableView table={task.table} />}{task.kind !== 'choice' && <Tex as="p">{task.instruction}</Tex>}{stem && <Tex as="p">{stem}</Tex>}</>;
-  const skrot = !task.figure && wyrazenia.length === 0;
+  const intro = task.intro.map((p, i) => <Tex key={i} as="p">{p}</Tex>);
+  const stem = task.kind === 'choice' && task.stem ? <Tex as="p">{task.stem}</Tex> : null;
+  const instrukcja = <Tex as="p">{task.instruction}</Tex>;
+  if (czyta) {
+    return (
+      <section className="b-tresc b-cala" aria-label="Treść zadania" tabIndex={0}>
+        {intro}
+        {task.figure && <FigureView f={task.figure} />}
+        {task.table && <TableView table={task.table} />}
+        {instrukcja}
+        {stem}
+        <DoOdpowiedzi task={task} />
+      </section>
+    );
+  }
+  const klasa = `b-tresc${wyrazenia.length ? '' : ' b-bez-wyrazen'}${task.figure ? ' b-z-figura' : ''}`;
   return (
-    <section className={wyrazenia.length ? 'b-tresc' : 'b-tresc b-bez-wyrazen'} aria-label="Treść zadania">
-      {task.figure && <div className={cala ? 'b-figura duza' : 'b-figura'}><FigureView f={task.figure} /></div>}
-      {(cala || skrot) && <div className={cala ? 'b-cala' : 'b-skrot'}>{akapity}</div>}
+    <section className={klasa} aria-label="Treść zadania" onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) onCzytaj(); }}>
+      {task.figure && <div className="b-figura"><FigureView f={task.figure} /></div>}
+      {wyrazenia.length === 0 && <div className="b-skrot">{intro}{task.kind !== 'choice' && instrukcja}{stem}</div>}
       <div className="b-wyrazenia">
         {wyrazenia.map((w) => (
           <button key={w} type="button" className="b-wstaw" onPointerDown={bezFokusu} onClick={() => onWstaw(w)}>
             <span className="b-wzor"><Tex>{`$${w}$`}</Tex></span><span className="b-plus">+ Wstaw</span>
           </button>
         ))}
-        <button type="button" className="b-rozwin" aria-expanded={cala} onPointerDown={bezFokusu} onClick={() => setCala(!cala)}>{cala ? 'Zwiń treść ▴' : 'Cała treść ▾'}</button>
+        <button type="button" className="b-rozwin" onPointerDown={bezFokusu} onClick={onCzytaj}>Całe zadanie ▾</button>
       </div>
     </section>
   );
@@ -146,6 +168,7 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
   const policzKroki = useCallback(() => setKroki({ wstecz: wstecz.current.length, naprzod: naprzod.current.length }), []);
   const [widacPodpowiedz, setWidacPodpowiedz] = useState(podpowiedz?.otwarta ?? false);
   const [symbole, setSymbole] = useState(false);
+  const [czyta, setCzyta] = useState(false); // czytanie: całe zadanie zamiast klawiatury
   const [menu, setMenu] = useState<'nie' | 'tak' | 'pyta'>('nie');
   const [wSrodku, setWSrodku] = useState(false);
   const [podpisywany, setPodpisywany] = useState<number | null>(null);
@@ -190,7 +213,7 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
     if (document.activeElement !== p) aktywuj(p);
     p.scrollIntoView?.({ block: 'nearest' });
     sprawdzMiejsce();
-  }, [stan, sprawdzMiejsce]);
+  }, [stan, czyta, sprawdzMiejsce]);
 
   // Strona pod spodem nie przewija się i nie łapie fokusu.
   useEffect(() => {
@@ -278,6 +301,12 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
     setMenu('nie');
   };
 
+  const czytaj = () => {
+    if (przedPodpisem.current && podpisywany !== null) koniecPodpisu(podpisywany); // chowa też klawiaturę telefonu
+    setMenu('nie');
+    setCzyta(true);
+  };
+
   const klawiatura = (e: KeyboardEvent) => {
     const ctrl = e.ctrlKey || e.metaKey;
     const w = (f: () => void) => { e.preventDefault(); e.stopPropagation(); f(); };
@@ -286,7 +315,7 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
       if (p && (e.key === 'Enter' || e.key === 'Escape')) w(() => aktywuj(p));
       return;
     }
-    if (e.key === 'Escape') return w(onZamknij);
+    if (e.key === 'Escape') return w(czyta ? () => setCzyta(false) : onZamknij);
     if (!panel.current?.querySelector('.b-kartka')?.contains(e.target as Node)) return;
     const z = e.key.toLowerCase();
     if (ctrl && (z === 'y' || (z === 'z' && e.shiftKey))) return w(ponow);
@@ -303,7 +332,7 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
   const nowyWiersz = <Klaw key="nowy" klasa="nowy" k={{ znak: '↵ Nowy wiersz', opis: 'Nowy wiersz' }} onKlik={() => dodaj('')} />;
 
   return createPortal(
-    <div className="brudnopis" role="dialog" aria-modal="true" aria-label="Brudnopis" ref={panel} onKeyDownCapture={klawiatura}>
+    <div className={czyta ? 'brudnopis czyta' : 'brudnopis'} role="dialog" aria-modal="true" aria-label="Brudnopis" ref={panel} onKeyDownCapture={klawiatura}>
       <header className="b-naglowek">
         <strong>Brudnopis</strong>
         {podpowiedz && (
@@ -322,11 +351,12 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
         <button type="button" className="b-wroc" onClick={onZamknij}>Wróć do zadania</button>
       </header>
       <div className="b-gora">
-        <Tresc task={task} onWstaw={wstawWyrazenie} />
+        <Tresc task={task} czyta={czyta} onCzytaj={czytaj} onWstaw={wstawWyrazenie} />
         {task.kind === 'open' && <p className="b-nieoceniane">Tego nie oceniamy. Rozwiązanie oddasz w zadaniu.</p>}
         {podpowiedz && widacPodpowiedz && <div className="b-podpowiedz" role="status"><Tex as="div">{podpowiedz.tekst}</Tex></div>}
         <div
           className="b-kartka"
+          onClickCapture={() => setCzyta(false)}
           onClick={(e) => {
             // Dotknięcie pustej kartki pod obliczeniami wraca na koniec ostatniego wiersza.
             if (!(e.target as HTMLElement).matches('.b-kartka, .b-linie')) return;
@@ -341,7 +371,8 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
           <div className="b-linie" />
         </div>
       </div>
-      <div className="b-dol">
+      {czyta && <button type="button" className="bk nowy b-pisz" onPointerDown={bezFokusu} onClick={() => setCzyta(false)}>Pisz dalej</button>}
+      <div className="b-dol" hidden={czyta}>
         <div className="b-pasek" role="toolbar" aria-label="Edycja">
           <button type="button" aria-label="Cofnij" disabled={kroki.wstecz === 0} onPointerDown={bezFokusu} onClick={cofnij}>↶</button>
           <button type="button" aria-label="Kursor w lewo" onPointerDown={bezFokusu} onClick={() => przesun('moveToPreviousChar')}>←</button>
