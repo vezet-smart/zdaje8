@@ -65,7 +65,7 @@ const jednostki = zPrzestrzeni({ id: 'zamiana-jednostek', dzial: D, skill: 'Zami
           ...zla(n / 10, razy, 'Pomyłka o jedno zero. $1$ t to $1000$ kg, a $1$ kg to $1000$ g.'),
           ...zla(n / 100, razy, 'Pomyłka o dwa zera. $1$ t to $1000$ kg, a $1$ kg to $1000$ g.'),
           ...zla(n * 10, razy, 'Pomyłka o jedno zero w drugą stronę. $1$ t to $1000$ kg, a $1$ kg to $1000$ g.'),
-          ...zla((t * 1000) / g, razy, 'Porównano kilogramy z gramami. Obie masy muszą być w tej samej jednostce.', 1),
+          ...zla(t * 1000 > g ? (t * 1000) / g : 0, razy, 'Porównano kilogramy z gramami. Obie masy muszą być w tej samej jednostce.', 1),
         ],
         podpowiedz: 'Zapisz obie masy w gramach.',
         explanation: [`$${li(t)}$ t to $${li(t * 1000)}$ kg, czyli $${li(t * 1e6)}$ g.`, `$${li(t * 1e6)} : ${g} = ${li(n)}$.`],

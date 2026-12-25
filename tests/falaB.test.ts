@@ -123,6 +123,7 @@ describe.each(FALA_B.map((s) => [s.id, s] as const))('wszystkie warianty: %s', (
     for (const t of zadania) {
       for (const x of teksty(t)) { expect(x).not.toMatch(/NaN|undefined|Infinity|--| {2}|\$\$| \.|\$0\$/); expect(x.split('$').length % 2).toBe(1); expect(x).not.toMatch(/\d{5}/); }
       expect(new Set(t.options.map((o) => o.text)).size).toBe(4);
+      for (const o of t.options) if (/ razy$/.test(o.text)) expect(licz(wzory(o.text)[0]), o.text).toBeGreaterThan(1); // „większa 0,8 razy” nie ma sensu
       for (const o of t.options) expect(o.text).not.toMatch(/\$-|\$ [a-z]+ i \$0/);
     }
   });
