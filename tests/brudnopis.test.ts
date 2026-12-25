@@ -9,7 +9,7 @@ import { isProbny, SHEETS } from '../src/data/sheets';
 import { DZIALY, type Dzial } from '../src/data/types';
 import { SZABLONY, zSzablonu } from '../src/lib/blizniaki';
 import {
-  czytajBrudnopis, KLAWISZE_DZIALU, kluczBrudnopisu, MAX_WPISOW, sprzatnijBrudnopisy, usunBrudnopisy, WAZNOSC_DNI, wyrazeniaZTresci, zapiszBrudnopis,
+  czytajBrudnopis, KLAWISZE_DZIALU, literyZadania, kluczBrudnopisu, MAX_WPISOW, sprzatnijBrudnopisy, stronaLiter, usunBrudnopisy, WAZNOSC_DNI, wyrazeniaZTresci, zapiszBrudnopis,
 } from '../src/lib/brudnopis';
 import { wskazowka } from '../src/data/wskazowki';
 import { findTask } from '../src/lib/daily';
@@ -97,6 +97,24 @@ describe('klawisze i wstawianie', () => {
   it('bierze działanie, a pomija same liczby i oznaczenia', () => {
     expect(wyrazeniaZTresci(zadanie('cke-2019-czerwiec#5'))).toEqual(['(x - 2)(4x - 3) - x(1 - x)']);
     expect(wyrazeniaZTresci(zadanie('cke-2020-lipiec#3'))).toEqual([]);
+  });
+});
+
+describe('strona z literami', () => {
+  const zadania = SHEETS.flatMap((s) => s.tasks).filter((t) => ['figury-plaskie', 'bryly'].includes(t.dzialy[0]));
+  const znaki = (t: Task) => stronaLiter(t).map((k) => k.znak);
+
+  it('każde zadanie z figur i brył ma pełny układ bez powtórzeń i wszystkie swoje litery', () => {
+    for (const t of zadania) {
+      expect(znaki(t), t.id).toHaveLength(19);
+      expect(new Set(znaki(t)).size, t.id).toBe(19);
+      expect(znaki(t), t.id).toEqual(expect.arrayContaining(literyZadania(t).map((k) => k.znak)));
+      expect(znaki(t), t.id).toEqual(expect.arrayContaining(['P', 'a', 'b', 'd', 'h', 'r', 'P₁', '=', '·']));
+    }
+  });
+
+  it('bierze litery z treści i rysunku, a nie ze zwykłych słów', () => {
+    expect(literyZadania(zadanie('cke-2020-lipiec#17')).map((k) => k.znak)).toEqual(['A', 'B', 'C', 'D', 'E']);
   });
 });
 

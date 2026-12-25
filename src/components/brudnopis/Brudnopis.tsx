@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import type { Task } from '../../data/types';
-import { KLAWISZE, KLAWISZE_DZIALU, MAX_PODPIS, pusty, SYMBOLE, wyrazeniaZTresci, type Klawisz, type PodpowiedzZadania, type WierszObliczen } from '../../lib/brudnopis';
+import { KLAWISZE, KLAWISZE_DZIALU, MAX_PODPIS, pusty, stronaLiter, SYMBOLE, wyrazeniaZTresci, type Klawisz, type PodpowiedzZadania, type WierszObliczen } from '../../lib/brudnopis';
 import { FigureView, TableView } from '../WidokZadania';
 import { Tex } from '../Tex';
 import { aktywuj, kursorWMiejscu, nowePole, pokaz, pokazane, type Pole } from './pole';
@@ -167,7 +167,7 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
   const [kroki, setKroki] = useState({ wstecz: 0, naprzod: 0 });
   const policzKroki = useCallback(() => setKroki({ wstecz: wstecz.current.length, naprzod: naprzod.current.length }), []);
   const [widacPodpowiedz, setWidacPodpowiedz] = useState(podpowiedz?.otwarta ?? false);
-  const [symbole, setSymbole] = useState(false);
+  const [strona, setStrona] = useState<'cyfry' | 'symbole' | 'litery'>('cyfry');
   const [czyta, setCzyta] = useState(false); // czytanie: całe zadanie zamiast klawiatury
   const [menu, setMenu] = useState<'nie' | 'tak' | 'pyta'>('nie');
   const [wSrodku, setWSrodku] = useState(false);
@@ -326,6 +326,7 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
   };
 
   const [a, b] = KLAWISZE_DZIALU[task.dzialy[0]];
+  const litery = useMemo(() => stronaLiter(task), [task]);
   const cyfra = (c: string) => <Klaw key={c} k={{ znak: c, opis: c }} onKlik={() => wpisz(c)} />;
   const dzialanie = (znak: string, opis: string, tex = znak) => <Klaw key={opis} klasa="dz" k={{ znak, opis }} onKlik={() => wpisz(tex)} />;
   const kasuj = <Klaw key="usun" klasa="dz" k={{ znak: '⌫', opis: 'Usuń znak' }} onKlik={usun} />;
@@ -377,7 +378,7 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
           <button type="button" aria-label="Cofnij" disabled={kroki.wstecz === 0} onPointerDown={bezFokusu} onClick={cofnij}>↶</button>
           <button type="button" aria-label="Kursor w lewo" onPointerDown={bezFokusu} onClick={() => przesun('moveToPreviousChar')}>←</button>
           <button type="button" aria-label="Kursor w prawo" className={wSrodku ? 'b-wyjdz' : ''} onPointerDown={bezFokusu} onClick={() => przesun('moveToNextChar')}>→</button>
-          <button type="button" className="b-wiecej" aria-label={symbole ? 'Wróć do cyfr' : 'Symbole'} onPointerDown={bezFokusu} onClick={() => setSymbole(!symbole)}>{symbole ? '123' : '√ π'}</button>
+          <button type="button" className="b-wiecej" aria-label={strona === 'symbole' ? 'Wróć do cyfr' : 'Symbole'} onPointerDown={bezFokusu} onClick={() => setStrona(strona === 'symbole' ? 'cyfry' : 'symbole')}>{strona === 'symbole' ? '123' : '√ π'}</button>
           <button type="button" className="b-aa" aria-label="Podpisz wiersz" onPointerDown={bezFokusu} onClick={() => podpisz(stan.aktywny)}>Aa</button>
           <button type="button" aria-label="Więcej opcji" aria-expanded={menu !== 'nie'} onPointerDown={bezFokusu} onClick={() => setMenu(menu === 'nie' ? 'tak' : 'nie')}>⋯</button>
           {menu !== 'nie' && (
@@ -390,16 +391,16 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
             </div>
           )}
         </div>
-        {symbole ? (
-          <div className="b-klawiatura" role="group" aria-label="Symbole">
-            {SYMBOLE.map((k) => <Klaw key={k.opis} klasa="dz" k={k} onKlik={() => wpisz(k.tex)} />)}
+        {strona !== 'cyfry' ? (
+          <div className="b-klawiatura" role="group" aria-label={strona === 'litery' ? 'Litery' : 'Symbole'}>
+            {(strona === 'litery' ? litery : SYMBOLE).map((k) => <Klaw key={k.opis} klasa={/^\p{L}$/u.test(k.znak) && strona === 'litery' ? 'litera' : 'dz'} k={k} onKlik={() => wpisz(k.tex)} />)}
             {kasuj}
-            <Klaw klasa="ciemny trzy" k={{ znak: '123', opis: 'Cyfry' }} onKlik={() => setSymbole(false)} />
+            <Klaw klasa="ciemny trzy" k={{ znak: '123', opis: 'Cyfry' }} onKlik={() => setStrona('cyfry')} />
             {nowyWiersz}
           </div>
         ) : (
           <div className="b-klawiatura" role="group" aria-label="Klawiatura">
-            <Klaw klasa="ciemny" k={a} onKlik={() => wpisz(a.tex)} />
+            <Klaw klasa="ciemny" k={a} onKlik={() => (a === KLAWISZE.litery ? setStrona('litery') : wpisz(a.tex))} />
             <Klaw klasa="ciemny" k={b} onKlik={() => wpisz(b.tex)} />
             {dzialanie('(', 'Nawias otwierający')}{dzialanie(')', 'Nawias zamykający')}{kasuj}
             {cyfra('7')}{cyfra('8')}{cyfra('9')}{dzialanie('·', 'Razy', '\\cdot')}{dzialanie('÷', 'Podzielić', '\\div')}

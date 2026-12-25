@@ -81,6 +81,7 @@
 .bk.dz { background: #E5E0D8; }
 .bk.ciemny { background: var(--ink-2); color: var(--white); box-shadow: none; }
 .bk.nowy { grid-column: span 2; white-space: nowrap; background: var(--red-ink); color: var(--white); box-shadow: none; font-size: clamp(14px, 4.2vw, 16px); }
+.bk.litera { font-family: KaTeX_Math, 'Times New Roman', serif; font-style: italic; font-weight: 400; font-size: 25px; }
 .bk.trzy { grid-column: span 3; }
 .b-ulamek { position: relative; display: grid; gap: 7px; }
 .b-ulamek i { width: 13px; height: 11px; border: 2px solid var(--ink); border-radius: 3px; }

@@ -121,6 +121,9 @@ const K = {
   pi: { znak: 'π', tex: '\\pi', opis: 'Pi' },
   stopien: { znak: '°', tex: '^{\\circ}', opis: 'Stopnie' },
   procent: { znak: '%', tex: '\\%', opis: 'Procent' },
+  indeks: { znak: 'P₁', tex: '_{#?}', opis: 'Mały indeks' },
+  /** Nie wstawia niczego, tylko otwiera stronę z literami. */
+  litery: { znak: 'ABC', tex: '', opis: 'Litery' },
 } satisfies Record<string, Klawisz>;
 export const KLAWISZE = K;
 
@@ -130,8 +133,8 @@ export const KLAWISZE_DZIALU: Record<Dzial, [Klawisz, Klawisz]> = {
   'potegi-pierwiastki': [K.pierwiastek, K.potega],
   'wyrazenia-rownania': [K.x, K.y],
   'procenty-proporcje': [K.x, K.procent],
-  'figury-plaskie': [K.x, K.pierwiastek],
-  bryly: [K.pierwiastek, K.szescian],
+  'figury-plaskie': [K.litery, K.pierwiastek],
+  bryly: [K.litery, K.pierwiastek],
   'dane-prawdopodobienstwo': [K.x, K.procent],
 };
 
@@ -143,3 +146,35 @@ export const SYMBOLE: Klawisz[] = [
   K.stopien, K.procent, znak('≈', 'W przybliżeniu równe', '\\approx'), znak('(', 'Nawias otwierający'), znak(')', 'Nawias zamykający'),
   znak('<', 'Mniejsze', '<'), znak('>', 'Większe', '>'), znak('≤', 'Mniejsze lub równe', '\\le'), znak('≥', 'Większe lub równe', '\\ge'),
 ];
+
+const lit = (z: string): Klawisz => znak(z, z);
+const GRECKIE: Record<string, Klawisz> = { alpha: znak('α', 'Alfa', '\\alpha'), beta: znak('β', 'Beta', '\\beta'), gamma: znak('γ', 'Gamma', '\\gamma'), delta: znak('δ', 'Delta', '\\delta') };
+/** W każdym zadaniu z danego działu te same, żeby klawisz nie zdradzał metody. */
+const STALE: Partial<Record<Dzial, Klawisz[]>> = {
+  'figury-plaskie': ['P', 'a', 'b', 'c', 'd', 'h', 'r'].map(lit),
+  bryly: ['P', 'V', 'a', 'b', 'd', 'h', 'r'].map(lit),
+};
+const MIEJSC_NA_LITERY = 19;
+
+/** Litery, które uczeń widzi w treści albo na rysunku: wielkie, potem greckie i małe. Odpowiedzi do wyboru nie czytamy. */
+export function literyZadania(task: Task): Klawisz[] {
+  const teksty = [...task.intro, task.instruction, task.kind === 'choice' ? task.stem ?? '' : '', ...(task.kind === 'truefalse' ? task.statements : task.kind === 'pair' ? task.pairs : []).map((z) => z.text)];
+  const wzory = teksty.flatMap((t) => [...t.matchAll(/\$\$?([^$]+?)\$/g)].map((m) => m[1].replace(/\\(text|mathrm|operatorname)\{[^}]*\}/g, ' ')));
+  const greckie = new Set(wzory.flatMap((w) => [...w.matchAll(/\\(alpha|beta|gamma|delta)\b/g)].map((m) => m[1])));
+  const slowa = wzory.flatMap((w) => w.replace(/\\[a-zA-Z]+/g, ' ').match(/[A-Za-z]+/g) ?? []);
+  const rysunek = task.figure?.src.trim().startsWith('<svg') ? [...task.figure.src.matchAll(/>\s*([A-Za-zαβγδ])\s*<\/t/g)].map((m) => m[1]) : [];
+  for (const [nazwa, k] of Object.entries(GRECKIE)) if (rysunek.includes(k.znak)) greckie.add(nazwa);
+  const wielkie = new Set([...slowa.join(''), ...rysunek].filter((z) => /[A-Z]/.test(z)));
+  const male = new Set([...slowa, ...rysunek].filter((z) => /^[a-z]$/.test(z)));
+  return [...[...wielkie].sort().map(lit), ...[...greckie].sort().map((g) => GRECKIE[g]), ...[...male].sort().map(lit)];
+}
+
+/** Strona „ABC”: najpierw litery z zadania, potem stałe. Wolne miejsca zajmują zwykłe znaki, żeby układ miał zawsze tyle samo wierszy. */
+export function stronaLiter(task: Task): Klawisz[] {
+  const stale = [...(STALE[task.dzialy[0]] ?? []), K.indeks, znak('=', 'Równa się'), znak('·', 'Razy', '\\cdot')];
+  const juz = new Set(stale.map((k) => k.tex));
+  const zZadania = literyZadania(task).filter((k) => !juz.has(k.tex)).slice(0, MIEJSC_NA_LITERY - stale.length);
+  zZadania.forEach((k) => juz.add(k.tex));
+  const reszta = [znak('+', 'Plus'), znak('−', 'Minus', '-'), K.kwadrat, K.x, K.stopien, znak('÷', 'Podzielić', '\\div'), K.pi, K.pierwiastek, znak('≈', 'W przybliżeniu równe', '\\approx')];
+  return [...zZadania, ...stale, ...reszta.filter((k) => !juz.has(k.tex))].slice(0, MIEJSC_NA_LITERY);
+}
