@@ -125,3 +125,10 @@ it('na stronie próbnej podpowiedź pokazuje się po kliknięciu i nie trafia do
   expect(localStorage.length).toBe(0);
   for (const { klucz } of ZADANIA_PROBY) expect(wskazowka(zadanie(klucz))).toBeTruthy();
 });
+
+it('brudnopis bez podanej podpowiedzi (arkusz) nie ma jej przycisku', async () => {
+  const { readFileSync } = await import('node:fs');
+  // Edytor potrzebuje prawdziwej przeglądarki, więc pilnujemy samego warunku i tego, że arkusz niczego nie przekazuje.
+  expect(readFileSync('src/components/brudnopis/Brudnopis.tsx', 'utf8')).toContain('{podpowiedz && (');
+  expect(readFileSync('src/pages/SheetSolve.tsx', 'utf8')).not.toMatch(/podpowiedz=|wskazowka\(/);
+});

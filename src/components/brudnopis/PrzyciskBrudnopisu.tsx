@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { Task } from '../../data/types';
-import { czytajBrudnopis, kluczBrudnopisu, sprzatnijBrudnopisy, zapiszBrudnopis } from '../../lib/brudnopis';
+import { czytajBrudnopis, kluczBrudnopisu, sprzatnijBrudnopisy, zapiszBrudnopis, type PodpowiedzZadania } from '../../lib/brudnopis';
 import { Granica } from '../Granica';
 import { Tex } from '../Tex';
 
@@ -9,7 +9,7 @@ import { Tex } from '../Tex';
 const Brudnopis = lazy(() => import('./Brudnopis'));
 
 /** Przycisk pod treścią zadania i ostatni wiersz obliczeń. Otwarty brudnopis to wpis w historii, więc „Wstecz” zamyka tylko jego. */
-export function PrzyciskBrudnopisu({ task, sesja }: { task: Task; sesja: string }) {
+export function PrzyciskBrudnopisu({ task, sesja, podpowiedz }: { task: Task; sesja: string; podpowiedz?: PodpowiedzZadania }) {
   const klucz = kluczBrudnopisu(sesja, task.id);
   const [wiersze, setWiersze] = useState(() => czytajBrudnopis(klucz));
   const [wszystkie, setWszystkie] = useState(false);
@@ -43,6 +43,7 @@ export function PrzyciskBrudnopisu({ task, sesja }: { task: Task; sesja: string 
             <Brudnopis
               task={task}
               poczatek={wiersze}
+              podpowiedz={podpowiedz}
               onZmiana={(w) => { zapiszBrudnopis(klucz, w); setWiersze(w); }}
               onZamknij={() => navigate(-1)}
             />

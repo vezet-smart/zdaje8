@@ -73,6 +73,14 @@ export function wyrazeniaZTresci(task: Task): string[] {
   return [...new Set(wzory.filter(dzialanie))].slice(0, 3);
 }
 
+/** Podpowiedź do zadania, ta sama co pod treścią. Arkusz jej nie podaje, więc w brudnopisie też jej wtedy nie ma. */
+export interface PodpowiedzZadania {
+  tekst: string;
+  otwarta: boolean;
+  /** Pierwsze pokazanie. W ćwiczeniach zapisuje, że uczeń skorzystał z pomocy, niezależnie od miejsca kliknięcia. */
+  onPokaz: () => void;
+}
+
 export interface Klawisz {
   /** Co widać na klawiszu. */
   znak: string;

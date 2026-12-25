@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Task } from '../../data/types';
-import { KLAWISZE, KLAWISZE_DZIALU, SYMBOLE, wyrazeniaZTresci, type Klawisz } from '../../lib/brudnopis';
+import { KLAWISZE, KLAWISZE_DZIALU, SYMBOLE, wyrazeniaZTresci, type Klawisz, type PodpowiedzZadania } from '../../lib/brudnopis';
 import { FigureView, TableView } from '../WidokZadania';
 import { Tex } from '../Tex';
 import { aktywuj, kursorWMiejscu, nowePole, pokaz, pokazane, type Pole } from './pole';
@@ -100,9 +100,10 @@ function Tresc({ task, onWstaw }: { task: Task; onWstaw: (tex: string) => void }
 const UlamekIkona = <span className="b-ulamek" aria-hidden="true"><i /><i /></span>;
 
 /** Pełnoekranowy brudnopis. Niczego nie liczy i nie sprawdza: zapisuje tylko to, co wpisał uczeń. */
-export default function Brudnopis({ task, poczatek, onZmiana, onZamknij }: {
+export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamknij }: {
   task: Task;
   poczatek: string[];
+  podpowiedz?: PodpowiedzZadania;
   onZmiana: (wiersze: string[]) => void;
   onZamknij: () => void;
 }) {
@@ -118,6 +119,7 @@ export default function Brudnopis({ task, poczatek, onZmiana, onZamknij }: {
   const naprzod = useRef<Stan[]>([]);
   const [kroki, setKroki] = useState({ wstecz: 0, naprzod: 0 });
   const policzKroki = useCallback(() => setKroki({ wstecz: wstecz.current.length, naprzod: naprzod.current.length }), []);
+  const [widacPodpowiedz, setWidacPodpowiedz] = useState(podpowiedz?.otwarta ?? false);
   const [symbole, setSymbole] = useState(false);
   const [menu, setMenu] = useState<'nie' | 'tak' | 'pyta'>('nie');
   const [wSrodku, setWSrodku] = useState(false);
@@ -246,10 +248,24 @@ export default function Brudnopis({ task, poczatek, onZmiana, onZamknij }: {
     <div className="brudnopis" role="dialog" aria-modal="true" aria-label="Brudnopis" ref={panel} onKeyDownCapture={klawiatura}>
       <header className="b-naglowek">
         <strong>Brudnopis</strong>
+        {podpowiedz && (
+          <button
+            type="button"
+            className="b-zarowka"
+            aria-label={widacPodpowiedz ? 'Schowaj podpowiedź' : 'Pokaż podpowiedź'}
+            aria-expanded={widacPodpowiedz}
+            onPointerDown={bezFokusu}
+            onClick={() => { if (!podpowiedz.otwarta) podpowiedz.onPokaz(); setWidacPodpowiedz(!widacPodpowiedz); }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 21.5h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-.9 1-.9 1.7V18H9.4v-1.8c0-.7-.3-1.2-.9-1.7z" /></svg>
+            <span>Podpowiedź</span>
+          </button>
+        )}
         <button type="button" className="b-wroc" onClick={onZamknij}>Wróć do zadania</button>
       </header>
       <div className="b-gora">
         <Tresc task={task} onWstaw={wstawWyrazenie} />
+        {podpowiedz && widacPodpowiedz && <div className="b-podpowiedz" role="status"><Tex as="div">{podpowiedz.tekst}</Tex></div>}
         <div
           className="b-kartka"
           onClick={(e) => {

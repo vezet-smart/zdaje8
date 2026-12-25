@@ -25,6 +25,8 @@ export default function ProbaBrudnopisu() {
   const [sprawdzone, setSprawdzone] = useState<Record<number, boolean>>({});
   const [podpowiedzi, setPodpowiedzi] = useState<Record<number, boolean>>({}); // celowo bez zapiszPomoc: próba nie trafia do historii nauki
   const { task } = findTask(ZADANIA_PROBY[nr].klucz)!;
+  const tekst = wskazowka(task);
+  const podpowiedz = tekst ? { tekst, otwarta: !!podpowiedzi[nr], onPokaz: () => setPodpowiedzi((p) => ({ ...p, [nr]: true })) } : undefined;
   const idz = (i: number) => { setNr(i); window.scrollTo({ top: 0 }); };
 
   return (
@@ -43,13 +45,13 @@ export default function ProbaBrudnopisu() {
           answer={odp[nr]}
           onAnswer={(a) => setOdp((o) => ({ ...o, [nr]: a }))}
           reveal={!!sprawdzone[nr]}
-          brudnopis={<PrzyciskBrudnopisu task={task} sesja="proba" />}
+          brudnopis={<PrzyciskBrudnopisu task={task} sesja="proba" podpowiedz={podpowiedz} />}
         />
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           {!sprawdzone[nr] ? (
             <>
               <button className="btn btn-primary" disabled={!isAnswered(task, odp[nr])} onClick={() => setSprawdzone((s) => ({ ...s, [nr]: true }))}>Sprawdź</button>
-              {wskazowka(task) && <Podpowiedz tekst={wskazowka(task)!} otwarta={!!podpowiedzi[nr]} onPokaz={() => setPodpowiedzi((p) => ({ ...p, [nr]: true }))} />}
+              {podpowiedz && <Podpowiedz {...podpowiedz} />}
             </>
           ) : nr + 1 < ZADANIA_PROBY.length && <button className="btn btn-dark" onClick={() => idz(nr + 1)}>Dalej →</button>}
         </div>
