@@ -10,6 +10,7 @@ import { TrendChart } from '../components/TrendChart';
 import { SHEETS, getSheet } from '../data/sheets';
 import { keyOf } from '../lib/daily';
 import { buildMapa } from '../lib/mapa';
+import { dotychczasowaNauka, opisNauki } from '../lib/nauka';
 import { slabeDzialy, type NajslabszyDzial } from '../lib/najslabszy';
 import { ODZNAKI, dopiszOdznaki, mojeOdznaki } from '../lib/odznaki';
 import { currentPlan, zestawUrl } from '../lib/practice';
@@ -45,6 +46,7 @@ export default function Postepy() {
   const sheet = last && getSheet(last.sheetId);
   const nazwa = last && (sheet ? shortName(sheet) : last.sheetName);
   const opis = opisWynikow(wyniki);
+  const nauka = dotychczasowaNauka();
   const report = sheet && last.answers ? buildReport(sheet, last.answers, SHEETS) : undefined;
   // Ta sama lista, z której korzysta plan, zestaw dzienny i panel rodzica.
   const [slaby, ...kolejne] = slabeDzialy(wyniki, log);
@@ -71,6 +73,11 @@ export default function Postepy() {
                 </div>
               </>
             )}
+          </section>
+        ) : nauka.zadania > 0 ? (
+          <section className="card">
+            <h2>Za Tobą {opisNauki(nauka)}</h2>
+            <p>Wynik w punktach pojawi się tu po pierwszym ocenionym arkuszu, najlepiej w weekend.</p>
           </section>
         ) : (
           <section className="card">

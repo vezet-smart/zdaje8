@@ -1,4 +1,7 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { RaportDzialow } from '../src/components/RaportDzialow';
 import { SHEETS } from '../src/data/sheets';
 import type { Dzial } from '../src/data/types';
 import { allTasks } from '../src/lib/daily';
@@ -33,26 +36,20 @@ describe('raport per dział', () => {
     expect(PROG_ODPOWIEDZI).toBe(5);
   });
 
-  it('okno to 7 dni: zdarzenia starsze trafiają do poprzedniego tygodnia', () => {
+  it('okno to 7 dni: starsze odpowiedzi się nie liczą', () => {
     const d = 'liczby' as Dzial;
     const k = keyFor(d);
-    const evs = [1, 2, 3, 4, 5].map((i) => odp(k, i, 1)); // ostatni tydzień
-    const old = [8, 9, 10, 11, 12].map((i) => odp(k, i, 0)); // tydzień wcześniej
-    const r = row(buildRaport([...evs, ...old], [], NOW), d);
-    expect(r.tydzien).toEqual({ odp: 5, pct: 100 });
-    expect(r.poprzedni).toEqual({ odp: 5, pct: 0 });
-    expect(r.zmiana).toBe('up');
+    const evs = [...[1, 2, 3, 4, 5].map((i) => odp(k, i, 1)), ...[8, 9, 10, 11, 12].map((i) => odp(k, i, 0))];
+    expect(row(buildRaport(evs, [], NOW), d).tydzien).toEqual({ odp: 5, pct: 100 });
   });
 
-  it('zmiana: w dół, bez zmian, brak przy za małej próbie', () => {
+  it('nie porównuje tygodni: przy kilku odpowiedziach różnica to głównie przypadek (B-54)', () => {
     const d = 'liczby' as Dzial;
     const k = keyFor(d);
-    const down = [...[1, 2, 3, 4, 5].map((i) => odp(k, i, 0)), ...[8, 9, 10, 11, 12].map((i) => odp(k, i, 1))];
-    expect(row(buildRaport(down, [], NOW), d).zmiana).toBe('down');
-    const same = [...[1, 2, 3, 4, 5].map((i) => odp(k, i, 1)), ...[8, 9, 10, 11, 12].map((i) => odp(k, i, 1))];
-    expect(row(buildRaport(same, [], NOW), d).zmiana).toBe('flat');
-    const thin = [...[1, 2, 3, 4, 5].map((i) => odp(k, i, 1)), odp(k, 9, 1)];
-    expect(row(buildRaport(thin, [], NOW), d).zmiana).toBeUndefined();
+    const evs = [...[1, 2, 3, 4, 5].map((i) => odp(k, i, 1)), ...[8, 9, 10, 11, 12].map((i) => odp(k, i, 0))];
+    const html = renderToStaticMarkup(createElement(RaportDzialow, { rows: buildRaport(evs, [], NOW), skills: {} }));
+    expect(html).toContain('100%');
+    expect(html).not.toMatch(/[↑↓→]|lepiej|gorzej|bez zmian|Zmiana|poprz/);
   });
 
   it('odpowiedź liczy się do działu głównego zadania, a klucz nieznany jest pomijany', () => {
@@ -97,7 +94,7 @@ describe('stan działu dla rodzica (B-17, B-20)', () => {
   });
 
   const wiersz = (label: string, odp: number, pct?: number): WierszDzialu => ({
-    dzial: 'liczby', label, tydzien: pct === undefined ? { odp } : { odp, pct }, poprzedni: { odp: 0 },
+    dzial: 'liczby', label, tydzien: pct === undefined ? { odp } : { odp, pct },
   });
 
   it('najniższy wynik bierze tylko działy z procentem i pisze o nich rzeczowo', () => {

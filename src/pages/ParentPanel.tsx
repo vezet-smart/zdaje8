@@ -25,6 +25,7 @@ import { PlanDoEgzaminu } from '../components/PlanDoEgzaminu';
 import { TrendChart } from '../components/TrendChart';
 import { DEMO_KIDS, clearDemo, demoKid, loadDemo, przykladZAdresu, type DemoKid } from '../lib/demoData';
 import { najslabszyDzial } from '../lib/najslabszy';
+import { dotychczasowaNauka, opisNauki } from '../lib/nauka';
 import { dataPl, dniDo } from '../lib/plan';
 import { opisWynikow } from '../lib/wynikiOpis';
 
@@ -132,6 +133,7 @@ function Skrot({ name, przyklad, onDemo }: { name: string; przyklad?: DemoKid; o
   const plan = currentPlan();
   const slaby = najslabszyDzial(wyniki, store.getTaskLog());
   const opis = opisWynikow(wyniki);
+  const nauka = dotychczasowaNauka();
   const np = plan.nastepnyProbny;
   const activity = activityMinutes();
   const stats = dailyStats();
@@ -202,7 +204,12 @@ function Skrot({ name, przyklad, onDemo }: { name: string; przyklad?: DemoKid; o
           <h3>Żaden dział teraz nie odstaje</h3>
           <p>Wystarczy codzienny zestaw. Błędy same wracają w powtórkach.</p>
         </section>
-      ) : !bezDziecka && czekajace.length === 0 && (
+      ) : !bezDziecka && czekajace.length === 0 && (nauka.zadania > 0 ? (
+        <section className="card">
+          <h2 style={{ fontSize: 22 }}>Od początku nauki: {opisNauki(nauka)}</h2>
+          <p>Ile z nich poszło dobrze, pokazuje <Link to={adresPanelu(przyklad, 'historia')}>historia nauki</Link>. Wynik w punktach i dział, od którego warto zacząć, zobaczysz po pierwszym pełnym arkuszu, najlepiej w weekend.</p>
+        </section>
+      ) : (
         <section className="card">
           <h3>Zacznijcie od jednego arkusza</h3>
           <p>Pełny arkusz, 125 minut, najlepiej w weekend. Po nim zobaczysz tu wynik i dział, od którego warto zacząć.</p>
@@ -218,7 +225,7 @@ function Skrot({ name, przyklad, onDemo }: { name: string; przyklad?: DemoKid; o
             </div>
           )}
         </section>
-      )}
+      ))}
 
       {!bezDziecka && (
         <section className="card">
