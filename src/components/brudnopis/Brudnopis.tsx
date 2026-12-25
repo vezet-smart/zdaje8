@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import type { Task } from '../../data/types';
-import { KLAWISZE, KLAWISZE_DZIALU, SYMBOLE, wyrazeniaZTresci, type Klawisz, type PodpowiedzZadania } from '../../lib/brudnopis';
+import { KLAWISZE, KLAWISZE_DZIALU, MAX_PODPIS, pusty, SYMBOLE, wyrazeniaZTresci, type Klawisz, type PodpowiedzZadania, type WierszObliczen } from '../../lib/brudnopis';
 import { FigureView, TableView } from '../WidokZadania';
 import { Tex } from '../Tex';
 import { aktywuj, kursorWMiejscu, nowePole, pokaz, pokazane, type Pole } from './pole';
 import './brudnopis.css';
 
-interface Wiersz { id: number; tex: string }
+interface Wiersz extends WierszObliczen { id: number }
 interface Stan { wiersze: Wiersz[]; aktywny: number }
 const MAX_WIERSZY = 60;
 const MAX_KROKOW = 200;
@@ -19,10 +19,32 @@ function Klaw({ k, onKlik, klasa = '' }: { k: Pick<Klawisz, 'opis'> & { znak: Re
   return <button type="button" className={`bk ${klasa}`} aria-label={k.opis} onPointerDown={bezFokusu} onClick={onKlik}>{k.znak}</button>;
 }
 
-/** Jeden wiersz obliczeń to jedno pole MathLive. */
-function PoleWiersza({ w, numer, onPole, onTekst, onAktywny, onWyjscie }: {
+/** Podpis przed obliczeniem. Jedyne miejsce, w którym celowo otwiera się zwykła klawiatura telefonu. */
+function Podpis({ tekst, edycja, onEdycja, onZmiana, onKoniec }: { tekst: string; edycja: boolean; onEdycja: () => void; onZmiana: (t: string) => void; onKoniec: () => void }) {
+  if (!edycja) return tekst ? <button type="button" className="b-podpis" aria-label={`Podpis: ${tekst}. Zmień`} onClick={onEdycja}><span>{tekst}</span>:</button> : null;
+  return (
+    <input
+      className="b-podpis-pole"
+      aria-label="Podpis wiersza"
+      placeholder="np. zostało"
+      value={tekst}
+      maxLength={MAX_PODPIS}
+      style={{ width: `${Math.max(tekst.length, 10) + 2}ch` }}
+      autoFocus
+      autoComplete="off"
+      autoCapitalize="none"
+      enterKeyHint="done"
+      onChange={(e) => onZmiana(e.target.value)}
+      onBlur={onKoniec}
+    />
+  );
+}
+
+/** Jeden wiersz obliczeń to jedno pole MathLive, a przed nim nieobowiązkowy podpis. */
+function PoleWiersza({ w, numer, podpis, onPole, onTekst, onAktywny, onWyjscie }: {
   w: Wiersz;
   numer: number;
+  podpis: ReactNode;
   onPole: (id: number, p: Pole | null) => void;
   onTekst: (id: number, tex: string) => void;
   onAktywny: (id: number) => void;
@@ -59,9 +81,11 @@ function PoleWiersza({ w, numer, onPole, onTekst, onAktywny, onWyjscie }: {
   // Dotknięcie obsługujemy sami, przed MathLive: przesunięcie palcem ma przewijać kartkę, a nie zaznaczać.
   const start = useRef<{ x: number; y: number } | null>(null);
   return (
+    <div className="b-wiersz">
+    {podpis}
     <div
       ref={div}
-      className="b-wiersz"
+      className="b-pole"
       onPointerDownCapture={(e) => { start.current = { x: e.clientX, y: e.clientY }; e.stopPropagation(); if (e.pointerType === 'mouse') e.preventDefault(); }}
       onClickCapture={(e) => {
         const s = start.current;
@@ -72,6 +96,7 @@ function PoleWiersza({ w, numer, onPole, onTekst, onAktywny, onWyjscie }: {
         zdarzenia.current.onAktywny(w.id);
       }}
     />
+    </div>
   );
 }
 
@@ -102,15 +127,15 @@ const UlamekIkona = <span className="b-ulamek" aria-hidden="true"><i /><i /></sp
 /** Pełnoekranowy brudnopis. Niczego nie liczy i nie sprawdza: zapisuje tylko to, co wpisał uczeń. */
 export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamknij }: {
   task: Task;
-  poczatek: string[];
+  poczatek: WierszObliczen[];
   podpowiedz?: PodpowiedzZadania;
-  onZmiana: (wiersze: string[]) => void;
+  onZmiana: (wiersze: WierszObliczen[]) => void;
   onZamknij: () => void;
 }) {
   const nastepny = useRef(1);
-  const nowy = (tex = ''): Wiersz => ({ id: nastepny.current++, tex });
+  const nowy = (tex = '', podpis?: string): Wiersz => ({ id: nastepny.current++, tex, ...(podpis && { podpis }) });
   const [stan, setStan] = useState<Stan>(() => {
-    const wiersze = (poczatek.length ? poczatek : ['']).map((t) => nowy(t));
+    const wiersze = (poczatek.length ? poczatek : [{ tex: '' }]).map((t) => nowy(t.tex, t.podpis));
     return { wiersze, aktywny: wiersze[wiersze.length - 1].id };
   });
   // Obsługa zdarzeń czyta zawsze najnowszy stan: szybkie dotknięcia nie czekają na przerysowanie.
@@ -123,6 +148,8 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
   const [symbole, setSymbole] = useState(false);
   const [menu, setMenu] = useState<'nie' | 'tak' | 'pyta'>('nie');
   const [wSrodku, setWSrodku] = useState(false);
+  const [podpisywany, setPodpisywany] = useState<number | null>(null);
+  const przedPodpisem = useRef<Stan | null>(null);
   const pola = useRef(new Map<number, Pole>());
   const panel = useRef<HTMLDivElement>(null);
 
@@ -136,7 +163,7 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
 
   const zapis = useRef(onZmiana);
   useEffect(() => { zapis.current = onZmiana; });
-  useEffect(() => { zapis.current(stan.wiersze.map((w) => w.tex)); }, [stan.wiersze]);
+  useEffect(() => { zapis.current(stan.wiersze.map(({ tex, podpis }) => ({ tex, ...(podpis?.trim() && { podpis: podpis.trim() }) }))); }, [stan.wiersze]);
 
   /** W ułamku, potędze albo pierwiastku strzałka w prawo wychodzi na zewnątrz, więc wtedy ją wyróżniamy. */
   const sprawdzMiejsce = useCallback(() => {
@@ -159,7 +186,7 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
 
   useLayoutEffect(() => {
     const p = pola.current.get(stan.aktywny);
-    if (!p) return;
+    if (!p || przedPodpisem.current) return; // w trakcie pisania podpisu kursor zostaje w podpisie
     if (document.activeElement !== p) aktywuj(p);
     p.scrollIntoView?.({ block: 'nearest' });
     sprawdzMiejsce();
@@ -177,10 +204,31 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
 
   const aktywne = () => pola.current.get(teraz.current.aktywny);
   const poZmianie = (p: Pole) => { pokazane.set(p, p.value); onTekst(teraz.current.aktywny, p.value); requestAnimationFrame(sprawdzMiejsce); };
+  const zPodpisem = (s: Stan, id: number, podpis?: string): Stan => ({ ...s, wiersze: s.wiersze.map((w) => (w.id === id ? { ...w, podpis } : w)) });
+  const koniecPodpisu = (id: number) => {
+    const przed = przedPodpisem.current;
+    if (!przed) return;
+    przedPodpisem.current = null;
+    setPodpisywany(null);
+    const podpis = teraz.current.wiersze.find((w) => w.id === id)?.podpis?.replace(/[\s:]+$/, '').trimStart() || undefined;
+    ustaw(zPodpisem(teraz.current, id, podpis));
+    // Cały podpis to jeden krok cofania, a nie każda litera osobno.
+    if (przed.wiersze.find((w) => w.id === id)?.podpis === podpis) return;
+    wstecz.current = [...wstecz.current, przed].slice(-MAX_KROKOW);
+    naprzod.current = [];
+    policzKroki();
+  };
+  const podpisz = (id: number) => {
+    if (przedPodpisem.current && podpisywany !== null) koniecPodpisu(podpisywany);
+    przedPodpisem.current = { ...teraz.current, aktywny: id };
+    // Pole musi powstać i dostać fokus jeszcze w trakcie dotknięcia, inaczej telefon nie otworzy klawiatury.
+    flushSync(() => { setMenu('nie'); ustaw({ ...teraz.current, aktywny: id }); setPodpisywany(id); });
+  };
   const wpisz = (tex: string) => {
     const p = aktywne();
     if (!p) return;
     setMenu('nie');
+    if (przedPodpisem.current) aktywuj(p);
     p.insert(tex, { feedback: false, format: 'latex', selectionMode: tex.includes('#?') ? 'placeholder' : 'after' });
     poZmianie(p);
   };
@@ -200,6 +248,11 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
     const p = aktywne();
     if (!p) return;
     const s = teraz.current;
+    if (przedPodpisem.current) aktywuj(p);
+    if (p.value === '' && s.wiersze.find((w) => w.id === s.aktywny)?.podpis) {
+      zmien(zPodpisem(s, s.aktywny));
+      return;
+    }
     if (p.value === '' && s.wiersze.length > 1) {
       const i = s.wiersze.findIndex((w) => w.id === s.aktywny);
       const wiersze = s.wiersze.filter((w) => w.id !== s.aktywny);
@@ -228,6 +281,11 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
   const klawiatura = (e: KeyboardEvent) => {
     const ctrl = e.ctrlKey || e.metaKey;
     const w = (f: () => void) => { e.preventDefault(); e.stopPropagation(); f(); };
+    if ((e.target as HTMLElement).matches?.('.b-podpis-pole')) {
+      const p = aktywne();
+      if (p && (e.key === 'Enter' || e.key === 'Escape')) w(() => aktywuj(p));
+      return;
+    }
     if (e.key === 'Escape') return w(onZamknij);
     if (!panel.current?.querySelector('.b-kartka')?.contains(e.target as Node)) return;
     const z = e.key.toLowerCase();
@@ -277,21 +335,22 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
             if (p) { aktywuj(p); p.position = p.lastOffset; }
           }}
         >
-          {stan.wiersze.map((w, i) => <PoleWiersza key={w.id} w={w} numer={i + 1} onPole={onPole} onTekst={onTekst} onAktywny={onAktywny} onWyjscie={onWyjscie} />)}
-          {stan.wiersze.length === 1 && stan.wiersze[0].tex === '' && <p className="b-pusto" aria-hidden="true">Wpisz pierwszy krok</p>}
+          {stan.wiersze.map((w, i) => <PoleWiersza key={w.id} w={w} numer={i + 1} podpis={<Podpis tekst={w.podpis ?? ''} edycja={podpisywany === w.id} onEdycja={() => podpisz(w.id)} onZmiana={(t) => ustaw(zPodpisem(teraz.current, w.id, t))} onKoniec={() => koniecPodpisu(w.id)} />} onPole={onPole} onTekst={onTekst} onAktywny={onAktywny} onWyjscie={onWyjscie} />)}
+          {stan.wiersze.length === 1 && pusty(stan.wiersze[0]) && podpisywany === null && <p className="b-pusto" aria-hidden="true">Wpisz pierwszy krok</p>}
           <div className="b-linie" />
         </div>
       </div>
       <div className="b-dol">
         <div className="b-pasek" role="toolbar" aria-label="Edycja">
           <button type="button" aria-label="Cofnij" disabled={kroki.wstecz === 0} onPointerDown={bezFokusu} onClick={cofnij}>↶</button>
-          <button type="button" aria-label="Ponów" disabled={kroki.naprzod === 0} onPointerDown={bezFokusu} onClick={ponow}>↷</button>
           <button type="button" aria-label="Kursor w lewo" onPointerDown={bezFokusu} onClick={() => przesun('moveToPreviousChar')}>←</button>
           <button type="button" aria-label="Kursor w prawo" className={wSrodku ? 'b-wyjdz' : ''} onPointerDown={bezFokusu} onClick={() => przesun('moveToNextChar')}>→</button>
           <button type="button" className="b-wiecej" aria-label={symbole ? 'Wróć do cyfr' : 'Symbole'} onPointerDown={bezFokusu} onClick={() => setSymbole(!symbole)}>{symbole ? '123' : '√ π'}</button>
+          <button type="button" className="b-aa" aria-label="Podpisz wiersz" onPointerDown={bezFokusu} onClick={() => podpisz(stan.aktywny)}>Aa</button>
           <button type="button" aria-label="Więcej opcji" aria-expanded={menu !== 'nie'} onPointerDown={bezFokusu} onClick={() => setMenu(menu === 'nie' ? 'tak' : 'nie')}>⋯</button>
           {menu !== 'nie' && (
             <div className="b-menu">
+              <button type="button" disabled={kroki.naprzod === 0} onPointerDown={bezFokusu} onClick={ponow}>Ponów</button>
               <button type="button" onPointerDown={bezFokusu} onClick={() => { dodaj(stan.wiersze.find((w) => w.id === stan.aktywny)?.tex ?? ''); setMenu('nie'); }}>Powiel wiersz</button>
               {menu === 'tak'
                 ? <button type="button" onPointerDown={bezFokusu} onClick={() => setMenu('pyta')}>Wyczyść wszystko</button>

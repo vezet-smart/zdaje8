@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { Task } from '../../data/types';
-import { czytajBrudnopis, kluczBrudnopisu, sprzatnijBrudnopisy, zapiszBrudnopis, type PodpowiedzZadania } from '../../lib/brudnopis';
+import { czytajBrudnopis, kluczBrudnopisu, pusty, sprzatnijBrudnopisy, zapiszBrudnopis, type PodpowiedzZadania } from '../../lib/brudnopis';
 import { Granica } from '../Granica';
 import { Tex } from '../Tex';
 
@@ -16,7 +16,7 @@ export function PrzyciskBrudnopisu({ task, sesja, podpowiedz }: { task: Task; se
   const location = useLocation();
   const navigate = useNavigate();
   const otwarty = (location.state as { brudnopis?: string } | null)?.brudnopis === klucz;
-  const pelne = wiersze.filter((w) => w.trim());
+  const pelne = wiersze.filter((w) => !pusty(w));
 
   return (
     <div className="brudnopis-wejscie">
@@ -33,7 +33,7 @@ export function PrzyciskBrudnopisu({ task, sesja, podpowiedz }: { task: Task; se
       </button>
       {pelne.length > 0 && (
         <div className="brudnopis-podglad">
-          {(wszystkie ? pelne : pelne.slice(-1)).map((w, i) => <div key={i}><Tex>{`$${w.replace(/\\placeholder\{[^}]*\}/g, '\\square ')}$`}</Tex></div>)}
+          {(wszystkie ? pelne : pelne.slice(-1)).map((w, i) => <div key={i}>{w.podpis && <span className="brudnopis-podpis">{w.podpis}: </span>}<Tex>{`$${w.tex.replace(/\\placeholder\{[^}]*\}/g, '\\square ')}$`}</Tex></div>)}
           {pelne.length > 1 && <button type="button" onClick={() => setWszystkie(!wszystkie)}>{wszystkie ? 'Zwiń' : `Pokaż wszystkie (${pelne.length})`}</button>}
         </div>
       )}

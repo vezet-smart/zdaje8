@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PrzyciskBrudnopisu } from '../components/brudnopis/PrzyciskBrudnopisu';
 import { Brand } from '../components/Logo';
 import { Podpowiedz } from '../components/Podpowiedz';
@@ -21,14 +22,17 @@ export const ZADANIA_PROBY: { klucz: string; nazwa: string }[] = [
 
 /** Strona próbna brudnopisu (B-59, krok A0). Odpowiedzi żyją tylko na tym ekranie: bez wyników, XP i historii nauki. */
 export default function ProbaBrudnopisu() {
-  const [nr, setNr] = useState(0);
+  // Numer w adresie: po odświeżeniu wraca to samo zadanie, razem z otwartym brudnopisem.
+  const [params, setParams] = useSearchParams();
+  const z = Number(params.get('z')) - 1;
+  const nr = ZADANIA_PROBY[z] ? z : 0;
   const [odp, setOdp] = useState<Record<number, AnswerMap[number]>>({});
   const [sprawdzone, setSprawdzone] = useState<Record<number, boolean>>({});
   const [podpowiedzi, setPodpowiedzi] = useState<Record<number, boolean>>({}); // celowo bez zapiszPomoc: próba nie trafia do historii nauki
   const { task } = findTask(ZADANIA_PROBY[nr].klucz)!;
   const tekst = wskazowka(task);
   const podpowiedz = tekst ? { tekst, otwarta: !!podpowiedzi[nr], onPokaz: () => setPodpowiedzi((p) => ({ ...p, [nr]: true })) } : undefined;
-  const idz = (i: number) => { setNr(i); window.scrollTo({ top: 0 }); };
+  const idz = (i: number) => { setParams({ z: String(i + 1) }, { replace: true }); window.scrollTo({ top: 0 }); };
 
   return (
     <>

@@ -9,28 +9,39 @@ const DNI_MS = 86_400_000;
 export const WAZNOSC_DNI = 7;
 export const MAX_WPISOW = 200;
 
+/** Najdłuższy podpis wiersza, np. „zostało”. To ma być etykieta, a nie zdanie. */
+export const MAX_PODPIS = 20;
+
+export interface WierszObliczen {
+  tex: string;
+  /** Słowo lub dwa przed obliczeniem, wpisane zwykłą klawiaturą. */
+  podpis?: string;
+}
+
 interface Wpis {
   at: number;
-  wiersze: string[];
+  wiersze: WierszObliczen[];
 }
 
 /** `sesja` to np. dzień zestawu, a `zadanie` to `task.id` (w szablonach zawiera ziarno, więc nowe liczby to nowy brudnopis). */
 export const kluczBrudnopisu = (sesja: string, zadanie: string) => `${PREFIKS}${wlasciciel() ?? 'bez-konta'}:${sesja}:${zadanie}`;
 
-const niepuste = (w: string[]) => w.some((x) => x.trim() !== '');
+export const pusty = (w: WierszObliczen) => w.tex.trim() === '' && !w.podpis;
 
-export function czytajBrudnopis(klucz: string): string[] {
+export function czytajBrudnopis(klucz: string): WierszObliczen[] {
   try {
-    const w = JSON.parse(localStorage.getItem(klucz) ?? 'null') as Wpis | null;
-    return Array.isArray(w?.wiersze) ? w.wiersze.filter((x) => typeof x === 'string') : [];
+    const w = JSON.parse(localStorage.getItem(klucz) ?? 'null') as { wiersze?: (WierszObliczen | string)[] } | null;
+    if (!Array.isArray(w?.wiersze)) return [];
+    // Pierwsza wersja próby zapisywała same teksty, bez podpisów.
+    return w.wiersze.map((x) => (typeof x === 'string' ? { tex: x } : x)).filter((x) => typeof x?.tex === 'string');
   } catch {
     return [];
   }
 }
 
-export function zapiszBrudnopis(klucz: string, wiersze: string[], teraz = Date.now()) {
+export function zapiszBrudnopis(klucz: string, wiersze: WierszObliczen[], teraz = Date.now()) {
   try {
-    if (niepuste(wiersze)) localStorage.setItem(klucz, JSON.stringify({ at: teraz, wiersze } satisfies Wpis));
+    if (!wiersze.every(pusty)) localStorage.setItem(klucz, JSON.stringify({ at: teraz, wiersze } satisfies Wpis));
     else localStorage.removeItem(klucz);
   } catch {
     /* brak miejsca: obliczenia zostają na ekranie do zamknięcia strony */

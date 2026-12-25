@@ -44,10 +44,18 @@ describe('zapis brudnopisu', () => {
   });
 
   it('pamięta wiersze, a pusty brudnopis nie zostawia śladu', () => {
-    zapiszBrudnopis(kluczBrudnopisu('d', 'a'), ['x=2', '\\frac34']);
-    expect(czytajBrudnopis(kluczBrudnopisu('d', 'a'))).toEqual(['x=2', '\\frac34']);
-    zapiszBrudnopis(kluczBrudnopisu('d', 'a'), ['', '']);
+    zapiszBrudnopis(kluczBrudnopisu('d', 'a'), [{ tex: 'x=2' }, { tex: '\\frac34', podpis: 'zostało' }]);
+    expect(czytajBrudnopis(kluczBrudnopisu('d', 'a'))).toEqual([{ tex: 'x=2' }, { tex: '\\frac34', podpis: 'zostało' }]);
+    zapiszBrudnopis(kluczBrudnopisu('d', 'a'), [{ tex: '' }, { tex: '' }]);
     expect(localStorage.length).toBe(0);
+  });
+
+  it('sam podpis też jest treścią, a zapis z pierwszej wersji próby dalej się czyta', () => {
+    const k = kluczBrudnopisu('d', 'a');
+    zapiszBrudnopis(k, [{ tex: '', podpis: 'dane' }]);
+    expect(czytajBrudnopis(k)).toEqual([{ tex: '', podpis: 'dane' }]);
+    localStorage.setItem(k, JSON.stringify({ at: 1, wiersze: ['x=2'] }));
+    expect(czytajBrudnopis(k)).toEqual([{ tex: 'x=2' }]);
   });
 
   it('uszkodzony wpis to pusty brudnopis', () => {
@@ -58,11 +66,11 @@ describe('zapis brudnopisu', () => {
   it('sprząta stare i nadmiarowe wpisy, a nauki nie rusza', () => {
     const teraz = Date.parse('2027-01-20');
     localStorage.setItem('zdaje8:xp', '{}');
-    zapiszBrudnopis(kluczBrudnopisu('d', 'stary'), ['1'], teraz - (WAZNOSC_DNI + 1) * 86_400_000);
-    for (let i = 0; i < MAX_WPISOW + 5; i++) zapiszBrudnopis(kluczBrudnopisu('d', `n${i}`), ['1'], teraz - i);
+    zapiszBrudnopis(kluczBrudnopisu('d', 'stary'), [{ tex: '1' }], teraz - (WAZNOSC_DNI + 1) * 86_400_000);
+    for (let i = 0; i < MAX_WPISOW + 5; i++) zapiszBrudnopis(kluczBrudnopisu('d', `n${i}`), [{ tex: '1' }], teraz - i);
     sprzatnijBrudnopisy(teraz);
     expect(localStorage.length).toBe(MAX_WPISOW + 1);
-    expect(czytajBrudnopis(kluczBrudnopisu('d', 'n0'))).toEqual(['1']);
+    expect(czytajBrudnopis(kluczBrudnopisu('d', 'n0'))).toEqual([{ tex: '1' }]);
     usunBrudnopisy();
     expect(Object.keys({ ...localStorage })).toEqual(['zdaje8:xp']);
   });
@@ -99,10 +107,11 @@ describe('przycisk w zadaniu', () => {
   it('po zapisaniu obliczeń zmienia napis i pokazuje ostatni wiersz', async () => {
     const task = zadanie('cke-2020-czerwiec#6');
     expect((await pokaz(createElement(PrzyciskBrudnopisu, { task, sesja: 'd' }))).textContent).toBe('Brudnopis');
-    zapiszBrudnopis(kluczBrudnopisu('d', task.id), ['a+1', 'b+2']);
+    zapiszBrudnopis(kluczBrudnopisu('d', task.id), [{ tex: 'a+1' }, { tex: 'b+2', podpis: 'razem' }]);
     const tekst = (await pokaz(createElement(PrzyciskBrudnopisu, { task, sesja: 'd' }))).textContent!;
     expect(tekst).toContain('Edytuj brudnopis');
     expect(tekst).toContain('Pokaż wszystkie (2)');
+    expect(tekst).toContain('razem: ');
     expect(tekst).not.toContain('a+1');
   });
 });
