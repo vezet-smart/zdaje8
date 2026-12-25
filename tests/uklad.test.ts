@@ -150,7 +150,7 @@ describe('uczeń', () => {
     root = createRoot(box);
     ustawWlasciciela('ola');
     otworz('/uczen');
-    expect(linki()).toEqual(['Start', 'Arkusze', 'Postępy']);
+    expect(linki()).toEqual(['Start', 'Arkusze', 'Postępy', 'Mój Z8']);
   });
   it('Postępy bez danych: jeden krok do „Dzisiejszych 20 minut”, bez arkusza na start', () => {
     const t = otworz('/postepy');
@@ -345,6 +345,8 @@ describe('kryształy na ekranach (B-34)', () => {
     vi.useFakeTimers();
     store.setXp({ 'a:x': 90, 'a:y': 90, 'a:z': 90 }); // 3 arkusze: 60 kryształów
     expect(otworz('/z8')).toContain('Masz 60 kryształów');
+    expect(box.querySelector('.saldo')!.textContent).toContain('60 kryształów');
+    expect(box.querySelector('.saldo .krysztal')).not.toBeNull();
     klik('Kup: Błękit');
     klik('Na pewno kupić: Błękit');
     expect(store.getZakupy()).toEqual({});
@@ -352,6 +354,7 @@ describe('kryształy na ekranach (B-34)', () => {
     klik('Na pewno kupić: Błękit');
     expect(Object.keys(store.getZakupy())).toEqual(['blekit']);
     expect(box.textContent).toContain('Masz 0 kryształów');
+    expect(box.querySelector('.saldo')!.textContent).toContain('0 kryształów');
     expect(box.querySelector('.moj-z8 .z8')?.getAttribute('data-kolor')).toBe('blekit');
     expect(box.querySelectorAll('.btn-primary')).toHaveLength(0);
     act(() => root.unmount());
@@ -370,7 +373,7 @@ describe('kryształy na ekranach (B-34)', () => {
   });
   it('bez środków nie ma przycisku zakupu, tylko ile brakuje', () => {
     store.setXp({ 'a:x': 90 });
-    expect(otworz('/z8')).toContain('60, brakuje 40');
+    expect(otworz('/z8')).toContain('60 kryształów, brakuje 40');
     expect(guzik('Kup')).toBeUndefined();
   });
   it('po zestawie widać XP i kryształy', () => {
@@ -395,6 +398,6 @@ describe('kryształy na ekranach (B-34)', () => {
   });
   it('rodzic nie widzi kryształów', () => {
     loadDemo('ola');
-    for (const p of ['/rodzic', '/rodzic/historia', '/rodzic/arkusze', '/rodzic/dzialy']) expect(otworz(p)).not.toMatch(/kryszta/i);
+    for (const p of ['/rodzic', '/rodzic/historia', '/rodzic/arkusze', '/rodzic/dzialy']) expect(otworz(p)).not.toMatch(/kryszta|Mój Z8/i);
   });
 });

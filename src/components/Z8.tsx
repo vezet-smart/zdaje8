@@ -6,7 +6,8 @@ import radosc from '../assets/z8/radosc.webp';
 import spokojny from '../assets/z8/spokojny.webp';
 import { MinaZ8, type Mina } from './MinaZ8';
 import { useAdres } from './Tryb';
-import { ileKrysztalow, nazwaZ8, opisXp, type Kolor, type Sciezka, type Z8Teraz } from '../lib/z8';
+import { IleKrysztalow } from './Krysztal';
+import { nazwaZ8, opisXp, type Kolor, type Sciezka, type Z8Teraz } from '../lib/z8';
 
 const MINY: Record<Mina, string> = { spokojny, radosc, komplet, odpoczynek };
 const FORMY = import.meta.glob<string>('../assets/z8/*-[1-5].webp', { eager: true, import: 'default' });
@@ -93,7 +94,7 @@ export function NoweXp({ xp, krysztaly = 0, przed, stan, swiezo = false }: { xp:
   if (!xp && !krysztaly && !ewolucja) return null;
   // Po przekroczeniu progu pasek liczy się do następnego, więc rośnie od zera.
   const od = ewolucja || stan.nastepny === undefined ? 0 : Math.min(1, (stan.xp - xp) / stan.nastepny);
-  const nagrody = [xp > 0 && `+${xp} XP`, krysztaly > 0 && `+${ileKrysztalow(krysztaly)}`].filter(Boolean).join(' · ');
+  const nagrody = (xp > 0 || krysztaly > 0) && <>{xp > 0 && `+${xp} XP`}{xp > 0 && krysztaly > 0 && ' · '}{krysztaly > 0 && <IleKrysztalow n={krysztaly} znak="+" />}</>;
   return (
     <div className="nowe-xp">
     <p className="nowa-odznaka">
