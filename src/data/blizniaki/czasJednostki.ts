@@ -7,6 +7,8 @@ import { cmmin, cms, coKtory, godzina, jedn, kmh, kmmin, ladna, li, mmin, ms, op
 
 const D = 'liczby' as const;
 const cm = jedn('cm'), razy = jedn('razy');
+/** „Większa 1 razy” nie ma sensu, więc taka odpowiedź odpada. */
+const zlaRazy = (v: number, why: string, miejsca = 0) => (v > 1 ? zla(v, razy, why, miejsca) : []);
 
 const jednostki = zPrzestrzeni({ id: 'zamiana-jednostek', dzial: D, skill: 'Zamiana jednostek masy', rodzina: 'zamiana-jednostek', trudnosc: 1, dla: ['cke-2023-czerwiec#3', 'cke-2025-czerwiec#3'] }, {
   czas: typB({
@@ -62,10 +64,10 @@ const jednostki = zPrzestrzeni({ id: 'zamiana-jednostek', dzial: D, skill: 'Zami
         stem: `Masa ${a} jest większa od masy ${bd}`,
         dobra: op(n, razy(n)),
         zle: [
-          ...zla(n / 10, razy, 'Pomyłka o jedno zero. $1$ t to $1000$ kg, a $1$ kg to $1000$ g.'),
-          ...zla(n / 100, razy, 'Pomyłka o dwa zera. $1$ t to $1000$ kg, a $1$ kg to $1000$ g.'),
-          ...zla(n * 10, razy, 'Pomyłka o jedno zero w drugą stronę. $1$ t to $1000$ kg, a $1$ kg to $1000$ g.'),
-          ...zla(t * 1000 > g ? (t * 1000) / g : 0, razy, 'Porównano kilogramy z gramami. Obie masy muszą być w tej samej jednostce.', 1),
+          ...zlaRazy(n / 10, 'Pomyłka o jedno zero. $1$ t to $1000$ kg, a $1$ kg to $1000$ g.'),
+          ...zlaRazy(n / 100, 'Pomyłka o dwa zera. $1$ t to $1000$ kg, a $1$ kg to $1000$ g.'),
+          ...zlaRazy(n * 10, 'Pomyłka o jedno zero w drugą stronę. $1$ t to $1000$ kg, a $1$ kg to $1000$ g.'),
+          ...zlaRazy((t * 1000) / g, 'Porównano kilogramy z gramami. Obie masy muszą być w tej samej jednostce.', 1),
         ],
         podpowiedz: 'Zapisz obie masy w gramach.',
         explanation: [`$${li(t)}$ t to $${li(t * 1000)}$ kg, czyli $${li(t * 1e6)}$ g.`, `$${li(t * 1e6)} : ${g} = ${li(n)}$.`],
@@ -104,21 +106,21 @@ const jednostkiPredkosci = zPrzestrzeni({ id: 'jednostki-predkosci', dzial: D, s
     zadanie: ([rodzaj, a, b, r]) => {
       const n = Math.round(r);
       const wspolne = [
-        ...zla(n / 10, razy, 'Pomyłka o jedno zero. $1$ m to $100$ cm.'),
-        ...zla(n * 10, razy, 'Pomyłka o jedno zero. $1$ m to $100$ cm.'),
+        ...zlaRazy(n / 10, 'Pomyłka o jedno zero. $1$ m to $100$ cm.'),
+        ...zlaRazy(n * 10, 'Pomyłka o jedno zero. $1$ m to $100$ cm.'),
       ];
       return rodzaj === 1 ? {
         intro: [`Żółw porusza się z prędkością ${kmh(a)}, a ślimak – z prędkością ${cms(b)}.`],
         stem: 'Prędkość żółwia jest większa od prędkości ślimaka',
         dobra: op(n, razy(n)),
-        zle: [...wspolne, ...zla(n * 60, razy, 'Godzinę potraktowano jak $60$ sekund. Godzina ma $3600$ sekund.'), ...zla((a / b) * 100, razy, 'Zamieniono tylko długość, a pominięto zamianę godzin na sekundy.')],
+        zle: [...wspolne, ...zlaRazy(n * 60, 'Godzinę potraktowano jak $60$ sekund. Godzina ma $3600$ sekund.'), ...zlaRazy((a / b) * 100, 'Zamieniono tylko długość, a pominięto zamianę godzin na sekundy.')],
         podpowiedz: 'Zapisz obie prędkości w centymetrach na sekundę.',
         explanation: [`$${li(a)}$ km na godzinę to $${li(a * 100000)}$ cm na godzinę, czyli $${li(a * 100000)} : 3600 = ${li(a / 0.036)}$ cm na sekundę.`, `$${li(a / 0.036)} : ${li(b)} = ${n}$.`],
       } : {
         intro: [`Winda porusza się z prędkością ${ms(a)}, a roleta opuszcza się z prędkością ${cmmin(b)}.`],
         stem: 'Prędkość windy jest większa od prędkości rolety',
         dobra: op(n, razy(n)),
-        zle: [...wspolne, ...zla(n * 60, razy, 'Minutę potraktowano jak $3600$ sekund. Minuta ma $60$ sekund.'), ...zla(b / (a * 100), razy, 'Porównano centymetry na minutę z centymetrami na sekundę i odwrócono kolejność.')],
+        zle: [...wspolne, ...zlaRazy(n * 60, 'Minutę potraktowano jak $3600$ sekund. Minuta ma $60$ sekund.'), ...zlaRazy(b / (a * 100), 'Porównano centymetry na minutę z centymetrami na sekundę i odwrócono kolejność.')],
         podpowiedz: 'Zapisz obie prędkości w centymetrach na minutę.',
         explanation: [`$${li(a)}$ m na sekundę to $${li(a * 100)}$ cm na sekundę, czyli $${li(a * 100)} \\cdot 60 = ${li(a * 6000)}$ cm na minutę.`, `$${li(a * 6000)} : ${b} = ${n}$.`],
       };
