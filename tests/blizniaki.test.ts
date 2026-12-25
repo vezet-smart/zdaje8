@@ -126,7 +126,7 @@ describe.each(SZABLONY.filter((s) => !s.przestrzen).map((s) => [s.id, s] as cons
       expect(new Set(t.options.map((o) => o.text)).size).toBe(4);
       expect(t.options.filter((o) => prawdziwa(id, t, o.text)).map((o) => o.label), `${t.stem} ${JSON.stringify(t.options)}`).toEqual([t.answer]);
     }
-  });
+  }, 20_000); // na GitHubie „ile-liczb” trwa ponad 5 s
   it('równości w wyjaśnieniach i opisach błędów są prawdziwe', () => {
     for (const t of zadania) for (const tekst of [...t.explanation, ...Object.values(t.bledy!)]) for (const w of wzory(tekst)) {
       if (/\\ldots|\bn\b/.test(w)) continue;
