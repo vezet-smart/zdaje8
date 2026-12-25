@@ -141,3 +141,9 @@ it('brudnopis bez podanej podpowiedzi (arkusz) nie ma jej przycisku', async () =
   expect(readFileSync('src/components/brudnopis/Brudnopis.tsx', 'utf8')).toContain('{podpowiedz && (');
   expect(readFileSync('src/pages/SheetSolve.tsx', 'utf8')).not.toMatch(/podpowiedz=|wskazowka\(/);
 });
+
+it('w polu MathLive palec może przewijać kartkę', async () => {
+  const { readFileSync } = await import('node:fs');
+  // Regresji nie widać w symulacji dotyku, tylko na prawdziwym telefonie, więc pilnujemy samego obejścia.
+  expect(readFileSync('src/components/brudnopis/pole.ts', 'utf8')).toMatch(/\.ML__container.*touch-action: pan-x pan-y !important/);
+});

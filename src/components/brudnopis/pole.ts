@@ -24,6 +24,11 @@ export function nowePole(gdzie: HTMLElement, tex: string, opis: string): Pole {
   mf.mathVirtualKeyboardPolicy = 'manual';
   mf.setAttribute('aria-label', opis);
   gdzie.append(mf);
+  // MathLive ustawia w środku `touch-action: none`, więc na telefonie palec na wierszu nie przewijałby kartki. Z zewnątrz tego nie widać,
+  // a przeglądarka bierze najostrzejszą wartość po drodze, dlatego trzeba to zmienić w samym polu.
+  const styl = document.createElement('style');
+  styl.textContent = '.ML__container, .ML__content { touch-action: pan-x pan-y !important; }';
+  mf.shadowRoot?.append(styl);
   mf.menuItems = [];
   mf.smartFence = false;
   mf.smartMode = false;
