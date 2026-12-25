@@ -142,6 +142,16 @@ it('brudnopis bez podanej podpowiedzi (arkusz) nie ma jej przycisku', async () =
   expect(readFileSync('src/pages/SheetSolve.tsx', 'utf8')).not.toMatch(/podpowiedz=|wskazowka\(/);
 });
 
+it('sam podpis bez obliczenia nie zostawia w podglądzie znaczników wzoru', async () => {
+  const task = zadanie('cke-2024-czerwiec#14');
+  for (const tex of ['', ' ', '\\$5', '\\frac{1}{\\placeholder{}}']) {
+    zapiszBrudnopis(kluczBrudnopisu('d', task.id), [{ tex, podpis: 'jabłka' }]);
+    const tekst = (await pokaz(createElement(PrzyciskBrudnopisu, { task, sesja: 'd' }))).querySelector('.brudnopis-podglad')!.textContent!;
+    expect(tekst).toContain('jabłka:');
+    expect(tekst).not.toContain('$');
+  }
+});
+
 it('w polu MathLive palec może przewijać kartkę', async () => {
   const { readFileSync } = await import('node:fs');
   // Regresji nie widać w symulacji dotyku, tylko na prawdziwym telefonie, więc pilnujemy samego obejścia.

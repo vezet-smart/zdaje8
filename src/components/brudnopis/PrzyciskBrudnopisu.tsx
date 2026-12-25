@@ -8,6 +8,9 @@ import { Tex } from '../Tex';
 // Edytor pobiera się dopiero przy pierwszym otwarciu.
 const Brudnopis = lazy(() => import('./Brudnopis'));
 
+/** Puste miejsce w ułamku pokazujemy jako kratkę, a znak dolara usuwamy, bo w `Tex` oznacza początek wzoru. */
+const doPodgladu = (tex: string) => tex.replace(/\\placeholder\{[^}]*\}/g, '\\square ').replace(/\\?\$/g, '');
+
 /** Przycisk pod treścią zadania i ostatni wiersz obliczeń. Otwarty brudnopis to wpis w historii, więc „Wstecz” zamyka tylko jego. */
 export function PrzyciskBrudnopisu({ task, sesja, podpowiedz }: { task: Task; sesja: string; podpowiedz?: PodpowiedzZadania }) {
   const klucz = kluczBrudnopisu(sesja, task.id);
@@ -33,7 +36,7 @@ export function PrzyciskBrudnopisu({ task, sesja, podpowiedz }: { task: Task; se
       </button>
       {pelne.length > 0 && (
         <div className="brudnopis-podglad">
-          {(wszystkie ? pelne : pelne.slice(-1)).map((w, i) => <div key={i}>{w.podpis && <span className="brudnopis-podpis">{w.podpis}: </span>}<Tex>{`$${w.tex.replace(/\\placeholder\{[^}]*\}/g, '\\square ')}$`}</Tex></div>)}
+          {(wszystkie ? pelne : pelne.slice(-1)).map((w, i) => <div key={i}>{w.podpis && <span className="brudnopis-podpis">{w.podpis}: </span>}{w.tex.trim() && <Tex>{`$${doPodgladu(w.tex)}$`}</Tex>}</div>)}
           {pelne.length > 1 && <button type="button" onClick={() => setWszystkie(!wszystkie)}>{wszystkie ? 'Zwiń' : `Pokaż wszystkie (${pelne.length})`}</button>}
         </div>
       )}
