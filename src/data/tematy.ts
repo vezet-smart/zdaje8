@@ -403,6 +403,9 @@ export const TEMATY: Record<Dzial, Temat[]> = {
         'Twierdzenie Pitagorasa w równoległoboku',
         'Wysokość i pole trójkąta równobocznego',
         'Wysokość trójkąta równobocznego',
+        'Pitagoras: brakujący bok figury',
+        'Pitagoras w trójkącie równoramiennym',
+        'Pitagoras w rombie',
       ],
     },
     {
@@ -455,6 +458,9 @@ export const TEMATY: Record<Dzial, Temat[]> = {
         'Siatka sześcianu: ściany przeciwległe',
         'Sześcian pocięty na małe sześciany',
         'Wierzchołki ostrosłupa i graniastosłupa',
+        'Krawędzie, ściany i wierzchołki brył',
+        'Suma długości krawędzi',
+        'Składanie sześcianu z siatki',
       ],
     },
     {
@@ -495,6 +501,7 @@ export const TEMATY: Record<Dzial, Temat[]> = {
         'Siatka ostrosłupa: Pitagoras i objętość',
         'Ułamek z liczby i objętość prostopadłościanu',
         'Wymiary z rysunku i objętość prostopadłościanu',
+        'Objętość graniastosłupa',
       ],
     },
   ],
@@ -512,6 +519,8 @@ export const TEMATY: Record<Dzial, Temat[]> = {
         'Odczyt diagramu słupkowego i porównywanie ilorazowe',
         'Odczyt diagramu słupkowego i ułamek całości',
         'Procent i ułamek z liczby na diagramie',
+        'Odczyt diagramu słupkowego',
+        'Diagram słupkowy: co wynika z danych',
       ],
     },
     {

@@ -249,7 +249,7 @@ describe('tematy bez zadań CKE w ćwiczeniach', () => {
     expect(nowe(todaySet('2027-04-28').keys, {})).toHaveLength(0);
   });
   it('bliźniak nigdy nie ma tych samych liczb co przykład przed nim', () => {
-    const t = (k: string, d?: string) => { const x = (d ? blizniak(k, d)! : findTask(k)!).task as ChoiceTask; return x.intro.join() + x.stem; };
+    const t = (k: string, d?: string) => { const x = (d ? blizniak(k, d)! : findTask(k)!).task as ChoiceTask; return x.intro.join() + x.stem + (x.figure?.alt ?? '') + x.options.map((o) => o.text).join('|'); };
     for (const s of SZABLONY) for (let i = 0; i < 60; i++) expect(t(kluczSzablonu(s), dzien(i))).not.toBe(t(kluczSzablonu(s)));
   });
   it('po błędzie z półkolem w próbnym „Ćwicz teraz” zaczyna od koła', () => {

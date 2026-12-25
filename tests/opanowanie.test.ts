@@ -193,19 +193,19 @@ describe('stan ucznia (4, 6, 7, 8)', () => {
 });
 
 describe('pokrycie banku (4, 5)', () => {
-  it('nowy uczeń: 6 umiejętności bez wystarczającej liczby zadań, 10 dzięki generatorom, 14 wystarcza', () => {
+  it('nowy uczeń: żadna umiejętność nie ma za mało zadań, 16 dzięki generatorom, 14 wystarcza', () => {
     const m = mierz([]);
     const ile = (s: string) => m.umiejetnosci.filter((u) => u.pokrycie.status === s).map((u) => u.skillId).sort();
-    expect(ile('za-malo-zadan')).toEqual(['diagramy', 'objetosc', 'pitagoras', 'pole-powierzchni', 'siatki', 'wlasnosci']);
-    expect(ile('dzieki-generatorom')).toEqual(['kolo', 'nawiasy', 'pierwiastki', 'potegi-wartosc', 'predkosc', 'proporcje', 'rownania', 'rownania-tresc', 'szacowanie', 'zmiana-procent']);
+    expect(ile('za-malo-zadan')).toEqual([]);
+    expect(ile('dzieki-generatorom')).toEqual(['diagramy', 'kolo', 'nawiasy', 'objetosc', 'pierwiastki', 'pitagoras', 'pole-powierzchni', 'potegi-wartosc', 'predkosc', 'proporcje', 'rownania', 'rownania-tresc', 'siatki', 'szacowanie', 'wlasnosci', 'zmiana-procent']);
     // `czas-jednostki` ma bez szablonów równo 10 zadań CKE, czyli dokładnie próg.
     expect(ile('wystarczajace')).toHaveLength(14);
     expect(m.umiejetnosci).toHaveLength(30);
   });
-  it('stan i pokrycie są niezależne: dobre dowody z objętości to nadal za mało zadań', () => {
+  it('stan i pokrycie są niezależne: cztery dobre dowody z objętości to nadal za mało danych, choć zadań już wystarczy', () => {
     const N = zamkniete('objetosc');
     const u = um(N.map((k, i) => odp(k, at(i))), 'objetosc');
-    expect([u.stan, u.pokrycie.status, u.pokrycie.pozostale, u.pokrycie.maksDowodow, u.pokrycie.sufitBanku]).toEqual(['za-malo-danych', 'za-malo-zadan', 0, 4, { cwiczenia: 4, probne: 1, generowane: 0 }]);
+    expect([u.stan, u.pokrycie.status, u.pokrycie.pozostale, u.pokrycie.maksDowodow, u.pokrycie.sufitBanku]).toEqual(['za-malo-danych', 'dzieki-generatorom', 598, 602, { cwiczenia: 4, probne: 1, generowane: 598 }]);
   });
   it('zadania obejrzane jako przykład zmniejszają liczbę pozostałych', () => {
     expect(um([{ k: 'pomoc', at: at(0), key: L[1], przyklad: L[0] }], 'podzielnosc').pokrycie.pozostale).toBe(L.length - 1);

@@ -16,8 +16,9 @@ export type Trudnosc = 1 | 2 | 3;
  * 4: dochodzą szablony fali A (B-53). Przypisania zadań CKE bez zmian.
  * 5: po ślepej walidacji fali A. Zadania tekstowe z liczbą w odpowiedzi nie są dowodem układania równań (szablony ćwiczebne, 2022-czerwiec#2, 2020-marzec#6), trzy szablony mają poziom 2.
  * 6: fala B i ślepa próba 30 przykładów. Zamiana jednostek prędkości przechodzi z `predkosc` do `czas-jednostki` (razem z 2018-grudzien#6), 2017-grudzien#6 zostaje w `predkosc`, bo prędkości trzeba tam najpierw policzyć. 2020-czerwiec#5 dostaje własną rodzinę (pociąg w tunelu).
+ * 7: dochodzą szablony fali C. Przypisania zadań CKE bez zmian.
  */
-export const WERSJA_METRYKI = 6;
+export const WERSJA_METRYKI = 7;
 
 export interface Metryka {
   /** Umiejętność dominująca: identyfikator tematu z tematy.ts. */

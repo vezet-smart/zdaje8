@@ -24,6 +24,8 @@ export interface Losowanie {
   /** Pierwszy krok, bez wyniku. */
   podpowiedz: string;
   explanation: string[];
+  /** Odpowiedzi stoją w kolejności `v` (figury I–IV z rysunku), a nie w losowej. */
+  poKolei?: true;
   /** Same dane matematyczne, bez historyjki i sformułowania. Dwa zadania o tym samym rdzeniu to dla ucznia ta sama treść. */
   rdzen?: string;
 }

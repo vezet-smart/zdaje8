@@ -76,7 +76,7 @@ describe('metryka zadań', () => {
     // Od wersji 4 odcisk obejmuje też szablony, bo ich rodzina i poziom tak samo wpływają na dowody.
     const odcisk = skrot([zadania, SZABLONY.map((s) => [s.id, s.rodzina, s.trudnosc, !!s.cwiczebny])]);
     // Nie zgadza się? Podnieś WERSJA_METRYKI i dopisz nowy odcisk. Starych nie zmieniaj.
-    const ODCISKI: Record<number, string> = { 2: 'bcebdbc09a346ad2', 3: 'abca83530b0c8a5b', 4: '3ab600bca4699e2e', 5: '780cc48bb72f26d6', 6: 'c46e32ce9866747c' };
+    const ODCISKI: Record<number, string> = { 2: 'bcebdbc09a346ad2', 3: 'abca83530b0c8a5b', 4: '3ab600bca4699e2e', 5: '780cc48bb72f26d6', 6: 'c46e32ce9866747c', 7: '7ad6715f76fc0b17' };
     // Wersja 6 zmieniła w zadaniach CKE dokładnie trzy przypisania. Po ich cofnięciu odcisk zadań jest taki jak w wersji 5, a poziomów nikt nie ruszał.
     const BYLO: Record<string, [string, string]> = {
       'cke-2018-grudzien#6': ['predkosc', 'zamiana-jednostek-predkosci'], 'cke-2017-grudzien#6': ['predkosc', 'zamiana-jednostek-predkosci'], 'cke-2020-czerwiec#5': ['predkosc', 'stala-predkosc-dwa-etapy'],

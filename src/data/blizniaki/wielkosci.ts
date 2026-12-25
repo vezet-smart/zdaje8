@@ -39,3 +39,14 @@ export const coKtory = <T>(k: number, xs: T[]) => xs.filter((_, i) => i % k === 
 /** Wszystkie pary albo trójki wartości. */
 export const pary = <A, B>(a: readonly A[], b: readonly B[]): [A, B][] => a.flatMap((x) => b.map((y): [A, B] => [x, y]));
 export const trojki = <A, B, C>(a: readonly A[], b: readonly B[], c: readonly C[]): [A, B, C][] => a.flatMap((x) => pary(b, c).map(([y, z]): [A, B, C] => [x, y, z]));
+/** Zestawy liczb z zadań CKE z rysunkiem: z arkuszy próbnych (na początku) i z ćwiczeń tej samej umiejętności. Szablony fali C ich nie używają. */
+const ZAJETE = new Set(['6,8', '5,6,10', '6,10,11', '9,10,12', '5,15', '6,10', '5,13', '30,50', '40,50', '13,24', '17,30', '5,8', '12,16', '3,4,5', '3,5,7', '5,6,7', '5,7,9', '4,5,7,12', '5,12', '3,12', '3,6']);
+export const wolne = (...x: number[]) => !ZAJETE.has([...new Set(x)].sort((a, b) => a - b).join());
+/** Numery figur na rysunku. */
+export const RZYM = ['I', 'II', 'III', 'IV'] as const;
+/** Trójki pitagorejskie a < b < c, c najwyżej `max`. */
+export const trojkiPit = (max: number) => {
+  const t: [number, number, number][] = [];
+  for (let c = 5; c <= max; c++) for (let a = 1; a < c; a++) { const b = Math.sqrt(c * c - a * a); if (b > a && Number.isInteger(b)) t.push([a, b, c]); }
+  return t;
+};
