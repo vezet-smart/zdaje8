@@ -46,7 +46,9 @@ export function rownoramienny(p: number, r: number, wys: boolean): Rys {
 export function cieciwa(r: number, c: number): Rys {
   const R = 85, k = R / r, d = Math.sqrt(r * r - (c * c) / 4) * k, S: P = [105, 98];
   const A: P = [S[0] - (c * k) / 2, S[1] + d], B: P = [S[0] + (c * k) / 2, S[1] + d];
-  return { width: 210, src: svg(210, 196, `<circle cx="${S[0]}" cy="${S[1]}" r="${R}" fill="${SOFT}" stroke="${INK}" stroke-width="1.8"/>` + L(A, B) + L(S, A) + `<circle cx="${S[0]}" cy="${S[1]}" r="3" fill="${INK}"/>` + I(S[0] + 6, S[1] - 8, 'S', 'start') + I(A[0] - 6, A[1] + 8, 'A', 'end') + I(B[0] + 6, B[1] + 8, 'B', 'start') + przy(S, A, B, r, 12)),
+  // Podpisy końców cięciwy stoją na przedłużeniu promienia, żeby nie leżały na okręgu.
+  const poza = (p: P): P => [S[0] + (p[0] - S[0]) * 1.15, S[1] + (p[1] - S[1]) * 1.15 + 5];
+  return { width: 210, src: svg(210, 206, `<circle cx="${S[0]}" cy="${S[1]}" r="${R}" fill="${SOFT}" stroke="${INK}" stroke-width="1.8"/>` + L(A, B) + L(S, A) + `<circle cx="${S[0]}" cy="${S[1]}" r="3" fill="${INK}"/>` + I(S[0] + 6, S[1] - 8, 'S', 'start') + I(poza(A)[0], poza(A)[1], 'A') + I(poza(B)[0], poza(B)[1], 'B') + przy(S, A, B, r, 12)),
     alt: `Okrąg o środku S. Cięciwa AB nie przechodzi przez środek. Promień SA ma długość ${r}.` };
 }
 /** Co podpisać: bok, przekątna pozioma, przekątna pionowa. */

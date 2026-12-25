@@ -1,5 +1,6 @@
 // Fala C generatorów (B-53), z rysunkami. Każdy wariant liczony jest drugi raz z tego, co widzi uczeń: z treści i z gotowego rysunku SVG,
 // inną drogą niż w szablonie. Słupki, wycinki, boki i kąty są mierzone na rysunku, a siatka sześcianu składana przez toczenie kostki.
+import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { isProbny, SHEETS } from '../src/data/sheets';
 import { METRYKA } from '../src/data/metryka';
@@ -436,5 +437,38 @@ describe('fala C w aplikacji', () => {
     for (const s of FALA_C) for (const x of s.dla) expect(blizniak(x, DZIS)).toBeUndefined();
     expect((findTask(kluczSzablonu(FALA_C[0], 123))!.task as ChoiceTask).figure!.src).toMatch(/^<svg/);
     expect(blizniak('cke-2023-maj#1', DZIS)).toBeDefined();
+  });
+});
+
+// Historia ucznia pamięta tylko numer wariantu. Po wdrożeniu ten sam numer musi dać to samo zadanie i te same dane na rysunku.
+// Nie zgadza się? Poprawka to nowy szablon, a nie nowy odcisk (przed pierwszym wdrożeniem fali C odcisk wolno zmienić).
+describe('wzorzec szablonów i rysunków', () => {
+  it('pierwszych 100 wariantów każdego szablonu się nie zmienia', () => {
+    const odcisk = (s: Szablon) => createHash('sha256').update(JSON.stringify(Array.from({ length: 100 }, (_, i) => {
+      const t = findTask(kluczSzablonu(s, i + 1))!.task as ChoiceTask;
+      return [t.intro, t.stem, t.options, t.answer, t.figure?.alt ?? ''];
+    }))).digest('hex').slice(0, 12);
+    expect(Object.fromEntries(FALA_C.map((s) => [s.id, odcisk(s)]))).toMatchInlineSnapshot(`
+      {
+        "kolowy-wnioski": "acb42cc69e0f",
+        "krawedzie-i-sciany": "000f01e91fe8",
+        "nierownosc-trojkata": "02fe63a7d3d6",
+        "objetosc-graniastoslupa": "8bdac4f73964",
+        "objetosc-ostroslupa": "a48c43a92bb8",
+        "objetosc-prostopadloscianu": "5ed712ab2b35",
+        "osie-symetrii": "2d44f8703af7",
+        "pitagoras-bok-figury": "35e0116b79af",
+        "pitagoras-romb": "e0a38b3e0879",
+        "pitagoras-rownoramienny": "a5b4adb51197",
+        "pole-graniastoslupa": "5eada2f3802c",
+        "pole-ostroslupa": "3cea79d24bb7",
+        "pole-prostopadloscianu": "550d038813d3",
+        "przystawanie-trojkatow": "04788f478070",
+        "skladanie-szescianu": "b3e3e08b5037",
+        "slupkowy-odczyt": "ababe600f34f",
+        "slupkowy-wnioski": "c8ffd03ebfd6",
+        "suma-krawedzi": "6dc90468e0d1",
+      }
+    `);
   });
 });
