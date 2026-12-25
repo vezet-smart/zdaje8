@@ -96,15 +96,43 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
   .topbar:has(.nav a:nth-child(4)) .nav a { padding: 8px 5px; font-size: 14px; }
   .topbar:has(.nav a:nth-child(5)) .nav a { padding: 8px 2px; }
 }
-.konto { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.konto-kto { font-size: 15px; color: var(--white); }
-.konto-label { color: var(--muted-on-dark); }
+/* Konto pod inicjałem (B-60): nagłówek ma zawsze jeden wiersz */
+.konto { position: relative; flex: none; }
+.konto-kolko { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; border-radius: 50%; }
+.konto-kolko span { width: 34px; height: 34px; border-radius: 50%; background: var(--paper); color: var(--ink); font-weight: 800; font-size: 16px; display: grid; place-items: center; }
+.konto-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: max-content; max-width: min(280px, calc(100vw - 24px)); padding: 14px; display: grid; gap: 12px; background: var(--white); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); }
+.konto-kto { font-size: 15px; color: var(--text-2); overflow-wrap: anywhere; }
+.konto-kto strong { color: var(--ink); }
+@media (max-width: 560px) {
+  .topbar:has(.konto) .wrap { min-height: 56px; flex-wrap: nowrap; padding: 0 12px; column-gap: 8px; }
+  .topbar:has(.konto) .nav { flex-wrap: nowrap; gap: 0; }
+  .topbar:has(.konto) .nav a { padding: 8px; white-space: nowrap; }
+}
+@media (max-width: 480px) { .topbar:has(.konto) .brand > span { display: none; } }
+.topbar:has(.konto) .brand { flex: none; }
+@media (max-width: 385px) {
+  .topbar:has(.konto):has(.nav a:nth-child(4)) .wrap { column-gap: 4px; }
+  .topbar:has(.konto):has(.nav a:nth-child(4)) .nav a { padding: 8px 5px; font-size: 14px; }
+}
+@media (max-width: 345px) {
+  .topbar:has(.konto) .wrap { padding: 0 8px; column-gap: 4px; }
+  .topbar:has(.konto) .nav a { padding: 8px 6px; font-size: 14px; }
+  .topbar:has(.konto):has(.nav a:nth-child(4)) .nav a { padding: 8px 3px; }
+}
+
+/* Nagłówek w trakcie ćwiczenia (B-60) */
+.zadanie-top { padding: 4px 16px 0; }
+.zadanie-pasek { display: flex; align-items: center; gap: 4px; min-height: 48px; padding-bottom: 4px; font-size: 17px; }
+.zadanie-pasek strong { flex: 1; min-width: 0; line-height: 1.2; }
+.zadanie-pasek .muted { flex: none; margin-left: 8px; }
+.zadanie-x { flex: none; width: 44px; height: 44px; margin-left: -12px; display: grid; place-items: center; border-radius: 50%; color: var(--ink); }
+.zadanie-x:hover { background: var(--track); }
+.zadanie-x path { stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; fill: none; }
 .zakladki-dzieci { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
 .zakladka { min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 2px solid var(--line); background: var(--white); color: var(--ink); font-weight: 700; font-size: 15px; cursor: pointer; }
 .zakladka.active { background: var(--ink); border-color: var(--ink); color: var(--white); }
 .zakladka:disabled { cursor: default; }
 .bad-text { color: var(--bad); }
-.konto-btn { min-height: 44px; padding: 8px 14px; font-size: 14px; }
 
 .stan-konta { display: flex; align-items: center; justify-content: center; gap: 8px 16px; flex-wrap: wrap; padding: 10px 16px; background: var(--mustard-bg); color: var(--mustard-ink); font-weight: 600; line-height: 1.4; }
 
@@ -409,7 +437,6 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .daily-dots span.cur { background: var(--ink); }
 .daily-dots span.ok { background: var(--ok); }
 .daily-dots span.bad { background: var(--red); }
-.daily-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 17px; }
 
 
 /* Metody na stronie startowej */

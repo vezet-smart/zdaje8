@@ -47,13 +47,17 @@ export function KontoWPrzykladzie() {
     : <Link className="btn btn-primary" to="/logowanie?nowe=1">Załóż konto</Link>;
 }
 
+export function NotkaDemo() {
+  return <p className="narrow demo-note demo-ucznia">To demo na przykładowych danych. Klikaj śmiało, nic się nie zapisuje.</p>;
+}
+
 /** Nagłówek ekranów ucznia. W demo ucznia (B-45) prowadzi tylko po demo i mówi, że to przykład. */
 export function TopbarUcznia() {
   if (!useDemo()) return <Topbar links={STUDENT_LINKS} />;
   return (
     <>
       <Topbar links={DEMO_LINKS} brandTo="/" right={<span className="demo-konto"><KontoWPrzykladzie /></span>} />
-      <p className="narrow demo-note demo-ucznia">To demo na przykładowych danych. Klikaj śmiało, nic się nie zapisuje.</p>
+      <NotkaDemo />
     </>
   );
 }
