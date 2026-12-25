@@ -761,5 +761,6 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .btn-brudnopis:hover { background: var(--track); color: var(--red-dark); }
 .brudnopis-podglad { padding: 8px 4px 0; line-height: 1.7; overflow-x: auto; }
 .brudnopis-podglad button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--red-ink); font-weight: 700; font-size: 14px; cursor: pointer; }
+.brudnopis-uwaga { margin: 6px 4px 0; color: var(--text-2); font-size: 14px; line-height: 1.45; }
 .brudnopis-podpis { color: var(--text-2); }
 .proba-zadania { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }

@@ -46,7 +46,12 @@ const zestawDnia = (keys: string[]) => { store.saveDaily({ date: dayKey(), keys,
 const cwicz = (key: string) => { const [s, n] = key.split('#'); return pokaz(createElement(Routes, null, createElement(Route, { path: '/cwicz/:sheetId/:num', element: createElement(Practice) })), `/cwicz/${s}/${n}`); };
 const zestaw = (key: string) => pokaz(createElement(Zestaw), zestawUrl([key]));
 const arkusz = (id: string) => pokaz(createElement(Routes, null, createElement(Route, { path: '/arkusze/:id', element: createElement(SheetSolve) })), `/arkusze/${id}`);
-const zaznacz = async (t: Task) => { await klik((t as ChoiceTask).answer); await klik('Sprawdź'); };
+const zaznacz = async (t: Task) => {
+  // Wśród odpowiedzi, a nie wszystkich przycisków: „B” to też początek „Brudnopisu”.
+  const o = [...box.querySelectorAll<HTMLButtonElement>('[role=radio]')].find((b) => b.textContent!.trim().startsWith((t as ChoiceTask).answer))!;
+  await act(async () => { o.click(); });
+  await klik('Sprawdź');
+};
 const wpisz = async () => {
   const pole = box.querySelector('textarea')!;
   await act(async () => {

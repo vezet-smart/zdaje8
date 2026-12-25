@@ -104,7 +104,7 @@ function Tresc({ task, onWstaw }: { task: Task; onWstaw: (tex: string) => void }
   const wyrazenia = useMemo(() => wyrazeniaZTresci(task), [task]);
   const [cala, setCala] = useState(false);
   const stem = task.kind === 'choice' ? task.stem : undefined;
-  const akapity = <>{task.intro.map((p, i) => <Tex key={i} as="p">{p}</Tex>)}{task.table && cala && <TableView table={task.table} />}{stem && <Tex as="p">{stem}</Tex>}</>;
+  const akapity = <>{task.intro.map((p, i) => <Tex key={i} as="p">{p}</Tex>)}{task.table && cala && <TableView table={task.table} />}{task.kind !== 'choice' && <Tex as="p">{task.instruction}</Tex>}{stem && <Tex as="p">{stem}</Tex>}</>;
   const skrot = !task.figure && wyrazenia.length === 0;
   return (
     <section className={wyrazenia.length ? 'b-tresc' : 'b-tresc b-bez-wyrazen'} aria-label="Treść zadania">
@@ -323,6 +323,7 @@ export default function Brudnopis({ task, poczatek, podpowiedz, onZmiana, onZamk
       </header>
       <div className="b-gora">
         <Tresc task={task} onWstaw={wstawWyrazenie} />
+        {task.kind === 'open' && <p className="b-nieoceniane">Tego nie oceniamy. Rozwiązanie oddasz w zadaniu.</p>}
         {podpowiedz && widacPodpowiedz && <div className="b-podpowiedz" role="status"><Tex as="div">{podpowiedz.tekst}</Tex></div>}
         <div
           className="b-kartka"

@@ -1,6 +1,6 @@
 // Ekran po oddaniu arkusza (B-06): ocena zadań otwartych. Punkty i komentarze widać od razu (wynik częściowy),
 // ale wzorcowe rozwiązania i raport dopiero po zakończeniu, żeby nie dało się przepisać ich na kartkę.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { AnswerMap, OpenAnswer, OpenTask, Sheet } from '../data/types';
 import { Link } from 'react-router-dom';
 import { compressImage, gradeOpen, GradeError, OCENA_AI, type GradeResult } from '../lib/aiClient';
@@ -48,8 +48,11 @@ export function OcenaZadania({
   stan,
   onRetry,
   onBlad,
+  brudnopis,
 }: {
   task: OpenTask;
+  /** Przycisk brudnopisu (B-59). Tylko w ćwiczeniach: po oddaniu arkusza jest już za późno na obliczenia. */
+  brudnopis?: ReactNode;
   sheetId: string;
   /** Awaria oceny zdjęcia (true) albo nowa próba (false). Gdy podane, zadanie pokazuje swój status. */
   onBlad?: (blad: boolean) => void;
@@ -124,6 +127,7 @@ export function OcenaZadania({
       {task.figure && <FigureView f={task.figure} />}
       {task.table && <TableView table={task.table} />}
       <Tex as="p">{task.instruction}</Tex>
+      {brudnopis}
 
       {typed && <OpenTextInput value={value.text ?? ''} onChange={() => undefined} disabled />}
 

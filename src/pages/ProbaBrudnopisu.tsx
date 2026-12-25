@@ -50,7 +50,7 @@ export default function ProbaBrudnopisu() {
           answer={odp[nr]}
           onAnswer={(a) => setOdp((o) => ({ ...o, [nr]: a }))}
           reveal={!!sprawdzone[nr]}
-          brudnopis={<PrzyciskBrudnopisu task={task} sesja="proba" podpowiedz={podpowiedz} />}
+          brudnopis={<PrzyciskBrudnopisu task={task} sesja="proba" podpowiedz={podpowiedz} sprawdzone={!!sprawdzone[nr]} />}
         />
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           {!sprawdzone[nr] ? (

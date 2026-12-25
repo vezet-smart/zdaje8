@@ -1,6 +1,7 @@
 // Brudnopis (B-59): obliczenia pomocnicze ucznia. Leżą tylko w tej przeglądarce, osobno dla każdego ucznia i zadania.
 // Celowo poza `store.ts`, bo wszystko, co zapisuje store, idzie do Firestore. Nie trafiają też do AI ani do wyników.
 import type { Dzial, Task } from '../data/types';
+import { wPiaskownicy } from './store';
 import { wlasciciel } from './zaleglosci';
 
 const PREFIKS = 'zdaje8-brudnopis:';
@@ -26,11 +27,16 @@ interface Wpis {
 /** `sesja` to np. dzień zestawu, a `zadanie` to `task.id` (w szablonach zawiera ziarno, więc nowe liczby to nowy brudnopis). */
 export const kluczBrudnopisu = (sesja: string, zadanie: string) => `${PREFIKS}${wlasciciel() ?? 'bez-konta'}:${sesja}:${zadanie}`;
 
+/** Demo i „Widok ucznia” u rodzica: obliczenia tylko w pamięci strony, tak jak cała piaskownica. */
+const wPamieci = new Map<string, string>();
+const czytaj = (k: string) => (wPiaskownicy() ? wPamieci.get(k) ?? null : localStorage.getItem(k));
+const usun = (k: string) => { if (wPiaskownicy()) wPamieci.delete(k); else localStorage.removeItem(k); };
+
 export const pusty = (w: WierszObliczen) => w.tex.trim() === '' && !w.podpis;
 
 export function czytajBrudnopis(klucz: string): WierszObliczen[] {
   try {
-    const w = JSON.parse(localStorage.getItem(klucz) ?? 'null') as { wiersze?: (WierszObliczen | string)[] } | null;
+    const w = JSON.parse(czytaj(klucz) ?? 'null') as { wiersze?: (WierszObliczen | string)[] } | null;
     if (!Array.isArray(w?.wiersze)) return [];
     // Pierwsza wersja próby zapisywała same teksty, bez podpisów.
     return w.wiersze.map((x) => (typeof x === 'string' ? { tex: x } : x)).filter((x) => typeof x?.tex === 'string');
@@ -41,8 +47,10 @@ export function czytajBrudnopis(klucz: string): WierszObliczen[] {
 
 export function zapiszBrudnopis(klucz: string, wiersze: WierszObliczen[], teraz = Date.now()) {
   try {
-    if (!wiersze.every(pusty)) localStorage.setItem(klucz, JSON.stringify({ at: teraz, wiersze } satisfies Wpis));
-    else localStorage.removeItem(klucz);
+    if (wiersze.every(pusty)) return usun(klucz);
+    const wpis = JSON.stringify({ at: teraz, wiersze } satisfies Wpis);
+    if (wPiaskownicy()) wPamieci.set(klucz, wpis);
+    else localStorage.setItem(klucz, wpis);
   } catch {
     /* brak miejsca: obliczenia zostają na ekranie do zamknięcia strony */
   }
@@ -66,6 +74,7 @@ export function sprzatnijBrudnopisy(teraz = Date.now()) {
 
 /** „Zmień konto”: następna osoba przy tym urządzeniu nie widzi cudzych obliczeń. */
 export function usunBrudnopisy() {
+  wPamieci.clear();
   try {
     for (const k of moje()) localStorage.removeItem(k);
   } catch {

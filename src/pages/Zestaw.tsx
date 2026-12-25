@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
 import { Podpowiedz } from '../components/Podpowiedz';
+import { PrzyciskBrudnopisu } from '../components/brudnopis/PrzyciskBrudnopisu';
 import { wskazowka } from '../data/wskazowki';
 import { NaglowekZadania } from '../components/NaglowekZadania';
 import { TaskView } from '../components/TaskView';
@@ -10,6 +11,7 @@ import { TEMATY } from '../data/tematy';
 import { DZIALY, type AnswerMap, type Dzial } from '../data/types';
 import { jestSzablonem } from '../lib/blizniaki';
 import { findTask } from '../lib/daily';
+import { dayKey } from '../lib/daty';
 import { isAnswered, scoreClosed } from '../lib/grading';
 import { recordOne } from '../lib/practice';
 import { zapiszPomoc } from '../lib/proby';
@@ -28,6 +30,7 @@ export default function Zestaw() {
     () => (params.get('k') ?? '').split(',').filter(Boolean).map((k) => findTask(k)).filter(Boolean) as NonNullable<ReturnType<typeof findTask>>[],
     [params],
   );
+  const [sesja] = useState(() => `cwicz-${dayKey()}`);
   const [idx, setIdx] = useState(0);
   const [answer, setAnswer] = useState<AnswerMap[number]>(undefined);
   const [reveal, setReveal] = useState(false);
@@ -88,6 +91,8 @@ export default function Zestaw() {
     dopiszXp();
     setWyniki((w) => [...w, score]);
   };
+  const tekst = wskazowka(cur.task);
+  const pomoc = tekst ? { tekst, otwarta: podpowiedz, onPokaz: () => { setPodpowiedz(true); zapiszPomoc(cur.key, { podpowiedz: true }); } } : undefined;
   const next = () => {
     setAnswer(undefined);
     setReveal(false);
@@ -106,6 +111,7 @@ export default function Zestaw() {
             key={cur.key}
             task={cur.task}
             sheetId={cur.sheet.id}
+            sesja={sesja}
             title={cur.task.skill ?? 'Zadanie'}
             onOcena={(a, awarded, zPodpowiedzia) => {
               setAnswer(a);
@@ -114,7 +120,7 @@ export default function Zestaw() {
             }}
           />
         ) : (
-          <TaskView key={cur.key} task={cur.task} answer={answer} onAnswer={setAnswer} reveal={reveal} title={cur.task.skill ?? 'Zadanie'} />
+          <TaskView key={cur.key} task={cur.task} answer={answer} onAnswer={setAnswer} reveal={reveal} title={cur.task.skill ?? 'Zadanie'} brudnopis={<PrzyciskBrudnopisu task={cur.task} sesja={sesja} podpowiedz={pomoc} sprawdzone={reveal} />} />
         )}
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
@@ -130,7 +136,7 @@ export default function Zestaw() {
             >
               Sprawdź
             </button>
-            {wskazowka(cur.task) && <Podpowiedz tekst={wskazowka(cur.task)!} otwarta={podpowiedz} onPokaz={() => { setPodpowiedz(true); zapiszPomoc(cur.key, { podpowiedz: true }); }} />}
+            {pomoc && <Podpowiedz {...pomoc} />}
             </>
           ) : (
             <button

@@ -84,3 +84,5 @@
 
 /* Na wysokim telefonie jest miejsce na całe zwykłe zadanie z treścią, więc danych nie trzeba szukać pod przyciskiem. */
 @media (min-height: 740px) { .b-bez-wyrazen .b-skrot { -webkit-line-clamp: 7; } }
+
+.b-nieoceniane { flex: none; margin: 0; padding: 0 6px; color: var(--muted); font-size: 13px; line-height: 1.3; }

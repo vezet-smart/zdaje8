@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
 import { Podpowiedz } from '../components/Podpowiedz';
+import { PrzyciskBrudnopisu } from '../components/brudnopis/PrzyciskBrudnopisu';
 import { wskazowka } from '../data/wskazowki';
 import { NaglowekZadania } from '../components/NaglowekZadania';
 import { TaskView } from '../components/TaskView';
@@ -12,6 +13,7 @@ import { isAnswered, scoreClosed } from '../lib/grading';
 import { recordOne } from '../lib/practice';
 import { zapiszPomoc } from '../lib/proby';
 import { keyOf } from '../lib/daily';
+import { dayKey } from '../lib/daty';
 
 /** Nowe zadanie w adresie = czysty stan, bez odpowiedzi i wzorca z poprzedniego. */
 export default function Practice() {
@@ -26,6 +28,7 @@ function Cwiczenie({ sheetId, num }: { sheetId: string; num: string }) {
   const [answer, setAnswer] = useState<AnswerMap[number]>(undefined);
   const [reveal, setReveal] = useState(false);
   const [podpowiedz, setPodpowiedz] = useState(false);
+  const [sesja] = useState(() => `cwicz-${dayKey()}`);
 
   if (!sheet || !task) {
     return (
@@ -34,6 +37,9 @@ function Cwiczenie({ sheetId, num }: { sheetId: string; num: string }) {
       </main>
     );
   }
+
+  const tekst = wskazowka(task);
+  const pomoc = tekst ? { tekst, otwarta: podpowiedz, onPokaz: () => { setPodpowiedz(true); zapiszPomoc(keyOf(sheet.id, task.number), { podpowiedz: true }); } } : undefined;
 
   return (
     <>
@@ -47,6 +53,7 @@ function Cwiczenie({ sheetId, num }: { sheetId: string; num: string }) {
           <OcenaWCwiczeniu
             task={task}
             sheetId={sheet.id}
+            sesja={sesja}
             onOcena={(a, awarded, zPodpowiedzia) => {
               setAnswer(a);
               setReveal(true);
@@ -54,7 +61,7 @@ function Cwiczenie({ sheetId, num }: { sheetId: string; num: string }) {
             }}
           />
         ) : (
-          <TaskView task={task} answer={answer} onAnswer={setAnswer} reveal={reveal} />
+          <TaskView task={task} answer={answer} onAnswer={setAnswer} reveal={reveal} brudnopis={<PrzyciskBrudnopisu task={task} sesja={sesja} podpowiedz={pomoc} sprawdzone={reveal} />} />
         )}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
           {!reveal && task.kind !== 'open' ? (
@@ -69,7 +76,7 @@ function Cwiczenie({ sheetId, num }: { sheetId: string; num: string }) {
             >
               Sprawdź
             </button>
-            {wskazowka(task) && <Podpowiedz tekst={wskazowka(task)!} otwarta={podpowiedz} onPokaz={() => { setPodpowiedz(true); zapiszPomoc(keyOf(sheet.id, task.number), { podpowiedz: true }); }} />}
+            {pomoc && <Podpowiedz {...pomoc} />}
             </>
           ) : null}
           {/* Bez „następnego z działu”: zadania jednego typu pod rząd uczą słabiej niż przemieszane (Rohrer i in. 2020). */}

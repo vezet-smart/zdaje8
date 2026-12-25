@@ -7,14 +7,17 @@ import { keyOf } from '../lib/daily';
 import { zapiszPomoc } from '../lib/proby';
 import { normalizeForAI } from '../lib/mathInput';
 import { OcenaZadania } from './OcenaOtwartych';
+import { PrzyciskBrudnopisu } from './brudnopis/PrzyciskBrudnopisu';
 import { Podpowiedz } from './Podpowiedz';
 import { OpenTextInput } from './questions/Open';
 
 /** Zadanie otwarte: najpierw ocena (zdjęcie, wpisany tekst albo „Nie mam rozwiązania”), wzorzec dopiero potem (B-21). */
-export function OcenaWCwiczeniu({ task, sheetId, title, onOcena }: {
+export function OcenaWCwiczeniu({ task, sheetId, title, sesja, onOcena }: {
   task: OpenTask;
   sheetId: string;
   title?: string;
+  /** Do której sesji należy brudnopis, np. dzień zestawu. */
+  sesja: string;
   /** Wywoływane raz, z gotowymi punktami i informacją, czy uczeń otworzył podpowiedź (B-28). */
   onOcena: (a: OpenAnswer, awarded: number, zPodpowiedzia: boolean) => void;
 }) {
@@ -52,11 +55,13 @@ export function OcenaWCwiczeniu({ task, sheetId, title, onOcena }: {
     }
   };
 
+  const wskazowka = { tekst: task.hint, otwarta: podpowiedz, onPokaz: () => { setPodpowiedz(true); zapiszPomoc(keyOf(sheetId, task.number), { podpowiedz: true }); } };
+
   return (
     <>
-      <OcenaZadania task={task} sheetId={sheetId} title={title} value={{}} onChange={gotowe} onRetry={() => undefined} />
+      <OcenaZadania brudnopis={<PrzyciskBrudnopisu task={task} sesja={sesja} podpowiedz={wskazowka} />} task={task} sheetId={sheetId} title={title} value={{}} onChange={gotowe} onRetry={() => undefined} />
       <div style={{ margin: '14px 0' }}>
-        <Podpowiedz tekst={task.hint} otwarta={podpowiedz} onPokaz={() => { setPodpowiedz(true); zapiszPomoc(keyOf(sheetId, task.number), { podpowiedz: true }); }} />
+        <Podpowiedz {...wskazowka} />
       </div>
       <details className="card" open={otwarty || undefined}>
         <summary>Wolę wpisać rozwiązanie</summary>

@@ -5,6 +5,7 @@ import { CtaDemo } from '../components/CtaDemo';
 import { useAdres, useDemo } from '../components/Tryb';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
 import { Podpowiedz } from '../components/Podpowiedz';
+import { PrzyciskBrudnopisu } from '../components/brudnopis/PrzyciskBrudnopisu';
 import { wskazowka } from '../data/wskazowki';
 import { NaglowekZadania } from '../components/NaglowekZadania';
 import { TaskView } from '../components/TaskView';
@@ -118,6 +119,9 @@ export default function Daily() {
   const pierwszyRaz = zLuki(cur.key) && !logNow[cur.key] && set.done[cur.key] === undefined;
   const example = (isReview || pierwszyRaz) && !exampleSeen[cur.key] ? (nowy ? oryginal : pickExample(cur, logNow, set.keys)) : undefined;
 
+  const tekst = wskazowka(cur.task);
+  const pomoc = tekst ? { tekst, otwarta: podpowiedz, onPokaz: () => { setPodpowiedz(true); zapiszPomoc(cur.key, { podpowiedz: true }); } } : undefined;
+
   const check = () => {
     if (cur.task.kind === 'open') return;
     setReveal(true);
@@ -144,6 +148,7 @@ export default function Daily() {
             key={cur.key}
             task={cur.task}
             sheetId={cur.sheet.id}
+            sesja={set.date}
             title={cur.task.skill ?? "Zadanie"}
             onOcena={(a, awarded, zPodpowiedzia) => {
               setAnswer(a);
@@ -153,7 +158,7 @@ export default function Daily() {
             }}
           />
         ) : (
-          <TaskView key={cur.key} task={cur.task} answer={answer} onAnswer={setAnswer} reveal={reveal} title={cur.task.skill ?? "Zadanie"} />
+          <TaskView key={cur.key} task={cur.task} answer={answer} onAnswer={setAnswer} reveal={reveal} title={cur.task.skill ?? "Zadanie"} brudnopis={<PrzyciskBrudnopisu task={cur.task} sesja={set.date} podpowiedz={pomoc} sprawdzone={reveal} />} />
         )}
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
@@ -162,7 +167,7 @@ export default function Daily() {
             <button className="btn btn-primary" disabled={!isAnswered(cur.task, answer)} onClick={check}>
               Sprawdź
             </button>
-            {wskazowka(cur.task) && <Podpowiedz tekst={wskazowka(cur.task)!} otwarta={podpowiedz} onPokaz={() => { setPodpowiedz(true); zapiszPomoc(cur.key, { podpowiedz: true }); }} />}
+            {pomoc && <Podpowiedz {...pomoc} />}
             </>
           ) : (
             <button
