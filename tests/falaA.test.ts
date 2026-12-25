@@ -249,7 +249,7 @@ describe('układanie równań osobno od zadań tekstowych z liczbą (metryka 5)'
 
 describe('miejsce w zestawie dnia', () => {
   afterEach(() => { Object.assign(GENERATORY, USTAWIENIA); });
-  it('domyślnie: włączone, limit 8', () => expect(USTAWIENIA).toEqual({ falaA: true, falaB: true, miejsce: true, limit: 8 }));
+  it('domyślnie: włączone, limit 8', () => expect(USTAWIENIA).toEqual({ falaA: true, falaB: true, falaC: true, miejsce: true, limit: 8 }));
   it('koło ma pierwszeństwo, a potem wchodzi dokładnie jedno zadanie', () => {
     const start = buildDaily({}, DZIS, undefined, opts).keys;
     expect(start.filter((k) => k.startsWith('szablon-'))).toEqual([kluczSzablonu(SZABLONY_Z_LUK[0])]);

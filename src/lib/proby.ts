@@ -48,7 +48,8 @@ export function idTresci(p: Pool): string {
   const t = p.task as ChoiceTask;
   const tekst = [...t.intro, t.stem ?? ''].join('|');
   const moje = wzory(tekst);
-  const oryginal = moje.length ? SZABLONY.find((s) => s.id === id)?.dla.find((k) => {
+  // Przy zadaniu z rysunkiem część danych jest tylko na rysunku, więc same liczby z treści nie wystarczą do porównania z zadaniem CKE.
+  const oryginal = moje.length && !t.figure ? SZABLONY.find((s) => s.id === id)?.dla.find((k) => {
     const jego = ZADANIA.has(k) ? wzoryZadania(ZADANIA.get(k)!) : [];
     return moje.every((w) => jego.includes(w));
   }) : undefined;
