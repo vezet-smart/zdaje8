@@ -3,7 +3,13 @@
 // Klucz `szablon-<id>#<ziarno>` wystarcza, żeby odtworzyć zadanie, więc nic poza kluczem nie zapisujemy.
 // W powtórkach cały szablon ma jeden wpis, `szablon-<id>#0`: liczy się umiejętność, a nie konkretne liczby.
 import { ALGEBRA } from '../data/blizniaki/algebra';
+import { DIAGRAMY } from '../data/blizniaki/diagramy';
 import { CZAS_JEDNOSTKI } from '../data/blizniaki/czasJednostki';
+import { OBJETOSC } from '../data/blizniaki/objetosc';
+import { PITAGORAS } from '../data/blizniaki/pitagoras';
+import { POLE_POWIERZCHNI } from '../data/blizniaki/polePowierzchni';
+import { SIATKI } from '../data/blizniaki/siatki';
+import { WLASNOSCI } from '../data/blizniaki/wlasnosci';
 import { MODELE } from '../data/blizniaki/modele';
 import { KOLO } from '../data/blizniaki/kolo';
 import { POTEGI } from '../data/blizniaki/potegi';
@@ -25,10 +31,12 @@ export const FALA_A: Szablon[] = [...ALGEBRA, ...MODELE, ...ZMIANA_PROCENT];
 export const POMIAROWE: Szablon[] = FALA_A.filter((s) => !s.cwiczebny);
 /** Szablony fali B (B-53): tylko powtórki i „Poćwicz wybrany dział”. Na miejsce w zestawie dnia nie wchodzą. */
 export const FALA_B: Szablon[] = [...PROPORCJE, ...PREDKOSC, ...CZAS_JEDNOSTKI];
+/** Szablony fali C (B-53), z rysunkami: tylko powtórki i „Poćwicz wybrany dział”. */
+export const FALA_C: Szablon[] = [...PITAGORAS, ...DIAGRAMY, ...OBJETOSC, ...POLE_POWIERZCHNI, ...SIATKI, ...WLASNOSCI];
 /** Wszystkie znane szablony: także wyłączone, bo historia ucznia musi się dalej odczytywać. */
-export const SZABLONY: Szablon[] = [...POTEGI, ...KOLO, ...FALA_A, ...FALA_B];
+export const SZABLONY: Szablon[] = [...POTEGI, ...KOLO, ...FALA_A, ...FALA_B, ...FALA_C];
 /** Szablony, z których układamy nowe zadania. */
-export const czynneSzablony = (): Szablon[] => SZABLONY.filter((s) => (GENERATORY.falaA || !FALA_A.includes(s)) && (GENERATORY.falaB || !FALA_B.includes(s)));
+export const czynneSzablony = (): Szablon[] => SZABLONY.filter((s) => (GENERATORY.falaA || !FALA_A.includes(s)) && (GENERATORY.falaB || !FALA_B.includes(s)) && (GENERATORY.falaC || !FALA_C.includes(s)));
 
 const PREFIKS = 'szablon-';
 const szablonZKlucza = (key: TaskKey) => (key.startsWith(PREFIKS) ? SZABLONY.find((s) => s.id === key.slice(PREFIKS.length).split('#')[0]) : undefined);
@@ -48,6 +56,7 @@ export function zSzablonu(s: Szablon, ziarno: string): ChoiceTask {
     for (const o of z.zle) if (zle.length < 3 && ![z.dobra, ...zle].some((x) => Math.abs(x.v - o.v) < 1e-9 * Math.max(1, Math.abs(o.v)))) zle.push(o);
     if (zle.length < 3) continue; // te liczby dają powtórzone odpowiedzi: losujemy dalej
     const opcje = potasuj(los, [{ ...z.dobra, why: undefined }, ...zle]);
+    if (z.poKolei) opcje.sort((a, b) => a.v - b.v);
     return {
       id: `${PREFIKS}${s.id}-${ziarno}`, number: 1, points: 1, kind: 'choice', dzialy: [s.dzial], skill: s.skill,
       intro: z.intro ?? [], figure: z.figure, instruction: 'Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.', stem: z.stem,

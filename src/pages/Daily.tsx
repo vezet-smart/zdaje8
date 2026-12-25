@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { TopbarUcznia } from '../components/Brand';
+import { NotkaDemo, TopbarUcznia } from '../components/Brand';
 import { CtaDemo } from '../components/CtaDemo';
-import { useDemo } from '../components/Tryb';
+import { useAdres, useDemo } from '../components/Tryb';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
 import { Podpowiedz } from '../components/Podpowiedz';
 import { wskazowka } from '../data/wskazowki';
+import { NaglowekZadania } from '../components/NaglowekZadania';
 import { TaskView } from '../components/TaskView';
 import { DZIALY, type AnswerMap } from '../data/types';
 import { blizniak, jestSzablonem, zLuki } from '../lib/blizniaki';
@@ -24,6 +25,7 @@ import { dopiszXp, mojZ8, xpZDnia } from '../lib/xp';
 /** Dzisiejsze 20 minut: jedno zadanie na ekranie, sprawdzenie, dalej. */
 export default function Daily() {
   const demo = useDemo();
+  const adres = useAdres();
   const [set, setSet] = useState(() => todaySet());
   const items = useMemo(() => set.keys.map((k) => findTask(k)).filter(Boolean) as NonNullable<ReturnType<typeof findTask>>[], [set.keys]);
   const firstOpen = items.findIndex((p) => set.done[p.key] === undefined);
@@ -125,18 +127,9 @@ export default function Daily() {
 
   return (
     <>
-      <TopbarUcznia />
-      <main className="narrow" style={{ padding: '16px 16px 60px' }}>
-        <div className="daily-head">
-          <strong>Dzisiejsze 20 minut</strong>
-          <span className="muted">Zadanie {idx + 1} z {items.length}</span>
-        </div>
-        <div className="daily-dots" aria-hidden="true">
-          {items.map((p, i) => {
-            const d = set.done[p.key];
-            return <span key={p.key} className={d === undefined ? (i === idx ? 'cur' : '') : d >= 0.99 ? 'ok' : 'bad'} />;
-          })}
-        </div>
+      <NaglowekZadania tytul="Dzisiejsze 20 minut" wyjscie={adres('/uczen')} idx={idx} stany={items.map((p) => set.done[p.key])} />
+      {demo && <NotkaDemo />}
+      <main className="narrow" style={{ padding: '8px 16px 60px' }}>
         <p className="muted" style={{ fontSize: 14, margin: '10px 0' }}>
           {DZIALY[cur.task.dzialy[0]]}
           {naWejsciu[cur.key] ? ` · powtórka${nowy && !example ? ' · nowe liczby' : ''}` : zLuki(cur.key) ? ' · nowy temat' : ''}

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
 import { Podpowiedz } from '../components/Podpowiedz';
 import { wskazowka } from '../data/wskazowki';
+import { NaglowekZadania } from '../components/NaglowekZadania';
 import { TaskView } from '../components/TaskView';
 import { getSheet } from '../data/sheets';
 import type { AnswerMap } from '../data/types';
@@ -37,10 +37,10 @@ function Cwiczenie({ sheetId, num }: { sheetId: string; num: string }) {
 
   return (
     <>
-      <Topbar links={STUDENT_LINKS} />
-      <main className="narrow" style={{ padding: '20px 16px 60px' }}>
+      <NaglowekZadania tytul="Ćwiczenie" wyjscie="/uczen" cofnij />
+      <main className="narrow" style={{ padding: '8px 16px 60px' }}>
         <p className="muted" style={{ marginTop: 0 }}>
-          Ćwiczenie · {DZIALY[task.dzialy[0]]} · {sheet.name}, zadanie {task.number}
+          {DZIALY[task.dzialy[0]]} · {sheet.name}, zadanie {task.number}
           {task.skill && <><br /><strong style={{ color: 'var(--ink)' }}>{task.skill}</strong></>}
         </p>
         {task.kind === 'open' && !reveal ? (

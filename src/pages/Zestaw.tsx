@@ -4,6 +4,7 @@ import { STUDENT_LINKS, Topbar } from '../components/Brand';
 import { OcenaWCwiczeniu } from '../components/OcenaWCwiczeniu';
 import { Podpowiedz } from '../components/Podpowiedz';
 import { wskazowka } from '../data/wskazowki';
+import { NaglowekZadania } from '../components/NaglowekZadania';
 import { TaskView } from '../components/TaskView';
 import { TEMATY } from '../data/tematy';
 import { DZIALY, type AnswerMap, type Dzial } from '../data/types';
@@ -97,19 +98,8 @@ export default function Zestaw() {
 
   return (
     <>
-      <Topbar links={STUDENT_LINKS} />
-      <main className="narrow" style={{ padding: '16px 16px 60px' }}>
-        <div className="daily-head">
-          <strong>Ćwicz: {temat?.nazwa ?? DZIALY[cur.task.dzialy[0]]}</strong>
-          <span className="muted">Zadanie {idx + 1} z {items.length}</span>
-        </div>
-        <div className="daily-dots" aria-hidden="true">
-          {items.map((p, i) => {
-            const d = wyniki[i];
-            return <span key={p.key} className={d === undefined ? (i === idx ? 'cur' : '') : d >= 0.99 ? 'ok' : 'bad'} />;
-          })}
-        </div>
-
+      <NaglowekZadania tytul={`Ćwicz: ${temat?.nazwa ?? DZIALY[cur.task.dzialy[0]]}`} wyjscie={dzial ? `/dzial/${dzial}` : '/uczen'} cofnij={!dzial} idx={idx} stany={items.map((_, i) => wyniki[i])} />
+      <main className="narrow" style={{ padding: '8px 16px 60px' }}>
         {jestSzablonem(cur.key) && <p className="muted" style={{ fontSize: 14, margin: '10px 0' }}>Nasze zadanie, w stylu egzaminu</p>}
         {cur.task.kind === 'open' && !reveal ? (
           <OcenaWCwiczeniu

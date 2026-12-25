@@ -168,7 +168,7 @@ const sheet: Sheet = {
     },
     {
       id: 'cke-2026-gru-02', skill: 'Mnożenie i włączanie czynnika pod pierwiastek', number: 2, points: 1, kind: 'choice', dzialy: ['potegi-pierwiastki'],
-      intro: ['Janek zapisał trzy równości:', 'I. $6\\sqrt{2} \\cdot \\sqrt{8} = 24$ II. $5\\sqrt{5} = \\sqrt{125}$ III. $\\sqrt{25 - 16} = 1$'],
+      intro: ['Janek zapisał trzy równości:', 'I. $6\\sqrt{2} \\cdot \\sqrt{8} = 24$', 'II. $5\\sqrt{5} = \\sqrt{125}$', 'III. $\\sqrt{25 - 16} = 1$'],
       instruction: 'Które z równości I–III są prawdziwe? Wybierz właściwą odpowiedź spośród podanych.',
       options: [{ label: 'A', text: 'I, II, III' }, { label: 'B', text: 'Tylko I i II' }, { label: 'C', text: 'Tylko II i III' }, { label: 'D', text: 'Tylko I i III' }],
       answer: 'B',

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { KOLORY, TLA, ileKrysztalow, kup, saldo, zaloz, type Rzecz } from '../lib/krysztaly';
 import { store } from '../lib/store';
 import type { Z8Teraz } from '../lib/xp';
+import { IleKrysztalow } from './Krysztal';
 import { Z8 } from './Z8';
 
 /**
@@ -23,7 +24,7 @@ export function WygladZ8({ stan, onZmiana }: { stan: Z8Teraz; onZmiana: () => vo
     if (zalozone) return <span className="sciezka-moja">Założone</span>;
     const nazwa = r?.nazwa ?? zwykle;
     if (!r || mam[r.id]) return <button className="btn btn-ghost" aria-label={`Załóż: ${nazwa}`} onClick={() => zmien(naloz)}>Załóż</button>;
-    if (ile < r.cena) return <span className="muted">{r.cena}, brakuje {r.cena - ile}</span>;
+    if (ile < r.cena) return <span className="muted"><span><IleKrysztalow n={r.cena} />, brakuje {r.cena - ile}</span></span>;
     const pyta = pytanie?.rzecz === r.id;
     return (
       <button
@@ -34,7 +35,7 @@ export function WygladZ8({ stan, onZmiana }: { stan: Z8Teraz; onZmiana: () => vo
           else if (Date.now() - pytanie.o > 600) zmien(() => kup(r.id));
         }}
       >
-        {pyta ? 'Na pewno?' : `Kup za ${r.cena}`}
+        {pyta ? 'Na pewno?' : <>Kup za <IleKrysztalow n={r.cena} /></>}
       </button>
     );
   };
@@ -42,7 +43,7 @@ export function WygladZ8({ stan, onZmiana }: { stan: Z8Teraz; onZmiana: () => vo
   return (
     <section className="card" id="wyglad">
       <h2>Wygląd</h2>
-      <p>Masz <strong>{ileKrysztalow(ile)}</strong>. Kupione rzeczy zostają na zawsze.</p>
+      <p>Masz <strong><IleKrysztalow n={ile} /></strong>. Kupione rzeczy zostają na zawsze.</p>
       <h3>Kolor światła</h3>
       <div className="wyglad">
         {[undefined, ...KOLORY].map((k) => (
