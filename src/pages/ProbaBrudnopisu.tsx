@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { PrzyciskBrudnopisu } from '../components/brudnopis/PrzyciskBrudnopisu';
 import { Brand } from '../components/Logo';
+import { Podpowiedz } from '../components/Podpowiedz';
 import { TaskView } from '../components/TaskView';
 import type { AnswerMap } from '../data/types';
+import { wskazowka } from '../data/wskazowki';
 import { findTask } from '../lib/daily';
 import { isAnswered } from '../lib/grading';
 
@@ -21,6 +23,7 @@ export default function ProbaBrudnopisu() {
   const [nr, setNr] = useState(0);
   const [odp, setOdp] = useState<Record<number, AnswerMap[number]>>({});
   const [sprawdzone, setSprawdzone] = useState<Record<number, boolean>>({});
+  const [podpowiedzi, setPodpowiedzi] = useState<Record<number, boolean>>({}); // celowo bez zapiszPomoc: próba nie trafia do historii nauki
   const { task } = findTask(ZADANIA_PROBY[nr].klucz)!;
   const idz = (i: number) => { setNr(i); window.scrollTo({ top: 0 }); };
 
@@ -42,9 +45,14 @@ export default function ProbaBrudnopisu() {
           reveal={!!sprawdzone[nr]}
           brudnopis={<PrzyciskBrudnopisu task={task} sesja="proba" />}
         />
-        {!sprawdzone[nr]
-          ? <button className="btn btn-primary" disabled={!isAnswered(task, odp[nr])} onClick={() => setSprawdzone((s) => ({ ...s, [nr]: true }))}>Sprawdź</button>
-          : nr + 1 < ZADANIA_PROBY.length && <button className="btn btn-dark" onClick={() => idz(nr + 1)}>Dalej →</button>}
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          {!sprawdzone[nr] ? (
+            <>
+              <button className="btn btn-primary" disabled={!isAnswered(task, odp[nr])} onClick={() => setSprawdzone((s) => ({ ...s, [nr]: true }))}>Sprawdź</button>
+              {wskazowka(task) && <Podpowiedz tekst={wskazowka(task)!} otwarta={!!podpowiedzi[nr]} onPokaz={() => setPodpowiedzi((p) => ({ ...p, [nr]: true }))} />}
+            </>
+          ) : nr + 1 < ZADANIA_PROBY.length && <button className="btn btn-dark" onClick={() => idz(nr + 1)}>Dalej →</button>}
+        </div>
         <p className="muted" style={{ fontSize: 14, marginTop: 18 }}>To próba. Odpowiedzi nie trafiają do wyników, a obliczenia zostają tylko na tym urządzeniu.</p>
       </main>
     </>

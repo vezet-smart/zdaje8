@@ -11,9 +11,10 @@ import { SZABLONY, zSzablonu } from '../src/lib/blizniaki';
 import {
   czytajBrudnopis, KLAWISZE_DZIALU, kluczBrudnopisu, MAX_WPISOW, sprzatnijBrudnopisy, usunBrudnopisy, WAZNOSC_DNI, wyrazeniaZTresci, zapiszBrudnopis,
 } from '../src/lib/brudnopis';
+import { wskazowka } from '../src/data/wskazowki';
 import { findTask } from '../src/lib/daily';
 import { ustawWlasciciela } from '../src/lib/zaleglosci';
-import { ZADANIA_PROBY } from '../src/pages/ProbaBrudnopisu';
+import ProbaBrudnopisu, { ZADANIA_PROBY } from '../src/pages/ProbaBrudnopisu';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const zadanie = (k: string) => findTask(k)!.task;
@@ -111,4 +112,16 @@ it('strona próbna ma istniejące zadania zamknięte spoza arkuszy próbnych', (
     expect(zadanie(klucz).kind).toBe('choice');
     expect(isProbny(klucz.split('#')[0])).toBe(false);
   }
+});
+
+it('na stronie próbnej podpowiedź pokazuje się po kliknięciu i nie trafia do historii nauki', async () => {
+  const div = await pokaz(createElement(ProbaBrudnopisu));
+  const przycisk = [...div.querySelectorAll('button')].find((b) => b.textContent === 'Pokaż podpowiedź')!;
+  const poczatek = wskazowka(zadanie(ZADANIA_PROBY[0].klucz))!.split('$')[0].trim();
+  expect(poczatek.length).toBeGreaterThan(3);
+  expect(div.textContent).not.toContain(poczatek);
+  await act(async () => { przycisk.click(); });
+  expect(div.textContent).toContain(poczatek);
+  expect(localStorage.length).toBe(0);
+  for (const { klucz } of ZADANIA_PROBY) expect(wskazowka(zadanie(klucz))).toBeTruthy();
 });
