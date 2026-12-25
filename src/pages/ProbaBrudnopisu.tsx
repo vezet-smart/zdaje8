@@ -16,6 +16,7 @@ export const ZADANIA_PROBY: { klucz: string; nazwa: string }[] = [
   { klucz: 'cke-2023-maj#12', nazwa: 'Figura' },
   { klucz: 'cke-2020-lipiec#3', nazwa: 'Procenty' },
   { klucz: 'cke-2025-maj#8', nazwa: 'Potęgi' },
+  { klucz: 'cke-2024-czerwiec#14', nazwa: 'Zadanie z treścią' },
 ];
 
 /** Strona próbna brudnopisu (B-59, krok A0). Odpowiedzi żyją tylko na tym ekranie: bez wyników, XP i historii nauki. */

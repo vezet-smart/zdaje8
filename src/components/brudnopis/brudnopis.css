@@ -74,3 +74,6 @@
   .b-klawiatura { grid-auto-rows: 44px; gap: 4px; }
   .b-figura svg, .b-figura img { max-height: 24dvh; }
 }
+
+/* Na wysokim telefonie jest miejsce na całe zwykłe zadanie z treścią, więc danych nie trzeba szukać pod przyciskiem. */
+@media (min-height: 740px) { .b-bez-wyrazen .b-skrot { -webkit-line-clamp: 7; } }
