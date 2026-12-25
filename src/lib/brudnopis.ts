@@ -89,7 +89,8 @@ export function usunBrudnopisy() {
 export function wyrazeniaZTresci(task: Task): string[] {
   const tekst = [...task.intro, task.kind === 'choice' ? task.stem ?? '' : ''].join('\n');
   const wzory = [...tekst.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g)].map((m) => (m[1] ?? m[2]).trim());
-  const dzialanie = (w: string) => w.length > 4 && !/\\q?quad|\\text/.test(w) && /[+=:^]|.-|\\cdot|\\sqrt/.test(w);
+  const godzina = /^\d{1,2}(:|\{:\})\d{2}$/; // „17:31” to nie dzielenie
+  const dzialanie = (w: string) => !godzina.test(w) && w.length > 4 && !/\\q?quad|\\text/.test(w) && /[+=:^]|.-|\\cdot|\\sqrt/.test(w);
   return [...new Set(wzory.filter(dzialanie))].slice(0, 3);
 }
 

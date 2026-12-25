@@ -88,6 +88,12 @@ describe('klawisze i wstawianie', () => {
     }
   });
 
+  it('godzina to nie działanie, więc treść zadania zostaje widoczna', () => {
+    const zGodzina = SHEETS.flatMap((x) => x.tasks).filter((t) => /\$\d{1,2}(:|\{:\})\d{2}\$/.test(t.intro.join(' ')));
+    expect(zGodzina.length).toBeGreaterThan(5);
+    for (const t of zGodzina) expect(wyrazeniaZTresci(t).filter((w) => /^\d{1,2}(:|\{:\})\d{2}$/.test(w))).toEqual([]);
+  });
+
   it('bierze działanie, a pomija same liczby i oznaczenia', () => {
     expect(wyrazeniaZTresci(zadanie('cke-2019-czerwiec#5'))).toEqual(['(x - 2)(4x - 3) - x(1 - x)']);
     expect(wyrazeniaZTresci(zadanie('cke-2020-lipiec#3'))).toEqual([]);
