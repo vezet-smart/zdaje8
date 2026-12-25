@@ -1,0 +1,116 @@
+// Brudnopis (B-59): obliczenia pomocnicze ucznia. Leżą tylko w tej przeglądarce, osobno dla każdego ucznia i zadania.
+// Celowo poza `store.ts`, bo wszystko, co zapisuje store, idzie do Firestore. Nie trafiają też do AI ani do wyników.
+import type { Dzial, Task } from '../data/types';
+import { wlasciciel } from './zaleglosci';
+
+const PREFIKS = 'zdaje8-brudnopis:';
+const DNI_MS = 86_400_000;
+/** Ćwiczenia pamiętamy krótko, arkusz bywa rozwiązywany na raty. */
+export const WAZNOSC_DNI = 7;
+export const MAX_WPISOW = 200;
+
+interface Wpis {
+  at: number;
+  wiersze: string[];
+}
+
+/** `sesja` to np. dzień zestawu, a `zadanie` to `task.id` (w szablonach zawiera ziarno, więc nowe liczby to nowy brudnopis). */
+export const kluczBrudnopisu = (sesja: string, zadanie: string) => `${PREFIKS}${wlasciciel() ?? 'bez-konta'}:${sesja}:${zadanie}`;
+
+const niepuste = (w: string[]) => w.some((x) => x.trim() !== '');
+
+export function czytajBrudnopis(klucz: string): string[] {
+  try {
+    const w = JSON.parse(localStorage.getItem(klucz) ?? 'null') as Wpis | null;
+    return Array.isArray(w?.wiersze) ? w.wiersze.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function zapiszBrudnopis(klucz: string, wiersze: string[], teraz = Date.now()) {
+  try {
+    if (niepuste(wiersze)) localStorage.setItem(klucz, JSON.stringify({ at: teraz, wiersze } satisfies Wpis));
+    else localStorage.removeItem(klucz);
+  } catch {
+    /* brak miejsca: obliczenia zostają na ekranie do zamknięcia strony */
+  }
+}
+
+const moje = () => Object.keys({ ...localStorage }).filter((k) => k.startsWith(PREFIKS));
+
+/** Usuwa stare i nadmiarowe wpisy. Wywoływane przy otwarciu brudnopisu. */
+export function sprzatnijBrudnopisy(teraz = Date.now()) {
+  try {
+    const wpisy = moje().map((k) => {
+      let at = 0;
+      try { at = Number((JSON.parse(localStorage.getItem(k) ?? '{}') as Wpis).at) || 0; } catch { /* uszkodzony wpis: do usunięcia */ }
+      return { k, at };
+    }).sort((a, b) => b.at - a.at);
+    wpisy.forEach(({ k, at }, i) => { if (i >= MAX_WPISOW || teraz - at > WAZNOSC_DNI * DNI_MS) localStorage.removeItem(k); });
+  } catch {
+    /* ignoruj */
+  }
+}
+
+/** „Zmień konto”: następna osoba przy tym urządzeniu nie widzi cudzych obliczeń. */
+export function usunBrudnopisy() {
+  try {
+    for (const k of moje()) localStorage.removeItem(k);
+  } catch {
+    /* ignoruj */
+  }
+}
+
+/**
+ * Wyrażenia z treści, które uczeń może wstawić jednym dotknięciem, bez żadnych przekształceń.
+ * Bierzemy tylko to, co w danych zadania jest już oznaczone jako wzór, a odpowiedzi i wyjaśnień nie czytamy.
+ */
+export function wyrazeniaZTresci(task: Task): string[] {
+  const tekst = [...task.intro, task.kind === 'choice' ? task.stem ?? '' : ''].join('\n');
+  const wzory = [...tekst.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g)].map((m) => (m[1] ?? m[2]).trim());
+  const dzialanie = (w: string) => w.length > 4 && !/\\q?quad|\\text/.test(w) && /[+=:^]|.-|\\cdot|\\sqrt/.test(w);
+  return [...new Set(wzory.filter(dzialanie))].slice(0, 3);
+}
+
+export interface Klawisz {
+  /** Co widać na klawiszu. */
+  znak: string;
+  /** Co trafia do wiersza. `#?` to puste miejsce do wypełnienia, `#@` bierze to, co stoi przed kursorem. */
+  tex: string;
+  opis: string;
+}
+
+const K = {
+  x: { znak: 'x', tex: 'x', opis: 'x' },
+  y: { znak: 'y', tex: 'y', opis: 'y' },
+  pierwiastek: { znak: '√', tex: '\\sqrt{#?}', opis: 'Pierwiastek' },
+  szescienny: { znak: '∛', tex: '\\sqrt[3]{#?}', opis: 'Pierwiastek sześcienny' },
+  kwadrat: { znak: '²', tex: '^{2}', opis: 'Do kwadratu' },
+  szescian: { znak: '³', tex: '^{3}', opis: 'Do sześcianu' },
+  potega: { znak: 'xⁿ', tex: '^{#?}', opis: 'Dowolna potęga' },
+  pi: { znak: 'π', tex: '\\pi', opis: 'Pi' },
+  stopien: { znak: '°', tex: '^{\\circ}', opis: 'Stopnie' },
+  procent: { znak: '%', tex: '\\%', opis: 'Procent' },
+} satisfies Record<string, Klawisz>;
+export const KLAWISZE = K;
+
+/** Dwa ciemne klawisze. Zależą tylko od działu, więc nie podpowiadają metody w konkretnym zadaniu. */
+export const KLAWISZE_DZIALU: Record<Dzial, [Klawisz, Klawisz]> = {
+  liczby: [K.x, K.procent],
+  'potegi-pierwiastki': [K.pierwiastek, K.potega],
+  'wyrazenia-rownania': [K.x, K.y],
+  'procenty-proporcje': [K.x, K.procent],
+  'figury-plaskie': [K.x, K.pierwiastek],
+  bryly: [K.pierwiastek, K.szescian],
+  'dane-prawdopodobienstwo': [K.x, K.procent],
+};
+
+const znak = (z: string, opis: string, tex = z): Klawisz => ({ znak: z, tex, opis });
+/** Druga strona klawiatury: wszystkie pozostałe symbole. */
+export const SYMBOLE: Klawisz[] = [
+  K.x, K.y, znak('a', 'a'), znak('b', 'b'), znak('h', 'h'),
+  K.pierwiastek, K.szescienny, K.szescian, K.potega, K.pi,
+  K.stopien, K.procent, znak('≈', 'W przybliżeniu równe', '\\approx'), znak('(', 'Nawias otwierający'), znak(')', 'Nawias zamykający'),
+  znak('<', 'Mniejsze', '<'), znak('>', 'Większe', '>'), znak('≤', 'Mniejsze lub równe', '\\le'), znak('≥', 'Większe lub równe', '\\ge'),
+];

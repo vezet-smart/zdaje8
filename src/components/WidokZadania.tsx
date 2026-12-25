@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { AnswerMap, ClosedAnswer, Figure, OpenAnswer, Task } from '../data/types';
 import { scoreClosed } from '../lib/grading';
 import { ChoiceInput, PairInput, TrueFalseInput } from './questions/Closed';
@@ -65,6 +65,7 @@ export function WidokZadania({
   reveal,
   title,
   skadBlad,
+  brudnopis,
 }: {
   task: Task;
   answer: AnswerMap[number];
@@ -73,6 +74,8 @@ export function WidokZadania({
   /** Nagłówek zamiast „Zadanie N.” (np. w zestawie dziennym, gdzie numer z arkusza by mylił). */
   title?: string;
   skadBlad: (task: Task, wybrane: string[]) => string | undefined;
+  /** Przycisk brudnopisu (B-59), między treścią a odpowiedziami. Strona startowa go nie podaje, więc go nie pobiera. */
+  brudnopis?: ReactNode;
 }) {
   const got = task.kind === 'open' ? (answer as OpenAnswer | undefined)?.awarded : scoreClosed(task, answer as ClosedAnswer);
   return (
@@ -96,6 +99,8 @@ export function WidokZadania({
       {task.table && <TableView table={task.table} />}
       <Tex as="p">{task.instruction}</Tex>
       <div className="instr-spacer" />
+      {task.kind === 'choice' && task.stem && <Tex as="p">{task.stem}</Tex>}
+      {brudnopis}
 
       {task.kind === 'choice' && (
         <ChoiceInput task={task} value={answer as string | undefined} onChange={onAnswer} reveal={reveal} />

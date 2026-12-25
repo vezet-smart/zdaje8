@@ -1,0 +1,114 @@
+// @vitest-environment jsdom
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { TaskView } from '../src/components/TaskView';
+import { PrzyciskBrudnopisu } from '../src/components/brudnopis/PrzyciskBrudnopisu';
+import { isProbny, SHEETS } from '../src/data/sheets';
+import { DZIALY, type Dzial } from '../src/data/types';
+import { SZABLONY, zSzablonu } from '../src/lib/blizniaki';
+import {
+  czytajBrudnopis, KLAWISZE_DZIALU, kluczBrudnopisu, MAX_WPISOW, sprzatnijBrudnopisy, usunBrudnopisy, WAZNOSC_DNI, wyrazeniaZTresci, zapiszBrudnopis,
+} from '../src/lib/brudnopis';
+import { findTask } from '../src/lib/daily';
+import { ustawWlasciciela } from '../src/lib/zaleglosci';
+import { ZADANIA_PROBY } from '../src/pages/ProbaBrudnopisu';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const zadanie = (k: string) => findTask(k)!.task;
+
+async function pokaz(el: React.ReactElement) {
+  const div = document.createElement('div');
+  await act(async () => { createRoot(div).render(createElement(MemoryRouter, null, el)); });
+  return div;
+}
+
+beforeEach(() => { localStorage.clear(); });
+
+describe('zapis brudnopisu', () => {
+  it('każde zadanie, sesja, uczeń i ziarno szablonu mają osobny brudnopis', () => {
+    const s = SZABLONY[0];
+    const klucze = [
+      kluczBrudnopisu('2026-12-25', 'a'), kluczBrudnopisu('2026-12-25', 'b'), kluczBrudnopisu('2026-12-26', 'a'),
+      kluczBrudnopisu('2026-12-25', zSzablonu(s, '1').id), kluczBrudnopisu('2026-12-25', zSzablonu(s, '2').id),
+    ];
+    ustawWlasciciela('uczen-2');
+    klucze.push(kluczBrudnopisu('2026-12-25', 'a'));
+    expect(new Set(klucze).size).toBe(6);
+  });
+
+  it('nie używa kluczy, które synchronizacja wysyła do chmury', () => {
+    expect(kluczBrudnopisu('d', 'a').startsWith('zdaje8:')).toBe(false);
+  });
+
+  it('pamięta wiersze, a pusty brudnopis nie zostawia śladu', () => {
+    zapiszBrudnopis(kluczBrudnopisu('d', 'a'), ['x=2', '\\frac34']);
+    expect(czytajBrudnopis(kluczBrudnopisu('d', 'a'))).toEqual(['x=2', '\\frac34']);
+    zapiszBrudnopis(kluczBrudnopisu('d', 'a'), ['', '']);
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('uszkodzony wpis to pusty brudnopis', () => {
+    localStorage.setItem(kluczBrudnopisu('d', 'a'), '{zle');
+    expect(czytajBrudnopis(kluczBrudnopisu('d', 'a'))).toEqual([]);
+  });
+
+  it('sprząta stare i nadmiarowe wpisy, a nauki nie rusza', () => {
+    const teraz = Date.parse('2027-01-20');
+    localStorage.setItem('zdaje8:xp', '{}');
+    zapiszBrudnopis(kluczBrudnopisu('d', 'stary'), ['1'], teraz - (WAZNOSC_DNI + 1) * 86_400_000);
+    for (let i = 0; i < MAX_WPISOW + 5; i++) zapiszBrudnopis(kluczBrudnopisu('d', `n${i}`), ['1'], teraz - i);
+    sprzatnijBrudnopisy(teraz);
+    expect(localStorage.length).toBe(MAX_WPISOW + 1);
+    expect(czytajBrudnopis(kluczBrudnopisu('d', 'n0'))).toEqual(['1']);
+    usunBrudnopisy();
+    expect(Object.keys({ ...localStorage })).toEqual(['zdaje8:xp']);
+  });
+});
+
+describe('klawisze i wstawianie', () => {
+  it('klawisze kontekstowe ma każdy dział', () => {
+    for (const d of Object.keys(DZIALY) as Dzial[]) expect(KLAWISZE_DZIALU[d]).toHaveLength(2);
+  });
+
+  it('wstawiane wyrażenie jest w treści zadania co do znaku', () => {
+    for (const t of SHEETS.flatMap((s) => s.tasks)) {
+      const tresc = [...t.intro, t.kind === 'choice' ? t.stem ?? '' : ''].join('\n');
+      for (const w of wyrazeniaZTresci(t)) expect(tresc).toContain(w);
+    }
+  });
+
+  it('bierze działanie, a pomija same liczby i oznaczenia', () => {
+    expect(wyrazeniaZTresci(zadanie('cke-2019-czerwiec#5'))).toEqual(['(x - 2)(4x - 3) - x(1 - x)']);
+    expect(wyrazeniaZTresci(zadanie('cke-2020-lipiec#3'))).toEqual([]);
+  });
+});
+
+describe('przycisk w zadaniu', () => {
+  it('stoi po całej treści i przed odpowiedziami', async () => {
+    const task = zadanie('cke-2020-czerwiec#6');
+    const div = await pokaz(createElement(TaskView, { task, answer: undefined, onAnswer: () => undefined, reveal: false, brudnopis: createElement(PrzyciskBrudnopisu, { task, sesja: 'd' }) }));
+    const html = div.innerHTML;
+    expect(html.indexOf('Wartość wyrażenia')).toBeLessThan(html.indexOf('btn-brudnopis'));
+    expect(html.indexOf('btn-brudnopis')).toBeLessThan(html.indexOf('role="radio"'));
+    expect(html.split('Wartość wyrażenia')).toHaveLength(2);
+  });
+
+  it('po zapisaniu obliczeń zmienia napis i pokazuje ostatni wiersz', async () => {
+    const task = zadanie('cke-2020-czerwiec#6');
+    expect((await pokaz(createElement(PrzyciskBrudnopisu, { task, sesja: 'd' }))).textContent).toBe('Brudnopis');
+    zapiszBrudnopis(kluczBrudnopisu('d', task.id), ['a+1', 'b+2']);
+    const tekst = (await pokaz(createElement(PrzyciskBrudnopisu, { task, sesja: 'd' }))).textContent!;
+    expect(tekst).toContain('Edytuj brudnopis');
+    expect(tekst).toContain('Pokaż wszystkie (2)');
+    expect(tekst).not.toContain('a+1');
+  });
+});
+
+it('strona próbna ma istniejące zadania zamknięte spoza arkuszy próbnych', () => {
+  for (const { klucz } of ZADANIA_PROBY) {
+    expect(zadanie(klucz).kind).toBe('choice');
+    expect(isProbny(klucz.split('#')[0])).toBe(false);
+  }
+});

@@ -1,0 +1,54 @@
+import { lazy, Suspense, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import type { Task } from '../../data/types';
+import { czytajBrudnopis, kluczBrudnopisu, sprzatnijBrudnopisy, zapiszBrudnopis } from '../../lib/brudnopis';
+import { Granica } from '../Granica';
+import { Tex } from '../Tex';
+
+// Edytor pobiera się dopiero przy pierwszym otwarciu.
+const Brudnopis = lazy(() => import('./Brudnopis'));
+
+/** Przycisk pod treścią zadania i ostatni wiersz obliczeń. Otwarty brudnopis to wpis w historii, więc „Wstecz” zamyka tylko jego. */
+export function PrzyciskBrudnopisu({ task, sesja }: { task: Task; sesja: string }) {
+  const klucz = kluczBrudnopisu(sesja, task.id);
+  const [wiersze, setWiersze] = useState(() => czytajBrudnopis(klucz));
+  const [wszystkie, setWszystkie] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const otwarty = (location.state as { brudnopis?: string } | null)?.brudnopis === klucz;
+  const pelne = wiersze.filter((w) => w.trim());
+
+  return (
+    <div className="brudnopis-wejscie">
+      <button
+        type="button"
+        className="btn btn-brudnopis"
+        onClick={() => {
+          sprzatnijBrudnopisy();
+          navigate({ pathname: location.pathname, search: location.search, hash: location.hash }, { state: { brudnopis: klucz } });
+        }}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1zM13 20h7" /></svg>
+        {pelne.length ? 'Edytuj brudnopis' : 'Brudnopis'}
+      </button>
+      {pelne.length > 0 && (
+        <div className="brudnopis-podglad">
+          {(wszystkie ? pelne : pelne.slice(-1)).map((w, i) => <div key={i}><Tex>{`$${w.replace(/\\placeholder\{[^}]*\}/g, '\\square ')}$`}</Tex></div>)}
+          {pelne.length > 1 && <button type="button" onClick={() => setWszystkie(!wszystkie)}>{wszystkie ? 'Zwiń' : `Pokaż wszystkie (${pelne.length})`}</button>}
+        </div>
+      )}
+      {otwarty && (
+        <Granica>
+          <Suspense fallback={<p className="muted" role="status">Otwieram brudnopis…</p>}>
+            <Brudnopis
+              task={task}
+              poczatek={wiersze}
+              onZmiana={(w) => { zapiszBrudnopis(klucz, w); setWiersze(w); }}
+              onZamknij={() => navigate(-1)}
+            />
+          </Suspense>
+        </Granica>
+      )}
+    </div>
+  );
+}

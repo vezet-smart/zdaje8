@@ -1,0 +1,310 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import type { Task } from '../../data/types';
+import { KLAWISZE, KLAWISZE_DZIALU, SYMBOLE, wyrazeniaZTresci, type Klawisz } from '../../lib/brudnopis';
+import { FigureView, TableView } from '../WidokZadania';
+import { Tex } from '../Tex';
+import { aktywuj, kursorWMiejscu, nowePole, pokaz, pokazane, type Pole } from './pole';
+import './brudnopis.css';
+
+interface Wiersz { id: number; tex: string }
+interface Stan { wiersze: Wiersz[]; aktywny: number }
+const MAX_WIERSZY = 60;
+const MAX_KROKOW = 200;
+
+/** Klawisz nie zabiera kursora z wiersza. */
+const bezFokusu = (e: PointerEvent) => e.preventDefault();
+
+function Klaw({ k, onKlik, klasa = '' }: { k: Pick<Klawisz, 'opis'> & { znak: ReactNode }; onKlik: () => void; klasa?: string }) {
+  return <button type="button" className={`bk ${klasa}`} aria-label={k.opis} onPointerDown={bezFokusu} onClick={onKlik}>{k.znak}</button>;
+}
+
+/** Jeden wiersz obliczeń to jedno pole MathLive. */
+function PoleWiersza({ w, numer, onPole, onTekst, onAktywny, onWyjscie }: {
+  w: Wiersz;
+  numer: number;
+  onPole: (id: number, p: Pole | null) => void;
+  onTekst: (id: number, tex: string) => void;
+  onAktywny: (id: number) => void;
+  onWyjscie: (id: number, o: -1 | 1) => void;
+}) {
+  const div = useRef<HTMLDivElement>(null);
+  const pole = useRef<Pole | null>(null);
+  const zdarzenia = useRef({ onTekst, onAktywny, onWyjscie });
+  useEffect(() => { zdarzenia.current = { onTekst, onAktywny, onWyjscie }; });
+
+  useLayoutEffect(() => {
+    const mf = nowePole(div.current!, w.tex, `Wiersz ${numer}`);
+    pole.current = mf;
+    const wpis = () => { pokazane.set(mf, mf.value); zdarzenia.current.onTekst(w.id, mf.value); };
+    const fokus = () => zdarzenia.current.onAktywny(w.id);
+    const wyjscie = (e: Event) => {
+      e.preventDefault();
+      const d = (e as CustomEvent<{ direction: string }>).detail.direction;
+      if (d === 'upward') zdarzenia.current.onWyjscie(w.id, -1);
+      if (d === 'downward') zdarzenia.current.onWyjscie(w.id, 1);
+    };
+    mf.addEventListener('input', wpis);
+    mf.addEventListener('focusin', fokus);
+    mf.addEventListener('move-out', wyjscie);
+    onPole(w.id, mf);
+    return () => { onPole(w.id, null); mf.remove(); pole.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [w.id]);
+
+  useLayoutEffect(() => {
+    if (pole.current) pokaz(pole.current, w.tex);
+  }, [w.tex]);
+
+  // Dotknięcie obsługujemy sami, przed MathLive: przesunięcie palcem ma przewijać kartkę, a nie zaznaczać.
+  const start = useRef<{ x: number; y: number } | null>(null);
+  return (
+    <div
+      ref={div}
+      className="b-wiersz"
+      onPointerDownCapture={(e) => { start.current = { x: e.clientX, y: e.clientY }; e.stopPropagation(); if (e.pointerType === 'mouse') e.preventDefault(); }}
+      onClickCapture={(e) => {
+        const s = start.current;
+        start.current = null;
+        if (!s || !pole.current || Math.hypot(e.clientX - s.x, e.clientY - s.y) > 12) return;
+        aktywuj(pole.current);
+        kursorWMiejscu(pole.current, e.clientX, e.clientY);
+        zdarzenia.current.onAktywny(w.id);
+      }}
+    />
+  );
+}
+
+function Tresc({ task, onWstaw }: { task: Task; onWstaw: (tex: string) => void }) {
+  const wyrazenia = useMemo(() => wyrazeniaZTresci(task), [task]);
+  const [cala, setCala] = useState(false);
+  const stem = task.kind === 'choice' ? task.stem : undefined;
+  const akapity = <>{task.intro.map((p, i) => <Tex key={i} as="p">{p}</Tex>)}{task.table && cala && <TableView table={task.table} />}{stem && <Tex as="p">{stem}</Tex>}</>;
+  const skrot = !task.figure && wyrazenia.length === 0;
+  return (
+    <section className={wyrazenia.length ? 'b-tresc' : 'b-tresc b-bez-wyrazen'} aria-label="Treść zadania">
+      {task.figure && <div className={cala ? 'b-figura duza' : 'b-figura'}><FigureView f={task.figure} /></div>}
+      {(cala || skrot) && <div className={cala ? 'b-cala' : 'b-skrot'}>{akapity}</div>}
+      <div className="b-wyrazenia">
+        {wyrazenia.map((w) => (
+          <button key={w} type="button" className="b-wstaw" onPointerDown={bezFokusu} onClick={() => onWstaw(w)}>
+            <span className="b-wzor"><Tex>{`$${w}$`}</Tex></span><span className="b-plus">+ Wstaw</span>
+          </button>
+        ))}
+        <button type="button" className="b-rozwin" aria-expanded={cala} onPointerDown={bezFokusu} onClick={() => setCala(!cala)}>{cala ? 'Zwiń treść ▴' : 'Cała treść ▾'}</button>
+      </div>
+    </section>
+  );
+}
+
+const UlamekIkona = <span className="b-ulamek" aria-hidden="true"><i /><i /></span>;
+
+/** Pełnoekranowy brudnopis. Niczego nie liczy i nie sprawdza: zapisuje tylko to, co wpisał uczeń. */
+export default function Brudnopis({ task, poczatek, onZmiana, onZamknij }: {
+  task: Task;
+  poczatek: string[];
+  onZmiana: (wiersze: string[]) => void;
+  onZamknij: () => void;
+}) {
+  const nastepny = useRef(1);
+  const nowy = (tex = ''): Wiersz => ({ id: nastepny.current++, tex });
+  const [stan, setStan] = useState<Stan>(() => {
+    const wiersze = (poczatek.length ? poczatek : ['']).map((t) => nowy(t));
+    return { wiersze, aktywny: wiersze[wiersze.length - 1].id };
+  });
+  // Obsługa zdarzeń czyta zawsze najnowszy stan: szybkie dotknięcia nie czekają na przerysowanie.
+  const teraz = useRef(stan);
+  const wstecz = useRef<Stan[]>([]);
+  const naprzod = useRef<Stan[]>([]);
+  const [kroki, setKroki] = useState({ wstecz: 0, naprzod: 0 });
+  const policzKroki = useCallback(() => setKroki({ wstecz: wstecz.current.length, naprzod: naprzod.current.length }), []);
+  const [symbole, setSymbole] = useState(false);
+  const [menu, setMenu] = useState<'nie' | 'tak' | 'pyta'>('nie');
+  const [wSrodku, setWSrodku] = useState(false);
+  const pola = useRef(new Map<number, Pole>());
+  const panel = useRef<HTMLDivElement>(null);
+
+  const ustaw = useCallback((s: Stan) => { teraz.current = s; setStan(s); }, []);
+  const zmien = useCallback((s: Stan) => {
+    wstecz.current = [...wstecz.current, teraz.current].slice(-MAX_KROKOW);
+    naprzod.current = [];
+    ustaw(s);
+    policzKroki();
+  }, [ustaw, policzKroki]);
+
+  const zapis = useRef(onZmiana);
+  useEffect(() => { zapis.current = onZmiana; });
+  useEffect(() => { zapis.current(stan.wiersze.map((w) => w.tex)); }, [stan.wiersze]);
+
+  /** W ułamku, potędze albo pierwiastku strzałka w prawo wychodzi na zewnątrz, więc wtedy ją wyróżniamy. */
+  const sprawdzMiejsce = useCallback(() => {
+    const p = pola.current.get(teraz.current.aktywny);
+    setWSrodku(Boolean(p && (p.getElementInfo(Math.max(0, p.position))?.depth ?? 0) > 1));
+  }, []);
+
+  const onPole = useCallback((id: number, p: Pole | null) => { if (p) pola.current.set(id, p); else pola.current.delete(id); }, []);
+  const onTekst = useCallback((id: number, tex: string) => {
+    const s = teraz.current;
+    if (s.wiersze.find((w) => w.id === id)?.tex === tex) return;
+    zmien({ aktywny: id, wiersze: s.wiersze.map((w) => (w.id === id ? { ...w, tex } : w)) });
+  }, [zmien]);
+  const onAktywny = useCallback((id: number) => { if (teraz.current.aktywny !== id) ustaw({ ...teraz.current, aktywny: id }); requestAnimationFrame(sprawdzMiejsce); }, [ustaw, sprawdzMiejsce]);
+  const onWyjscie = useCallback((id: number, o: -1 | 1) => {
+    const s = teraz.current;
+    const cel = s.wiersze[s.wiersze.findIndex((w) => w.id === id) + o];
+    if (cel) ustaw({ ...s, aktywny: cel.id });
+  }, [ustaw]);
+
+  useLayoutEffect(() => {
+    const p = pola.current.get(stan.aktywny);
+    if (!p) return;
+    if (document.activeElement !== p) aktywuj(p);
+    p.scrollIntoView?.({ block: 'nearest' });
+    sprawdzMiejsce();
+  }, [stan, sprawdzMiejsce]);
+
+  // Strona pod spodem nie przewija się i nie łapie fokusu.
+  useEffect(() => {
+    const root = document.getElementById('root');
+    const przed = document.body.style.overflow;
+    const wroc = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = 'hidden';
+    root?.setAttribute('inert', '');
+    return () => { document.body.style.overflow = przed; root?.removeAttribute('inert'); wroc?.focus?.({ preventScroll: true }); };
+  }, []);
+
+  const aktywne = () => pola.current.get(teraz.current.aktywny);
+  const poZmianie = (p: Pole) => { pokazane.set(p, p.value); onTekst(teraz.current.aktywny, p.value); requestAnimationFrame(sprawdzMiejsce); };
+  const wpisz = (tex: string) => {
+    const p = aktywne();
+    if (!p) return;
+    setMenu('nie');
+    p.insert(tex, { feedback: false, format: 'latex', selectionMode: tex.includes('#?') ? 'placeholder' : 'after' });
+    poZmianie(p);
+  };
+  const dodaj = (tex: string) => {
+    const s = teraz.current;
+    if (s.wiersze.length >= MAX_WIERSZY) return;
+    const i = s.wiersze.findIndex((w) => w.id === s.aktywny);
+    const w = nowy(tex);
+    zmien({ aktywny: w.id, wiersze: [...s.wiersze.slice(0, i + 1), w, ...s.wiersze.slice(i + 1)] });
+  };
+  const wstawWyrazenie = (tex: string) => {
+    const p = aktywne();
+    if (p && p.value === '') wpisz(tex);
+    else dodaj(tex);
+  };
+  const usun = () => {
+    const p = aktywne();
+    if (!p) return;
+    const s = teraz.current;
+    if (p.value === '' && s.wiersze.length > 1) {
+      const i = s.wiersze.findIndex((w) => w.id === s.aktywny);
+      const wiersze = s.wiersze.filter((w) => w.id !== s.aktywny);
+      zmien({ wiersze, aktywny: wiersze[Math.max(0, i - 1)].id });
+      return;
+    }
+    p.executeCommand('deleteBackward');
+    poZmianie(p);
+  };
+  const krok = (z: { current: Stan[] }, na: { current: Stan[] }) => {
+    const s = z.current.pop();
+    if (!s) return;
+    na.current.push(teraz.current);
+    ustaw(s);
+    policzKroki();
+  };
+  const cofnij = () => krok(wstecz, naprzod);
+  const ponow = () => krok(naprzod, wstecz);
+  const przesun = (k: 'moveToPreviousChar' | 'moveToNextChar') => { aktywne()?.executeCommand(k); sprawdzMiejsce(); };
+  const wyczysc = () => {
+    const w = nowy();
+    zmien({ wiersze: [w], aktywny: w.id });
+    setMenu('nie');
+  };
+
+  const klawiatura = (e: KeyboardEvent) => {
+    const ctrl = e.ctrlKey || e.metaKey;
+    const w = (f: () => void) => { e.preventDefault(); e.stopPropagation(); f(); };
+    if (e.key === 'Escape') return w(onZamknij);
+    if (!panel.current?.querySelector('.b-kartka')?.contains(e.target as Node)) return;
+    const z = e.key.toLowerCase();
+    if (ctrl && (z === 'y' || (z === 'z' && e.shiftKey))) return w(ponow);
+    if (ctrl && z === 'z') return w(cofnij);
+    if (e.key === 'Enter') return w(() => dodaj(''));
+    if (e.key === 'Backspace' && !ctrl) return w(usun);
+    if (e.key === '\\') return w(() => undefined); // tryb poleceń LaTeX nie jest dla ucznia
+  };
+
+  const [a, b] = KLAWISZE_DZIALU[task.dzialy[0]];
+  const cyfra = (c: string) => <Klaw key={c} k={{ znak: c, opis: c }} onKlik={() => wpisz(c)} />;
+  const dzialanie = (znak: string, opis: string, tex = znak) => <Klaw key={opis} klasa="dz" k={{ znak, opis }} onKlik={() => wpisz(tex)} />;
+  const kasuj = <Klaw key="usun" klasa="dz" k={{ znak: '⌫', opis: 'Usuń znak' }} onKlik={usun} />;
+  const nowyWiersz = <Klaw key="nowy" klasa="nowy" k={{ znak: '↵ Nowy wiersz', opis: 'Nowy wiersz' }} onKlik={() => dodaj('')} />;
+
+  return createPortal(
+    <div className="brudnopis" role="dialog" aria-modal="true" aria-label="Brudnopis" ref={panel} onKeyDownCapture={klawiatura}>
+      <header className="b-naglowek">
+        <strong>Brudnopis</strong>
+        <button type="button" className="b-wroc" onClick={onZamknij}>Wróć do zadania</button>
+      </header>
+      <div className="b-gora">
+        <Tresc task={task} onWstaw={wstawWyrazenie} />
+        <div
+          className="b-kartka"
+          onClick={(e) => {
+            // Dotknięcie pustej kartki pod obliczeniami wraca na koniec ostatniego wiersza.
+            if (!(e.target as HTMLElement).matches('.b-kartka, .b-linie')) return;
+            const o = teraz.current.wiersze.at(-1)!;
+            ustaw({ ...teraz.current, aktywny: o.id });
+            const p = pola.current.get(o.id);
+            if (p) { aktywuj(p); p.position = p.lastOffset; }
+          }}
+        >
+          {stan.wiersze.map((w, i) => <PoleWiersza key={w.id} w={w} numer={i + 1} onPole={onPole} onTekst={onTekst} onAktywny={onAktywny} onWyjscie={onWyjscie} />)}
+          {stan.wiersze.length === 1 && stan.wiersze[0].tex === '' && <p className="b-pusto" aria-hidden="true">Wpisz pierwszy krok</p>}
+          <div className="b-linie" />
+        </div>
+      </div>
+      <div className="b-dol">
+        <div className="b-pasek" role="toolbar" aria-label="Edycja">
+          <button type="button" aria-label="Cofnij" disabled={kroki.wstecz === 0} onPointerDown={bezFokusu} onClick={cofnij}>↶</button>
+          <button type="button" aria-label="Ponów" disabled={kroki.naprzod === 0} onPointerDown={bezFokusu} onClick={ponow}>↷</button>
+          <button type="button" aria-label="Kursor w lewo" onPointerDown={bezFokusu} onClick={() => przesun('moveToPreviousChar')}>←</button>
+          <button type="button" aria-label="Kursor w prawo" className={wSrodku ? 'b-wyjdz' : ''} onPointerDown={bezFokusu} onClick={() => przesun('moveToNextChar')}>→</button>
+          <button type="button" className="b-wiecej" aria-label={symbole ? 'Wróć do cyfr' : 'Symbole'} onPointerDown={bezFokusu} onClick={() => setSymbole(!symbole)}>{symbole ? '123' : '√ π'}</button>
+          <button type="button" aria-label="Więcej opcji" aria-expanded={menu !== 'nie'} onPointerDown={bezFokusu} onClick={() => setMenu(menu === 'nie' ? 'tak' : 'nie')}>⋯</button>
+          {menu !== 'nie' && (
+            <div className="b-menu">
+              <button type="button" onPointerDown={bezFokusu} onClick={() => { dodaj(stan.wiersze.find((w) => w.id === stan.aktywny)?.tex ?? ''); setMenu('nie'); }}>Powiel wiersz</button>
+              {menu === 'tak'
+                ? <button type="button" onPointerDown={bezFokusu} onClick={() => setMenu('pyta')}>Wyczyść wszystko</button>
+                : <button type="button" className="b-na-pewno" onPointerDown={bezFokusu} onClick={wyczysc}>Na pewno wyczyścić?</button>}
+            </div>
+          )}
+        </div>
+        {symbole ? (
+          <div className="b-klawiatura" role="group" aria-label="Symbole">
+            {SYMBOLE.map((k) => <Klaw key={k.opis} klasa="dz" k={k} onKlik={() => wpisz(k.tex)} />)}
+            {kasuj}
+            <Klaw klasa="ciemny trzy" k={{ znak: '123', opis: 'Cyfry' }} onKlik={() => setSymbole(false)} />
+            {nowyWiersz}
+          </div>
+        ) : (
+          <div className="b-klawiatura" role="group" aria-label="Klawiatura">
+            <Klaw klasa="ciemny" k={a} onKlik={() => wpisz(a.tex)} />
+            <Klaw klasa="ciemny" k={b} onKlik={() => wpisz(b.tex)} />
+            {dzialanie('(', 'Nawias otwierający')}{dzialanie(')', 'Nawias zamykający')}{kasuj}
+            {cyfra('7')}{cyfra('8')}{cyfra('9')}{dzialanie('·', 'Razy', '\\cdot')}{dzialanie('÷', 'Podzielić', '\\div')}
+            {cyfra('4')}{cyfra('5')}{cyfra('6')}{dzialanie('+', 'Plus')}{dzialanie('−', 'Minus', '-')}
+            {cyfra('1')}{cyfra('2')}{cyfra('3')}{dzialanie('=', 'Równa się')}{dzialanie('²', KLAWISZE.kwadrat.opis, KLAWISZE.kwadrat.tex)}
+            {cyfra('0')}{dzialanie(',', 'Przecinek', '{,}')}
+            <Klaw klasa="dz" k={{ znak: UlamekIkona, opis: 'Ułamek' }} onKlik={() => wpisz('\\frac{#@}{#?}')} />
+            {nowyWiersz}
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}

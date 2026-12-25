@@ -45,6 +45,13 @@ const POMIAR =
   (import.meta.env.DEV || import.meta.env.VITE_POMIAR === '1');
 const Pomiar = POMIAR ? lazy(() => import('./pages/Pomiar')) : null;
 
+/** Próba brudnopisu (B-59, krok A0): lokalnie i na podglądach Vercel. Nigdy na produkcji ani w demo. */
+const BRUDNOPIS =
+  import.meta.env.VITE_DEMO !== '1' &&
+  import.meta.env.VITE_VERCEL_ENV !== 'production' &&
+  (import.meta.env.DEV || import.meta.env.VITE_VERCEL_ENV === 'preview' || import.meta.env.VITE_BRUDNOPIS === '1');
+const ProbaBrudnopisu = BRUDNOPIS ? lazy(() => import('./pages/ProbaBrudnopisu')) : null;
+
 /** /rodzic: niezalogowany idzie na logowanie, dziecko na stronę ucznia, rodzic widzi panel. */
 function StronaRodzica() {
   const trasa = trasaRodzica(kontoAktywne()?.rola ?? null, DEMO);
@@ -142,6 +149,7 @@ export default function App() {
       <Route path="/dzial/:id?" element={<Dzial />} />
       <Route path="/z8" element={<MojZ8 />} />
       {TestAI && <Route path="/test-ai" element={<Suspense fallback={null}><TestAI /></Suspense>} />}
+      {ProbaBrudnopisu && <Route path="/brudnopis" element={<Suspense fallback={null}><ProbaBrudnopisu /></Suspense>} />}
       {Pomiar && <Route path="/pomiar" element={<Suspense fallback={null}><Pomiar /></Suspense>} />}
       <Route
         path="*"

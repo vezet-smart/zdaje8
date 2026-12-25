@@ -8,6 +8,7 @@ import { odlozZaleglosci, przejmijStaryFormat, scal, ustawWlasciciela, wlascicie
 import { imieDziecka, ktoreDziecko, type KontoAktywne } from './konto';
 import { pozaPiaskownica, store } from './store';
 import { ustawieniaDziecka, type Ustawienia } from './ustawienia';
+import { usunBrudnopisy } from './brudnopis';
 import { usunZdjecia } from './zdjecie';
 
 let konto: KontoAktywne | null = null;
@@ -265,6 +266,7 @@ export async function wylogujIWyczysc(): Promise<void> {
   await Promise.race([wyslijZaleglosci(), new Promise((r) => setTimeout(r, 4000))]);
   await wylogujSie();
   usunZdjecia();
+  usunBrudnopisy();
   nieudana = false;
   ustawKontekst(null);
   konto = null;

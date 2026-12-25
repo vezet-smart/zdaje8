@@ -21,9 +21,7 @@ export function ChoiceInput({
   // Zadania z szablonów fali A: długie wyrażenia i równania jedno pod drugim, żeby na telefonie nie łamały się w połowie.
   const dlugie = !!task.rdzen && task.options.some((o) => o.text.length > 20 || (o.text.length > 14 && /[=^]/.test(o.text)));
   return (
-    <>
-      {task.stem && <Tex as="p">{task.stem}</Tex>}
-      <div className={dlugie ? 'opts jedna-kolumna' : 'opts'} role="radiogroup" aria-label={`Zadanie ${task.number}`}>
+    <div className={dlugie ? 'opts jedna-kolumna' : 'opts'} role="radiogroup" aria-label={`Zadanie ${task.number}`}>
         {task.options.map((o) => (
           <button
             key={o.label}
@@ -38,8 +36,7 @@ export function ChoiceInput({
             <Tex>{o.text}</Tex>
           </button>
         ))}
-      </div>
-    </>
+    </div>
   );
 }
 

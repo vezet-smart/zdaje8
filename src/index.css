@@ -695,3 +695,11 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .zasady p, .zasady li { line-height: 1.6; }
 .zasady .brand, .zasady .brand:hover { color: var(--ink); }
 .task { scroll-margin-top: 110px; } /* „Zadanie N” ze statusów nie może chować się pod paskiem */
+
+/* Brudnopis (B-59): wejście pod treścią zadania. Sam panel ma osobny plik, pobierany przy otwarciu. */
+.brudnopis-wejscie { margin: 4px 0 14px; }
+.btn-brudnopis { width: 100%; min-height: 48px; background: var(--paper); color: var(--red-ink); }
+.btn-brudnopis:hover { background: var(--track); color: var(--red-dark); }
+.brudnopis-podglad { padding: 8px 4px 0; line-height: 1.7; overflow-x: auto; }
+.brudnopis-podglad button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--red-ink); font-weight: 700; font-size: 14px; cursor: pointer; }
+.proba-zadania { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
