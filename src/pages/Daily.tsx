@@ -83,7 +83,7 @@ export default function Daily() {
             <p style={{ lineHeight: 1.5, color: '#E8E3DB' }}>
               {wrong.length === 0
                 ? 'Komplet. Część tych zadań wróci później, żeby sprawdzić, czy zostały w głowie.'
-                : `Zadania z błędem (${wrong.length}) wrócą w powtórkach, najwcześniej za 3 dni. Wtedy pójdą łatwiej.`}
+                : `Zadania z błędem (${wrong.length}) wrócą w powtórkach, najwcześniej za 3 dni.`}
             </p>
             <div className="po-zestawie">
               {swiezo && z8.sciezka && z8.poziom > z8Przed.poziom

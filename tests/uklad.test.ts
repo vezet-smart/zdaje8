@@ -83,6 +83,55 @@ describe('panel rodzica', () => {
   });
 });
 
+describe('nauka bez arkusza (B-54)', () => {
+  const zwykle = (t: string) => t.replace(/\u00a0/g, ' ');
+  /** `ile` ukończonych zestawów w kolejnych dniach, co drugie zadanie źle. */
+  const trenuj = (ile: number, zadan = 6) => {
+    for (let i = 0; i < ile; i++) {
+      const dzien = `2027-01-${String(4 + i).padStart(2, '0')}`;
+      vi.setSystemTime(new Date(`${dzien}T16:00:00Z`));
+      todaySet(dzien).keys.slice(0, zadan).forEach((k, j) => { vi.setSystemTime(Date.now() + 120_000); markDone(k, j % 2, dzien); });
+    }
+  };
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('Postępy i panel podają te same liczby i nie każą zaczynać od początku', () => {
+    trenuj(5);
+    const uczen = zwykle(otworz('/postepy'));
+    expect(uczen).toContain('Za Tobą 5 zestawów i 30 zadań');
+    expect(uczen).not.toContain('Zacznij od');
+    expect(box.querySelectorAll('.btn-primary')).toHaveLength(0);
+    const rodzic = zwykle(otworz('/rodzic'));
+    expect(rodzic).toContain('Od początku nauki: 5 zestawów i 30 zadań');
+    expect(rodzic).not.toContain('Zacznijcie');
+    expect(rodzic).not.toContain('Przykład:');
+  });
+  it('niedokończony zestaw: same zadania', () => {
+    trenuj(1, 2);
+    expect(zwykle(otworz('/postepy'))).toContain('Za Tobą 2 zadania');
+    expect(zwykle(otworz('/rodzic'))).toContain('Od początku nauki: 2 zadania');
+  });
+  it('po arkuszu wraca wynik, a nie liczba zestawów', () => {
+    loadDemo('ola');
+    expect(otworz('/postepy')).not.toContain('Za Tobą');
+    expect(otworz('/rodzic')).not.toContain('Od początku nauki');
+  });
+  it('panel rodzica niczego nie zapisuje', () => {
+    trenuj(5);
+    const przed = JSON.stringify({ ...localStorage });
+    otworz('/rodzic');
+    otworz('/rodzic/dzialy');
+    expect(JSON.stringify({ ...localStorage })).toBe(przed);
+  });
+  it('koniec treningu nie obiecuje, że następnym razem będzie łatwiej', () => {
+    trenuj(1);
+    const t = otworz('/dzis');
+    expect(t).toContain('wrócą w powtórkach, najwcześniej za 3 dni.');
+    expect(t).not.toContain('łatwiej');
+  });
+});
+
 describe('uczeń', () => {
   it('Start ma jeden czerwony przycisk, na początku i po arkuszach', () => {
     otworz('/uczen');
