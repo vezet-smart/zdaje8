@@ -15,8 +15,9 @@ export type Trudnosc = 1 | 2 | 3;
  * 1: etap 2 (24.12.2026). 2: poprawki po walidacji 66 zadań i przeglądzie pozostałych 376. 3: poprawki po ślepej walidacji 40 zadań.
  * 4: dochodzą szablony fali A (B-53). Przypisania zadań CKE bez zmian.
  * 5: po ślepej walidacji fali A. Zadania tekstowe z liczbą w odpowiedzi nie są dowodem układania równań (szablony ćwiczebne, 2022-czerwiec#2, 2020-marzec#6), trzy szablony mają poziom 2.
+ * 6: fala B i ślepa próba 30 przykładów. Zamiana jednostek prędkości przechodzi z `predkosc` do `czas-jednostki` (razem z 2018-grudzien#6), 2017-grudzien#6 zostaje w `predkosc`, bo prędkości trzeba tam najpierw policzyć. 2020-czerwiec#5 dostaje własną rodzinę (pociąg w tunelu).
  */
-export const WERSJA_METRYKI = 5;
+export const WERSJA_METRYKI = 6;
 
 export interface Metryka {
   /** Umiejętność dominująca: identyfikator tematu z tematy.ts. */
@@ -384,7 +385,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2020-czerwiec#2': sza('kolejnosc-dzialan-ulamki', 3),
   'cke-2020-czerwiec#3': sza('podzial-w-stosunku', 1),
   'cke-2020-czerwiec#4': sza('wartosc-dzialki-na-osi', 3),
-  'cke-2020-czerwiec#5': sza('stala-predkosc-dwa-etapy', 3),
+  'cke-2020-czerwiec#5': sza('pociag-przez-tunel', 3),
   'cke-2020-czerwiec#6': sza('mnozenie-i-wlaczanie-pierwiastkow', 3),
   'cke-2020-czerwiec#7': sza('potegi-sprowadzanie-podstawy', 3),
   'cke-2020-czerwiec#8': sza('srednia-z-danych', 1),
@@ -495,7 +496,7 @@ export const METRYKA: Record<string, Metryka> = {
   'cke-2017-grudzien#3': sza('obliczenia-zegarowe', 2),
   'cke-2017-grudzien#4': sza('prostokat-pole-i-obwod', 2),
   'cke-2017-grudzien#5': sza('potegi-ta-sama-podstawa', 2),
-  'cke-2017-grudzien#6': sza('zamiana-jednostek-predkosci', 3),
+  'cke-2017-grudzien#6': sza('predkosc-z-drogi-i-czasu', 3),
   'cke-2017-grudzien#7': sza('wypisywanie-i-przypadki', 2),
   'cke-2017-grudzien#8': sza('wartosc-wyrazenia', 1),
   'cke-2017-grudzien#9': sza('wlasnosci-liczb-ze-wzoru', 3),

@@ -28,6 +28,8 @@ const INNA_NIZ_TEMAT: Record<string, string> = {
   'cke-2020-lipiec#10': 'procent', 'cke-2020-czerwiec#17': 'tekstowe', 'cke-2018-grudzien#8': 'nawiasy', 'cke-2018-grudzien#17': 'tekstowe',
   // Wersja 3, po ślepej walidacji.
   'cke-2023-czerwiec#18': 'wlasnosci',
+  // Wersja 6: obie prędkości są podane, a rozstrzyga zamiana jednostek. Temat w aplikacji zostaje, żeby nie zmieniać doboru.
+  'cke-2018-grudzien#6': 'czas-jednostki',
 };
 
 describe('katalog rodzin', () => {
@@ -74,9 +76,14 @@ describe('metryka zadań', () => {
     // Od wersji 4 odcisk obejmuje też szablony, bo ich rodzina i poziom tak samo wpływają na dowody.
     const odcisk = skrot([zadania, SZABLONY.map((s) => [s.id, s.rodzina, s.trudnosc, !!s.cwiczebny])]);
     // Nie zgadza się? Podnieś WERSJA_METRYKI i dopisz nowy odcisk. Starych nie zmieniaj.
-    const ODCISKI: Record<number, string> = { 2: 'bcebdbc09a346ad2', 3: 'abca83530b0c8a5b', 4: '3ab600bca4699e2e', 5: '780cc48bb72f26d6' };
-    // Wersja 5 zmieniła w zadaniach CKE tylko jedno: dwa zadania z liczbą w odpowiedzi nie są dowodem układania równań.
-    expect(skrot(zadania.map((z) => (['cke-2022-czerwiec#2', 'cke-2020-marzec#6'].includes(z[0] as string) ? [...z.slice(0, 4), false] : z)))).toBe(ODCISKI[3]);
+    const ODCISKI: Record<number, string> = { 2: 'bcebdbc09a346ad2', 3: 'abca83530b0c8a5b', 4: '3ab600bca4699e2e', 5: '780cc48bb72f26d6', 6: 'c46e32ce9866747c' };
+    // Wersja 6 zmieniła w zadaniach CKE dokładnie trzy przypisania. Po ich cofnięciu odcisk zadań jest taki jak w wersji 5, a poziomów nikt nie ruszał.
+    const BYLO: Record<string, [string, string]> = {
+      'cke-2018-grudzien#6': ['predkosc', 'zamiana-jednostek-predkosci'], 'cke-2017-grudzien#6': ['predkosc', 'zamiana-jednostek-predkosci'], 'cke-2020-czerwiec#5': ['predkosc', 'stala-predkosc-dwa-etapy'],
+    };
+    const wersja5 = zadania.map((z) => (BYLO[z[0] as string] ? [z[0], ...BYLO[z[0] as string], ...z.slice(3)] : z));
+    // Wersja 5 zmieniła tylko jedno: dwa zadania z liczbą w odpowiedzi nie są dowodem układania równań.
+    expect(skrot(wersja5.map((z) => (['cke-2022-czerwiec#2', 'cke-2020-marzec#6'].includes(z[0] as string) ? [...z.slice(0, 4), false] : z)))).toBe(ODCISKI[3]);
     expect(ODCISKI[WERSJA_METRYKI]).toBe(odcisk);
   });
   it('zadania niejednoznaczne są wypisane i mają powód', () => {

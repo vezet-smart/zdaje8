@@ -3,9 +3,12 @@
 // Klucz `szablon-<id>#<ziarno>` wystarcza, żeby odtworzyć zadanie, więc nic poza kluczem nie zapisujemy.
 // W powtórkach cały szablon ma jeden wpis, `szablon-<id>#0`: liczy się umiejętność, a nie konkretne liczby.
 import { ALGEBRA } from '../data/blizniaki/algebra';
+import { CZAS_JEDNOSTKI } from '../data/blizniaki/czasJednostki';
 import { MODELE } from '../data/blizniaki/modele';
 import { KOLO } from '../data/blizniaki/kolo';
 import { POTEGI } from '../data/blizniaki/potegi';
+import { PREDKOSC } from '../data/blizniaki/predkosc';
+import { PROPORCJE } from '../data/blizniaki/proporcje';
 import type { Szablon } from '../data/blizniaki/typy';
 import { ZMIANA_PROCENT } from '../data/blizniaki/zmianaProcent';
 import { TRENINGOWE } from '../data/sheets';
@@ -20,10 +23,12 @@ import { potasuj, seeded } from './los';
 export const FALA_A: Szablon[] = [...ALGEBRA, ...MODELE, ...ZMIANA_PROCENT];
 /** Tylko te wchodzą na miejsce w zestawie dnia i do limitu. Zadania ćwiczebne zostają w powtórkach i w „Poćwicz wybrany dział”. */
 export const POMIAROWE: Szablon[] = FALA_A.filter((s) => !s.cwiczebny);
+/** Szablony fali B (B-53): tylko powtórki i „Poćwicz wybrany dział”. Na miejsce w zestawie dnia nie wchodzą. */
+export const FALA_B: Szablon[] = [...PROPORCJE, ...PREDKOSC, ...CZAS_JEDNOSTKI];
 /** Wszystkie znane szablony: także wyłączone, bo historia ucznia musi się dalej odczytywać. */
-export const SZABLONY: Szablon[] = [...POTEGI, ...KOLO, ...FALA_A];
+export const SZABLONY: Szablon[] = [...POTEGI, ...KOLO, ...FALA_A, ...FALA_B];
 /** Szablony, z których układamy nowe zadania. */
-export const czynneSzablony = (): Szablon[] => (GENERATORY.falaA ? SZABLONY : SZABLONY.filter((s) => !FALA_A.includes(s)));
+export const czynneSzablony = (): Szablon[] => SZABLONY.filter((s) => (GENERATORY.falaA || !FALA_A.includes(s)) && (GENERATORY.falaB || !FALA_B.includes(s)));
 
 const PREFIKS = 'szablon-';
 const szablonZKlucza = (key: TaskKey) => (key.startsWith(PREFIKS) ? SZABLONY.find((s) => s.id === key.slice(PREFIKS.length).split('#')[0]) : undefined);

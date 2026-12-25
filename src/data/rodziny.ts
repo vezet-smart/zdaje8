@@ -42,6 +42,7 @@ export const RODZINY = {
   'obliczenia-zegarowe': { skillId: 'czas-jednostki', nazwa: 'Obliczenia zegarowe', metoda: 'Liczy odcinki czasu do pełnej godziny i dalej, po 60 minut.' },
   'obliczenia-kalendarzowe': { skillId: 'czas-jednostki', nazwa: 'Obliczenia kalendarzowe', metoda: 'Korzysta z tygodni po 7 dni i długości miesięcy.' },
   'zamiana-jednostek': { skillId: 'czas-jednostki', nazwa: 'Zamiana jednostek', metoda: 'Sprowadza wielkości do jednej jednostki i dopiero wtedy liczy.' },
+  'zamiana-jednostek-predkosci': { skillId: 'czas-jednostki', nazwa: 'Zamiana jednostek prędkości', metoda: 'Podane już prędkości sprowadza do jednej jednostki (m/s, km/h, cm/min) i porównuje. Nie liczy prędkości z drogi i czasu.' },
   // pierwiastki
   'pierwiastek-z-wyniku-dzialania': { skillId: 'pierwiastki', nazwa: 'Pierwiastek z sumy lub różnicy', metoda: 'Najpierw wykonuje działanie pod pierwiastkiem, potem pierwiastkuje.' },
   'pierwiastek-z-ulamka': { skillId: 'pierwiastki', nazwa: 'Pierwiastek z ułamka', metoda: 'Zamienia liczbę mieszaną lub dziesiętną na ułamek zwykły i pierwiastkuje licznik i mianownik.' },
@@ -102,8 +103,8 @@ export const RODZINY = {
   'predkosc-z-drogi-i-czasu': { skillId: 'predkosc', nazwa: 'Prędkość z drogi i czasu', metoda: 'Zamienia minuty na ułamek godziny i dzieli drogę przez czas.' },
   'droga-lub-czas-z-predkosci': { skillId: 'predkosc', nazwa: 'Droga lub czas z prędkości', metoda: 'Mnoży prędkość przez czas albo dzieli drogę przez prędkość.' },
   'stala-predkosc-dwa-etapy': { skillId: 'predkosc', nazwa: 'Ta sama prędkość w dwóch etapach', metoda: 'Z pierwszego etapu wyznacza prędkość i używa jej w drugim.' },
+  'pociag-przez-tunel': { skillId: 'predkosc', nazwa: 'Pociąg w tunelu lub na moście', metoda: 'Do drogi dolicza długość pociągu: początek pociągu pokonuje obiekt i jeszcze sam pociąg.' },
   'droga-z-pitagorasa': { skillId: 'predkosc', nazwa: 'Droga z twierdzenia Pitagorasa', metoda: 'Wyznacza brakujący odcinek trasy z trójkąta prostokątnego, potem czas.' },
-  'zamiana-jednostek-predkosci': { skillId: 'predkosc', nazwa: 'Zamiana jednostek prędkości', metoda: 'Zamienia osobno drogę i czas (m/s, km/h, cm/min), potem porównuje.' },
   // katy
   'suma-katow-trojkata': { skillId: 'katy', nazwa: 'Suma kątów i kąty przyległe', metoda: 'Korzysta z 180° w trójkącie i na prostej, krok po kroku.' },
   'katy-rownanie': { skillId: 'katy', nazwa: 'Kąty opisane jedną niewiadomą', metoda: 'Zapisuje kąty przez jeden z nich i układa równanie z sumy kątów.' },

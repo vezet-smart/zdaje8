@@ -193,12 +193,13 @@ describe('stan ucznia (4, 6, 7, 8)', () => {
 });
 
 describe('pokrycie banku (4, 5)', () => {
-  it('nowy uczeń: 9 umiejętności bez wystarczającej liczby zadań, 8 dzięki generatorom, 13 wystarcza', () => {
+  it('nowy uczeń: 6 umiejętności bez wystarczającej liczby zadań, 10 dzięki generatorom, 14 wystarcza', () => {
     const m = mierz([]);
     const ile = (s: string) => m.umiejetnosci.filter((u) => u.pokrycie.status === s).map((u) => u.skillId).sort();
-    expect(ile('za-malo-zadan')).toEqual(['czas-jednostki', 'diagramy', 'objetosc', 'pitagoras', 'pole-powierzchni', 'predkosc', 'proporcje', 'siatki', 'wlasnosci']);
-    expect(ile('dzieki-generatorom')).toEqual(['kolo', 'nawiasy', 'pierwiastki', 'potegi-wartosc', 'rownania', 'rownania-tresc', 'szacowanie', 'zmiana-procent']);
-    expect(ile('wystarczajace')).toHaveLength(13);
+    expect(ile('za-malo-zadan')).toEqual(['diagramy', 'objetosc', 'pitagoras', 'pole-powierzchni', 'siatki', 'wlasnosci']);
+    expect(ile('dzieki-generatorom')).toEqual(['kolo', 'nawiasy', 'pierwiastki', 'potegi-wartosc', 'predkosc', 'proporcje', 'rownania', 'rownania-tresc', 'szacowanie', 'zmiana-procent']);
+    // `czas-jednostki` ma bez szablonów równo 10 zadań CKE, czyli dokładnie próg.
+    expect(ile('wystarczajace')).toHaveLength(14);
     expect(m.umiejetnosci).toHaveLength(30);
   });
   it('stan i pokrycie są niezależne: dobre dowody z objętości to nadal za mało zadań', () => {

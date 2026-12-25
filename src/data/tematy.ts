@@ -82,6 +82,7 @@ export const TEMATY: Record<Dzial, Temat[]> = {
         'Zamiana jednostek czasu i dzielenie z resztą',
         'Zamiana jednostek długości i ułamki',
         'Zamiana jednostek masy',
+        'Zamiana jednostek prędkości',
       ],
     },
     {
