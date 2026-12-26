@@ -171,7 +171,7 @@ it('sam podpis bez obliczenia nie zostawia w podglądzie znaczników wzoru', asy
   for (const tex of ['', ' ', '\\$5', '\\frac{1}{\\placeholder{}}']) {
     zapiszBrudnopis(kluczBrudnopisu('d', task.id), [{ tex, podpis: 'jabłka' }]);
     const tekst = (await pokaz(createElement(PrzyciskBrudnopisu, { task, sesja: 'd' }))).querySelector('.brudnopis-podglad')!.textContent!;
-    expect(tekst).toContain('jabłka:');
+    expect(tekst).toContain(tex.trim() ? 'jabłka:' : 'jabłka');
     expect(tekst).not.toContain('$');
   }
 });

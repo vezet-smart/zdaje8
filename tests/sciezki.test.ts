@@ -19,6 +19,9 @@ import Daily from '../src/pages/Daily';
 import Practice from '../src/pages/Practice';
 import SheetSolve from '../src/pages/SheetSolve';
 import Zestaw from '../src/pages/Zestaw';
+import { doWpisania } from './atrapaEdytora';
+
+vi.mock('../src/components/brudnopis/Brudnopis', () => import('./atrapaEdytora'));
 
 type Odp = Extract<Zdarzenie, { k: 'odp' }>;
 const odp = () => store.getEvents().filter((e): e is Odp => e.k === 'odp');
@@ -53,12 +56,12 @@ const zaznacz = async (t: Task) => {
   await klik('Sprawdź');
 };
 const wpisz = async () => {
-  const pole = box.querySelector('textarea')!;
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(pole, 'x = 8, 24 osoby');
-    pole.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  await klik('Oceń wpisane');
+  doWpisania.wiersze = [{ tex: 'x=8' }, { tex: '', podpis: '24 osoby' }];
+  await klik('Wpisz rozwiązanie');
+  await act(async () => { await vi.dynamicImportSettled(); });
+  await klik('atrapa: wpisz');
+  await klik('atrapa: zapisz i wróć');
+  await klik('Oddaj do oceny');
 };
 const dobre = (s: Sheet): AnswerMap => Object.fromEntries(s.tasks.map((t) => [t.number, t.kind === 'open' ? { awarded: t.points, source: 'ai' } : t.kind === 'choice' ? t.answer : t.kind === 'pair' ? t.pairs.map((p) => p.answer) : t.statements.map((x) => x.answer)]));
 

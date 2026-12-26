@@ -61,14 +61,12 @@ describe.each(ekrany)('%s', (_n, sesja, otworz) => {
     expect(box.querySelector('.brudnopis-wejscie')).toBeNull();
   });
 
-  it('zadanie otwarte: mówi, że brudnopisu nie oceniamy', async () => {
+  it('zadanie otwarte: zamiast brudnopisu jest wpisywanie rozwiązania', async () => {
     await otworz(OTWARTE);
-    expect(przycisk('Brudnopis')).toBeDefined();
-    expect(box.textContent).not.toContain('Brudnopisu nie oceniamy');
-    await act(async () => { root.render(null); });
-    zapiszBrudnopis(kluczBrudnopisu(sesja, findTask(OTWARTE)!.task.id), [{ tex: 'x=8' }]);
-    await otworz(OTWARTE);
-    expect(box.textContent).toContain('Brudnopisu nie oceniamy');
+    expect(przycisk('Brudnopis')).toBeUndefined();
+    expect(box.textContent).not.toContain('Wolę wpisać');
+    const napisy = [...box.querySelectorAll('button')].map((b) => b.textContent!.trim());
+    expect(napisy.slice(napisy.indexOf('Wpisz rozwiązanie')).slice(0, 4)).toEqual(['Wpisz rozwiązanie', 'Zrób zdjęcie lub wgraj plik', 'Nie mam rozwiązania', 'Pokaż podpowiedź']);
   });
 });
 

@@ -24,26 +24,6 @@ export function zapiszZdjecie(sheetId: string, zadanie: number, obraz: string | 
   }
 }
 
-/** Szkic wpisanego rozwiązania w ćwiczeniu: na tych samych zasadach co zdjęcie, żeby odświeżenie go nie skasowało. */
-const kluczSzkicu = (sheetId: string, zadanie: number) => `${klucz(sheetId, zadanie)}:tekst`;
-
-export function czytajSzkic(sheetId: string, zadanie: number): string {
-  try {
-    return sessionStorage.getItem(kluczSzkicu(sheetId, zadanie)) ?? '';
-  } catch {
-    return '';
-  }
-}
-
-export function zapiszSzkic(sheetId: string, zadanie: number, tekst: string) {
-  try {
-    if (tekst) sessionStorage.setItem(kluczSzkicu(sheetId, zadanie), tekst);
-    else sessionStorage.removeItem(kluczSzkicu(sheetId, zadanie));
-  } catch {
-    /* ignoruj */
-  }
-}
-
 export function usunZdjecia() {
   try {
     for (const k of Object.keys({ ...sessionStorage })) if (k.startsWith(PREFIKS)) sessionStorage.removeItem(k);

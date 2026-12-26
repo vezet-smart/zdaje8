@@ -13,6 +13,9 @@ import { zestawUrl } from '../src/lib/practice';
 import Daily from '../src/pages/Daily';
 import Practice from '../src/pages/Practice';
 import Zestaw from '../src/pages/Zestaw';
+import { doWpisania } from './atrapaEdytora';
+
+vi.mock('../src/components/brudnopis/Brudnopis', () => import('./atrapaEdytora'));
 
 const SHEET = 'cke-2021-czerwiec';
 const KEY = `${SHEET}#17`;
@@ -23,12 +26,12 @@ const przycisk = (tekst: string) => [...box.querySelectorAll('button')].find((b)
 const klik = async (tekst: string) => { await act(async () => { przycisk(tekst)!.click(); }); };
 const pokaz = (el: ReactElement, path = '/') => act(() => root.render(createElement(MemoryRouter, { initialEntries: [path] }, el)));
 const wpisz = async () => {
-  const pole = box.querySelector('textarea')!;
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(pole, 'x = 8, 24 osoby');
-    pole.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  await klik('Oceń wpisane');
+  doWpisania.wiersze = [{ tex: 'x=8' }, { tex: '', podpis: '24 osoby' }];
+  await klik('Wpisz rozwiązanie');
+  await act(async () => { await vi.dynamicImportSettled(); });
+  await klik('atrapa: wpisz');
+  await klik('atrapa: zapisz i wróć');
+  await klik('Oddaj do oceny');
 };
 
 beforeEach(() => {

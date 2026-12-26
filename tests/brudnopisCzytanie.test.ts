@@ -61,3 +61,31 @@ it('Escape przy czytaniu wraca do pisania, a dopiero potem zamyka brudnopis', as
   await esc();
   expect(zamknij).toHaveBeenCalledOnce();
 });
+
+it.each([['zamknięte', 'cke-2020-czerwiec#6', 'Brudnopis', 'Wróć do zadania', false], ['otwarte', 'cke-2020-lipiec#17', 'Twoje rozwiązanie', 'Zapisz i wróć', true]] as const)('zadanie %s: ten sam edytor, inny nagłówek i powrót', async (_n, klucz, naglowek, powrot, ocena) => {
+  await otworz(klucz);
+  expect(document.querySelector('.b-naglowek strong')!.textContent).toBe(naglowek);
+  expect(przycisk(powrot)).toBeDefined();
+  expect(document.body.textContent!.includes('ocenione dopiero po oddaniu')).toBe(ocena);
+  expect(document.body.textContent).not.toContain('Tego nie oceniamy');
+  expect(przycisk('Tekst')).toBeDefined();
+  expect(przycisk('Oddaj')).toBeUndefined();
+});
+
+it('tekst: Enter daje następny wiersz pod spodem, a spóźnione zgłoszenie z MathLive nie zmienia aktywnego', async () => {
+  const zapis: { tex: string; podpis?: string }[][] = [];
+  await act(async () => root.render(createElement(Brudnopis, { task: findTask('cke-2020-lipiec#16')!.task, poczatek: [], onZmiana: (w) => zapis.push(w), onZamknij: () => undefined })));
+  const pola = () => [...document.querySelectorAll<HTMLElement & { value: string }>('.b-pole > div')];
+  const enter = (el: Element) => act(async () => { el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+  pola()[0].value = 'a+b';
+  await enter(pola()[0]);
+  await act(async () => { pola()[0].dispatchEvent(new Event('input')); }); // dopiero po Enterze
+  await kliknij(przycisk('Tekst')!);
+  const t = document.querySelector('textarea')!;
+  await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(t, 'Ponieważ suma wynosi 180°'); t.dispatchEvent(new Event('input', { bubbles: true })); });
+  await enter(t);
+  expect(document.querySelector('textarea')).toBeNull();
+  await kliknij(przycisk('Tekst')!);
+  expect(zapis.at(-1)).toEqual([{ tex: 'a+b' }, { tex: '', podpis: 'Ponieważ suma wynosi 180°' }, { tex: '' }]);
+  expect([...document.querySelectorAll('.b-wiersz')].findIndex((w) => w.querySelector('textarea'))).toBe(2);
+});

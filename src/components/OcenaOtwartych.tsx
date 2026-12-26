@@ -13,7 +13,7 @@ import { Tex } from './Tex';
 /** Stan automatycznej oceny wpisanego rozwiązania. */
 export type StanAuto = 'sprawdzam' | 'blad' | 'demo';
 
-function RecznePunkty({ task, onPick }: { task: OpenTask; onPick: (p: number) => void }) {
+export function RecznePunkty({ task, onPick }: { task: OpenTask; onPick: (p: number) => void }) {
   return (
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
       <span className="muted" style={{ fontSize: 14 }}>Tryb testowy bez AI, wpisz punkty:</span>
@@ -48,11 +48,17 @@ export function OcenaZadania({
   stan,
   onRetry,
   onBlad,
-  brudnopis,
+  wpisywanie,
+  wpisane = false,
+  zajete = false,
 }: {
   task: OpenTask;
-  /** Przycisk brudnopisu (B-59). Tylko w ćwiczeniach: po oddaniu arkusza jest już za późno na obliczenia. */
-  brudnopis?: ReactNode;
+  /** Wpisywanie rozwiązania w edytorze, nad zdjęciem (B-62). Tylko w ćwiczeniach: po oddaniu arkusza jest już za późno na rozwiązywanie. */
+  wpisywanie?: (zdjecie: { jest: boolean; wysylane: boolean }) => ReactNode;
+  /** Jest już wpisane rozwiązanie, więc „Nie mam rozwiązania” znika i nie da się nim skasować pracy. */
+  wpisane?: boolean;
+  /** Trwa ocena wpisanego rozwiązania: zdjęcia nie da się wtedy wysłać. */
+  zajete?: boolean;
   sheetId: string;
   /** Awaria oceny zdjęcia (true) albo nowa próba (false). Gdy podane, zadanie pokazuje swój status. */
   onBlad?: (blad: boolean) => void;
@@ -127,7 +133,6 @@ export function OcenaZadania({
       {task.figure && <FigureView f={task.figure} />}
       {task.table && <TableView table={task.table} />}
       <Tex as="p">{task.instruction}</Tex>
-      {brudnopis}
 
       {typed && <OpenTextInput value={value.text ?? ''} onChange={() => undefined} disabled />}
 
@@ -160,6 +165,7 @@ export function OcenaZadania({
         </div>
       ) : (
         <div style={{ marginTop: 12 }}>
+          {wpisywanie?.({ jest: image !== null, wysylane: busy })}
           <input
             ref={fileRef}
             type="file"
@@ -174,7 +180,7 @@ export function OcenaZadania({
           {image && (
             <img src={image} alt={`Zdjęcie rozwiązania zadania ${task.number}`} style={{ maxHeight: 240, borderRadius: 12, border: '1px solid var(--line)', marginBottom: 10 }} />
           )}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className={wpisywanie ? 'sposoby' : undefined} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             {last?.cropped ? (
               <>
                 <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()}>
@@ -190,26 +196,27 @@ export function OcenaZadania({
               </>
             ) : image ? (
               <>
-                <button type="button" className="btn btn-primary" onClick={send} disabled={busy}>
+                <button type="button" className="btn btn-primary" onClick={send} disabled={busy || zajete}>
                   {busy ? 'Sprawdzam…' : 'Wyślij do oceny'}
                 </button>
-                <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()} disabled={busy}>
+                <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()} disabled={busy || zajete}>
                   Zmień zdjęcie
                 </button>
               </>
             ) : (
-              <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()}>
+              <button type="button" className={wpisywanie ? 'btn btn-sposob' : 'btn btn-primary'} onClick={() => fileRef.current?.click()} disabled={zajete}>
+                {wpisywanie && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" /></svg>}
                 Zrób zdjęcie lub wgraj plik
               </button>
             )}
-            <button
+            {!wpisane && <button
               type="button"
-              className="btn btn-ghost"
+              className={wpisywanie ? 'btn btn-cichy' : 'btn btn-ghost'}
               onClick={() => onChange({ ...value, awarded: 0, source: 'brak' })}
-              disabled={busy}
+              disabled={busy || zajete}
             >
               Nie mam rozwiązania
-            </button>
+            </button>}
           </div>
           {!image && !last && (
             <p className="muted" style={{ fontSize: 13, marginTop: 6 }}>

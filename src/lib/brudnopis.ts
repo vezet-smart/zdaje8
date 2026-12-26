@@ -1,5 +1,6 @@
 // Brudnopis (B-59): obliczenia pomocnicze ucznia. Leżą tylko w tej przeglądarce, osobno dla każdego ucznia i zadania.
-// Celowo poza `store.ts`, bo wszystko, co zapisuje store, idzie do Firestore. Nie trafiają też do AI ani do wyników.
+// Celowo poza `store.ts`, bo wszystko, co zapisuje store, idzie do Firestore. W zadaniach zamkniętych nie trafiają też do AI ani do wyników.
+// W zadaniach otwartych te same wiersze są rozwiązaniem (B-62): do AI idą dopiero po „Oddaj do oceny”, a do Firestore nigdy.
 import type { Dzial, Task } from '../data/types';
 import { wPiaskownicy } from './store';
 import { wlasciciel } from './zaleglosci';
@@ -10,18 +11,20 @@ const DNI_MS = 86_400_000;
 export const WAZNOSC_DNI = 7;
 export const MAX_WPISOW = 200;
 
-/** Najdłuższy podpis wiersza, np. „zostało”. To ma być etykieta, a nie zdanie. */
-export const MAX_PODPIS = 20;
+/** Od krótkiego podpisu, np. „zostało”, po zdania uzasadnienia i odpowiedź słowną. */
+export const MAX_TEKST = 500;
 
 export interface WierszObliczen {
   tex: string;
-  /** Słowo lub dwa przed obliczeniem, wpisane zwykłą klawiaturą. */
+  /** Tekst przed obliczeniem albo samo zdanie, wpisane zwykłą klawiaturą. */
   podpis?: string;
 }
 
 interface Wpis {
   at: number;
   wiersze: WierszObliczen[];
+  /** Rozwiązanie już ocenione: można je jeszcze obejrzeć, ale następna próba zaczyna od pustej kartki. */
+  oddane?: true;
 }
 
 /** `sesja` to np. dzień zestawu, a `zadanie` to `task.id` (w szablonach zawiera ziarno, więc nowe liczby to nowy brudnopis). */
@@ -45,14 +48,28 @@ export function czytajBrudnopis(klucz: string): WierszObliczen[] {
   }
 }
 
-export function zapiszBrudnopis(klucz: string, wiersze: WierszObliczen[], teraz = Date.now()) {
+export function zapiszBrudnopis(klucz: string, wiersze: WierszObliczen[], teraz = Date.now(), oddane = false) {
   try {
     if (wiersze.every(pusty)) return usun(klucz);
-    const wpis = JSON.stringify({ at: teraz, wiersze } satisfies Wpis);
+    const wpis = JSON.stringify({ at: teraz, wiersze, ...(oddane && { oddane: true as const }) } satisfies Wpis);
     if (wPiaskownicy()) wPamieci.set(klucz, wpis);
     else localStorage.setItem(klucz, wpis);
   } catch {
     /* brak miejsca: obliczenia zostają na ekranie do zamknięcia strony */
+  }
+}
+
+export function oznaczOddane(klucz: string) {
+  const w = czytajBrudnopis(klucz);
+  if (w.length) zapiszBrudnopis(klucz, w, Date.now(), true);
+}
+
+/** Nowa próba tego samego zadania: ocenione rozwiązanie znika, a niedokończone zostaje. */
+export function usunOddane(klucz: string) {
+  try {
+    if ((JSON.parse(czytaj(klucz) ?? 'null') as Wpis | null)?.oddane) usun(klucz);
+  } catch {
+    /* uszkodzony wpis czyta się jak pusty */
   }
 }
 
@@ -139,13 +156,15 @@ export const KLAWISZE_DZIALU: Record<Dzial, [Klawisz, Klawisz]> = {
 };
 
 const znak = (z: string, opis: string, tex = z): Klawisz => ({ znak: z, tex, opis });
-/** Druga strona klawiatury: wszystkie pozostałe symbole. */
+/** Druga strona klawiatury. Nawiasy są na pierwszej, a litery poza x i y pod „ABC” (B-62). */
 export const SYMBOLE: Klawisz[] = [
-  K.x, K.y, znak('a', 'a'), znak('b', 'b'), znak('h', 'h'),
+  K.x, K.y, K.litery, znak(':', 'Podzielić, dwukropek'), znak('≠', 'Różne', '\\ne'),
   K.pierwiastek, K.szescienny, K.szescian, K.potega, K.pi,
-  K.stopien, K.procent, znak('≈', 'W przybliżeniu równe', '\\approx'), znak('(', 'Nawias otwierający'), znak(')', 'Nawias zamykający'),
+  K.stopien, K.procent, znak('≈', 'W przybliżeniu równe', '\\approx'), znak('∠', 'Kąt', '\\angle '), znak('△', 'Trójkąt', '\\triangle '),
   znak('<', 'Mniejsze', '<'), znak('>', 'Większe', '>'), znak('≤', 'Mniejsze lub równe', '\\le'), znak('≥', 'Większe lub równe', '\\ge'),
 ];
+/** Pasek nad klawiaturą telefonu w trakcie pisania tekstu: znaki, których na niej brakuje albo są głęboko schowane. */
+export const ZNAKI_W_TEKSCIE = ['°', '=', '²', '³', '·', ':', '√', '∠', '≤', '≥', '≠', 'π', '△'];
 
 const lit = (z: string): Klawisz => znak(z, z);
 const GRECKIE: Record<string, Klawisz> = { alpha: znak('α', 'Alfa', '\\alpha'), beta: znak('β', 'Beta', '\\beta'), gamma: znak('γ', 'Gamma', '\\gamma'), delta: znak('δ', 'Delta', '\\delta') };
@@ -154,6 +173,8 @@ const STALE: Partial<Record<Dzial, Klawisz[]>> = {
   'figury-plaskie': ['P', 'a', 'b', 'c', 'd', 'h', 'r'].map(lit),
   bryly: ['P', 'V', 'a', 'b', 'd', 'h', 'r'].map(lit),
 };
+/** Pozostałe działy: na stronę „ABC” wchodzi się przez „√ π”. */
+const STALE_INNE = ['a', 'b', 'c', 'k', 'm', 'n', 's', 't', 'v'].map(lit);
 const MIEJSC_NA_LITERY = 19;
 
 /** Litery, które uczeń widzi w treści albo na rysunku: wielkie, potem greckie i małe. Odpowiedzi do wyboru nie czytamy. */
@@ -171,7 +192,7 @@ export function literyZadania(task: Task): Klawisz[] {
 
 /** Strona „ABC”: najpierw litery z zadania, potem stałe. Wolne miejsca zajmują zwykłe znaki, żeby układ miał zawsze tyle samo wierszy. */
 export function stronaLiter(task: Task): Klawisz[] {
-  const stale = [...(STALE[task.dzialy[0]] ?? []), K.indeks, znak('=', 'Równa się'), znak('·', 'Razy', '\\cdot')];
+  const stale = [...(STALE[task.dzialy[0]] ?? STALE_INNE), K.indeks, znak('=', 'Równa się'), znak('·', 'Razy', '\\cdot')];
   const juz = new Set(stale.map((k) => k.tex));
   const zZadania = literyZadania(task).filter((k) => !juz.has(k.tex)).slice(0, MIEJSC_NA_LITERY - stale.length);
   zZadania.forEach((k) => juz.add(k.tex));

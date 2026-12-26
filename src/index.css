@@ -763,4 +763,13 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .brudnopis-podglad button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--red-ink); font-weight: 700; font-size: 14px; cursor: pointer; }
 .brudnopis-uwaga { margin: 6px 4px 0; color: var(--text-2); font-size: 14px; line-height: 1.45; }
 .brudnopis-podpis { color: var(--text-2); }
+/* Zadanie otwarte (B-62): dwa równorzędne sposoby oddania, a czerwony przycisk dopiero wtedy, gdy jest co oddać. */
+.btn-sposob { width: 100%; min-height: 52px; background: var(--paper); color: var(--red-ink); }
+.btn-sposob:hover:not(:disabled) { background: var(--track); color: var(--red-dark); }
+.btn-oddaj { width: 100%; min-height: 52px; }
+.btn-cichy { width: 100%; background: none; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+.rozwiazanie { display: grid; gap: 10px; margin-bottom: 10px; }
+.rozwiazanie .brudnopis-uwaga { margin: 0; }
+.rozwiazanie-podglad { padding: 0; overflow-wrap: break-word; line-height: 1.5; }
+.rozwiazanie-podglad > div { padding: 7px 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
 .proba-zadania { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
