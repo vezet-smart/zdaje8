@@ -125,6 +125,8 @@
 .b-znaki { flex: none; display: flex; gap: 6px; }
 .b-znaki > div { flex: 1; min-width: 0; display: flex; gap: 5px; overflow-x: auto; overscroll-behavior: contain; }
 .b-znaki .bk { flex: none; width: 44px; height: 44px; }
+/* Komputer: wszystkie znaki naraz, bez paska przewijania. */
+@media (hover: hover) and (pointer: fine) { .b-znaki > div { overflow: hidden; } .b-znaki > div > .bk { flex: 1 1 0; min-width: 0; font-size: 18px; } }
 .b-znaki .b-gotowe { width: auto; padding: 0 14px; font-size: 15px; }
 .b-nisko .b-tresc, .b-nisko .b-podpowiedz, .b-nisko .b-nieoceniane { display: none; }
 @media (orientation: landscape) and (max-height: 520px) { .b-znaki { grid-column: 1 / -1; } .b-pisze-tekst .b-gora { grid-column: 1 / -1; } }
